@@ -434,3 +434,14 @@ html[data-theme=dark] .fomo-brand {color:#f5f7f5}
 .arena-clock {width:max-content;font-weight:800;font-variant-numeric:tabular-nums;color:#075e2c}
 .copilot-page form,.copilot-page section {display:grid;gap:12px}
 .copilot-photo {height:180px;border-radius:16px;background:center / contain no-repeat #f4f8f5}
+
+/* Sharing and alert status */
+.referral-share {display:grid;gap:5px}
+.growth-pill {background:linear-gradient(160deg,#e6fff0,#bff9d4);border:1px solid #8bdca7;color:#075e2b;box-shadow:inset 0 1px 0 #fff}
+.vip-status {display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:12px;border:1px solid #96dbad;border-radius:18px;background:linear-gradient(140deg,#e7fff0,#fff);color:#075e2b}
+.vip-status small {flex-basis:100%}
+.footer-ip {font-size:11px;opacity:.75;direction:ltr}
+.celebration {display:grid;gap:10px}
+.celebration-card {padding:24px;border-radius:24px;color:#0a0a0a;background:radial-gradient(ellipse at top,#fff,#d6ffe4 65%,#00e676);border:1px solid #9ceab5;box-shadow:inset 0 1px 0 white,0 10px 25px #00c85320}
+.celebration-card h3 {font-size:clamp(20px,3vw,32px);font-weight:900;margin:12px 0}
+.celebration-card .actions {margin-top:15px}
