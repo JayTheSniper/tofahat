@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { useLocale } from './site';
+import { SocialSignIn } from './social-sign-in';
 import { getSupabase } from '@/lib/supabase';
 import { words } from '@/lib/market';
 export function AccountForm({mode}:{mode:'admin'|'sell'}) {
@@ -39,7 +40,7 @@ export function AccountForm({mode}:{mode:'admin'|'sell'}) {
   }
   return <main><h1 className="text-3xl font-black mt-6">{mode==='admin'?w.admin:w.sell}</h1>
     <section className="panel grid gap-3">
-      {!ready?<><h2>{w.signin}</h2>
+      {!ready?<><h2>{w.signin}</h2><SocialSignIn/>
         <input className="field" type="email" placeholder={w.email} value={email} onChange={e=>setEmail(e.target.value)} />
         {sent&&<input className="field" placeholder={w.code} value={code} onChange={e=>setCode(e.target.value)} />}
         <button className="primary" disabled={busy||!email||(sent&&!code)} onClick={()=>void authenticate(sent)}>{sent?w.verify:w.send}</button>
