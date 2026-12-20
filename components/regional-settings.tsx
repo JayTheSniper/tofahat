@@ -10,7 +10,12 @@ export function RegionalProvider({children,ar}:{children:React.ReactNode;ar:bool
  const dialog=useRef<HTMLDialogElement>(null);
  useEffect(()=>{
   try{const saved=validRegion(JSON.parse(localStorage.getItem('fomodeal-region')||'null'));
-   if(saved)queueMicrotask(()=>setSelection(saved));}catch{}
+   if(saved){queueMicrotask(()=>setSelection(saved));return;}
+   const zone=Intl.DateTimeFormat().resolvedOptions().timeZone;
+   const inferred:RegionSelection=zone==='Africa/Cairo'?{region:'EG',city:''}:
+    ['Asia/Riyadh','Asia/Jeddah','Asia/Dammam'].includes(zone)?{region:'SA',city:''}:null;
+   if(inferred){queueMicrotask(()=>setSelection(inferred));localStorage.setItem('fomodeal-region',JSON.stringify(inferred));}
+  }catch{}
  },[]);
  function select(next:RegionSelection){
   setSelection(next);
