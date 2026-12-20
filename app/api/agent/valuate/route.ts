@@ -31,17 +31,26 @@ export async function POST(request:Request){
   const data=Buffer.from(await image.arrayBuffer()).toString('base64');
   const prompt='Identify the visible product and its likely model. Grade visible cosmetic condition only: A+ excellent, A good, B worn, unknown if unclear. Do not infer functional condition or authenticity. Estimate rough resale prices separately in EGP for Egypt and SAR for Saudi Arabia. These are unverified estimates, not live market quotes. Return null for prices you cannot reasonably estimate. Suggest a 5, 15 or 30 minute auction duration. Explain uncertainty briefly.'+
    (' Write notes in '+locale+'.')+(hint?' User-supplied model hint: '+hint:'');
-  const response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',{
-   method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},
-   body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt},{inlineData:{mimeType:image.type,data}}]}],
-    generationConfig:{responseMimeType:'application/json',responseSchema:schema}}),
-   signal:AbortSignal.timeout(25000)
-  });
-  if(!response.ok)return fallback();
-  const payload=await response.json() as {candidates?:{content?:{parts?:{text?:string;thought?:boolean}[]}}[]};
-  const text=payload.candidates?.[0]?.content?.parts?.filter(p=>!p.thought).map(p=>p.text||'').join('');
-  if(!text)return fallback();
-  const appraisal=parseAppraisal(JSON.parse(text));
-  return appraisal?Response.json({appraisal}):fallback();
+  const primary=process.env.GEMINI_VISION_MODEL?.trim()||'gemini-flash-latest';
+  const configuredFallbacks=(process.env.GEMINI_VISION_FALLBACK_MODELS||'gemini-2.5-flash')
+   .split(',').map(model=>model.trim()).filter(Boolean);
+  const models=[...new Set([primary,...configuredFallbacks])];
+  for(const model of models){
+   try{
+    const response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{
+     method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},
+     body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt},{inlineData:{mimeType:image.type,data}}]}],
+      generationConfig:{responseMimeType:'application/json',responseSchema:schema}}),
+     signal:AbortSignal.timeout(25000)
+    });
+    if(!response.ok)continue;
+    const payload=await response.json() as {candidates?:{content?:{parts?:{text?:string;thought?:boolean}[]}}[]};
+    const text=payload.candidates?.[0]?.content?.parts?.filter(p=>!p.thought).map(p=>p.text||'').join('');
+    if(!text)continue;
+    const appraisal=parseAppraisal(JSON.parse(text));
+    if(appraisal)return Response.json({appraisal});
+   }catch{continue;}
+  }
+  return fallback();
  }catch{return fallback();}
 }
