@@ -1,10 +1,10 @@
 'use client';
 import Image from 'next/image';
 export type FomoScene='seated'|'inspect'|'walking'|'phone';
-const dimensions:Record<FomoScene,[number,number]>={seated:[425,440],inspect:[292,460],walking:[355,465],phone:[365,440]};
+const scenes:Record<FomoScene,'seated'|'standing'>={seated:'seated',inspect:'standing',walking:'standing',phone:'seated'};
 export function FomoPose({scene,className=''}:{scene:FomoScene;className?:string}){
- const [width,height]=dimensions[scene];
- return <Image src={'/fomo-scenes/'+scene+'.svg'} alt="" width={width} height={height} unoptimized className={'fomo-pose '+className}/>;
+ const art=scenes[scene];
+ return <Image src={'/fomo-brand/'+art+'.svg'} alt="" width={art==='seated'?650:575} height={art==='seated'?640:630} unoptimized className={'fomo-pose '+className}/>;
 }
 export function sceneForPath(path:string):FomoScene {
  if(path.startsWith('/inspection')||path.startsWith('/listing'))return 'inspect';
