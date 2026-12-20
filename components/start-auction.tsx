@@ -32,7 +32,7 @@ export function StartAuction({listingId}:{listingId:string}){
   return ()=>{active=false;};
  },[owner]);
  async function create(){
-  const db=getSupabase(),value=Math.round(Number(start)*100),duration=mode==='auto'?recommended:Number(minutes),floorValue=Math.round(Number(floor)*100),dropValue=Math.round(Number(drop)*100);
+  const db=getSupabase(),value=Math.round(Number(start)*100),duration=auctionType==='reverse'?5:mode==='auto'?recommended:Number(minutes),floorValue=Math.round(Number(floor)*100),dropValue=Math.round(Number(drop)*100);
   if(!db||!Number.isSafeInteger(value)||value<100||value>1000000000||!Number.isInteger(duration)||duration<5||duration>10080||!Number.isInteger(Number(delay))||Number(delay)<0||Number(delay)>10080||(auctionType==='reverse'&&(!Number.isSafeInteger(floorValue)||floorValue<100||floorValue>=value||!Number.isSafeInteger(dropValue)||dropValue<1||dropValue>value-floorValue))){
    setMessage(ar?'أدخل سعراً ومدة صحيحة.':'Enter a valid price and duration.');return;
   }
