@@ -24,7 +24,7 @@ export function ActionSheetProvider({children,ar}:{children:React.ReactNode;ar:b
      <button className="pill" onClick={close} aria-label={ar?'إغلاق':'Close'}><X size={18}/></button></div>
     <MarketEntry>
      {action.kind==='bid'?<><h2>{action.auction.title}</h2>
-      <HomeBid id={action.auction.id} minimum={minimum} onBid={()=>window.dispatchEvent(new Event('tofahat-bid'))}/>
+      <HomeBid id={action.auction.id} listingId={action.auction.listing_id} title={action.auction.title} endsAt={action.auction.ends_at} minimum={minimum} onBid={()=>window.dispatchEvent(new Event('tofahat-bid'))}/>
      </>:<Link className="primary" href={action.kind==='sell'?'/sell':'/account'} onClick={close}>
       {action.kind==='sell'?(ar?'تابع لعرض سلعتك':'Continue to list an item'):(ar?'افتح حسابي':'Open my account')}
      </Link>}

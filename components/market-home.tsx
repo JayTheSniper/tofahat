@@ -84,7 +84,7 @@ export function MarketHome(){
     <p className="muted">{ar?'ينتهي':'Ends'} {new Date(a.ends_at).toLocaleTimeString(ar?'ar-EG':'en-EG',{hour:'2-digit',minute:'2-digit'})}</p>
     <p className="muted">{ar?'الكمية':'Quantity'} · {a.quantity}</p>
     {Date.parse(a.starts_at)>now?<p>{ar?'يبدأ':'Starts'} {new Date(a.starts_at).toLocaleTimeString(locale==='ar'?'ar-EG':'en-EG',{hour:'2-digit',minute:'2-digit'})}</p>:<HomeBid id={a.id} minimum={a.highest_piasters===null?a.start_piasters:a.highest_piasters+a.increment_piasters} onBid={()=>window.dispatchEvent(new Event('tofahat-bid'))}/>}
-    <ShareButton path={'/listing/'+a.listing_id} title={a.title}/>
+    <ShareButton path={'/listing/'+a.listing_id} title={a.title} endsAt={a.ends_at} bar/>
    </article>)}
    {tab==='fixed'&&fixed.map(a=><article className="market-tile" id={'auction-'+a.id} key={a.id}><div className="tile-meta">{categoryNames[a.market_category]?.[locale]} · {a.city}</div>
     <h2 dir="auto">{a.title}</h2><strong className="price">{money(a.price_piasters,locale)}</strong>

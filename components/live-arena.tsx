@@ -94,7 +94,7 @@ export function LiveArena(){
        {showingDemo?<button className="secondary" disabled>{ar?'مثال توضيحي':'Illustrative example'}</button>:
         <><button className="primary" onClick={()=>open({kind:'bid',auction:a})}>{ar?'زايد الآن ⚡':'Place bid ⚡'}</button>
          <Link className="lot-link" href="/offers"><Gavel size={15}/> {ar?'مراجعة عروض البائع':'Review seller offers'}</Link>
-         <ShareButton path={'/listing/'+a.listing_id} title={a.title}/></>}
+         <ShareButton path={'/listing/'+a.listing_id} title={a.title} endsAt={a.ends_at} bar/></>}
       </div>
      </article>;
     })}

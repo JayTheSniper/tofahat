@@ -4,6 +4,7 @@ import { BrandLogo } from './brand-art';
 import { createContext, useContext, useEffect, useState, Suspense } from 'react';
 import { words, type Locale } from '@/lib/market';
 import { FomoAgent } from './fomo-agent';
+import { ReferralCapture } from './referral-capture';
 import { ActionSheetProvider, SheetButton } from './action-sheet';
 import { MarketNotifications } from './market-notifications';
 
@@ -36,7 +37,7 @@ export function Site({ children }: { children: React.ReactNode }) {
     localStorage.setItem('tofahat-locale', next);
   }
   return <LocaleContext.Provider value={locale}>
-    <ActionSheetProvider ar={locale==='ar'}><div className="shell">
+    <ActionSheetProvider ar={locale==='ar'}><Suspense fallback={null}><ReferralCapture/></Suspense><div className="shell">
       <header className="header">
         <Link href="/" className="brand" aria-label="FOMODEAL | فومو"><BrandLogo/></Link>
         <div className="header-tools"><MarketNotifications/><SheetButton className="pill" kind="account">{locale==='ar'?'حسابي':'Account'}</SheetButton><button className="pill" onClick={toggle} aria-label={locale === 'ar' ? 'Switch to English' : 'التبديل إلى العربية'}>{locale === 'ar' ? 'EN' : 'العربية'}</button></div>

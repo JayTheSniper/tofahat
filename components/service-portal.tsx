@@ -6,6 +6,7 @@ import { commerceEnabled } from '@/lib/features';
 import { money, words } from '@/lib/market';
 import { useLocale } from './site';
 import { SocialSignIn } from './social-sign-in';
+import { pendingReferral, clearReferral } from '@/lib/referral';
 
 type Order={id:string;device_price_piasters:number;buyer_total_due_piasters:number;order_status:string;payment_status:string;created_at:string;buyer_id:string;seller_id:string};
 type Inspection={id:string;order_id:string;status:string;final_result:string;assigned_inspector_id:string|null};
@@ -58,6 +59,7 @@ export function ServicePortal({kind}:{kind:'inspection'|'rewards'|'wallet'}) {
    }
   } finally {setBusy(false);setLoaded(true);}
  }
+ useEffect(()=>{if(kind==='rewards')queueMicrotask(()=>setInput(pendingReferral()));},[kind]);
  useEffect(()=>{queueMicrotask(()=>void load()); // Load authenticated records from Supabase.
  // eslint-disable-next-line react-hooks/exhaustive-deps
  },[kind]);
@@ -74,7 +76,7 @@ export function ServicePortal({kind}:{kind:'inspection'|'rewards'|'wallet'}) {
   const db=getSupabase();if(!db)return;
   const r=await db.rpc('apply_referral_code',{p_code:input.trim().toUpperCase()});
   setMessage(r.error?w.error:(ar?'تم تطبيق رمز الإحالة.':'Referral code applied.'));
-  if(!r.error){setInput('');await load();}
+  if(!r.error){clearReferral();setInput('');await load();}
  }
  async function complete(id:string) {
   const db=getSupabase();if(!db)return;

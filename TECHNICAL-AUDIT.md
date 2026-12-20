@@ -88,4 +88,12 @@ The proposal is not a complete production launch. In particular, a real payment/
 
 ## Verification
 
-`npm run lint`, `npm test` (12 passing), and `npm run build` passed locally. Next.js warned about an unrelated package-lock file outside the repository. A local browser server could not bind in the sandbox, so the new UI was not visually verified locally. The existing public site was inspected without submitting transactions.
+`npm run lint`, `npm test` (14 passing), and `npm run build` passed locally. Next.js warned about an unrelated package-lock file outside the repository. A local browser server could not bind in the sandbox, so the new UI was not visually verified locally. The existing public site was inspected without submitting transactions.
+
+## Sharing follow-up
+
+Auction cards, the auction stage, and successful bid/claim views now expose share controls. WhatsApp, Facebook and X use link intents. Instagram, TikTok, Snapchat and YouTube use the device share sheet when available, with copy-link fallback. The chosen destination and posting are controlled by the device and user.
+
+Links include the current user's existing referral code when available. Incoming referral codes are retained locally and prefilled on the rewards page for explicit application. Existing rewards are points. Sharing does not issue a 500 EGP credit or verify a social account.
+
+The payment, payout, identity verification, social verification and automatic bidding requests remain outstanding. No production transaction or AI vision service was activated. Security-sensitive authentication, cryptographic handover, payment webhooks and RLS changes were not implemented in this proposal.
