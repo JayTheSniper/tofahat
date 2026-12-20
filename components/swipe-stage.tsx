@@ -6,6 +6,7 @@ import { ArrowDown, ArrowUp, Bell, BellOff, BadgeCheck, ChevronLeft, ChevronRigh
 import { useLocale } from './site';
 import { useRegion } from './regional-settings';
 import { useActionSheet } from './action-sheet';
+import { MascotStage } from './brand-art';
 import { useMascotMotion } from './mascot-motion';
 import { LotArt } from './lot-art';
 import { StageProductArt } from './stage-product-art';
@@ -162,6 +163,11 @@ function StageSlide({item,active,near,offset,photos,onDemoBid,onDemoClose,onDemo
   {active&&event==='win'&&<div className="stage-confetti" aria-hidden="true">
    {Array.from({length:18},(_,i)=><i key={i} style={{'--i':i} as React.CSSProperties}/>)}
   </div>}
+  {active&&event==='win'&&<div className="stage-victory" key={'victory-'+sequence} role="status" aria-label={ar?'مبروك، تم الفوز بالمزاد':'Congratulations, auction won'}>
+   <span className="stage-victory-bells" aria-hidden="true"><Bell/><Bell/></span>
+   <MascotStage className="stage-victory-mascot" base="glass"/>
+   <strong>{ar?'مبروك الفوز! 🎉':'You won! 🎉'}</strong>
+  </div>}
   {active&&event&&<div className="stage-reaction-burst" aria-hidden="true" key={'burst-'+sequence}>
    {['🔥','⚡','💸','👑','🔥','⚡'].map((emoji,i)=><i key={i} style={{'--i':i} as React.CSSProperties}>{emoji}</i>)}
   </div>}
@@ -317,3 +323,4 @@ export function SwipeStage(){
   </nav>}
  </>;
 }
+
