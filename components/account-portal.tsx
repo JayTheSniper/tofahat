@@ -5,6 +5,7 @@ import { useLocale } from './site';
 import { SocialSignIn } from './social-sign-in';
 import { getSupabase } from '@/lib/supabase';
 import { words } from '@/lib/market';
+import { ProfileEditor } from './profile-editor';
 export function AccountPortal(){
  const locale=useLocale(),w=words[locale],ar=locale==='ar';
  const [email,setEmail]=useState(''),[code,setCode]=useState(''),[sent,setSent]=useState(false);
@@ -28,7 +29,7 @@ export function AccountPortal(){
  async function signOut(){const db=getSupabase();if(db){await db.auth.signOut();setUser('');}}
  return <main><h1 className="text-3xl font-black mt-6">{ar?'حسابي':'My account'}</h1>
  <section className="panel grid gap-3">
- {user?<><p dir="auto">{user}</p><Link className="pill" href="/offers">{ar?'العروض':'Offers'}</Link>
+ {user?<><p dir="auto">{user}</p><ProfileEditor/><Link className="pill" href="/offers">{ar?'العروض':'Offers'}</Link>
  <Link className="pill" href="/wallet">{w.wallet}</Link><button className="secondary" onClick={()=>void signOut()}>{ar?'تسجيل الخروج':'Sign out'}</button></>:
  <><h2>{w.signin}</h2><SocialSignIn/>
  <input className="field" type="email" placeholder={w.email} value={email} onChange={e=>setEmail(e.target.value)}/>
