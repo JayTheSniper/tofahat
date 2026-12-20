@@ -2,10 +2,11 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDown, ArrowUp, Bell, BellOff, BadgeCheck, ChevronLeft, ChevronRight, Gavel, Share2, Sparkles, UserRound, Users, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Bell, BellOff, BadgeCheck, ChevronLeft, ChevronRight, Camera, Gavel, Share2, Sparkles, UserRound, Users, X } from 'lucide-react';
 import { useLocale } from './site';
 import { useRegion } from './regional-settings';
 import { useActionSheet } from './action-sheet';
+import { MascotStage } from './brand-art';
 import { useMascotMotion } from './mascot-motion';
 import { LotArt } from './lot-art';
 import { StageProductArt } from './stage-product-art';
@@ -147,6 +148,9 @@ function StageSlide({item,active,near,offset,photos,onDemoBid,onDemoClose,onDemo
   </div>}
   <aside className="stage-rail" aria-label={ar?'إجراءات المزاد':'Auction actions'}>
    <StageBell ar={ar}/>
+   <Link className="stage-rail-button stage-sell-button" href="/sell" aria-label={ar?'صوّر وبيع الآن':'Snap and sell now'}>
+    <span className="stage-rail-icon"><Camera size={22}/></span><small>{ar?'بيع الآن':'Quick sell'}</small>
+   </Link>
    <StageShare item={item} ar={ar} active={active}/>
    {item.sellerId?<Link className="stage-rail-button" href={'/profile/'+encodeURIComponent(item.sellerId)}>
     <span className="stage-rail-icon">{<UserRound size={23}/>}</span>
@@ -158,6 +162,11 @@ function StageSlide({item,active,near,offset,photos,onDemoBid,onDemoClose,onDemo
   </aside>
   {active&&event==='win'&&<div className="stage-confetti" aria-hidden="true">
    {Array.from({length:18},(_,i)=><i key={i} style={{'--i':i} as React.CSSProperties}/>)}
+  </div>}
+  {active&&event==='win'&&<div className="stage-victory" key={'victory-'+sequence} role="status" aria-label={ar?'مبروك، تم الفوز بالمزاد':'Congratulations, auction won'}>
+   <span className="stage-victory-bells" aria-hidden="true"><Bell/><Bell/></span>
+   <MascotStage className="stage-victory-mascot" base="glass"/>
+   <strong>{ar?'مبروك الفوز! 🎉':'You won! 🎉'}</strong>
   </div>}
   {active&&event&&<div className="stage-reaction-burst" aria-hidden="true" key={'burst-'+sequence}>
    {['🔥','⚡','💸','👑','🔥','⚡'].map((emoji,i)=><i key={i} style={{'--i':i} as React.CSSProperties}>{emoji}</i>)}
@@ -314,3 +323,4 @@ export function SwipeStage(){
   </nav>}
  </>;
 }
+
