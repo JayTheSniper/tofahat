@@ -32,3 +32,16 @@
 .heroMascot { display:block; width:min(100%,430px); padding:0 8px 20px; background:none; border:0; }
 .art { gap:8px; }
 @media (max-width:650px) { .heroMascot { width:min(100%,245px); } }
+
+/* Keep the live arena within reach on small screens. */
+@media (max-width:650px) {
+ .hero { position:relative; grid-template-columns:minmax(0,1fr); gap:8px; padding:18px; }
+ .copy,.art { display:contents; }
+ .eyebrow { justify-self:start; max-width:calc(100% - clamp(82px,27vw,138px)); }
+ .copy h1 { max-width:calc(100% - clamp(82px,27vw,138px)); font-size:clamp(26px,8vw,42px); margin:2px 0; }
+ .copy p { max-width:calc(100% - clamp(82px,27vw,138px)); font-size:15px; }
+ .heroMascot { position:absolute; inset-inline-end:12px; top:18px; width:clamp(76px,25vw,130px); padding:0; }
+ .actions { margin-top:6px; }
+ .art > :global(.mascot-sound) { justify-self:start; }
+ .art > :global(.mascot-caption) { position:static; }
+}
