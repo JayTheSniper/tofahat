@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocale } from './site';
 import { SocialSignIn } from './social-sign-in';
 import { getSupabase } from '@/lib/supabase';
@@ -12,6 +12,12 @@ export function AccountForm({mode}:{mode:'admin'|'sell'}) {
   const [city,setCity]=useState(''),[image,setImage]=useState(''),[ready,setReady]=useState(false);
   const [category,setCategory]=useState<MarketCategory>('electronics'),[quantity,setQuantity]=useState('1');
   const [busy,setBusy]=useState(false);
+  useEffect(()=>{
+    const db=getSupabase();if(!db)return;
+    let active=true;
+    void db.auth.getSession().then(({data})=>{if(active&&data.session)setReady(true);});
+    return ()=>{active=false;};
+  },[]);
   async function authenticate(verify:boolean) {
     const db=getSupabase(); if(!db){setMessage(w.unavailable);return;}
     setBusy(true);

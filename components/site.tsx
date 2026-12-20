@@ -2,7 +2,6 @@
 import Link from 'next/link';
 import { BrandLogo } from './brand-art';
 import { createContext, useContext, useEffect, useState, Suspense } from 'react';
-import { Radar, ScanLine, Gift, Wallet } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { words, type Locale } from '@/lib/market';
 import { MascotGuide } from './mascot-guide';
@@ -25,12 +24,6 @@ export function Site({ children }: { children: React.ReactNode }) {
     setLocale(next);
     localStorage.setItem('tofahat-locale', next);
   }
-  const tabs = [
-    { href: '/', label: w.market, Icon: Radar },
-    { href: '/inspection', label: w.inspection, Icon: ScanLine },
-    { href: '/rewards', label: w.rewards, Icon: Gift },
-    { href: '/wallet', label: w.wallet, Icon: Wallet },
-  ];
   return <LocaleContext.Provider value={locale}>
     <div className="shell">
       <header className="header">
@@ -40,16 +33,8 @@ export function Site({ children }: { children: React.ReactNode }) {
       {children}
       <footer><Link href="/auctions">{locale==='ar'?'المزادات':'Auctions'}</Link><Link href="/offers">{locale==='ar'?'العروض':'Offers'}</Link><Link href="/terms">{w.terms}</Link><Link href="/privacy">{w.privacy}</Link><Link href="/refund-policy">{w.refund}</Link><Link href="/admin">{w.admin}</Link></footer>
     </div>
-    <Suspense fallback={null}><Dock tabs={tabs} label={w.market} /></Suspense>
     <Suspense fallback={null}><GuideVisibility/></Suspense>
   </LocaleContext.Provider>;
-}
-
-function Dock({tabs,label}: {tabs:{href:string;label:string;Icon:typeof Radar}[];label:string}) {
-  const path=usePathname();
-  return <nav className="dock" aria-label={label}>{tabs.map(({href,label,Icon}) =>
-      <Link key={href} href={href} aria-current={path === href ? 'page' : undefined}><Icon size={20} aria-hidden="true" />{label}</Link>
-    )}</nav>;
 }
 
 function GuideVisibility(){

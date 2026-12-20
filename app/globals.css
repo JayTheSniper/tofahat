@@ -341,3 +341,18 @@ html[data-theme=dark] .pill.selected { background:linear-gradient(150deg,#28e57a
 .market-entry form {display:grid;gap:10px}
 .entry-agreement {display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px}
 .entry-agreement a {text-decoration:underline}
+
+.account-services {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.account-services a {display:flex;align-items:center;gap:10px;padding:13px;border:1px solid #97b5a455;border-radius:16px;background:linear-gradient(145deg,#8bcaa51a,#8bcaa505)}
+.auction-preview-dialog {position:fixed;inset:0;margin:auto;width:min(420px,calc(100vw - 28px));padding:22px;border:1px solid #94b5a3;border-radius:26px;background:var(--surface,#fff);color:var(--ink,#101411);box-shadow:0 24px 70px #0005}
+.auction-preview-dialog::backdrop {background:#08130db3;backdrop-filter:blur(6px)}
+.preview-stage {display:flex;align-items:center;gap:18px;padding:16px;margin:12px 0;border-radius:20px;background:linear-gradient(145deg,#163c26,#0d2115);color:white}
+.preview-stage .character-art {width:90px;height:116px;flex:none}
+.preview-stage .art-light {display:none}
+.preview-stage .art-dark {display:block}
+.auction-preview-dialog .actions {margin-top:12px}
+.mascot-guide {bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+@media(prefers-reduced-motion:no-preference) {
+ .market-character:active .character-art {animation:tofa-nod .45s ease-in-out}
+ @keyframes tofa-nod {0%,100%{transform:rotate(0)}35%{transform:translateY(-4px) rotate(-4deg)}70%{transform:rotate(3deg)}}
+}
