@@ -96,8 +96,11 @@ export function AuctionStage(){
   if(!claim&&(!Number.isSafeInteger(value)||value<next||value>1000000000)){setMessage(ar?'قيمة العرض أقل من الحد المطلوب أو غير صالحة.':'Enter a valid bid at or above the minimum.');return;}
   setBusy(a.id);setMessage('');
   try{
-   const r=claim?await db.rpc('claim_live_bidding_v1',{p_auction:a.id}):
-     await db.rpc('place_live_bid_v1',{p_auction:a.id,p_amount:value,p_request:crypto.randomUUID()});
+   const response=claim?null:await db.auth.getSession();
+   const bidResponse=claim?null:await fetch('/api/auctions/bid',{method:'POST',headers:{'Content-Type':'application/json',
+    Authorization:'Bearer '+(response?.data.session?.access_token||'')},
+    body:JSON.stringify({auctionId:a.id,amountPiasters:value,requestId:crypto.randomUUID()})});
+   const r=claim?await db.rpc('claim_live_bidding_v1',{p_auction:a.id}):{error:bidResponse?.ok?null:new Error('Bid unavailable')};
    setMessage(r.error?(r.error.message.includes('Verified escrow')
      ?(ar?'يلزم رصيد تأمين مؤكد ومتاح قبل المزايدة.':'A verified available escrow balance is required to bid.')
      :(ar?'تعذر التنفيذ. حدّث المزاد وتحقق من الوقت والسعر.':'Unable to submit. Check the current price and time.')):
