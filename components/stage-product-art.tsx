@@ -11,7 +11,18 @@ export function StageProductArt({title,category}:{title:string;category:string})
    <linearGradient id={id+'screen'} x2="1" y2="1"><stop stopColor="#85ffd2"/><stop offset=".48" stopColor="#287d88"/><stop offset="1" stopColor="#102b45"/></linearGradient>
   </defs>
   <ellipse cx="120" cy="148" rx="92" ry="8" fill="#071a13" opacity=".28"/>
-  {category==='gaming'?<>
+  {category==='watch'?<>
+   <path d="M90 9q30-8 60 0l-5 43H95Z M95 110h50l5 39q-30 11-60 0Z" fill="#ce6226" stroke="#8e411b" strokeWidth="2"/>
+   {[0,1,2,3,4].map(n=><path key={n} d={`M96 ${118+n*6}h48`} stroke="#833b18" opacity=".6" strokeWidth="2"/>)}
+   <rect x="75" y="35" width="90" height="90" rx="23" fill={metal} stroke="#74828c" strokeWidth="2"/>
+   <rect x="81" y="41" width="78" height="78" rx="18" fill="#12191d"/>
+   <rect x="165" y="62" width="8" height="19" rx="4" fill={metal}/>
+   <circle cx="120" cy="80" r="29" fill="#202a2d" stroke="#4f5e62" strokeWidth="2"/>
+   {Array.from({length:12},(_,n)=><path key={n} d="M120 54v5" stroke="#ebf4e8" strokeWidth="2" transform={`rotate(${n*30} 120 80)`}/>)}
+   <path d="M120 63v17l14 8" stroke="#f4e4b2" strokeWidth="3" strokeLinecap="round" fill="none"/>
+   <path d="M120 80l-12 13" stroke="#ff873a" strokeWidth="2"/>
+   <circle cx="120" cy="80" r="3" fill="#ff873a"/>
+  </>:category==='gaming'?<>
    <path d="M81 16 Q112 24 137 14 L143 132 Q114 143 84 133Z" fill="#29313c"/>
    <path d="M75 10 Q88 15 93 30 L88 132 Q75 143 65 140 Q78 74 75 10Z" fill={metal}/>
    <path d="M139 10 Q154 15 160 30 L155 133 Q143 141 134 137 Q146 70 139 10Z" fill={metal}/>

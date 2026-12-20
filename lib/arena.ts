@@ -41,8 +41,8 @@ export const demoLots = [
  ['iPhone 15 Pro · 256 GB','Cairo','phones',38000,14,5],
  ['MacBook Pro M3','Riyadh','computers',78500,7,45],
  ['PlayStation 5','Jeddah','gaming',21500,10,15],
- ['iPhone 14 Pro · 128 GB','Giza','phones',29500,6,30],
- ['iPad Air M2','Dubai','computers',31000,9,45],
+ ['iPad Pro M4','Giza','computers',39000,6,30],
+ ['Apple Watch Ultra 2','Dubai','watch',24500,9,45],
 ] as const;
 
 

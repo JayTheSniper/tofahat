@@ -1,7 +1,7 @@
 'use client';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, Bell, BellOff, BadgeCheck, ChevronLeft, ChevronRight, Gavel, Share2, Sparkles, UserRound, Users, X } from 'lucide-react';
 import { useLocale } from './site';
 import { useRegion } from './regional-settings';
@@ -25,7 +25,7 @@ type StageItem={id:string;title:string;city:string;category:string;end:string;st
  increment:number;bidders?:number;sellerId?:string;sellerName?:string;certified?:boolean;
  live?:ArenaAuction;demo?:DemoLot};
 type PhotoRow={id:string;image_url?:string;image_urls?:string[]};
-const DEMO_KEY='fomodeal-local-auction-sandbox-v1';
+const DEMO_KEY='fomodeal-local-auction-sandbox-v2';
 function toLive(a:ArenaAuction):StageItem{
  return {id:a.id,title:a.title,city:a.city,category:a.category,end:a.ends_at,start:a.starts_at,
   price:a.highest_piasters??a.start_piasters,increment:a.increment_piasters,bidders:a.bidder_count,
@@ -52,6 +52,24 @@ function StageBell({ar}:{ar:boolean}){
    {sound?<Bell size={23}/>:<BellOff size={23}/>}<i className="stage-ripple"/>
   </span><small>{sound?(ar?'الجرس شغال':'Bell on'):(ar?'الجرس':'Bell')}</small>
  </button>;
+}
+function StageBells({ringing,sequence}:{ringing:boolean;sequence:number}){
+ const id=useId().replace(/[^a-zA-Z0-9_-]/g,'');
+ return <span key={sequence} className={'stage-host-bells'+(ringing?' ringing':'')} aria-hidden="true">
+  {[0,1].map(i=><svg key={i} className={'host-bell host-bell-'+i} viewBox="0 0 40 48">
+   <defs><linearGradient id={id+'-bell-'+i} x2=".9" y2="1">
+    <stop stopColor="#f5ffe0"/><stop offset=".25" stopColor="#e9be58"/>
+    <stop offset=".48" stopColor="#fff3b0"/><stop offset=".72" stopColor="#079a48"/>
+    <stop offset="1" stopColor="#c68b27"/>
+   </linearGradient></defs>
+   <path d="M15 9a5 5 0 0 1 10 0v4H15Z" fill="#d4a843"/>
+   <path d="M7 33c5-6 4-12 6-17 2-5 4-7 7-7s5 2 7 7c2 5 1 11 6 17l3 4H4Z"
+    fill={'url(#'+id+'-bell-'+i+')'} stroke="#f4df88" strokeWidth="1.5"/>
+   <path d="M5 37h30" stroke="#f9e895" strokeWidth="3" strokeLinecap="round"/>
+   <circle cx="20" cy="42" r="4" fill="#e6b743"/>
+  </svg>)}
+  <i/><i/>
+ </span>;
 }
 function StageShare({item,ar,active}:{item:StageItem;ar:boolean;active:boolean}){
  const dialog=useRef<HTMLDialogElement>(null);
@@ -109,13 +127,14 @@ function StageSlide({item,active,near,offset,photos,onDemoBid,onDemoClose,onDemo
  },[active,item.price,item.end,item.live]);
  const time=item.demo?demoTime(item.demo,now):now+offset;
  const phase=item.demo?demoPhase(item.demo,now):time>=Date.parse(item.end)?'ended':'open';
- const ended=phase!=='open';
+ const ended=phase!=='open',accepted=item.demo?.stage==='closed';
  useEffect(()=>{
   if(!ended)endedEvent.current=false;
   if(active&&now&&ended&&!endedEvent.current){
-   endedEvent.current=true;reactMascot(phase==='won'?'win':'end');
+   endedEvent.current=true;reactMascot(phase==='won'?'win':accepted?'accept':'end');
   }
- },[active,now,ended,phase]);
+ },[active,now,ended,phase,accepted]);
+ const urgent=!!now&&!ended&&Date.parse(item.end)-time<=15000;
  if(!near)return <article className="stage-slide" inert aria-hidden="true"/>;
  const mode=auctionMode(item.start,item.end);
  const modeLabel=mode==='rush'?(ar?'وضع الذروة':'Rush'):mode==='standard'?(ar?'الوضع السريع':'Standard'):(ar?'وضع السهرانين':'Off-peak');
@@ -131,14 +150,14 @@ function StageSlide({item,active,near,offset,photos,onDemoBid,onDemoClose,onDemo
     <div className="stage-photo-blur" style={{backgroundImage:'url('+JSON.stringify(photo)+')'}}/>
     <div className="stage-photo-motion" key={photo}><Image src={photo} alt="" fill sizes="100vw" unoptimized
      loading="eager" className="stage-product-photo"/></div>
-   </>:<div className="stage-illustration">{['gaming','audio','computers'].includes(item.category)
+   </>:<div className="stage-illustration">{['gaming','audio','computers','watch'].includes(item.category)
     ?<StageProductArt title={item.title} category={item.category}/>
     :<LotArt title={item.title} category={item.category}/>}</div>}
   </div>
   <div className="stage-shade" aria-hidden="true"/>
   <div className="stage-top-meta">
    <span className="stage-chip stage-live"><i/> {item.demo?(ar?'تجريبي':'Demo'):(ar?'مباشر':'Live')}</span>
-   <span className="stage-chip stage-timer" dir="ltr">⚡ {now?countdown(item.end,time):'--:--'} <span dir={ar?'rtl':'ltr'}>· {modeLabel}</span></span>
+   <span className={'stage-chip stage-timer'+(urgent?' urgent':'')} dir="ltr">⚡ {now?countdown(item.end,time):'--:--'} <span dir={ar?'rtl':'ltr'}>· {modeLabel}</span></span>
    {typeof item.bidders==='number'&&<span className="stage-chip"><Users size={15}/> {item.bidders} {ar?'مزايد':'bidders'}</span>}
   </div>
   {galleryCount>1&&<div className="stage-gallery" dir="ltr">
@@ -157,16 +176,20 @@ function StageSlide({item,active,near,offset,photos,onDemoBid,onDemoClose,onDemo
     <span className="stage-rail-icon"><Sparkles size={23}/></span><small>{ar?'اسأل فومو':'Ask Fomo'}</small>
    </button>
   </aside>
-  {active&&event==='win'&&<div className="stage-confetti" aria-hidden="true">
+  {active&&(event==='win'||event==='accept')&&<div className="stage-confetti" aria-hidden="true">
    {Array.from({length:18},(_,i)=><i key={i} style={{'--i':i} as React.CSSProperties}/>)}
   </div>}
-  <div className="stage-mascot-wrap">
+  {active&&event&&['bid','overtime','win','ring','accept'].includes(event)&&<div key={sequence} className="stage-reaction-stream" aria-hidden="true">
+   {['🔥','⚡','💸','👑','⚡','🔥'].map((emoji,i)=><span key={i} style={{'--i':i} as React.CSSProperties}>{emoji}</span>)}
+  </div>}
+  <div className={'stage-mascot-wrap'+(urgent&&active?' host-urgent':'')}>
    {active&&event&&<span className="stage-reaction" key={sequence}>
     {({start:ar?'بدأ المزاد!':'Auction live!',bid:ar?'المزايدة ولعت! 🔥':'Bidding is heating up! 🔥',
-      overtime:ar?'+30 ثانية!':'+30 seconds!',end:ar?'انتهت الجولة':'Round ended',win:ar?'مبروك! 🎉':'Congratulations! 🎉',ring:ar?'رن الجرس!':'Bell ringing!'})[event]}
+      overtime:ar?'+30 ثانية!':'+30 seconds!',end:ar?'انتهت الجولة':'Round ended',win:ar?'مبروك! 🎉':'Congratulations! 🎉',ring:ar?'رن الجرس!':'Bell ringing!',accept:ar?'تم قبول العرض! 🎉':'Offer accepted! 🎉'})[event]}
    </span>}
    <button className="stage-mascot" type="button" aria-label={ar?'رن الجرس وافتح مساعد فومو':'Ring bell and open Fomo Copilot'}
-    onClick={()=>{reactMascot('ring');openCopilot();}}><MascotStage base="square"/></button>
+    onClick={()=>{reactMascot('ring');openCopilot();}}><MascotStage base="square"/>
+    <StageBells ringing={active&&!!event} sequence={sequence}/></button>
   </div>
   <div className="stage-details">
    <p className="stage-location">{item.city}{item.certified&&<> · <BadgeCheck size={15}/> {ar?'مفحوص':'Certified'}</>}
@@ -278,7 +301,7 @@ export function SwipeStage(){
  function onScroll(){
   const el=scroll.current;if(!el)return;
   const next=stageIndex(el.scrollTop,el.clientHeight,items.length);
-  if(next!==indexRef.current){indexRef.current=next;setIndex(next);}
+  if(next!==indexRef.current){indexRef.current=next;setIndex(next);reactMascot('ring');}
  }
  function updateDemo(id:string,fn:(lot:DemoLot)=>DemoLot){
   setDemos(old=>old.map(d=>d.id===id?fn(d):d));

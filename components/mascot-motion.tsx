@@ -8,7 +8,7 @@ const Context=createContext<Motion>({event:null,sequence:0,sound:false,toggleSou
 export const useMascotMotion=()=>useContext(Context);
 
 function chime(ctx:AudioContext,event:MascotEvent){
- const notes=event==='win'?[660,880,1100]:event==='end'?[784,588]:event==='start'?[587,784]:[784,1047];
+ const notes=event==='win'||event==='accept'?[660,880,1100]:event==='end'?[784,588]:event==='start'?[587,784]:[784,1047];
  const start=ctx.currentTime+.015;
  notes.forEach((frequency,i)=>{
   [1,2.01,3.98].forEach((partial,j)=>{
@@ -60,7 +60,7 @@ export function MascotProvider({children}:{children:React.ReactNode}){
  useEffect(()=>{
   function handle(e:Event){
    const next=(e as CustomEvent<MascotEvent>).detail;
-   if(!['start','bid','overtime','end','win','ring'].includes(next))return;
+   if(!['start','bid','overtime','end','win','ring','accept'].includes(next))return;
    setEvent(next);setSequence(n=>n+1);
    if(enabled.current&&audio.current){
     const ctx=audio.current;
@@ -86,7 +86,8 @@ export function MascotCaption({ar}:{ar:boolean}){
  const labels:Record<MascotEvent,[string,string]>={
   start:['بدأ المزاد! 🔔','The auction is live! 🔔'],bid:['🔥 عاش! المزايدة ولعت!','🔥 The bidding is heating up!'],
   overtime:['⚡ زودنا 30 ثانية!','⚡ 30 seconds added!'],end:['انتهت الجولة 🔔','Round ended 🔔'],
-  win:['مبروك الفوز! 🎉','Congratulations! 🎉'],ring:['رن الجرس! 🔔','Bell ringing! 🔔']
+  win:['مبروك الفوز! 🎉','Congratulations! 🎉'],ring:['رن الجرس! 🔔','Bell ringing! 🔔'],
+  accept:['تم قبول العرض! 🎉','Offer accepted! 🎉']
  };
  return <p key={sequence} className="mascot-caption" role="status">{labels[event][ar?0:1]}</p>;
 }
