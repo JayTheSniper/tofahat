@@ -90,7 +90,7 @@ export function AuctionStage(){
  }
  return <main className="auction-stage">
   <section className="panel auction-intro">
-   <CharacterArt className="auction-mascot"/>
+   <CharacterArt className="auction-mascot" pose="point"/>
    <div><span className="hero-label">{ar?'استوديو تفاحات':'Tofahat Studio'}</span>
     <h1>{ar?'ساحة المزادات':'Auction stage'}</h1>
     <p>{ar?'تابع المزايدات مع شخصية تفاحات وجرس المزاد.':'Follow bids with the Tofahat character and auction bell.'}</p>

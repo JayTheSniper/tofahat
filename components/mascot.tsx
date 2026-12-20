@@ -10,7 +10,7 @@ export function Mascot(){
  const locale=useLocale(),[index,setIndex]=useState(0);
  return <div className="mascot-wrap">
   <button className="mascot-button" onClick={()=>setIndex((index+1)%tips[locale].length)} aria-label={locale==='ar'?'تفاعل مع شخصية تفاحات':'Interact with Tofahat character'}>
-   <CharacterArt/>
+   <CharacterArt pose={index%2?'point':'rest'}/>
   </button>
   {index>0&&<p className="mascot-tip" role="status">{tips[locale][index]}</p>}
  </div>;

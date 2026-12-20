@@ -63,3 +63,9 @@ The appearance menu supports system theme, time-of-day theme, and explicit light
 Public listing thumbnails use local device illustrations. Unreviewed external image URLs are retained in listing records and are never embedded in the public marketplace. A moderation workflow is needed before displaying seller photographs.
 
 The white logo is a scalable SVG traced from the supplied artwork. The original chrome artwork is retained for light surfaces. Transparent assets adapt to the selected theme. Enlarged raster exports preserve the source design and cannot restore detail absent from the supplied image.
+
+## Device guide and character motion
+
+Records marked as samples appear as a device guide without prices or purchase actions. Published listings retain their transaction controls. Device previews provide an interactive, illustrative turntable for supported iPhones and link to the corresponding Apple specifications. Other products show an illustration without unverified measurements.
+
+The character uses two poses from supplied Tofahat artwork. Small movements and pose changes respect reduced-motion preferences. The source images are raster artwork, so enlargement cannot add original detail.

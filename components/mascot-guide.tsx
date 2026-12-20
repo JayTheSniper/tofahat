@@ -59,7 +59,7 @@ export function MascotGuide(){
    </div>
   </section>}
   <button className="guide-toggle" onClick={()=>setOpen(!open)} aria-expanded={open} aria-label={ar?'افتح شخصية تفاحات':'Open Tofahat character'}>
-   <CharacterArt/>
+   <CharacterArt pose={open?'point':'rest'}/>
   </button>
  </aside>;
 }
