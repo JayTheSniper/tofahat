@@ -40,7 +40,19 @@ export function AuctionStage(){
  const [feed,setFeed]=useState<Feed|null>(null),[now,setNow]=useState(0),[offset,setOffset]=useState(0);
  const [error,setError]=useState(false),[sound,setSound]=useState(false),[message,setMessage]=useState('');
  const [busy,setBusy]=useState(''),[amounts,setAmounts]=useState<Record<string,string>>({});
+ const [escrow,setEscrow]=useState<number|null>(null);
  const known=useRef<Record<string,number|null>>({}),soundRef=useRef(false),active=useRef(true);
+ useEffect(()=>{
+  const db=getSupabase();if(!db)return;
+  let active=true;
+  async function check(){
+   const {data:{user}}=await db!.auth.getUser();
+   if(!user||!active)return;
+   const r=await db!.rpc('escrow_availability_v1');
+   if(active&&!r.error)setEscrow(Number(r.data));
+  }
+  void check();return ()=>{active=false;};
+ },[]);
  const load=useCallback(async()=>{
   const db=getSupabase();if(!db){setError(true);return;}
   const {data,error}=await db.rpc('live_bidding_feed_v1');
@@ -82,7 +94,9 @@ export function AuctionStage(){
   try{
    const r=claim?await db.rpc('claim_live_bidding_v1',{p_auction:a.id}):
      await db.rpc('place_live_bid_v1',{p_auction:a.id,p_amount:value,p_request:crypto.randomUUID()});
-   setMessage(r.error?(ar?'تعذر التنفيذ. حدّث المزاد وتحقق من الوقت والسعر.':'Unable to submit. Check the current price and time.'):
+   setMessage(r.error?(r.error.message.includes('Verified escrow')
+     ?(ar?'يلزم رصيد تأمين مؤكد ومتاح قبل المزايدة.':'A verified available escrow balance is required to bid.')
+     :(ar?'تعذر التنفيذ. حدّث المزاد وتحقق من الوقت والسعر.':'Unable to submit. Check the current price and time.')):
      claim?(ar?'تم إنشاء العرض. تابع من صفحة العروض.':'Offer created. Continue on the Offers page.'):(ar?'تم تسجيل المزايدة.':'Bid recorded.'));
    if(!r.error)setAmounts(v=>({...v,[a.id]:''}));
    await load();
@@ -94,6 +108,9 @@ export function AuctionStage(){
    <div><span className="hero-label">{ar?'استوديو تفاحات':'Tofahat Studio'}</span>
     <h1>{ar?'ساحة المزادات':'Auction stage'}</h1>
     <p>{ar?'تابع المزايدات مع شخصية تفاحات وجرس المزاد.':'Follow bids with the Tofahat character and auction bell.'}</p>
+    <p className="muted">{escrow===null
+      ?(ar?'المزايدة تتطلب رصيد تأمين مؤكداً.':'Bidding requires verified escrow.')
+      :(ar?'التأمين المتاح · ':'Available escrow · ')+money(escrow,locale)}</p>
     <button className="secondary" onClick={toggleSound} aria-pressed={sound}>{sound?<Volume2 size={17}/>:<VolumeX size={17}/>} {sound?(ar?'إيقاف الصوت':'Mute voice'):(ar?'تشغيل الصوت':'Enable voice')}</button>
     <button className="pill" onClick={()=>{ring();if(sound)say(ar?'الجرس جاهز!':'Bell ready!',ar);}}><BellRing size={17}/> {ar?'جرّب الجرس':'Test bell'}</button>
    </div>
@@ -107,7 +124,7 @@ export function AuctionStage(){
   {feed?.auctions.map(a=>{
    const seconds=(Date.parse(a.ends_at)-now-offset)/1000,ended=seconds<=0;
    const next=a.highest_piasters===null?a.start_piasters:a.highest_piasters+a.increment_piasters;
-   return <article className="panel auction-card" key={a.id}>
+   return <article className="panel auction-card" id={'auction-'+a.id} key={a.id}>
     <div className="header"><Link href={'/listing/'+a.listing_id}><h2>{a.title}</h2></Link>
      <span className="auction-clock">{ended?(ar?'انتهى':'Ended'):remaining(seconds)}</span></div>
     <p className="price">{money(a.highest_piasters??a.start_piasters,locale)}</p>

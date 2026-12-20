@@ -2,13 +2,13 @@
 import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 
-export type CharacterPose = 'rest' | 'point' | 'seated';
-const poses: CharacterPose[] = ['rest','point','seated'];
+export type CharacterPose = 'rest' | 'point';
+const poses: CharacterPose[] = ['rest','point'];
 
 function choosePose(previous: CharacterPose, path: string): CharacterPose {
   const hour = new Date().getHours();
   const preferred: CharacterPose = /auction|inspection|sell/.test(path)
-    ? 'point' : hour >= 20 || hour < 7 ? 'seated' : 'rest';
+    ? 'point' : hour >= 20 || hour < 7 ? 'rest' : 'point';
   const available = poses.filter(p=>p!==previous);
   return available.includes(preferred) && Math.random()<0.55
     ? preferred : available[Math.floor(Math.random()*available.length)];
