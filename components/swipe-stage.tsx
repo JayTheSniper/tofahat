@@ -1,3 +1,4 @@
+/opt/homebrew/Library/Homebrew/cmd/shellenv.sh: line 18: /bin/ps: Operation not permitted
 'use client';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -131,14 +132,14 @@ function StageSlide({item,active,near,offset,photos,onDemoBid,onDemoClose,onDemo
     <div className="stage-photo-blur" style={{backgroundImage:'url('+JSON.stringify(photo)+')'}}/>
     <div className="stage-photo-motion" key={photo}><Image src={photo} alt="" fill sizes="100vw" unoptimized
      loading="eager" className="stage-product-photo"/></div>
-   </>:<div className="stage-illustration">{['gaming','audio','computers'].includes(item.category)
+   </>:<div className="stage-illustration">{['gaming','audio','computers','wearables'].includes(item.category)
     ?<StageProductArt title={item.title} category={item.category}/>
     :<LotArt title={item.title} category={item.category}/>}</div>}
   </div>
   <div className="stage-shade" aria-hidden="true"/>
   <div className="stage-top-meta">
    <span className="stage-chip stage-live"><i/> {item.demo?(ar?'تجريبي':'Demo'):(ar?'مباشر':'Live')}</span>
-   <span className="stage-chip stage-timer" dir="ltr">⚡ {now?countdown(item.end,time):'--:--'} <span dir={ar?'rtl':'ltr'}>· {modeLabel}</span></span>
+   <span className={'stage-chip stage-timer'+(now&&Date.parse(item.end)-time<15000?' is-urgent':'')} dir="ltr">⚡ {now?countdown(item.end,time):'--:--'} <span dir={ar?'rtl':'ltr'}>· {modeLabel}</span></span>
    {typeof item.bidders==='number'&&<span className="stage-chip"><Users size={15}/> {item.bidders} {ar?'مزايد':'bidders'}</span>}
   </div>
   {galleryCount>1&&<div className="stage-gallery" dir="ltr">
@@ -160,11 +161,15 @@ function StageSlide({item,active,near,offset,photos,onDemoBid,onDemoClose,onDemo
   {active&&event==='win'&&<div className="stage-confetti" aria-hidden="true">
    {Array.from({length:18},(_,i)=><i key={i} style={{'--i':i} as React.CSSProperties}/>)}
   </div>}
+  {active&&event&&<div className="stage-reaction-burst" aria-hidden="true" key={'burst-'+sequence}>
+   {['🔥','⚡','💸','👑','🔥','⚡'].map((emoji,i)=><i key={i} style={{'--i':i} as React.CSSProperties}>{emoji}</i>)}
+  </div>}
   <div className="stage-mascot-wrap">
    {active&&event&&<span className="stage-reaction" key={sequence}>
     {({start:ar?'بدأ المزاد!':'Auction live!',bid:ar?'المزايدة ولعت! 🔥':'Bidding is heating up! 🔥',
       overtime:ar?'+30 ثانية!':'+30 seconds!',end:ar?'انتهت الجولة':'Round ended',win:ar?'مبروك! 🎉':'Congratulations! 🎉',ring:ar?'رن الجرس!':'Bell ringing!'})[event]}
    </span>}
+   <span className={'stage-host-bells'+(event?' is-ringing':'')} aria-hidden="true"><Bell/><Bell/></span>
    <button className="stage-mascot" type="button" aria-label={ar?'رن الجرس وافتح مساعد فومو':'Ring bell and open Fomo Copilot'}
     onClick={()=>{reactMascot('ring');openCopilot();}}><MascotStage base="square"/></button>
   </div>
@@ -278,7 +283,7 @@ export function SwipeStage(){
  function onScroll(){
   const el=scroll.current;if(!el)return;
   const next=stageIndex(el.scrollTop,el.clientHeight,items.length);
-  if(next!==indexRef.current){indexRef.current=next;setIndex(next);}
+  if(next!==indexRef.current){indexRef.current=next;setIndex(next);reactMascot('ring');}
  }
  function updateDemo(id:string,fn:(lot:DemoLot)=>DemoLot){
   setDemos(old=>old.map(d=>d.id===id?fn(d):d));
