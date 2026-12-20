@@ -47,7 +47,7 @@ export function Site({ children }: { children: React.ReactNode }) {
       {children}
       <div className="fomo-walkway" aria-hidden="true"><div className="walk-track"><span className="walk-sprite"></span></div></div>
       <SocialShare/>
-      <footer><div className="footer-brand"><BrandLogo/></div><nav className="footer-links"><Link href="/showcase">{locale==='ar'?'تجربة فومو':'FOMO Showcase'}</Link><Link href="/journey">{locale==='ar'?'رحلة فومو':'Fomo journey'}</Link><Link href="/auctions">{locale==='ar'?'المزادات':'Auctions'}</Link><Link href="/offers">{locale==='ar'?'العروض':'Offers'}</Link><Link href="/terms">{w.terms}</Link><Link href="/privacy">{w.privacy}</Link><Link href="/refund-policy">{w.refund}</Link><Link href="/admin">{w.admin}</Link></nav><span className="footer-ip">Powered by Exits Capital International Inc. • Patent Pending</span></footer>
+      <footer><div className="footer-brand"><BrandLogo/></div><nav className="footer-links"><Link href="/showcase">{locale==='ar'?'تجربة فومو ديل':'Fomo Deal Showcase'}</Link><Link href="/journey">{locale==='ar'?'رحلة فومو ديل':'Fomo Deal journey'}</Link><Link href="/auctions">{locale==='ar'?'المزادات':'Auctions'}</Link><Link href="/offers">{locale==='ar'?'العروض':'Offers'}</Link><Link href="/terms">{w.terms}</Link><Link href="/privacy">{w.privacy}</Link><Link href="/refund-policy">{w.refund}</Link><Link href="/admin">{w.admin}</Link></nav><span className="footer-ip">Powered by Exits Capital International Inc. • Patent Pending</span></footer>
     </div>
     <Suspense fallback={null}><GuideVisibility/></Suspense>
   </LocaleContext.Provider>;

@@ -691,3 +691,8 @@ html[data-theme=dark] .shell:has(.market-entry) .studio-welcome {color:#0a0a0a}
  .studio-actions {gap:7px}
  .studio-secondary {font-size:11px}
 }
+
+/* Arabic-first Fomo Deal lockup */
+.fomo-wordmark,.showcase-lockup > span {display:grid;align-content:center;line-height:1.1;letter-spacing:0}
+.fomo-wordmark b,.showcase-lockup > span b {font-weight:800;direction:rtl;white-space:nowrap}
+.fomo-wordmark small,.showcase-lockup > span small {font-size:.43em;line-height:1.3;font-weight:700;letter-spacing:-.02em;direction:ltr}

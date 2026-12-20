@@ -40,7 +40,7 @@ export function ShareButton({path='/',title}: {path?:string;title?:string}) {
   catch{setFailed(true);}
  }
  async function nativeShare(){
-  try{await navigator.share({title:title||'FOMO',url:url()});setOpen(false);}
+  try{await navigator.share({title:title||'Fomo Deal',url:url()});setOpen(false);}
   catch(e){if(!(e instanceof Error&&e.name==='AbortError'))setFailed(true);}
  }
  return <div className="share-control" ref={ref}>

@@ -6,11 +6,11 @@ import { Site } from '@/components/site';
 export const viewport: Viewport = {width:'device-width',initialScale:1,viewportFit:'cover'};
 
 export const metadata: Metadata = {
-  title: 'FOMO | فومو',
+  title: 'Fomo Deal | فومو ديل',
   description: 'An Arabic-first marketplace for pre-owned devices.',
-  applicationName: 'FOMO',
+  applicationName: 'Fomo Deal',
   icons: { icon: '/fomo-brand/mark.svg' },
-  appleWebApp: { capable: true, title: 'FOMO', statusBarStyle: 'default' },
+  appleWebApp: { capable: true, title: 'Fomo Deal', statusBarStyle: 'default' },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
