@@ -7,7 +7,6 @@ import { usePathname } from 'next/navigation';
 import { words, type Locale } from '@/lib/market';
 import { Appearance } from './appearance';
 import { MascotGuide } from './mascot-guide';
-import { EntryNotice } from './entry-notice';
 
 const LocaleContext = createContext<Locale>('ar');
 export function useLocale() { return useContext(LocaleContext); }
@@ -43,8 +42,7 @@ export function Site({ children }: { children: React.ReactNode }) {
       <footer><Link href="/auctions">{locale==='ar'?'المزادات':'Auctions'}</Link><Link href="/offers">{locale==='ar'?'العروض':'Offers'}</Link><Link href="/terms">{w.terms}</Link><Link href="/privacy">{w.privacy}</Link><Link href="/refund-policy">{w.refund}</Link><Link href="/admin">{w.admin}</Link></footer>
     </div>
     <Suspense fallback={null}><Dock tabs={tabs} label={w.market} /></Suspense>
-    <Suspense fallback={null}><MascotGuide/></Suspense>
-    <EntryNotice/>
+    <Suspense fallback={null}><GuideVisibility/></Suspense>
   </LocaleContext.Provider>;
 }
 
@@ -53,4 +51,9 @@ function Dock({tabs,label}: {tabs:{href:string;label:string;Icon:typeof Radar}[]
   return <nav className="dock" aria-label={label}>{tabs.map(({href,label,Icon}) =>
       <Link key={href} href={href} aria-current={path === href ? 'page' : undefined}><Icon size={20} aria-hidden="true" />{label}</Link>
     )}</nav>;
+}
+
+function GuideVisibility(){
+ const path=usePathname();
+ return path==='/'?null:<MascotGuide/>;
 }
