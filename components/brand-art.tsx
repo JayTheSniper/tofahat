@@ -1,13 +1,14 @@
 import Image from 'next/image';
+
 export function BrandLogo(){
- return <span className="brand-art" aria-hidden="true">
-  <Image className="art-light" src="/tofahat-logo-chrome.svg" alt="" width={547} height={262} priority unoptimized/>
-  <Image className="art-dark" src="/tofahat-logo-white.svg" alt="" width={547} height={262} priority unoptimized/>
+ return <span className="brand-art fomo-brand" aria-hidden="true">
+  <Image src="/fomodeal-mark.webp" alt="" width={116} height={146} priority unoptimized/>
+  <span>fomodeal</span>
  </span>;
 }
+
 export function CharacterArt({className='',pose='rest'}:{className?:string;pose?:'rest'|'point'}){
  return <span key={pose} className={'character-art '+className+(pose==='point'?' character-point':'')} aria-hidden="true">
-  <Image className="art-light" src={pose==='point'?'/tofahat-character-point.webp':'/tofahat-character-chrome.webp'} alt="" width={580} height={914}/>
-  <Image className="art-dark" src={pose==='point'?'/tofahat-character-point-silver.webp':'/tofahat-character-silver.webp'} alt="" width={580} height={914}/>
+  <Image src="/fomodeal-mascot.webp" alt="" width={580} height={715} sizes="(max-width: 600px) 100px, 160px"/>
  </span>;
 }

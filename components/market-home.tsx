@@ -58,7 +58,7 @@ export function MarketHome(){
  const fixed=listings.filter(a=>matches(a.market_category,a.title));
  return <main className="market-home">
   <div className="market-compact-tools">
-   <button className="market-character" onClick={changePose} aria-label={ar?'حرّك تفاحة':'Animate Tofaha'}><CharacterArt pose={pose}/></button>
+   <button className="market-character" onClick={changePose} aria-label={ar?'حرّك فومو':'Animate Fomo'}><CharacterArt pose={pose}/></button>
    <div className="market-tabs">
     <button className={'pill '+(tab==='fixed'?'selected':'')} onClick={()=>setTab(tab==='fixed'?'live':'fixed')}><Store size={17}/> {ar?'السوق الثابت':'Fixed listings'}</button>
     <Link className="primary" href="/sell">{ar?'اعرض للبيع':'Sell'}</Link>

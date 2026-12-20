@@ -5,11 +5,11 @@ import { Site } from '@/components/site';
 export const viewport: Viewport = {width:'device-width',initialScale:1,viewportFit:'cover'};
 
 export const metadata: Metadata = {
-  title: 'Tofahat | تفاحات',
+  title: 'Fomodeal | فوموديل',
   description: 'An Arabic-first marketplace for pre-owned devices.',
-  applicationName: 'Tofahat',
+  applicationName: 'Fomodeal',
   icons: { apple: '/apple-touch-icon.png', icon: '/icon-192.png' },
-  appleWebApp: { capable: true, title: 'Tofahat', statusBarStyle: 'default' },
+  appleWebApp: { capable: true, title: 'Fomodeal', statusBarStyle: 'default' },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
