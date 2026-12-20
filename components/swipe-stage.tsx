@@ -139,7 +139,6 @@ function StageSlide({item,active,near,offset,photos,onDemoBid,onDemoClose,onDemo
   <div className="stage-top-meta">
    <span className="stage-chip stage-live"><i/> {item.demo?(ar?'تجريبي':'Demo'):(ar?'مباشر':'Live')}</span>
    <span className={'stage-chip stage-timer'+(now&&Date.parse(item.end)-time<15000?' is-urgent':'')} dir="ltr">⚡ {now?countdown(item.end,time):'--:--'} <span dir={ar?'rtl':'ltr'}>· {modeLabel}</span></span>
-   {typeof item.bidders==='number'&&<span className="stage-chip"><Users size={15}/> {item.bidders} {ar?'مزايد':'bidders'}</span>}
   </div>
   {galleryCount>1&&<div className="stage-gallery" dir="ltr">
    <button type="button" onClick={()=>galleryStep(-1)} aria-label={ar?'الصورة السابقة':'Previous image'}><ChevronLeft size={18}/></button>
