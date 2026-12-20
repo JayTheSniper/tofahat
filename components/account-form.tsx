@@ -10,6 +10,7 @@ export function AccountForm({mode}:{mode:'admin'|'sell'}){
  const [ready,setReady]=useState(false),[title,setTitle]=useState(''),[price,setPrice]=useState('');
  const [city,setCity]=useState(''),[image,setImage]=useState(''),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);
  const [category,setCategory]=useState<MarketCategory>('electronics'),[quantity,setQuantity]=useState('1');
+ const [appraisalNote,setAppraisalNote]=useState('');
  useEffect(()=>{
   if(mode!=='sell')return;
   const timer=window.setTimeout(()=>{
@@ -17,8 +18,13 @@ export function AccountForm({mode}:{mode:'admin'|'sell'}){
     const draft=JSON.parse(sessionStorage.getItem('fomodeal-sell-draft')||'null');
     if(!draft||typeof draft.title!=='string'||!Number.isFinite(draft.price)||draft.price<1)return;
     setTitle(draft.title.slice(0,80));setPrice(String(draft.price));
+    if(marketCategories.includes(draft.category))setCategory(draft.category as MarketCategory);
+    if(draft.source==='gemini'&&[5,15,30].includes(draft.durationMinutes)&&['A+','A','B','unknown'].includes(draft.grade)){
+     setAppraisalNote(ar?'التقييم الظاهري المقترح: '+draft.grade+' · مدة مقترحة: '+draft.durationMinutes+' دقيقة. راجع البيانات قبل النشر.':
+      'Suggested visible grade: '+draft.grade+' · Suggested duration: '+draft.durationMinutes+' min. Review before publishing.');
+    }
     setMessage(draft.source==='demo'?(ar?'السعر مرجع توضيحي محلي. عدّله قبل الإرسال.':'Price is an illustrative local reference. Edit it before submitting.'):
-     (ar?'تم ملء مسودة السعر والاسم. راجعها قبل الإرسال.':'Name and price filled into a draft. Review before submitting.'));
+     (ar?'تم ملء مسودة الإعلان. راجعها قبل الإرسال.':'Listing draft filled. Review before submitting.'));
     sessionStorage.removeItem('fomodeal-sell-draft');
    }catch{}
   },0);
@@ -51,6 +57,7 @@ export function AccountForm({mode}:{mode:'admin'|'sell'}){
  return <main className="form-page"><h1>{mode==='sell'?(ar?'اعرض للبيع':'Sell an item'):(ar?'الإدارة':'Administration')}</h1>
   <section className="account-section">{!ready?<><PhoneAuth/><PasskeyAction/></>:<>
    {mode==='sell'&&<>
+    {appraisalNote&&<p className="muted">{appraisalNote}</p>}
     <label>{ar?'الفئة':'Category'}<select className="field" value={category} onChange={e=>setCategory(e.target.value as MarketCategory)}>{marketCategories.map(c=><option key={c} value={c}>{categoryNames[c][locale]}</option>)}</select></label>
     <label>{ar?'اسم المنتج':'Product name'}<input className="field" value={title} onChange={e=>setTitle(e.target.value)}/></label>
     <label>{ar?'عدد القطع':'Quantity'}<input className="field" type="number" min="1" max="100000" value={quantity} onChange={e=>setQuantity(e.target.value)}/></label>

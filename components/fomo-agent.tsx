@@ -8,7 +8,9 @@ import { CharacterArt, MascotStage } from './brand-art';
 import { OPEN_COPILOT } from '@/lib/mascot-events';
 import { useLocale } from './site';
 import { money } from '@/lib/market';
-import { localComparablePrice, scoutAuctions, type ArenaAuction } from '@/lib/arena';
+import { scoutAuctions, type ArenaAuction } from '@/lib/arena';
+import type { Appraisal } from '@/lib/appraisal';
+import { imageTypes, maxImageBytes } from '@/lib/appraisal';
 
 type SpeechResult={results:{[index:number]:{[index:number]:{transcript:string}}}};
 type SpeechInput={lang:string;onresult:((event:SpeechResult)=>void)|null;onerror:(()=>void)|null;start:()=>void;stop:()=>void};
@@ -18,8 +20,8 @@ export function FomoAgent(){
  const locale=useLocale(),ar=locale==='ar',dialog=useRef<HTMLDialogElement>(null),router=useRouter();
  const [tab,setTab]=useState<'scout'|'photo'|'bid'>('scout');
  const [query,setQuery]=useState(''),[model,setModel]=useState(''),[cap,setCap]=useState('');
- const [photo,setPhoto]=useState(''),[message,setMessage]=useState(''),[results,setResults]=useState<ArenaAuction[]|null>(null);
- const [busy,setBusy]=useState(false),[estimate,setEstimate]=useState<number|null>(null),[source,setSource]=useState<'live'|'demo'>('live');
+ const [photo,setPhoto]=useState(''),[file,setFile]=useState<File|null>(null),[message,setMessage]=useState(''),[results,setResults]=useState<ArenaAuction[]|null>(null);
+ const [busy,setBusy]=useState(false),[estimate,setEstimate]=useState<Appraisal|null>(null);
  const speech=useRef<SpeechInput|null>(null);
  useEffect(()=>()=>{if(photo)URL.revokeObjectURL(photo);},[photo]);
  useEffect(()=>()=>speech.current?.stop(),[]);
@@ -41,29 +43,27 @@ export function FomoAgent(){
   finally{setBusy(false);}
  }
  async function valuation(){
-  if(!model.trim()||!photo)return;
+  if(!file)return;
   setBusy(true);setEstimate(null);setMessage('');
   try{
-   const matches=scoutAuctions(await feed(),model,Date.now());
-   const prices=matches.map(a=>a.highest_piasters??a.start_piasters).sort((a,b)=>a-b);
-   if(prices.length){
-    setSource('live');setEstimate(Math.round((prices[Math.floor((prices.length-1)/2)]+prices[Math.ceil((prices.length-1)/2)])/2));
-   }else{
-    const fallback=localComparablePrice(model);
-    if(fallback!==null){setSource('demo');setEstimate(fallback);}
-    else setMessage(ar?'لا توجد أسعار مقارنة متاحة لهذا الموديل.':'No comparable prices are available for this model.');
+   const body=new FormData();body.set('image',file);body.set('hint',model.trim());body.set('locale',locale);
+   const res=await fetch('/api/agent/valuate',{method:'POST',body});
+   const data=await res.json() as {appraisal?:Appraisal};
+   if(!res.ok||!data.appraisal){
+    setMessage(ar?'التقييم غير متاح الآن. أدخل موديلًا معروفًا للحصول على مرجع توضيحي.':
+     'Appraisal unavailable. Enter a known model for an illustrative reference.');return;
    }
-  }catch{
-   const fallback=localComparablePrice(model);
-   if(fallback!==null){setSource('demo');setEstimate(fallback);}
-   else setMessage(ar?'تعذر تحميل الأسعار المقارنة.':'Comparable prices are unavailable.');
-  }
+   setEstimate(data.appraisal);
+  }catch{setMessage(ar?'تعذر تحميل التقييم. حاول مجددًا.':'Unable to load appraisal. Try again.');}
   finally{setBusy(false);}
  }
  function useEstimate(){
-  if(estimate===null)return;
+  if(!estimate?.priceEgp)return;
   try{
-   sessionStorage.setItem('fomodeal-sell-draft',JSON.stringify({title:model.trim(),price:estimate/100,source}));
+   sessionStorage.setItem('fomodeal-sell-draft',JSON.stringify({
+    title:estimate.title,price:estimate.priceEgp,source:estimate.source==='illustrative'?'demo':'gemini',
+    category:estimate.category,durationMinutes:estimate.durationMinutes,grade:estimate.grade
+   }));
    dialog.current?.close();router.push('/sell');
   }catch{setMessage(ar?'تعذر حفظ المسودة.':'Unable to save the draft.');}
  }
@@ -109,13 +109,17 @@ export function FomoAgent(){
     </form>}
     {tab==='photo'&&<form className="agent-form" onSubmit={e=>{e.preventDefault();void valuation();}}>
      <label><Camera size={17}/> {ar?'أضف صورة للسلعة':'Add an item photo'}
-      <input type="file" accept="image/*" capture="environment" onChange={e=>{
-       const f=e.target.files?.[0];setPhoto(f?URL.createObjectURL(f):'');setEstimate(null);
+      <input type="file" accept="image/jpeg,image/png,image/webp" capture="environment" onChange={e=>{
+       const f=e.target.files?.[0];setEstimate(null);setMessage('');
+       if(f&&(!imageTypes.includes(f.type)||f.size>maxImageBytes)){
+        setFile(null);setPhoto('');setMessage(ar?'اختر صورة JPEG أو PNG أو WebP حتى 4 ميجابايت.':'Choose JPEG, PNG or WebP up to 4 MB.');return;
+       }
+       setFile(f||null);setPhoto(f?URL.createObjectURL(f):'');
       }}/></label>
      {photo&&<Image className="agent-photo" src={photo} width={300} height={150} unoptimized alt={ar?'معاينة الصورة':'Photo preview'}/>}
-     <label>{ar?'الموديل للمقارنة':'Model for comparison'}<input className="field" value={model} maxLength={80} onChange={e=>{setModel(e.target.value);setEstimate(null);}} placeholder="iPhone 15 Pro"/></label>
-     <p className="muted">{ar?'الصورة للمعاينة على جهازك. التقدير يعتمد على أسعار المزادات المطابقة.':'The photo stays on your device. Estimates use matching live auction prices.'}</p>
-     <button className="primary" disabled={busy||!photo||!model.trim()}>{ar?'قارن الأسعار':'Compare prices'}</button>
+     <label>{ar?'الموديل إن كنت تعرفه':'Model if known'}<input className="field" value={model} maxLength={80} onChange={e=>{setModel(e.target.value);setEstimate(null);}} placeholder="iPhone 15 Pro"/></label>
+     <p className="muted">{ar?'عند طلب التقييم قد تُرسل الصورة إلى Google Gemini. الأسعار تقديرية وتحتاج مراجعتك.':'Requesting an appraisal may send the photo to Google Gemini. Prices are estimates and require your review.'}</p>
+     <button className="primary" disabled={busy||!file}>{busy?(ar?'جار التقييم…':'Appraising…'):(ar?'قيّم الصورة':'Appraise photo')}</button>
     </form>}
     {tab==='bid'&&<form className="agent-form" onSubmit={e=>{e.preventDefault();draft();}}>
      <label>{ar?'الموديل':'Model'}<input className="field" value={model} maxLength={80} onChange={e=>setModel(e.target.value)}/></label>
@@ -124,10 +128,15 @@ export function FomoAgent(){
      <button className="primary" disabled={!model.trim()||Number(cap)<=0}><Send size={16}/> {ar?'احفظ المسودة':'Save draft'}</button>
     </form>}
     {message&&<p role="status">{message}</p>}
-    {estimate!==null&&<div className="arena-notice">
-     <p>{source==='live'?(ar?'وسيط أسعار المزادات المطابقة':'Median matching auction price'):(ar?'مرجع توضيحي محلي':'Illustrative local reference')} · {money(estimate,locale)}</p>
-     <button className="primary" onClick={useEstimate}>{ar?'استخدم كمسودة إعلان':'Use in listing draft'}</button>
-     <p className="muted">{ar?'راجع السعر قبل النشر. الصورة لم تُحلل آلياً.':'Review the price before publishing. The photo was not analyzed by AI.'}</p>
+    {estimate&&<div className="arena-notice">
+     <p><strong>{estimate.title}</strong> · {estimate.source==='gemini'?(ar?'تقدير Gemini':'Gemini estimate'):(ar?'مرجع توضيحي محلي':'Illustrative local reference')}</p>
+     {estimate.source==='gemini'&&<p>{ar?'الحالة الظاهرية':'Visible condition'}: {estimate.grade}</p>}
+     <p>{estimate.priceEgp!==null?money(estimate.priceEgp*100,locale):(ar?'لا يوجد تقدير بالجنيه':'No EGP estimate')}
+      {estimate.priceSar!==null&&<> · {estimate.priceSar.toLocaleString(locale)} SAR</>}</p>
+     <p>{ar?'مدة المزاد المقترحة':'Suggested auction duration'} · {estimate.durationMinutes} {ar?'دقيقة':'min'}</p>
+     {estimate.notes&&<p className="muted">{estimate.notes}</p>}
+     {estimate.priceEgp!==null&&<button className="primary" onClick={useEstimate}>{ar?'استخدم كمسودة إعلان':'Use in listing draft'}</button>}
+     <p className="muted">{ar?'راجع السعر والحالة قبل النشر. لا يثبت التقييم الأصالة أو سلامة الجهاز.':'Review price and condition before publishing. Appraisal cannot verify authenticity or functionality.'}</p>
     </div>}
     {results&&<div className="agent-results">{results.length?results.map(a=><Link key={a.id} href={'/#auction-'+a.id} onClick={()=>dialog.current?.close()}>
      {a.title} · {money(a.highest_piasters??a.start_piasters,locale)}</Link>):<p>{ar?'لا توجد نتائج مطابقة.':'No matching auctions.'}</p>}</div>}
