@@ -1,7 +1,7 @@
 export type ArenaAuction = {
  id:string; listing_id:string; title:string; city:string; category:string;
  starts_at:string; ends_at:string; start_piasters:number; highest_piasters:number|null;
- increment_piasters:number; seller_id?:string; seller_name?:string;
+ increment_piasters:number; auction_type?:'ascending'|'reverse'; floor_price_piasters?:number; drop_piasters_per_second?:number; seller_id?:string; seller_name?:string;
  bidder_count?:number; certified_at?:string|null;
 };
 export type ArenaMode = 'rush'|'standard'|'offpeak';
