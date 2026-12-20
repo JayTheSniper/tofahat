@@ -10,7 +10,7 @@ export function AccountForm({mode}:{mode:'admin'|'sell'}) {
   const [email,setEmail]=useState(''),[code,setCode]=useState(''),[sent,setSent]=useState(false);
   const [message,setMessage]=useState(''),[title,setTitle]=useState(''),[price,setPrice]=useState('');
   const [city,setCity]=useState(''),[image,setImage]=useState(''),[ready,setReady]=useState(false);
-  const [category,setCategory]=useState<MarketCategory>('electronics');
+  const [category,setCategory]=useState<MarketCategory>('electronics'),[quantity,setQuantity]=useState('1');
   const [busy,setBusy]=useState(false);
   async function authenticate(verify:boolean) {
     const db=getSupabase(); if(!db){setMessage(w.unavailable);return;}
@@ -35,8 +35,8 @@ export function AccountForm({mode}:{mode:'admin'|'sell'}) {
         return;
       }
       const amount=Number(price);
-      if(!title.trim()||!city.trim()||!/^https:\/\//.test(image)||!Number.isFinite(amount)||amount<1){setMessage(w.invalid);return;}
-      const r=await db.from('listings').insert({owner_id:user.id,title,brand:'',market_category:category,model:title,condition:'good',price_piasters:Math.round(amount*100),city,description:'',image_url:image,image_urls:[image],is_sample:false,seller_type:'c2c',status:'active'});
+      if(!Number.isInteger(Number(quantity))||Number(quantity)<1||Number(quantity)>100000||!title.trim()||!city.trim()||!/^https:\/\//.test(image)||!Number.isFinite(amount)||amount<1){setMessage(w.invalid);return;}
+      const r=await db.from('listings').insert({owner_id:user.id,title,brand:'',market_category:category,quantity:Number(quantity),model:title,condition:'good',price_piasters:Math.round(amount*100),city,description:'',image_url:image,image_urls:[image],is_sample:false,seller_type:'c2c',status:'active'});
       setMessage(r.error?w.error:(locale==='ar'?'تم استلام الإعلان للمراجعة والاعتماد قبل النشر.':'Listing submitted for certification before publication.'));
     } finally {setBusy(false);}
   }
@@ -55,6 +55,7 @@ export function AccountForm({mode}:{mode:'admin'|'sell'}) {
            </select>
           </label>
           <input className="field" placeholder={locale==='ar'?'اسم المنتج أو الموديل':'Product name or model'} value={title} onChange={e=>setTitle(e.target.value)} />
+          <input className="field" type="number" min="1" max="100000" value={quantity} onChange={e=>setQuantity(e.target.value)} aria-label={locale==='ar'?'عدد القطع':'Quantity'}/>
           <input className="field" type="number" placeholder={locale==='ar'?'السعر بالجنيه المصري':'Price in EGP'} value={price} onChange={e=>setPrice(e.target.value)} />
           <input className="field" placeholder={locale==='ar'?'المدينة':'City'} value={city} onChange={e=>setCity(e.target.value)} />
           <input className="field" type="url" placeholder="https://" value={image} onChange={e=>setImage(e.target.value)} />

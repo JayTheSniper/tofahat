@@ -1,2 +1,3 @@
 import { MarketHome } from '@/components/market-home';
-export default function Home(){return <MarketHome/>;}
+import { MarketEntry } from '@/components/market-entry';
+export default function Home(){return <MarketEntry><MarketHome/></MarketEntry>;}

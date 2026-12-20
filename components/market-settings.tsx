@@ -1,0 +1,24 @@
+'use client';
+import { useEffect, useState } from 'react';
+import { useLocale } from './site';
+import { categoryNames, defaultPreferences, marketCategories, readPreferences, roleNames, roles,
+ type MarketPreferences } from '@/lib/market-categories';
+export function MarketSettings(){
+ const locale=useLocale(),ar=locale==='ar';
+ const [prefs,setPrefs]=useState<MarketPreferences>(defaultPreferences),[message,setMessage]=useState('');
+ useEffect(()=>{queueMicrotask(()=>setPrefs(readPreferences()));},[]);
+ function save(p:MarketPreferences){setPrefs(p);try{localStorage.setItem('tofahat-market-preferences',JSON.stringify(p));}catch{}}
+ async function toggleAlerts(){
+  if(prefs.alerts){save({...prefs,alerts:false});return;}
+  if(!('Notification' in window)){setMessage(ar?'التنبيهات غير مدعومة.':'Notifications unavailable.');return;}
+  const permission=await Notification.requestPermission();
+  if(permission==='granted'){save({...prefs,alerts:true});setMessage(ar?'التنبيهات مفعلة أثناء فتح السوق.':'Alerts enabled while the market is open.');}
+  else setMessage(ar?'لم يُسمح بالتنبيهات.':'Permission was not granted.');
+ }
+ return <section className="market-setup"><h2>{ar?'تفضيلات السوق':'Market preferences'}</h2>
+  <div className="market-chips">{roles.map(r=><button key={r} className={'pill '+(prefs.role===r?'selected':'')} onClick={()=>save({...prefs,role:r})}>{roleNames[r][locale]}</button>)}</div>
+  <div className="market-chips">{marketCategories.map(c=><button key={c} className={'pill '+(prefs.categories.includes(c)?'selected':'')} onClick={()=>save({...prefs,categories:prefs.categories.includes(c)?prefs.categories.filter(x=>x!==c):[...prefs.categories,c]})}>{categoryNames[c][locale]}</button>)}</div>
+  <button className="pill" onClick={()=>void toggleAlerts()}>{prefs.alerts?(ar?'إيقاف التنبيهات':'Disable alerts'):(ar?'تفعيل التنبيهات':'Enable alerts')}</button>
+  {message&&<p role="status">{message}</p>}
+ </section>;
+}
