@@ -3,7 +3,9 @@ import { CharacterArt } from './brand-art';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Bell, Volume2, X } from 'lucide-react';
+import { Bell, Volume2, X, Send } from 'lucide-react';
+import { useCharacterPose } from './use-character-pose';
+import { resolveTofahaTask, type TofahaTask } from '@/lib/tofaha-tasks';
 import { useLocale } from './site';
 import { getSupabase } from '@/lib/supabase';
 import { money } from '@/lib/market';
@@ -11,6 +13,8 @@ import { money } from '@/lib/market';
 export function MascotGuide(){
  const ar=useLocale()==='ar',locale=ar?'ar':'en',path=usePathname();
  const [open,setOpen]=useState(false),[voice,setVoice]=useState(false),[step,setStep]=useState(0);
+ const {pose,changePose}=useCharacterPose('guide');
+ const [request,setRequest]=useState(''),[task,setTask]=useState<TofahaTask|null>(null);
  const last=useRef<Record<string,number>>({});
  const tips=ar?['أهلاً بك! أنا شخصية تفاحات، وحامل جرس المزاد.','حين تصل مزايدة جديدة، أقرع الجرس وأعلن السعر.','حتى الجرس يحتاج ثانية لالتقاط أنفاسه! راجع السعر والوقت.']:
   ['Hello! I am the Tofahat character.','The bell announces new bids in the auction stage.','Check the price and time before bidding.'];
@@ -50,16 +54,32 @@ export function MascotGuide(){
  }
  return <aside className="mascot-guide">
   {open&&<section className="guide-panel" aria-label={ar?'مساعد تفاحات':'Tofahat guide'}>
-   <div className="header"><strong>{ar?'شخصية تفاحات':'Tofahat character'}</strong><button onClick={()=>setOpen(false)} aria-label={ar?'إغلاق':'Close'}><X size={18}/></button></div>
-   <p role="status">{tips[step]}</p>
+   <div className="header"><strong>{ar?'تفاحة · مساعد تفاحات':'Tofaha · Tofahat assistant'}</strong><button onClick={()=>setOpen(false)} aria-label={ar?'إغلاق':'Close'}><X size={18}/></button></div>
+   <div className="guide-scene">
+    <CharacterArt pose={pose}/>
+    <div><strong>{ar?'تفاحة':'Tofaha'}</strong><p role="status">{tips[step]}</p></div>
+   </div>
+   <form className="guide-task" onSubmit={e=>{
+    e.preventDefault();
+    if(!request.trim())return;
+    setTask(resolveTofahaTask(request,ar));changePose();
+   }}>
+    <input value={request} maxLength={120} onChange={e=>setRequest(e.target.value)}
+      placeholder={ar?'اطلب مهمة من تفاحة':'Ask Tofaha for a task'} aria-label={ar?'طلبك لتفاحة':'Your task for Tofaha'}/>
+    <button className="primary" disabled={!request.trim()} aria-label={ar?'إرسال الطلب':'Submit task'}><Send size={16}/></button>
+   </form>
+   {task&&<a className="pill guide-result" href={task.href} onClick={()=>setOpen(false)}>{task.label} ↗</a>}
+   <div className="guide-suggestions">
+    {(['/auctions','/inspection','/kit'] as const).map((href,i)=><Link key={href} className="pill" href={href} onClick={()=>setOpen(false)}>{(ar?['المزادات','الفحص','كيت']:['Auctions','Inspection','Kit'])[i]}</Link>)}
+   </div>
    <div className="guide-actions">
-    <button className="pill" onClick={()=>setStep((step+1)%tips.length)}>{ar?'نصيحة أخرى':'Another tip'}</button>
+    <button className="pill" onClick={()=>{setStep((step+1)%tips.length);changePose();}}>{ar?'نصيحة أخرى':'Another tip'}</button>
     <button className="pill" aria-pressed={voice} onClick={toggleVoice}><Volume2 size={16}/> {voice?(ar?'إيقاف الصوت':'Mute'):(ar?'تفعيل الصوت':'Enable voice')}</button>
     <Link className="primary" href="/auctions" onClick={()=>setOpen(false)}><Bell size={16}/> {ar?'المزادات':'Auctions'}</Link>
    </div>
   </section>}
-  <button className="guide-toggle" onClick={()=>setOpen(!open)} aria-expanded={open} aria-label={ar?'افتح شخصية تفاحات':'Open Tofahat character'}>
-   <CharacterArt pose={open?(step%2?'seated':'point'):'rest'}/>
+  <button className="guide-toggle" onClick={()=>{setOpen(!open);changePose();}} aria-expanded={open} aria-label={ar?'افتح شخصية تفاحات':'Open Tofahat character'}>
+   <CharacterArt pose={pose}/>
   </button>
  </aside>;
 }
