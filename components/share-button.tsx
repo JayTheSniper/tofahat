@@ -17,10 +17,13 @@ export function ShareButton({path='/',title}: {path?:string;title?:string}) {
   try{await navigator.clipboard.writeText(url());setCopied(true);}catch{setCopied(false);}
  }
  return <div className="share-control">
-  <button className="pill inline-flex items-center gap-2" onClick={()=>void share()}><Share2 size={16}/>{label}</button>
+  <button className="pill inline-flex items-center gap-2" onClick={()=>setOpen(!open)}><Share2 size={16}/>{label}</button>
   {open&&<div className="share-menu">
+   {typeof navigator!=='undefined'&&!!navigator.share&&<button onClick={()=>void share()}>{ar?'خيارات المشاركة بالجهاز':'Device sharing options'}</button>}
    <button onClick={()=>void copy()}>{copied?(ar?'تم النسخ':'Copied'):(ar?'نسخ الرابط':'Copy link')}</button>
    <a href={'https://wa.me/?text='+encodeURIComponent(url())} target="_blank" rel="noopener noreferrer">WhatsApp</a>
+   <a href={'https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(url())} target="_blank" rel="noopener noreferrer">Facebook</a>
+   <button onClick={()=>void copy()}>{copied?(ar?'تم نسخ الرابط':'Link copied'):(ar?'نسخ للنشر على Instagram و TikTok و Snapchat و YouTube':'Copy for Instagram, TikTok, Snapchat and YouTube')}</button>
    <a href={'https://x.com/intent/post?url='+encodeURIComponent(url())} target="_blank" rel="noopener noreferrer">X</a>
   </div>}
  </div>;

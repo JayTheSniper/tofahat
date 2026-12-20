@@ -7,6 +7,7 @@ import { usePathname } from 'next/navigation';
 import { words, type Locale } from '@/lib/market';
 import { Appearance } from './appearance';
 import { MascotGuide } from './mascot-guide';
+import { EntryNotice } from './entry-notice';
 
 const LocaleContext = createContext<Locale>('ar');
 export function useLocale() { return useContext(LocaleContext); }
@@ -43,6 +44,7 @@ export function Site({ children }: { children: React.ReactNode }) {
     </div>
     <Suspense fallback={null}><Dock tabs={tabs} label={w.market} /></Suspense>
     <Suspense fallback={null}><MascotGuide/></Suspense>
+    <EntryNotice/>
   </LocaleContext.Provider>;
 }
 

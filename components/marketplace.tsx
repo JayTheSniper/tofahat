@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { DeviceIllustration } from './device-illustration';
 import { DeviceViewer } from './device-viewer';
+import { LivePreview } from './live-preview';
 import { useLocale } from './site';
 import { VerifiedReviews } from './verified-reviews';
 import { Mascot } from './mascot';
@@ -26,7 +27,7 @@ export function Marketplace() {
     if (!db) return;
     let live = true;
     db.from('listings').select('id,title,model,city,condition,price_piasters,image_url,is_sample,seller_type')
-      .eq('status','active').order('created_at',{ascending:false}).limit(60)
+      .eq('status','active').or('is_sample.eq.true,certified_at.not.is.null').order('created_at',{ascending:false}).limit(60)
       .then(({data,error}) => {
         if (!live) return;
         if (error) { setFailed(true); return; }
@@ -43,13 +44,19 @@ export function Marketplace() {
       <div className="hero-content">
       <span className="hero-label">{w.market} · Tofahat</span>
       <h1>{w.heading}</h1><p>{w.intro}</p>
-      <div className="hero-actions"><Link href="/sell" className="primary">{w.sell}</Link><Link href="/auctions" className="pill">{locale==='ar'?'ساحة المزادات':'Auction stage'}</Link><ShareButton /></div>
+      <div className="hero-actions"><Link href="/sell" className="primary">{w.sell}</Link><Link href="/welcome" className="pill">{locale==='ar'?'ساحة المزادات':'Auction stage'}</Link><ShareButton /></div>
       </div><Mascot />
+    </section>
+    <LivePreview/>
+    <section className="quick-actions" aria-label={locale==='ar'?'وصول سريع':'Quick access'}>
+      <Link href="/auctions"><span>◉</span><strong>{locale==='ar'?'المزاد اللحظي':'Live auctions'}</strong><small>{locale==='ar'?'تابع المزايدات':'Follow bids'}</small></Link>
+      <Link href="/#market-list"><span>↗</span><strong>{locale==='ar'?'المساومة':'Make an offer'}</strong><small>{locale==='ar'?'اختر جهازاً وقدّم عرضاً':'Choose a device to offer'}</small></Link>
+      <Link href="/kit"><span>✦</span><strong>{locale==='ar'?'تفاحات كيت':'Tofahat Kit'}</strong><small>{locale==='ar'?'الإكسسوارات والحماية':'Accessories and protection'}</small></Link>
     </section>
     <input className="field" value={query} onChange={e=>setQuery(e.target.value)} placeholder={w.search} aria-label={w.search} />
     <div className="filters">{['all','iPhone 16','iPhone 15','iPhone 14','iPhone 13'].map(c=>
       <button key={c} className={'pill '+(category===c?'selected':'')} aria-pressed={category===c} onClick={()=>setCategory(c)}>{c==='all'?w.all:c}</button>)}</div>
-    <h2 className="text-xl mb-4">{items.every(x=>x.is_sample)?w.catalog:w.latest}</h2>
+    <h2 id="market-list" className="text-xl mb-4">{items.every(x=>x.is_sample)?w.catalog:w.latest}</h2>
     {failed && <p role="status" className="muted">{w.failed}</p>}
     {!visible.length && <p className="panel">{w.noResults}</p>}
     <div className="grid market-feed">{visible.map(item=><article key={item.id} className="card">

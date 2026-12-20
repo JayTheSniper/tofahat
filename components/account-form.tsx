@@ -35,7 +35,7 @@ export function AccountForm({mode}:{mode:'admin'|'sell'}) {
       const amount=Number(price);
       if(!title.trim()||!city.trim()||!/^https:\/\//.test(image)||!Number.isFinite(amount)||amount<1){setMessage(w.invalid);return;}
       const r=await db.from('listings').insert({owner_id:user.id,title,brand:'Apple',model:title,condition:'good',price_piasters:Math.round(amount*100),city,description:'',image_url:image,image_urls:[image],is_sample:false,seller_type:'c2c',status:'active'});
-      setMessage(r.error?w.error:(locale==='ar'?'تم نشر الإعلان.':'Listing published.'));
+      setMessage(r.error?w.error:(locale==='ar'?'تم استلام الإعلان للمراجعة والاعتماد قبل النشر.':'Listing submitted for certification before publication.'));
     } finally {setBusy(false);}
   }
   return <main><h1 className="text-3xl font-black mt-6">{mode==='admin'?w.admin:w.sell}</h1>
