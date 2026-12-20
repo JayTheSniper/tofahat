@@ -626,10 +626,10 @@ html[data-theme=dark] .brand-symbol { background-image:url('/images/fomodeal-rib
 }
 .header .brand-symbol { --brand-direction:1; transition:transform 180ms cubic-bezier(.2,.8,.2,1); }
 html[dir="rtl"] .header .brand-symbol { --brand-direction:-1; transform:scaleX(-1); }
-.header .brand:hover .brand-symbol, .header .brand:focus-visible .brand-symbol {
- transform:scaleX(var(--brand-direction,1)) translateY(-1px) rotate(-1deg);
+@media (prefers-reduced-motion:no-preference) {
+ .header .brand:hover .brand-symbol, .header .brand:focus-visible .brand-symbol { transform:scaleX(var(--brand-direction,1)) translateY(-1px) rotate(-1deg); }
+ .header .brand:active .brand-symbol { transform:scaleX(var(--brand-direction,1)) scale(.97); }
 }
-.header .brand:active .brand-symbol { transform:scaleX(var(--brand-direction,1)) scale(.97); }
 @media (prefers-reduced-motion:reduce) { .header .brand-symbol { transition:none; } }
 .shell:has(.swipe-stage) > .header .fomo-brand {
  filter:none; padding:0; background:transparent; background-color:transparent;
@@ -661,7 +661,8 @@ body:has(.swipe-stage) .fomo-agent .agent-launch { display:none; }
  background:radial-gradient(ellipse at 50% 40%,#4c7460 0%,#23432f 28%,#10231a 55%,#0a0a0a 90%);
 }
 .stage-photo-blur { background-position:center; background-size:cover; filter:blur(36px) brightness(.43); transform:scale(1.12); }
-.stage-photo-motion { inset:12% 7% 17%; animation:stage-photo-reel 10s ease-in-out infinite alternate; will-change:transform; }
+.stage-photo-motion { inset:12% 7% 17%; }
+.stage-slide.is-active .stage-photo-motion { animation:stage-photo-reel 10s ease-in-out infinite alternate; will-change:transform; }
 @keyframes stage-photo-reel { from { transform:translate3d(0,3px,0) scale(.992); } to { transform:translate3d(0,-3px,0) scale(1.008); } }
 .stage-product-photo { object-fit:contain; filter:drop-shadow(0 14px 30px #0007); }
 .stage-illustration {
