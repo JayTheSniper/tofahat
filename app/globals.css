@@ -247,3 +247,5 @@ html[data-theme=dark] .hero-actions .pill { background:#ffffff17; }
 .live-dot { display:inline-block; width:9px; height:9px; border-radius:50%; background:#00b856; box-shadow:0 0 0 4px #00c85324; }
 .live-preview-row { display:flex; justify-content:space-between; gap:8px; padding:9px 0; border-top:1px solid #a3c8af66; }
 html[data-theme=dark] .live-preview { background:linear-gradient(145deg,#263e2f,#1c2620); border-color:#425c49; }
+.pill.selected { background:linear-gradient(150deg,#26312a,#101411); color:#fff; border-color:#26312a; }
+html[data-theme=dark] .pill.selected { background:linear-gradient(150deg,#28e57a,#00bd57); color:#092215; }
