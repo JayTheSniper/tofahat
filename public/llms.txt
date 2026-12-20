@@ -1,0 +1,12 @@
+# FomoDeal | فومو
+
+Arabic-first auction marketplace.
+
+- [Home](https://www.fomodeal.com/): live auction arena
+- [Auctions](https://www.fomodeal.com/auctions): auction stage
+- [Live auction discovery](https://www.fomodeal.com/api/agent/live-auctions): read-only JSON with current auctions and Schema.org Offer JSON-LD
+- [Terms](https://www.fomodeal.com/terms)
+- [Privacy](https://www.fomodeal.com/privacy)
+- [Refund policy](https://www.fomodeal.com/refund-policy)
+
+Prices and availability may change. Illustrative examples shown when the feed is unavailable are not included in the discovery endpoint.

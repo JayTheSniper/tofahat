@@ -5,7 +5,7 @@ import { Bell } from 'lucide-react';
 import { getSupabase } from '@/lib/supabase';
 import { readPreferences, matchesInterests, type MarketCategory } from '@/lib/market-categories';
 import { useLocale } from './site';
-type Notice={id:string;title:string;category:MarketCategory;starts_at:string};
+type Notice={id:string;title:string;category:MarketCategory;starts_at:string;city?:string};
 export function MarketNotifications(){
  const ar=useLocale()==='ar';
  const [items,setItems]=useState<Notice[]>([]),[unread,setUnread]=useState(0),[open,setOpen]=useState(false);
@@ -23,7 +23,7 @@ export function MarketNotifications(){
    }
    const {data,error}=await db!.rpc('market_auction_feed_v2');
    if(!active||error||!data)return;
-   const prefs=readPreferences(),rows=(data.auctions as Notice[]).filter(a=>matchesInterests(a.category,a.title,prefs));
+   const prefs=readPreferences(),rows=(data.auctions as Notice[]).filter(a=>matchesInterests(a.category,a.title,prefs,a.city));
    let known=new Set<string>();
    try{known=new Set(JSON.parse(localStorage.getItem('tofahat-notice-seen-'+userId)||'[]') as string[]);}catch{}
    const key=(a:Notice)=>a.id+(Date.parse(a.starts_at)>Date.now()?'-scheduled':'-live');

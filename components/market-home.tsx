@@ -52,10 +52,10 @@ export function MarketHome(){
    .then(({data,error:err})=>{if(active){setError(!!err);setListings((data||[]) as Listing[]);}});
   return ()=>{active=false;};
  },[tab]);
- const matches=(category:MarketCategory,title:string)=>
-  (filter==='all'||category===filter)&&matchesInterests(category,title,prefs);
- const live=auctions.filter(a=>Date.parse(a.ends_at)>now&&matches(a.category,a.title));
- const fixed=listings.filter(a=>matches(a.market_category,a.title));
+ const matches=(category:MarketCategory,title:string,city:string)=>
+  (filter==='all'||category===filter)&&matchesInterests(category,title,prefs,city);
+ const live=auctions.filter(a=>Date.parse(a.ends_at)>now&&matches(a.category,a.title,a.city));
+ const fixed=listings.filter(a=>matches(a.market_category,a.title,a.city));
  return <main className="market-home">
   <div className="market-compact-tools">
    <button className="market-character" onClick={changePose} aria-label={ar?'حرّك فومو':'Animate Fomo'}><CharacterArt pose={pose}/></button>
