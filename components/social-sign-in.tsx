@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import type { Provider } from '@supabase/supabase-js';
 import { getSupabase } from '@/lib/supabase';
 import { useLocale } from './site';
+import { queueLegalConsent } from './legal-consent';
 type Option={id:Provider;label:string;setting?:string};
 const options:Option[]=[
  {id:'facebook',label:'Facebook',setting:'facebook'},
@@ -13,7 +14,7 @@ const options:Option[]=[
  {id:'custom:instagram',label:'Instagram'},
  {id:'custom:tiktok',label:'TikTok'},
 ];
-export function SocialSignIn(){
+export function SocialSignIn({canContinue=true}:{canContinue?:boolean}){
  const locale=useLocale(),ar=locale==='ar';
  const [available,setAvailable]=useState<Option[]>([]),[error,setError]=useState(''),[busy,setBusy]=useState(false);
  useEffect(()=>{
@@ -31,7 +32,9 @@ export function SocialSignIn(){
  },[]);
  async function signIn(provider:Provider){
   const db=getSupabase();if(!db)return;
+  if(!canContinue){setError(ar?'وافق على الشروط للمتابعة.':'Accept the terms to continue.');return;}
   setBusy(true);setError('');
+  queueLegalConsent();
   try{
    const r=await db.auth.signInWithOAuth({provider,options:{redirectTo:window.location.origin+window.location.pathname}});
    if(r.error)setError(ar?'تعذر تسجيل الدخول.':'Sign-in could not be started.');
@@ -40,7 +43,7 @@ export function SocialSignIn(){
  return <section className="social-signin">
   {available.length ? <>
     <p className="muted">{ar?'تسجيل الدخول باستخدام':'Continue with'}</p>
-    <div className="social-options">{available.map(o=><button key={o.id} className="secondary" disabled={busy} onClick={()=>void signIn(o.id)}>{o.label}</button>)}</div>
+    <div className="social-options">{available.map(o=><button key={o.id} className="secondary" disabled={busy||!canContinue} onClick={()=>void signIn(o.id)}>{o.label}</button>)}</div>
   </> : <p className="muted">{ar?'يمكنك الدخول بالبريد الإلكتروني. خيارات الدخول الاجتماعي تنتظر إعداد مزوّديها.':'Use email to sign in. Social providers are awaiting configuration.'}</p>}
   {error&&<p role="alert">{error}</p>}
  </section>;
