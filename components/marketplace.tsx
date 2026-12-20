@@ -19,6 +19,13 @@ export function Marketplace() {
   const locale = useLocale(), w = words[locale];
   const [items,setItems] = useState<Listing[]>(samples);
   const [query,setQuery] = useState('');
+  useEffect(()=>{
+    const readQuery=()=>setQuery(new URLSearchParams(window.location.search).get('q') || '');
+    queueMicrotask(readQuery);
+    window.addEventListener('popstate',readQuery);
+    window.addEventListener('tofahat-search',readQuery);
+    return ()=>{window.removeEventListener('popstate',readQuery);window.removeEventListener('tofahat-search',readQuery);};
+  },[]);
   const [category,setCategory] = useState('all');
   const [failed,setFailed] = useState(false);
   const [modal,setModal] = useState<{item: Listing; action: 'offer'|'buy'} | null>(null);

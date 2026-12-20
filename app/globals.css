@@ -249,3 +249,33 @@ html[data-theme=dark] .hero-actions .pill { background:#ffffff17; }
 html[data-theme=dark] .live-preview { background:linear-gradient(145deg,#263e2f,#1c2620); border-color:#425c49; }
 .pill.selected { background:linear-gradient(150deg,#26312a,#101411); color:#fff; border-color:#26312a; }
 html[data-theme=dark] .pill.selected { background:linear-gradient(150deg,#28e57a,#00bd57); color:#092215; }
+
+/* Tofaha's task panel */
+.guide-panel {
+ width:min(350px,calc(100vw - 28px)); max-height:min(70dvh,580px); overflow:auto;
+ background:var(--surface,#fff); border:1px solid #a5cdb2;
+ box-shadow:0 18px 55px #0004,inset 0 1px 0 #ffffff55;
+}
+.guide-scene {
+ display:flex; align-items:center; gap:12px; padding:10px;
+ border-radius:18px; background:linear-gradient(145deg,#183b27,#102319);
+ color:#fff; min-height:94px;
+}
+.guide-scene .character-art { width:70px; height:82px; flex:none; }
+.guide-scene .character-art .art-light {display:none}
+.guide-scene .character-art .art-dark {display:block}
+.guide-scene p {font-size:13px;line-height:1.55;margin:3px 0 0}
+.guide-task {display:flex;gap:6px;align-items:center}
+.guide-task input {
+ min-width:0;flex:1;border:1px solid #8fa99a;border-radius:14px;
+ background:transparent;color:inherit;padding:10px;font:inherit;
+}
+.guide-task button {padding:10px;border-radius:14px}
+.guide-suggestions {display:flex;gap:6px;flex-wrap:wrap}
+.guide-suggestions .pill,.guide-result {font-size:12px;padding:7px 10px}
+.guide-result {overflow-wrap:anywhere}
+.guide-toggle .character-art {width:48px;height:48px}
+@media(prefers-reduced-motion:no-preference) {
+ .guide-scene .character-art {animation:scene-appear .35s ease-out}
+ @keyframes scene-appear {from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+}
