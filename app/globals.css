@@ -548,3 +548,65 @@ html[data-theme=dark] .arena-mode strong {background:#164c2b}
  100% {left:0;transform:scaleX(1) translateY(0)}
 }
 @media(prefers-reduced-motion:reduce) {.walk-sprite {animation:none}}
+
+/* Studio welcome */
+.studio-welcome {display:none}
+.shell:has(.market-entry) {
+ display:grid;grid-template-columns:minmax(0,1.45fr) minmax(320px,.85fr);
+ column-gap:clamp(20px,3.5vw,48px);align-items:start;
+}
+.shell:has(.market-entry) > .header,
+.shell:has(.market-entry) > .fomo-walkway,
+.shell:has(.market-entry) > .social-share,
+.shell:has(.market-entry) > footer {grid-column:1/-1}
+.shell:has(.market-entry) > .header {margin-bottom:clamp(20px,3.5vw,44px)}
+.shell:has(.market-entry) .market-entry {
+ grid-column:2;grid-row:2;align-self:stretch;width:100%;max-width:none;
+ margin:0;padding:clamp(22px,3vw,36px);border-radius:32px;
+ background:linear-gradient(155deg,#fff,#f7faf7);
+ box-shadow:0 18px 48px #0a0a0a0d,inset 0 1px 0 #fff;
+}
+.shell:has(.market-entry) .market-entry::before {height:48px}
+.shell:has(.market-entry) .studio-welcome {
+ display:grid;grid-column:1;grid-row:2;align-self:stretch;position:relative;isolation:isolate;overflow:hidden;
+ grid-template-columns:1fr;align-content:space-between;min-height:510px;
+ padding:clamp(24px,3.5vw,44px);border:1px solid #c6e9cf;border-radius:34px;
+ background:radial-gradient(ellipse at 20% 92%,#a4ffc0 0%,#e4ffeb 35%,#fff 78%);
+ box-shadow:inset 0 1px 0 #fff,0 16px 45px #09351912;color:#0a0a0a;
+}
+.studio-copy {position:relative;z-index:2}
+.studio-kicker,.studio-link,.studio-float {display:inline-flex;align-items:center;gap:8px}
+.studio-kicker {font-size:13px;font-weight:800;padding:7px 12px;border:1px solid #b8e8c6;border-radius:30px;background:#ffffffb8;color:#006e29;backdrop-filter:blur(12px)}
+.studio-dot {width:9px;height:9px;border-radius:50%;background:#00e64d;box-shadow:0 0 0 4px #00e64d24}
+.studio-copy h1 {font-size:clamp(37px,5.1vw,70px);line-height:1.18;letter-spacing:-.045em;font-weight:900;margin:18px 0 10px}
+.studio-copy h1 em {font-style:normal;color:#00852e}
+.studio-copy p {font-size:clamp(14px,1.5vw,18px);color:#34463a;max-width:450px;line-height:1.7;margin:0 0 15px}
+.studio-link {background:#0a0a0a;color:#fff;padding:10px 15px;border-radius:16px;font-size:14px;font-weight:800;box-shadow:inset 0 1px 0 #ffffff42,0 6px 16px #0a0a0a19}
+.studio-visual {position:relative;min-height:205px;display:grid;place-items:center;isolation:isolate}
+.studio-ring {position:absolute;width:78%;height:54%;bottom:6%;border:1px solid #00a83a42;border-radius:50%;transform:rotate(-9deg);z-index:-1}
+.ring-b {width:95%;height:78%;bottom:0}
+.studio-figure {height:clamp(190px,22vw,290px);width:auto;max-width:80%;animation:fomo-settle 6s ease-in-out infinite;filter:drop-shadow(0 8px 7px #0b602827)}
+.studio-float {position:absolute;bottom:12px;inset-inline-end:0;background:#ffffffe0;border:1px solid #bde9c8;border-radius:20px;padding:6px 10px;font-size:11px;font-weight:800;color:#006b29;backdrop-filter:blur(12px)}
+.header .brand img {width:clamp(25px,2.5vw,34px);height:auto}
+.header .fomo-brand {font-size:clamp(25px,3vw,36px)}
+.header {position:sticky;top:0;z-index:6;background:#ffffffed;backdrop-filter:blur(24px) saturate(160%)}
+html[data-theme=dark] .header {background:#141815ed}
+@media(max-width:760px) {
+ .shell:has(.market-entry) {display:block}
+ .shell:has(.market-entry) > .header {margin-bottom:12px}
+ .shell:has(.market-entry) .studio-welcome {min-height:0;grid-template-columns:minmax(0,1fr) minmax(90px,30%);align-items:center;padding:18px;gap:8px;border-radius:24px}
+ .studio-copy h1 {font-size:clamp(25px,6vw,40px);margin:9px 0 5px}
+ .studio-copy p {font-size:13px;margin:0 0 8px}
+ .studio-kicker {font-size:10px;padding:4px 8px}
+ .studio-link {font-size:11px;padding:7px 9px;gap:4px}
+ .studio-visual {min-height:90px}
+ .studio-figure {height:clamp(90px,24vw,155px);max-width:100%}
+ .studio-float {display:none}
+ .shell:has(.market-entry) .market-entry {margin:12px auto;padding:20px;border-radius:24px}
+ .shell:has(.market-entry) .market-entry::before {display:none}
+ .header .brand img {width:25px}
+ .header .fomo-brand {font-size:23px;gap:6px}
+}
+@media(prefers-reduced-motion:reduce) {.studio-figure {animation:none}}
+
+.shell:has(.market-entry) .market-entry {color:#0a0a0a}

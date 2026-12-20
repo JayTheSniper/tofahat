@@ -7,6 +7,7 @@ import { words, type Locale } from '@/lib/market';
 import { MascotGuide } from './mascot-guide';
 import { MarketNotifications } from './market-notifications';
 import { SocialShare } from './social-share';
+import { StudioWelcome } from './studio-welcome';
 
 const LocaleContext = createContext<Locale>('ar');
 export function useLocale() { return useContext(LocaleContext); }
@@ -42,6 +43,7 @@ export function Site({ children }: { children: React.ReactNode }) {
         <Link href="/" className="brand" aria-label={w.brand}><BrandLogo/></Link>
         <div className="header-tools"><MarketNotifications/><Link className="pill" href="/account">{locale==='ar'?'حسابي':'Account'}</Link><button className="pill" onClick={toggle} aria-label={locale === 'ar' ? 'Switch to English' : 'التبديل إلى العربية'}>{locale === 'ar' ? 'EN' : 'العربية'}</button></div>
       </header>
+      <StudioWelcome/>
       {children}
       <div className="fomo-walkway" aria-hidden="true"><div className="walk-track"><span className="walk-sprite"></span></div></div>
       <SocialShare/>
