@@ -1,5 +1,6 @@
 'use client';
 import { CharacterArt } from './brand-art';
+import { FomoPose, sceneForPath } from './fomo-pose';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -56,7 +57,7 @@ export function MascotGuide(){
   {open&&<section className="guide-panel" aria-label={ar?'مساعد فوموديل':'Fomodeal guide'}>
    <div className="header"><strong>{ar?'فومو · مساعد فوموديل':'Fomo · Fomodeal assistant'}</strong><button onClick={()=>setOpen(false)} aria-label={ar?'إغلاق':'Close'}><X size={18}/></button></div>
    <div className="guide-scene">
-    <CharacterArt pose={pose}/>
+    <FomoPose scene={sceneForPath(path)} className="guide-pose"/>
     <div><strong>{ar?'فومو':'Fomo'}</strong><p role="status">{tips[step]}</p></div>
    </div>
    <form className="guide-task" onSubmit={e=>{
