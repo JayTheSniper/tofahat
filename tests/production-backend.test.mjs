@@ -11,6 +11,9 @@ async function database() {
  const migration = await readFile(new URL('../supabase/migrations/20261222000000_fomodeal_full_production_backend.sql', import.meta.url), 'utf8');
  await db.exec(migration);
  await db.exec(migration);
+ const profileMigration=await readFile(new URL('../supabase/migrations/20261220190000_profile_photos_and_reputation.sql',import.meta.url),'utf8');
+ await db.exec(profileMigration);
+ await db.exec(profileMigration);
  return db;
 }
 
@@ -57,4 +60,34 @@ test('handover QR hash and bag code gate completion and verified reviews', async
   await db.query("select public.create_handover_review_v1($1,5,'Great','Verified handover')",[order]);
   await assert.rejects(db.query("select public.create_handover_review_v1($1,6,'Invalid','Rating')",[order]));
  } finally { await db.close(); }
+});
+
+
+test('public profile photos use an owner-scoped bucket and reputation is review based', async () => {
+ const db=await database();
+ try{
+  const seller='20000000-0000-4000-8000-000000000001';
+  await db.query('insert into auth.users(id) values($1)',[seller]);
+  await db.query("insert into public.profiles(id,display_name) values($1,'Test seller')",[seller]);
+  const photo='https://example.test/storage/profile-photos/'+seller+'/avatar.png';
+  await db.query('update public.profiles set avatar_url=$2 where id=$1',[seller,photo]);
+  const initial=(await db.query('select public.market_reputation_v1($1) value',[seller])).rows[0].value;
+  assert.equal(initial.avatar_url,photo);assert.equal(initial.community_verified,false);
+  for(let i=1;i<=20;i++){
+   const reviewer='10000000-0000-4000-8000-'+String(i).padStart(12,'0');
+   const order='30000000-0000-4000-8000-'+String(i).padStart(12,'0');
+   await db.query('insert into auth.users(id) values($1)',[reviewer]);
+   await db.query("insert into public.profiles(id,display_name) values($1,'Test reviewer')",[reviewer]);
+   await db.query('insert into public.orders(id,buyer_id,seller_id,device_price_piasters,buyer_total_due_piasters) values($1,$2,$3,100,100)',[order,reviewer,seller]);
+   await db.query("insert into public.reviews(order_id,reviewer_id,reviewee_id,rating,title,body,verified_handover,moderation_status) values($1,$2,$3,4,'Good','Verified delivery',true,'published')",[order,reviewer,seller]);
+   if(i===19){
+    const before=(await db.query('select public.market_reputation_v1($1) value',[seller])).rows[0].value;
+    assert.equal(before.community_verified,false);
+   }
+  }
+  const result=(await db.query('select public.market_reputation_v1($1) value',[seller])).rows[0].value;
+  assert.equal(result.community_verified,true);assert.equal(result.reviewers,20);
+  const policies=(await db.query("select count(*)::int n from pg_policies where schemaname='storage' and tablename='objects' and policyname like 'profile_photos_%'")).rows[0].n;
+  assert.equal(policies,3);
+ }finally{await db.close();}
 });
