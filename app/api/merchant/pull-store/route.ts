@@ -7,7 +7,7 @@ export async function POST(request:Request){
  try{
   const url=new URL(body.feedUrl);
   const response=await fetchPublicFeed(url.href);
-  const rows=feedRows(response,'application/json');
+  const rows=feedRows(response,/^\\s*[\\[{]/.test(response)?'application/json':'text/csv');
   const results:unknown[]=[],errors:string[]=[];
   for(const row of rows.slice(0,50)){
    try{results.push(await publishMerchantItem(auth.merchant,row));}
