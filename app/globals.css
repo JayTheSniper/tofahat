@@ -140,3 +140,20 @@ html[data-theme=dark] .guide-toggle { background:#26352c; border-color:#506659; 
 html[data-theme=dark] .brand img { background:transparent; border-radius:0; }
 .auction-mascot { width:clamp(70px,23vw,130px); height:auto; flex-shrink:0; }
 @media(max-width:420px) { .mascot-button { width:76px; height:76px; } .brand-art img { width:82px; } }
+
+/* Layered reflections on dark glass surfaces. */
+.marketplace .hero {
+ background:radial-gradient(ellipse at 12% -35%,#64746a88,transparent 49%),
+ linear-gradient(145deg,#262d28 0%,#101411 42%,#080a09 72%,#1b211d 100%);
+ border-color:#59655d;
+ box-shadow:0 10px 28px #0003,inset 0 1px 0 #ffffff38,inset 0 -1px 0 #ffffff12;
+}
+.guide-toggle,.dock,.primary {
+ box-shadow:0 5px 18px #102b1933,inset 0 1px 0 #ffffff66;
+}
+html[data-theme=dark] .panel,html[data-theme=dark] .card {
+ box-shadow:0 8px 24px #0002,inset 0 1px 0 #ffffff0d;
+}
+@media(prefers-reduced-motion:no-preference) {
+ .mascot-button:hover .character-art { filter:drop-shadow(0 0 12px #ffffff35); }
+}
