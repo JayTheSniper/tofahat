@@ -11,7 +11,7 @@ async function database() {
  const migration = await readFile(new URL('../supabase/migrations/20261222000000_fomodeal_full_production_backend.sql', import.meta.url), 'utf8');
  await db.exec(migration);
  await db.exec(migration);
- const profileMigration=await readFile(new URL('../supabase/migrations/20261223000000_profile_photos_and_reputation.sql',import.meta.url),'utf8');
+ const profileMigration=await readFile(new URL('../supabase/migrations/20261222000001_profile_photos_and_reputation.sql',import.meta.url),'utf8');
  await db.exec(profileMigration);
  await db.exec(profileMigration);
  return db;
