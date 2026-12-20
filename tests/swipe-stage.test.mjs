@@ -1,0 +1,14 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {stageIndex,moveStage,galleryUrls} from '../lib/swipe-stage.ts';
+test('snap position tracks the nearest slide and clamps at the ends',()=>{
+ assert.equal(stageIndex(755,750,8),1);assert.equal(stageIndex(-80,750,8),0);
+ assert.equal(stageIndex(99999,750,8),7);assert.equal(stageIndex(3,0,0),0);
+});
+test('keyboard navigation stays inside the feed',()=>{
+ assert.equal(moveStage(0,-1,8),0);assert.equal(moveStage(7,1,8),7);assert.equal(moveStage(2,1,8),3);
+});
+test('gallery keeps unique HTTPS images in display order',()=>{
+ assert.deepEqual(galleryUrls(['https://a.test/1','https://a.test/2',''], 'https://a.test/1'),
+  ['https://a.test/1','https://a.test/2']);
+});
