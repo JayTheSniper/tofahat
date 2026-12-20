@@ -26,7 +26,10 @@ revoke all on public.merchant_api_keys from public,anon,authenticated;
 create index if not exists merchant_api_keys_merchant_idx on public.merchant_api_keys(merchant_id,created_at desc);
 
 alter table public.listings add column if not exists seo_slug text;
+alter table public.listings add column if not exists merchant_id uuid references public.merchant_accounts(id) on delete set null;
+alter table public.listings add column if not exists merchant_sku text;
 update public.listings set seo_slug='deal-'||left(replace(id::text,'-',''),12) where seo_slug is null;
+create unique index if not exists listings_merchant_sku_unique on public.listings(merchant_id,merchant_sku) where merchant_id is not null and merchant_sku is not null;
 create unique index if not exists listings_seo_slug_unique on public.listings(seo_slug) where seo_slug is not null;
 alter table public.reviews add column if not exists media_urls text[] not null default '{}';
 alter table public.reviews add column if not exists is_verified_qr_purchase boolean not null default false;
