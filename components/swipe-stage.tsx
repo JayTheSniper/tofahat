@@ -194,10 +194,6 @@ function StageSlide({item,active,near,offset,photos,onDemoBid,onDemoClose,onDemo
     </>}
     {phase!=='open'&&<button className="stage-secondary" onClick={()=>onReset(item.id)}>{ar?'أعد التجربة':'Reset demo'}</button>}
    </div>}
-   <div className="stage-legal">
-    <Link href="/terms">{ar?'الشروط':'Terms'}</Link><Link href="/privacy">{ar?'الخصوصية':'Privacy'}</Link>
-    <Link href="/refund-policy">{ar?'الاسترجاع':'Refunds'}</Link>
-   </div>
   </div>
  </article>;
 }
