@@ -19,6 +19,7 @@ import { loadReferralCode } from '@/lib/referral-client';
 import { referralUrl } from '@/lib/referral';
 import { galleryUrls, moveStage, stageIndex } from '@/lib/swipe-stage';
 import { auctionMode, countdown, type ArenaAuction } from '@/lib/arena';
+import { SellerStories } from './seller-stories';
 
 type StageItem={id:string;title:string;city:string;category:string;end:string;start:string;price:number;
  increment:number;auctionType?:'ascending'|'reverse';floor?:number;dropPerSecond?:number;sellerId?:string;sellerName?:string;certified?:boolean;live:ArenaAuction};
@@ -98,7 +99,7 @@ function StageSlide({item,active,near,offset,photos}:{item:StageItem;active:bool
  },[active,now,ended]);
  if(!near)return <article className="stage-slide" inert aria-hidden="true"/>;
  const mode=item.auctionType==='reverse'?(ar?'سعر هابط ⚡':'Price drop ⚡'):auctionMode(item.start,item.end);
- const modeLabel=mode==='rush'?(ar?'وضع الذروة':'Rush'):mode==='standard'?(ar?'الوضع السريع':'Standard'):(ar?'وضع السهرانين':'Off-peak');
+ const modeLabel=mode==='Price drop ⚡'||mode==='سعر هابط ⚡'?mode:mode==='rush'?(ar?'وضع الذروة':'Rush'):mode==='standard'?(ar?'الوضع السريع':'Standard'):(ar?'وضع السهرانين':'Off-peak');
  const photo=photos[photoIndex]||photos[0],galleryCount=photos.length+(photos.length?1:0);
  async function claimDrop(){
   const db=getSupabase();if(!db){open({kind:'account'});return;}
@@ -163,7 +164,7 @@ function StageSlide({item,active,near,offset,photos}:{item:StageItem;active:bool
    <p className="stage-price">{money(item.price,locale)}</p>
    <p className="stage-ticker" aria-live="polite">
     {lastChange?(lastChange.overtime?(ar?'⚡ عرض جديد وتمديد 30 ثانية':'⚡ New bid and 30s overtime'):(ar?'🔥 عرض جديد · ':'🔥 New bid · ')+money(lastChange.price,locale)):
-     ended?(ar?'انتهى المزاد':'Auction ended'):(ar?'⚡ المزاد مباشر والسعر يتحدّث تلقائيًا':'⚡ Live auction · price updates automatically')}
+     ended?(ar?'انتهى المزاد':'Auction ended'):item.auctionType==='reverse'?(ar?'⚡ السعر يهبط تلقائياً — أول مطالبة صالحة تفوز':'⚡ Live price drop · first valid claim wins'):(ar?'⚡ المزاد مباشر والسعر يتحدّث تلقائيًا':'⚡ Live auction · price updates automatically')}
    </p>
    <div className="stage-bid-actions">
     <button className="stage-bid" disabled={ended} onClick={()=>item.auctionType==='reverse'?void claimDrop():open({kind:'bid',auction:item.live})}>
@@ -259,6 +260,7 @@ export function SwipeStage(){
  return <>
   <main className="swipe-stage" ref={scroll} onScroll={onScroll} tabIndex={0}
    aria-label={ar?'منصة المزادات بالتمرير':'Vertical auction stage'}>
+   <div className="stage-stories-strip"><SellerStories/></div>
    {status==='loading'&&<div className="stage-placeholder" role="status"><span className="stage-loader"/>{ar?'جار تحميل المزادات المباشرة…':'Loading live auctions…'}</div>}
    {status==='empty'&&<div className="stage-placeholder" role="status">{ar?'لا توجد مزادات مباشرة الآن. استكشف المنتجات المتاحة في السوق.':'No live auctions right now. Explore in-stock products in the market.'}<Link className="pill" href="/market">{ar?'فتح السوق':'Open market'}</Link></div>}
    {status==='error'&&<div className="stage-placeholder" role="status">{ar?'تعذر الاتصال بموجز المزادات المباشرة.':'Could not reach the live auction feed.'}<Link className="pill" href="/market">{ar?'استكشف السوق':'Browse the market'}</Link></div>}
