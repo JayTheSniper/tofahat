@@ -1,2 +1,2 @@
-import { LiveArena } from '@/components/live-arena';
-export default function Home(){return <LiveArena/>;}
+import { SwipeStage } from '@/components/swipe-stage';
+export default function Home(){return <SwipeStage/>;}

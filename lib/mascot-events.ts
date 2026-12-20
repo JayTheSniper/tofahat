@@ -1,4 +1,4 @@
-export type MascotEvent='start'|'bid'|'overtime'|'end'|'win';
+export type MascotEvent='start'|'bid'|'overtime'|'end'|'win'|'ring';
 export const MASCOT_EVENT='fomodeal-mascot-event';
 export const OPEN_COPILOT='fomodeal-open-copilot';
 export function reactMascot(event:MascotEvent){

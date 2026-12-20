@@ -11,7 +11,7 @@ export async function GET(){
   .map(a=>({id:a.id,listing_id:a.listing_id,title:a.title,city:a.city,category:a.category,
    starts_at:a.starts_at,ends_at:a.ends_at,start_piasters:a.start_piasters,
    highest_piasters:a.highest_piasters,increment_piasters:a.increment_piasters,
-   bidder_count:a.bidder_count,certified_at:a.certified_at}));
+   bidder_count:a.bidder_count,certified_at:a.certified_at,seller_id:a.seller_id,seller_name:a.seller_name}));
  const jsonld={'@context':'https://schema.org','@type':'ItemList',itemListElement:auctions.map((a,i)=>({
   '@type':'ListItem',position:i+1,item:{'@type':'Offer',name:a.title,
    price:(a.highest_piasters??a.start_piasters)/100,priceCurrency:'EGP',
