@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
 import Image from 'next/image';
+import { FomoPose } from './fomo-pose';
 import { useEffect, useState } from 'react';
 import { Activity, Clock3, MapPin } from 'lucide-react';
 import { HomeBid } from './home-bid';
@@ -50,9 +51,10 @@ export function MarketHome() {
    </div>
    <div className="fomo-stage" aria-hidden="true">
     <span className="stage-halo"/><span className="stage-shadow"/>
-    <Image src="/fomodeal-mascot.webp" width={580} height={715} alt="" priority className="arena-mascot"/>
+    <FomoPose scene="seated" className="arena-mascot"/>
    </div>
   </section>
+  <div className="fomo-route-bar"><Link href="/journey" className="pill">{ar?'اكتشف رحلة الصفقة مع فومو':'Explore the deal journey with Fomo'}</Link></div>
   <ReferralLanding/>
   {busy&&<p role="status">{ar?'جار التحميل…':'Loading…'}</p>}
   {error&&<p role="status" className="panel">{ar?'تعذر تحديث السوق حالياً.':'Market updates are unavailable.'}</p>}
