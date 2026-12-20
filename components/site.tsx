@@ -45,7 +45,7 @@ export function Site({ children }: { children: React.ReactNode }) {
         <div className="header-tools"><MarketNotifications/><SheetButton className="pill" kind="account">{locale==='ar'?'حسابي':'Account'}</SheetButton><button className="pill" onClick={toggle} aria-label={locale === 'ar' ? 'Switch to English' : 'التبديل إلى العربية'}>{locale === 'ar' ? 'EN' : 'العربية'}</button></div>
       </header>
       {children}
-      <footer><Link href="/auctions">{locale==='ar'?'المزادات':'Auctions'}</Link><Link href="/offers">{locale==='ar'?'العروض':'Offers'}</Link><Link href="/terms">{w.terms}</Link><Link href="/privacy">{w.privacy}</Link><Link href="/refund-policy">{w.refund}</Link><Link href="/admin">{w.admin}</Link></footer>
+      <footer><Link href="/auctions">{locale==='ar'?'المزادات':'Auctions'}</Link><Link href="/offers">{locale==='ar'?'العروض':'Offers'}</Link></footer>
     </div>
     <Suspense fallback={null}><FomoAgent/></Suspense></ActionSheetProvider></RegionalProvider></MascotProvider>
   </LocaleContext.Provider>;
