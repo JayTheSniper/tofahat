@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { BrandLogo } from './brand-art';
 import { createContext, useContext, useEffect, useState, Suspense } from 'react';
-import { words, type Locale } from '@/lib/market';
+import type { Locale } from '@/lib/market';
 import { FomoAgent } from './fomo-agent';
 import { MascotProvider } from './mascot-motion';
 import { RegionalProvider } from './regional-settings';
@@ -14,7 +14,6 @@ const LocaleContext = createContext<Locale>('ar');
 export function useLocale() { return useContext(LocaleContext); }
 export function Site({ children }: { children: React.ReactNode }) {
   const [locale, setLocale] = useState<Locale>('ar');
-  const w = words[locale];
   useEffect(() => {
     const saved = localStorage.getItem('tofahat-locale');
     if (saved === 'en' || saved === 'ar') queueMicrotask(()=>setLocale(saved));
