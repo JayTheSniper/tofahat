@@ -7,12 +7,14 @@ import { PasskeyAction } from './passkey-action';
 import { SocialSignIn } from './social-sign-in';
 import { marketCategories, categoryNames, type MarketCategory } from '@/lib/market-categories';
 import { Video } from 'lucide-react';
+import { LegalConsent } from './legal-consent';
 export function AccountForm({mode}:{mode:'admin'|'sell'}){
  const locale=useLocale(),ar=locale==='ar';
  const [ready,setReady]=useState(false),[title,setTitle]=useState(''),[price,setPrice]=useState('');
  const [city,setCity]=useState(''),[image,setImage]=useState(''),[video,setVideo]=useState<File|null>(null),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);
  const [category,setCategory]=useState<MarketCategory>('electronics'),[quantity,setQuantity]=useState('1');
  const [appraisalNote,setAppraisalNote]=useState('');
+ const [consent,setConsent]=useState(false);
  useEffect(()=>{
   if(mode!=='sell')return;
   const timer=window.setTimeout(()=>{
@@ -69,7 +71,7 @@ export function AccountForm({mode}:{mode:'admin'|'sell'}){
   }finally{setBusy(false);}
  }
  return <main className="form-page"><h1>{mode==='sell'?(ar?'اعرض للبيع':'Sell an item'):(ar?'الإدارة':'Administration')}</h1>
-  <section className="account-section">{!ready?<><PhoneAuth/><PasskeyAction/><SocialSignIn/></>:<>
+  <section className="account-section">{!ready?<><LegalConsent checked={consent} onChange={setConsent}/><PhoneAuth allowSignup={consent}/><PasskeyAction/><SocialSignIn canContinue={consent}/></>:<>
    {mode==='sell'&&<>
     {appraisalNote&&<p className="muted">{appraisalNote}</p>}
     <label>{ar?'الفئة':'Category'}<select className="field" value={category} onChange={e=>setCategory(e.target.value as MarketCategory)}>{marketCategories.map(c=><option key={c} value={c}>{categoryNames[c][locale]}</option>)}</select></label>
