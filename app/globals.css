@@ -445,3 +445,63 @@ html[data-theme=dark] .fomo-brand {color:#f5f7f5}
 .celebration-card {padding:24px;border-radius:24px;color:#0a0a0a;background:radial-gradient(ellipse at top,#fff,#d6ffe4 65%,#00e676);border:1px solid #9ceab5;box-shadow:inset 0 1px 0 white,0 10px 25px #00c85320}
 .celebration-card h3 {font-size:clamp(20px,3vw,32px);font-weight:900;margin:12px 0}
 .celebration-card .actions {margin-top:15px}
+
+/* FomoDeal responsive studio interface */
+:root {--studio-ink:#0a0a0a;--studio-line:#e4e8e5;--studio-white:#fff}
+.shell {max-width:1240px;padding-inline:clamp(14px,3.5vw,42px)}
+.header {min-height:70px;padding:8px 0;border-bottom:1px solid var(--studio-line);gap:12px}
+.header .fomo-brand {font-size:clamp(25px,3.5vw,40px);gap:10px;letter-spacing:-.065em}
+.header .brand img {width:clamp(35px,5vw,55px);height:auto;object-fit:contain}
+.header-tools {gap:8px}
+.header-tools .pill {background:linear-gradient(180deg,#fff,#f2f4f2);color:#0a0a0a;box-shadow:inset 0 1px 0 #fff,0 3px 9px #0a0a0a0d}
+.market-entry {width:min(460px,100%);padding:clamp(22px,4vw,38px);margin:clamp(22px,6vh,75px) auto;border-radius:32px;border:1px solid #dce3de;background:radial-gradient(ellipse at 50% 0%,#ddffe8 0%,#fff 52%);box-shadow:0 18px 55px #10231716,inset 0 1px 0 #fff;gap:16px}
+.market-entry::before {content:"";display:block;height:80px;background:url('/fomodeal-mark.svg') center / contain no-repeat}
+.market-entry h1 {font-size:clamp(24px,5vw,34px);font-weight:900;text-align:center;line-height:1.4}
+.social-options {display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:8px}
+.social-options button,.social-options .pill {min-height:46px;border-radius:15px}
+.arena-banner {min-height:clamp(190px,25vw,320px);padding:clamp(18px,4vw,44px);background:radial-gradient(ellipse at 16% 50%,#cbffdc,#f3fff6 42%,#fff 75%);border-radius:clamp(22px,3vw,36px)}
+.arena-banner h1 {font-size:clamp(29px,5.2vw,62px);letter-spacing:-.035em}
+.fomo-stage {position:relative;isolation:isolate;display:grid;place-items:center;align-self:stretch;width:clamp(110px,27vw,330px);flex:none;min-height:130px}
+.stage-halo {position:absolute;inset:4% 0 8%;border:1px solid #00c85345;border-radius:50%;background:radial-gradient(ellipse,#00e67627,transparent 68%);transform:rotate(-12deg);z-index:-1}
+.stage-shadow {position:absolute;bottom:3%;width:70%;height:10%;border-radius:50%;background:#0a2e1d38;filter:blur(8px)}
+.fomo-stage .arena-mascot {position:relative;width:auto;height:clamp(135px,21vw,270px);max-width:100%;object-fit:contain;transform-origin:50% 90%;animation:fomo-bob 4s ease-in-out infinite;filter:drop-shadow(0 8px 7px #006f2820)}
+@keyframes fomo-bob {0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-5px) rotate(2deg)}}
+.market-cards {gap:clamp(12px,2vw,22px)}
+.arena-tile {border-radius:24px;box-shadow:0 7px 24px #0a0a0a0a;overflow:hidden}
+.arena-photo {background:linear-gradient(145deg,#fff,#edf2ee);border-radius:18px}
+.arena-photo img {height:clamp(160px,19vw,245px)}
+.social-share {margin-top:32px;padding:16px 0;border-top:1px solid var(--studio-line);display:grid;gap:10px}
+.social-heading,.social-strip,.social-button {display:flex;align-items:center}
+.social-heading {gap:7px;font-size:14px}
+.social-strip {gap:8px;flex-wrap:wrap}
+.social-button {gap:6px;justify-content:center;min-height:44px;padding:8px 12px;border:1px solid #dfe4e0;border-radius:14px;color:#0a0a0a;background:linear-gradient(180deg,#fff,#f1f3f1);box-shadow:inset 0 1px 0 #fff}
+.social-button span {font-size:12px;font-weight:700}
+.social-button:hover {border-color:#8d9990;background:#eaf0eb}
+.social-share p {display:flex;gap:6px;align-items:center;font-size:13px}
+footer {border-top:1px solid var(--studio-line);padding:20px 0 max(18px,env(safe-area-inset-bottom));margin-top:8px;align-items:center;justify-content:space-between;gap:14px}
+.footer-brand .fomo-brand {font-size:23px}
+.footer-brand img {width:26px;height:auto}
+.footer-links {display:flex;flex-wrap:wrap;gap:10px 18px;font-weight:700}
+html[data-theme=dark] .market-entry {background:radial-gradient(ellipse at top,#183e27,#222724 60%);border-color:#3b443e}
+html[data-theme=dark] .header,html[data-theme=dark] footer,html[data-theme=dark] .social-share {border-color:#3b443e}
+html[data-theme=dark] .header-tools .pill,html[data-theme=dark] .social-button {background:linear-gradient(#303732,#222724);color:#fff;border-color:#455047;box-shadow:none}
+html[data-theme=dark] .arena-banner {background:radial-gradient(ellipse at 15% 50%,#164c2b,#222724 65%);border-color:#385740}
+html[data-theme=dark] .arena-live,html[data-theme=dark] .arena-mode {color:#a2f4b9}
+html[data-theme=dark] .arena-mode strong {background:#164c2b}
+@media(max-width:480px) {
+ .shell {padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right))}
+ .header {min-height:56px}
+ .header .fomo-brand {font-size:24px;gap:5px}
+ .header .brand img {width:32px}
+ .header-tools {gap:4px}
+ .header-tools .pill {padding:6px 8px;min-width:40px;min-height:42px;font-size:12px}
+ .arena-banner {padding:15px;min-height:160px;gap:5px}
+ .arena-banner h1 {font-size:clamp(22px,6vw,30px)}
+ .fomo-stage {width:28%;min-height:100px}
+ .fomo-stage .arena-mascot {height:112px}
+ .arena-mode {font-size:11px;gap:4px}
+ .social-button {padding:8px;min-width:43px}
+ .social-button span {display:none}
+ footer {align-items:flex-start;flex-direction:column}
+}
+@media(prefers-reduced-motion:reduce) {.fomo-stage .arena-mascot {animation:none}}
