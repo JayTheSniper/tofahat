@@ -1,9 +1,15 @@
 import type { Metadata } from 'next';
 import './globals.css';
+import { Site } from '@/components/site';
+
 export const metadata: Metadata = {
-  title: 'تفاحات | Tofahat',
-  description: 'سوق الأجهزة والملحقات في مصر | Egypt devices marketplace',
+  title: 'Tofahat | تفاحات',
+  description: 'An Arabic-first marketplace for pre-owned devices.',
+  applicationName: 'Tofahat',
+  icons: { apple: '/apple-touch-icon.png', icon: '/icon-192.png' },
+  appleWebApp: { capable: true, title: 'Tofahat', statusBarStyle: 'default' },
 };
-export default function RootLayout({children}:{children:React.ReactNode}) {
-  return <html lang="ar" dir="rtl" className="h-full antialiased"><body className="min-h-full">{children}</body></html>;
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  return <html lang="ar" dir="rtl"><body><Site>{children}</Site></body></html>;
 }
