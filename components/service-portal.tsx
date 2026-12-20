@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { getSupabase } from '@/lib/supabase';
+import { commerceEnabled } from '@/lib/features';
 import { money, words } from '@/lib/market';
 import { useLocale } from './site';
 
@@ -107,7 +108,7 @@ export function ServicePortal({kind}:{kind:'inspection'|'rewards'|'wallet'}) {
  {!cases.length&&<p>{ar?'لا توجد حالات فحص بعد.':'No inspection cases yet.'}</p>}
  {cases.map(c=><article className="panel" key={c.id}><p>{label(c.status)} {c.final_result&&label(c.final_result)}</p>
  <small dir="ltr">{c.order_id}</small>
- {c.assigned_inspector_id===uid&&['requested','scheduled','in_progress'].includes(c.status)&&<>
+ {commerceEnabled&&c.assigned_inspector_id===uid&&['requested','scheduled','in_progress'].includes(c.status)&&<>
   {checks.map((k,i)=><label key={k} className="block mt-2">{checkLabels[locale][i]}
    <select className="field" value={results[c.id]?.[k]===undefined?'':String(results[c.id][k])}
     onChange={e=>setResults({...results,[c.id]:{...results[c.id],[k]:e.target.value==='true'}})}>

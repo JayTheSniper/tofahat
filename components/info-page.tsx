@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useLocale } from './site';
+import { commerceEnabled } from '@/lib/features';
 import { words } from '@/lib/market';
 const content = {
   terms: {
@@ -19,7 +20,9 @@ const content = {
 export function InfoPage({kind}: {kind:keyof typeof content}) {
   const locale=useLocale(), w=words[locale], lines=content[kind][locale];
   return <main><h1 className="text-3xl font-black mt-6">{w[kind]}</h1><section className="panel">
-    <h2>{lines[0]}</h2><p>{lines[1]}</p><h2 className="mt-4">{lines[2]}</h2><p>{lines[3]}</p><p className="mt-4">{lines[4]}</p>
+    <h2>{lines[0]}</h2><p>{lines[1]}</p><h2 className="mt-4">{lines[2]}</h2><p>{kind==='terms' && !commerceEnabled
+      ? (locale==='ar'?'جدول الرسوم الجديد قيد المراجعة ولم يُفعّل بعد.':'The new fee schedule is pending activation.')
+      : lines[3]}</p><p className="mt-4">{lines[4]}</p>
   </section><Link href="/" className="pill inline-block mt-5">{w.back}</Link></main>;
 }
 export function ServicePage({kind}: {kind:'inspection'|'rewards'|'wallet'}) {

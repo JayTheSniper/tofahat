@@ -8,6 +8,7 @@ import { VerifiedReviews } from './verified-reviews';
 import { getSupabase } from '@/lib/supabase';
 import { money, words, type Listing } from '@/lib/market';
 import { samples } from '@/lib/samples';
+import { commerceEnabled } from '@/lib/features';
 
 const cities: Record<string,string> = {Cairo:'القاهرة',Giza:'الجيزة',Alexandria:'الإسكندرية',Mansoura:'المنصورة'};
 export function Marketplace() {
@@ -78,6 +79,7 @@ function ActionDialog({item,action,close}: {item:Listing; action:'offer'|'buy'; 
   const ref=useRef<HTMLDialogElement>(null);
   useEffect(()=>{ref.current?.showModal(); const db=getSupabase(); if(db) void db.auth.getUser().then(({data})=>setSigned(!!data.user));},[]);
   async function signIn(verify:boolean) {
+    if(!commerceEnabled){setMessage(w.unavailable);return;}
     const db=getSupabase(); if(!db) {setMessage(w.unavailable);return;}
     setBusy(true);
     try {
@@ -97,6 +99,7 @@ function ActionDialog({item,action,close}: {item:Listing; action:'offer'|'buy'; 
     } finally {setBusy(false);}
   }
   async function submit() {
+    if(!commerceEnabled){setMessage(w.unavailable);return;}
     const db=getSupabase(); if(!db) {setMessage(w.unavailable);return;}
     if(action==='offer' && promo.trim()) {setMessage(w.promoUnavailable);return;}
     const {data:{user}}=await db.auth.getUser();
@@ -115,7 +118,7 @@ function ActionDialog({item,action,close}: {item:Listing; action:'offer'|'buy'; 
   return <dialog ref={ref} className="dialog" onCancel={close} style={{position:'fixed',inset:0,margin:'auto',border:'none',color:'#101411'}}>
     <div className="header"><h2>{action==='offer'?w.offer:w.buy}</h2><button className="pill" onClick={close}>{w.close}</button></div>
     <p dir="auto">{item.title} · {money(item.price_piasters,locale)}</p>
-    {item.is_sample ? <p className="muted">{w.sampleOnly}</p> : !signed ?
+    {item.is_sample ? <p className="muted">{w.sampleOnly}</p> : !commerceEnabled ? <p className="muted">{w.unavailable}</p> : !signed ?
       <><input className="field" type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder={w.email} aria-label={w.email} />
       {sent && <input className="field" value={code} onChange={e=>setCode(e.target.value)} placeholder={w.code} aria-label={w.code} />}
       <button className="primary" disabled={busy||!email||(sent&&!code)} onClick={()=>void signIn(sent)}>{sent?w.verify:w.send}</button></> :

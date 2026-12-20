@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { useLocale } from './site';
 import { getSupabase } from '@/lib/supabase';
+import { commerceEnabled } from '@/lib/features';
 import { money, words } from '@/lib/market';
 type Counter={offer_id:string;amount_piasters:number;status:string};
 type Offer={id:string;buyer_id:string;amount_piasters:number;status:string;listing_id:string};
@@ -17,7 +18,7 @@ export function OffersPanel() {
     const result=await db.from('offers').select('id,buyer_id,amount_piasters,status,listing_id').order('created_at',{ascending:false}).limit(50);
     if(result.error){setMessage(w.error);return;}
     const offers=result.data as Offer[];
-    const cs=offers.length ? await db.from('offer_counters').select('offer_id,amount_piasters,status').in('offer_id',offers.map(o=>o.id)) : {data:[]};
+    const cs=commerceEnabled && offers.length ? await db.from('offer_counters').select('offer_id,amount_piasters,status').in('offer_id',offers.map(o=>o.id)) : {data:[]};
     setCounters(Object.fromEntries((cs.data as Counter[] ?? []).map(c=>[c.offer_id,c])));
     setUser(user.id);setRows(offers);setMessage('');
   }
@@ -43,19 +44,19 @@ export function OffersPanel() {
     <section className="panel"><button className="primary" onClick={()=>void load()}>{locale==='ar'?'تحميل العروض':'Load offers'}</button>
     {message&&<p role="status">{message}</p>}
     {rows.map(r=><article className="panel" key={r.id}><p>{money(r.amount_piasters,locale)} · {r.status}</p>
-      {counters[r.id]?.status==='pending' && r.status==='pending' && <div className="panel">
+      {commerceEnabled && counters[r.id]?.status==='pending' && r.status==='pending' && <div className="panel">
         <p>{locale==='ar'?'العرض المقابل':'Counter offer'} · {money(counters[r.id].amount_piasters,locale)}</p>
         {r.buyer_id===user && <div className="actions">
           <button className="primary" onClick={()=>void answerCounter(r,true)}>{locale==='ar'?'قبول':'Accept'}</button>
           <button className="secondary" onClick={()=>void answerCounter(r,false)}>{locale==='ar'?'رفض':'Decline'}</button>
         </div>}
       </div>}
-      {r.status==='pending' && r.buyer_id!==user && <div className="actions">
+      {commerceEnabled && r.status==='pending' && r.buyer_id!==user && <div className="actions">
         <input className="field" type="number" min="1" placeholder={w.amount} value={amounts[r.id]||''}
           onChange={e=>setAmounts({...amounts,[r.id]:e.target.value})} />
         <button className="secondary" onClick={()=>void counter(r)}>{locale==='ar'?'إرسال عرض مقابل':'Send counter offer'}</button>
       </div>}
-      {r.status==='pending' && <div className="actions">{r.buyer_id===user ?
+      {commerceEnabled && r.status==='pending' && <div className="actions">{r.buyer_id===user ?
         <button className="secondary" onClick={()=>void respond(r,'withdrawn')}>{locale==='ar'?'سحب العرض':'Withdraw'}</button> :
         <><button className="primary" onClick={()=>void respond(r,'accepted')}>{locale==='ar'?'قبول':'Accept'}</button>
         <button className="secondary" onClick={()=>void respond(r,'rejected')}>{locale==='ar'?'رفض':'Reject'}</button></>}

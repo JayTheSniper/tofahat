@@ -24,3 +24,10 @@
 - Payment, payout, AI inspection, and push providers have not been configured. Orders remain awaiting payment. No payment webhook or real payouts are enabled.
 - Legal pages are initial copy requiring local legal review. Automatic expiry/refund of reserved promo budget remains outstanding.
 - The migration has not been applied to production. No production deployment or domain promotion has been performed.
+
+## Production release status
+
+The production migration was rejected by automatic approval review because it
+changes financial calculations, security grants, RPCs, constraints and tables.
+It requires explicit approval for this exact production mutation. Commerce
+actions remain gated until the migration is approved and verified.

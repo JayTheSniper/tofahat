@@ -38,3 +38,10 @@ Review and test `supabase/migrations/20261220001858_tofahat_v4_fees.sql` against
 5. Review the legal copy with Egyptian counsel and verify mobile and desktop Preview deployments before promotion.
 
 Rollback requires restoring the previous function definitions and constraints from the backup. Preserve financial snapshots and reconcile outstanding v4 orders and promotion reservations before removing new columns or tables. See `IMPLEMENTATION-REPORT.md` for verification status.
+
+## Commerce activation
+
+The v4 checkout, counter-offers and inspection submission are gated by
+`NEXT_PUBLIC_TOFAHAT_V4_COMMERCE_ENABLED`. Keep it false until the production
+migration is explicitly approved, applied and verified. Rebuild after changing
+the flag. Payments and promotions require their own provider setup and funding.
