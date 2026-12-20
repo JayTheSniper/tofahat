@@ -50,7 +50,7 @@ do $$ begin
 end $$;
 
 create or replace function public.create_handover_review_media_v1(p_order uuid,p_rating integer,p_title text,p_body text,p_media text[])
-returns uuid language plpgsql security definer set search_path='' as $$
+returns uuid language plpgsql security definer set search_path='' as $$$
 declare o public.orders; recipient uuid; result uuid;
 begin
  if auth.uid() is null then raise exception 'Authentication required' using errcode='42501'; end if;
@@ -72,7 +72,7 @@ revoke all on function public.create_handover_review_media_v1(uuid,integer,text,
 grant execute on function public.create_handover_review_media_v1(uuid,integer,text,text,text[]) to authenticated;
 
 create or replace function public.market_reputation_v1(p_id uuid) returns jsonb
-language sql stable security definer set search_path='' as $
+language sql stable security definer set search_path='' as $$
  select jsonb_build_object('id',p.id,'name',p.display_name,'city',p.city,'avatar_url',p.avatar_url,
   'reviewers',s.people,'rating',s.average,'community_verified',s.positive>=20,
   'reviews',coalesce((select jsonb_agg(x.item) from (
@@ -88,7 +88,7 @@ language sql stable security definer set search_path='' as $
   from public.reviews where reviewee_id=p.id and reviewer_id<>p.id
    and verified_handover and moderation_status='published'
  ) s where p.id=p_id
-$;
+$$;
 revoke all on function public.market_reputation_v1(uuid) from public;
 grant execute on function public.market_reputation_v1(uuid) to anon,authenticated;
 
@@ -103,7 +103,7 @@ create table if not exists public.seller_stories(
 );
 create index if not exists seller_stories_active_idx on public.seller_stories(expires_at desc);
 alter table public.seller_stories enable row level security;
-do $ begin
+do $$ begin
  if not exists(select 1 from pg_policies where schemaname='public' and tablename='seller_stories' and policyname='seller_stories_active_read') then
   create policy seller_stories_active_read on public.seller_stories for select to anon,authenticated using(expires_at>now());
  end if;
@@ -113,13 +113,13 @@ do $ begin
  if not exists(select 1 from pg_policies where schemaname='public' and tablename='seller_stories' and policyname='seller_stories_owner_delete') then
   create policy seller_stories_owner_delete on public.seller_stories for delete to authenticated using(owner_id=auth.uid());
  end if;
-end $;
+end $$;
 grant select,insert,delete on public.seller_stories to anon,authenticated;
 
 insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
 values('seller-stories','seller-stories',true,26214400,array['video/mp4','video/quicktime','video/webm'])
 on conflict(id) do update set public=true,file_size_limit=excluded.file_size_limit,allowed_mime_types=excluded.allowed_mime_types;
-do $ begin
+do $$ begin
  if not exists(select 1 from pg_policies where schemaname='storage' and tablename='objects' and policyname='seller_stories_owner_insert') then
   create policy seller_stories_owner_insert on storage.objects for insert to authenticated
    with check(bucket_id='seller-stories' and split_part(name,'/',1)=auth.uid()::text);
@@ -128,12 +128,12 @@ do $ begin
   create policy seller_stories_owner_delete on storage.objects for delete to authenticated
    using(bucket_id='seller-stories' and split_part(name,'/',1)=auth.uid()::text);
  end if;
-end $;
+end $$;
 
 -- Include approved merchant inventory in public live auction discovery without
 -- claiming it is Certified Hub inspected.
 create or replace function public.market_auction_feed_v2()
-returns jsonb language sql stable security definer set search_path='' as $$
+returns jsonb language sql stable security definer set search_path='' as $$$
  select jsonb_build_object('server_now',now(),'auctions',coalesce(jsonb_agg(x.data order by x.ends_at),'[]'::jsonb))
  from (
   select a.ends_at,jsonb_build_object('id',a.id,'listing_id',l.id,'title',l.title,
@@ -173,22 +173,22 @@ alter table public.reverse_drop_auctions enable row level security;
 revoke all on public.reverse_drop_auctions from public,anon,authenticated;
 
 create or replace function public.is_public_market_listing_v1(p_listing uuid) returns boolean
-language sql stable security definer set search_path='' as $
+language sql stable security definer set search_path='' as $$
  select exists(select 1 from public.listings l left join public.merchant_accounts m on m.id=l.merchant_id
   where l.id=p_listing and l.status='active' and not l.is_sample
    and (l.certified_at is not null or (l.seller_type='merchant' and m.status='active')))
-$;
+$$;
 revoke all on function public.is_public_market_listing_v1(uuid) from public;
 grant execute on function public.is_public_market_listing_v1(uuid) to anon,authenticated;
-do $ begin
+do $$ begin
  if exists(select 1 from pg_policies where schemaname='public' and tablename='listings' and policyname='public can view active listings') then
   alter policy "public can view active listings" on public.listings
    using((status='active' and (is_sample or certified_at is not null or public.is_public_market_listing_v1(id))) or owner_id=(select auth.uid()));
  end if;
-end $;
+end $$;
 
 create or replace function private.require_certified_listing() returns trigger
-language plpgsql security definer set search_path='' as $
+language plpgsql security definer set search_path='' as $$
 begin
  if not exists(select 1 from public.listings l left join public.merchant_accounts m on m.id=l.merchant_id
    where l.id=new.listing_id and l.status='active' and not l.is_sample
@@ -196,11 +196,11 @@ begin
   raise exception 'A certified or active merchant listing is required' using errcode='42501';
  end if;
  return new;
-end $;
+end $$;
 revoke all on function private.require_certified_listing() from public,anon,authenticated;
 
 create or replace function public.create_live_bidding_v1(p_listing uuid,p_start bigint,p_minutes integer)
-returns uuid language plpgsql security definer set search_path='' as $
+returns uuid language plpgsql security definer set search_path='' as $$
 declare l public.listings; result uuid;
 begin
  if auth.uid() is null then raise exception 'Authentication required' using errcode='42501'; end if;
@@ -220,12 +220,12 @@ begin
  insert into public.live_bidding_auctions(listing_id,seller_id,ends_at,start_piasters)
  values(p_listing,auth.uid(),clock_timestamp()+make_interval(mins=>p_minutes),p_start) returning id into result;
  return result;
-end $;
+end $$;
 revoke all on function public.create_live_bidding_v1(uuid,bigint,integer) from public,anon;
 grant execute on function public.create_live_bidding_v1(uuid,bigint,integer) to authenticated;
 
 create or replace function public.create_reverse_drop_v1(p_listing uuid,p_start bigint,p_floor bigint,p_drop bigint,p_minutes integer default 5)
-returns uuid language plpgsql security definer set search_path='' as $
+returns uuid language plpgsql security definer set search_path='' as $$
 declare l public.listings; result uuid;
 begin
  if auth.uid() is null then raise exception 'Authentication required' using errcode='42501'; end if;
@@ -241,12 +241,12 @@ begin
  insert into public.reverse_drop_auctions(listing_id,seller_id,ends_at,start_price_piasters,floor_price_piasters,drop_piasters_per_second)
  values(p_listing,auth.uid(),clock_timestamp()+make_interval(mins=>p_minutes),p_start,p_floor,p_drop) returning id into result;
  return result;
-end $;
+end $$;
 revoke all on function public.create_reverse_drop_v1(uuid,bigint,bigint,bigint,integer) from public,anon;
 grant execute on function public.create_reverse_drop_v1(uuid,bigint,bigint,bigint,integer) to authenticated;
 
 create or replace function public.reverse_drop_feed_v1()
-returns jsonb language sql stable security definer set search_path='' as $
+returns jsonb language sql stable security definer set search_path='' as $$
  select coalesce(jsonb_agg(jsonb_build_object(
   'id',a.id,'listing_id',l.id,'title',l.title,'city',l.city,'category',l.market_category,'image_url',l.image_url,
   'starts_at',a.starts_at,'ends_at',a.ends_at,'start_piasters',a.start_price_piasters,
@@ -260,12 +260,12 @@ returns jsonb language sql stable security definer set search_path='' as $
  where a.status='live' and a.starts_at<=now() and a.ends_at>now()
   and l.status='active' and not l.is_sample
   and (l.certified_at is not null or l.seller_type='merchant')
-$;
+$$;
 revoke all on function public.reverse_drop_feed_v1() from public;
 grant execute on function public.reverse_drop_feed_v1() to anon,authenticated;
 
 create or replace function public.claim_reverse_drop_v1(p_auction uuid,p_request uuid)
-returns jsonb language plpgsql security definer set search_path='' as $
+returns jsonb language plpgsql security definer set search_path='' as $$
 declare a public.reverse_drop_auctions; price bigint; funds bigint; reserved bigint; offer uuid;
 begin
  if auth.uid() is null or p_request is null then raise exception 'Authentication required' using errcode='42501'; end if;
@@ -287,7 +287,7 @@ begin
  if not found then raise exception 'Listing already reserved'; end if;
  update public.reverse_drop_auctions set status='claimed',winner_id=auth.uid(),winning_offer_id=offer,claimed_price_piasters=price,claim_request=p_request where id=a.id;
  return jsonb_build_object('offer_id',offer,'price_piasters',price,'already_claimed',false);
-end $;
+end $$;
 revoke all on function public.claim_reverse_drop_v1(uuid,uuid) from public,anon;
 grant execute on function public.claim_reverse_drop_v1(uuid,uuid) to authenticated;
 
