@@ -17,7 +17,7 @@ export default function Home() {
         </div>
       </div>
       <div className={styles.art} aria-hidden="true">
-        <Image src="/fomodeal-bell.svg" alt="" width={520} height={500} priority unoptimized />
+        <Image src="/fomodeal-original-character.webp" alt="" width={744} height={744} priority unoptimized />
       </div>
     </section>
     <div id="live-auctions" className={styles.market}>

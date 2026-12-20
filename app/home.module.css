@@ -56,3 +56,11 @@
   .art img { max-width: 230px; }
   .actions { margin-top: 16px; }
 }
+
+@keyframes mascot-breathe {
+  0%, 100% { transform: translateY(0) rotate(-.4deg) scale(1); }
+  50% { transform: translateY(-5px) rotate(.45deg) scale(1.008); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .art img { transform-origin: 50% 94%; animation: mascot-breathe 4.8s ease-in-out infinite; }
+}
