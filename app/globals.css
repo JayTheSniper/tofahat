@@ -868,3 +868,5 @@ html[data-theme=dark] .profile-avatar-empty { background:linear-gradient(140deg,
 .signup-consent a { text-decoration:underline; text-underline-offset:2px; }
 .signup-consent small { color:var(--muted,#617067); font-size:11px; }
 html[data-theme=dark] .signup-consent { border-color:#526258; }
+
+.stage-stories-strip{position:absolute;z-index:18;inset-block-start:calc(env(safe-area-inset-top,0px) + 68px);inset-inline:12px;pointer-events:auto}.stage-stories-strip .seller-stories{max-width:min(100%,460px);margin-inline:auto}.stage-stories-strip .story-bubble{background:rgba(12,17,15,.42);backdrop-filter:blur(16px)}
