@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { DeviceIllustration } from './device-illustration';
+import { DeviceViewer } from './device-viewer';
 import { useLocale } from './site';
 import { VerifiedReviews } from './verified-reviews';
 import { Mascot } from './mascot';
@@ -48,16 +49,18 @@ export function Marketplace() {
     <input className="field" value={query} onChange={e=>setQuery(e.target.value)} placeholder={w.search} aria-label={w.search} />
     <div className="filters">{['all','iPhone 16','iPhone 15','iPhone 14','iPhone 13'].map(c=>
       <button key={c} className={'pill '+(category===c?'selected':'')} aria-pressed={category===c} onClick={()=>setCategory(c)}>{c==='all'?w.all:c}</button>)}</div>
-    <h2 className="text-xl mb-4">{w.latest}</h2>
+    <h2 className="text-xl mb-4">{items.every(x=>x.is_sample)?w.catalog:w.latest}</h2>
     {failed && <p role="status" className="muted">{w.failed}</p>}
     {!visible.length && <p className="panel">{w.noResults}</p>}
     <div className="grid market-feed">{visible.map(item=><article key={item.id} className="card">
       <div className="product"><DeviceIllustration model={item.model}/></div>
       <div className="card-body">
-        <div className="header"><span className="muted">{item.is_sample?w.demo:w.published}</span><span className="muted">{locale==='ar'?(cities[item.city]||item.city):item.city}</span></div>
-        <h3 dir="auto">{item.is_sample ? item.title : <Link href={'/listing/'+item.id}>{item.title}</Link>}</h3><p className="price">{money(item.price_piasters,locale)}</p>
-        <div className="actions"><button className="secondary" onClick={()=>setModal({item,action:'offer'})}>{w.offer}</button>
-        <button className="primary" onClick={()=>setModal({item,action:'buy'})}>{w.buy}</button></div>
+        <div className="header"><span className="muted">{item.is_sample?w.catalog:w.published}</span><span className="muted">{item.is_sample?'Apple':locale==='ar'?(cities[item.city]||item.city):item.city}</span></div>
+        <h3 dir="auto">{item.is_sample ? item.model : <Link href={'/listing/'+item.id}>{item.title}</Link>}</h3>
+        {!item.is_sample&&<p className="price">{money(item.price_piasters,locale)}</p>}
+        {item.is_sample?<div className="actions"><DeviceViewer model={item.model}/><Link className="primary" href="/sell">{w.sell}</Link></div>:<div className="actions"><button className="secondary" onClick={()=>setModal({item,action:'offer'})}>{w.offer}</button>
+        <button className="primary" onClick={()=>setModal({item,action:'buy'})}>{w.buy}</button></div>}
+        {!item.is_sample&&<DeviceViewer model={item.model}/>}
         {!item.is_sample && <ShareButton path={'/listing/'+item.id} title={item.title} />}
       </div>
     </article>)}</div>
@@ -121,7 +124,7 @@ function ActionDialog({item,action,close}: {item:Listing; action:'offer'|'buy'; 
   return <dialog ref={ref} className="dialog" onCancel={close} style={{position:'fixed',inset:0,margin:'auto',border:'none',color:'#101411'}}>
     <div className="header"><h2>{action==='offer'?w.offer:w.buy}</h2><button className="pill" onClick={close}>{w.close}</button></div>
     <p dir="auto">{item.title} · {money(item.price_piasters,locale)}</p>
-    {item.is_sample ? <p className="muted">{w.sampleOnly}</p> : !commerceEnabled ? <p className="muted">{w.unavailable}</p> : !signed ?
+    {item.is_sample ? <p className="muted">{w.catalogOnly}</p> : !commerceEnabled ? <p className="muted">{w.unavailable}</p> : !signed ?
       <><SocialSignIn /><input className="field" type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder={w.email} aria-label={w.email} />
       {sent && <input className="field" value={code} onChange={e=>setCode(e.target.value)} placeholder={w.code} aria-label={w.code} />}
       <button className="primary" disabled={busy||!email||(sent&&!code)} onClick={()=>void signIn(sent)}>{sent?w.verify:w.send}</button></> :

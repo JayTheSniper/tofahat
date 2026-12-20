@@ -22,8 +22,8 @@ export function ListingDetail({id}:{id:string}) {
   },[id]);
   return <main className="panel"><Link href="/">{w.back}</Link>
     {!done?<p>{w.loading}</p>:!item?<p>{w.noResults}</p>:<>
-      <h1 className="text-2xl font-black">{item.title}</h1><p>{item.is_sample?w.demo:w.published}</p>
-      <p className="price">{money(item.price_piasters,locale)}</p>
+      <h1 className="text-2xl font-black">{item.is_sample?item.model:item.title}</h1><p>{item.is_sample?w.catalog:w.published}</p>
+      {!item.is_sample&&<p className="price">{money(item.price_piasters,locale)}</p>}
       {!item.is_sample&&<StartAuction listingId={item.id}/>}
       <Link href="/" className="pill inline-block">{w.market}</Link>
     </>}

@@ -25,8 +25,8 @@ export function AdminPanel() {
   return <section className="panel">
     <button className="primary" onClick={()=>void request()}>{locale==='ar'?'فتح إدارة الإعلانات':'Open listing management'}</button>
     {message&&<p role="status">{message}</p>}
-    {rows?.map(r=><article key={r.id} className="panel"><h3>{r.title}</h3>
-      <p>{r.is_sample?w.demo:w.published}</p>
+    {rows?.map(r=><article key={r.id} className="panel"><h3>{r.is_sample?w.catalog:r.title}</h3>
+      <p>{r.is_sample?w.catalog:w.published}</p>
       <button className="secondary" onClick={()=>void request(r.id)}>{locale==='ar'?'أرشفة الإعلان':'Archive listing'}</button>
     </article>)}
   </section>;
