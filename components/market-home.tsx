@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Store } from 'lucide-react';
 import { CharacterArt } from './brand-art';
 import { ShareButton } from './share-button';
@@ -10,7 +10,7 @@ import { useCharacterPose } from './use-character-pose';
 import { useLocale } from './site';
 import { getSupabase } from '@/lib/supabase';
 import { money } from '@/lib/market';
-import { categoryNames, defaultPreferences, marketCategories, readPreferences,
+import { categoryNames, defaultPreferences, matchesInterests, marketCategories, readPreferences,
  type MarketCategory, type MarketPreferences } from '@/lib/market-categories';
 
 type Auction={starts_at:string;quantity:number;seller_id:string;seller_name:string;increment_piasters:number;id:string;listing_id:string;title:string;category:MarketCategory;city:string;image_url:string;ends_at:string;start_piasters:number;highest_piasters:number|null};
@@ -23,7 +23,7 @@ export function MarketHome(){
  const [auctions,setAuctions]=useState<Auction[]>([]),[listings,setListings]=useState<Listing[]>([]);
  const [filter,setFilter]=useState<MarketCategory|'all'>('all');
  const [now,setNow]=useState(0),[error,setError]=useState(false),[busy,setBusy]=useState(true);
- const seen=useRef<Set<string>|null>(null);
+
  useEffect(()=>{queueMicrotask(()=>{const p=readPreferences();setPrefs(p);setLoaded(true);});},[]);
  useEffect(()=>{
   if(!loaded)return;
@@ -36,11 +36,7 @@ export function MarketHome(){
    setBusy(false);setError(!!err);
    if(err||!data)return;
    const rows=data.auctions as Auction[];
-   if(prefs.alerts&&seen.current&&'Notification' in window&&Notification.permission==='granted'){
-    const fresh=rows.find(a=>!seen.current!.has(a.id)&&(!prefs.categories.length||prefs.categories.includes(a.category)));
-    if(fresh){try{new Notification(ar?'مزاد جديد في تفاحات':'New Tofahat auction',{body:fresh.title});}catch{}}
-   }
-   seen.current=new Set(rows.map(a=>a.id));setAuctions(rows);setNow(Date.now());
+   setAuctions(rows);setNow(Date.now());
   }
   void refresh();const timer=window.setInterval(()=>void refresh(),15000);
   document.addEventListener('visibilitychange',refresh);
@@ -57,7 +53,7 @@ export function MarketHome(){
   return ()=>{active=false;};
  },[tab]);
  const matches=(category:MarketCategory,title:string)=>
-  (filter==='all'||category===filter)&&(!prefs.categories.length||prefs.categories.includes(category))&&!!title;
+  (filter==='all'||category===filter)&&matchesInterests(category,title,prefs);
  const live=auctions.filter(a=>Date.parse(a.ends_at)>now&&matches(a.category,a.title));
  const fixed=listings.filter(a=>matches(a.market_category,a.title));
  return <main className="market-home">
@@ -80,7 +76,7 @@ export function MarketHome(){
    <Link className="pill" href="/sell">{ar?'اعرض للبيع':'Sell an item'}</Link></div></section>}
   {tab==='fixed'&&!fixed.length&&<p className="panel">{ar?'لا توجد عروض ثابتة مطابقة الآن.':'No matching fixed listings.'}</p>}
   <div className="market-cards">
-   {tab==='live'&&live.map(a=><article className="market-tile" key={a.id}>
+   {tab==='live'&&live.map(a=><article className="market-tile" id={'auction-'+a.id} key={a.id}>
     <div className="tile-meta"><span className="live-dot"/> {categoryNames[a.category]?.[locale]} · {a.city}</div>
     <h2 dir="auto">{a.title}</h2>
     {a.seller_id&&<Link className="seller-link" href={'/profile/'+a.seller_id}>{a.seller_name|| (ar?'البائع':'Seller')}</Link>}
@@ -90,7 +86,7 @@ export function MarketHome(){
     {Date.parse(a.starts_at)>now?<p>{ar?'يبدأ':'Starts'} {new Date(a.starts_at).toLocaleTimeString(locale==='ar'?'ar-EG':'en-EG',{hour:'2-digit',minute:'2-digit'})}</p>:<HomeBid id={a.id} minimum={a.highest_piasters===null?a.start_piasters:a.highest_piasters+a.increment_piasters} onBid={()=>window.dispatchEvent(new Event('tofahat-bid'))}/>}
     <ShareButton path={'/listing/'+a.listing_id} title={a.title}/>
    </article>)}
-   {tab==='fixed'&&fixed.map(a=><article className="market-tile" key={a.id}><div className="tile-meta">{categoryNames[a.market_category]?.[locale]} · {a.city}</div>
+   {tab==='fixed'&&fixed.map(a=><article className="market-tile" id={'auction-'+a.id} key={a.id}><div className="tile-meta">{categoryNames[a.market_category]?.[locale]} · {a.city}</div>
     <h2 dir="auto">{a.title}</h2><strong className="price">{money(a.price_piasters,locale)}</strong>
     <Link className="primary" href={'/listing/'+a.id}>{ar?'التفاصيل':'Details'}</Link><ShareButton path={'/listing/'+a.id} title={a.title}/>
    </article>)}

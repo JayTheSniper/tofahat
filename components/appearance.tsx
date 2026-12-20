@@ -21,7 +21,7 @@ export function Appearance() {
   const timer=window.setInterval(apply,60000);
   return ()=>{media.removeEventListener('change',apply);window.clearInterval(timer);};
  },[mode]);
- function change(next:Mode){setMode(next);localStorage.setItem('tofahat-appearance',next);}
+ function change(next:Mode){setMode(next);localStorage.setItem('tofahat-appearance',next);window.dispatchEvent(new Event('tofahat-theme'));}
  const labels:Record<Mode,string>=ar?{system:'حسب النظام',auto:'حسب الوقت',light:'فاتح',dark:'داكن'}:{system:'System',auto:'Time of day',light:'Light',dark:'Dark'};
  return <details className="control-menu">
   <summary className="pill" aria-label={ar?'المظهر':'Appearance'}><SunMoon size={18}/></summary>
