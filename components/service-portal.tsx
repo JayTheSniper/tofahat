@@ -31,7 +31,7 @@ export function ServicePortal({kind}:{kind:'inspection'|'rewards'|'wallet'}) {
  const [message,setMessage]=useState(''),[busy,setBusy]=useState(false),[loaded,setLoaded]=useState(false);
  const [orders,setOrders]=useState<Order[]>([]),[cases,setCases]=useState<Inspection[]>([]),[entries,setEntries]=useState<Entry[]>([]);
  const [referral,setReferral]=useState(''),[input,setInput]=useState('');
- const [results,setResults]=useState<Record<string,Record<string,boolean>>>({});
+ const [results,setResults]=useState<Record<string,Record<string,boolean>>>({});\n const [reviewDrafts,setReviewDrafts]=useState<Record<string,{rating:number;title:string;body:string}>>({});\n const [reviewFiles,setReviewFiles]=useState<Record<string,File[]>>({});
  function label(s:string){return states[s]?.[ar?0:1]||s;}
  async function load() {
   const db=getSupabase(); if(!db){setMessage(w.unavailable);return;}
@@ -72,6 +72,34 @@ export function ServicePortal({kind}:{kind:'inspection'|'rewards'|'wallet'}) {
    if(sent){setMessage('');await load();}else{setSent(true);setMessage(w.sent);}
   } finally{setBusy(false);}
  }
+ async function submitReview(orderId:string){
+  const db=getSupabase();if(!db)return;
+  const {data:{session}}=await db.auth.getSession();if(!session){setMessage(w.signInRequired);return;}
+  const draft=reviewDrafts[orderId]||{rating:5,title:'',body:''},files=reviewFiles[orderId]||[];
+  if(!draft.title.trim()||!draft.body.trim()||draft.rating<1){setMessage(ar?'أدخل عنواناً وتعليقاً.':'Add a title and review.');return;}
+  if(files.length>4||files.some(f=>!['image/jpeg','image/png','image/webp','video/mp4','video/quicktime','video/webm'].includes(f.type)||f.size<1||f.size>50*1024*1024)){
+   setMessage(ar?'اختر حتى ٤ صور أو فيديوهات، بحد ٥٠ ميغابايت لكل ملف.':'Choose up to 4 photos or videos, each under 50 MB.');return;
+  }
+  setBusy(true);
+  const paths:string[]=[];
+  try{
+   for(const file of files){
+    const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':file.type==='video/quicktime'?'mov':file.type==='video/webm'?'webm':file.type.startsWith('video/')?'mp4':'jpg';
+    const path=session.user.id+'/'+orderId+'/'+crypto.randomUUID()+'.'+ext;
+    const result=await db.storage.from('review-media').upload(path,file,{upsert:false,contentType:file.type});
+    if(result.error)throw result.error;
+    paths.push(path);
+   }
+   const response=await fetch('/api/reviews',{method:'POST',headers:{Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},
+    body:JSON.stringify({orderId,rating:draft.rating,title:draft.title,body:draft.body,mediaUrls:paths})});
+   if(!response.ok)throw new Error('review');
+   setMessage(ar?'وصل تقييمك للمراجعة.':'Your review was submitted for moderation.');
+   await load();
+  }catch{
+   if(paths.length)await db.storage.from('review-media').remove(paths);
+   setMessage(ar?'تعذر إرسال التقييم. يلزم تسليم موثق وإعداد تخزين الوسائط.':'Review submission failed. A verified handover and configured media storage are required.');
+  }finally{setBusy(false);}
+ }
  async function applyReferral() {
   const db=getSupabase();if(!db)return;
   const r=await db.rpc('apply_referral_code',{p_code:input.trim().toUpperCase()});
@@ -106,7 +134,14 @@ export function ServicePortal({kind}:{kind:'inspection'|'rewards'|'wallet'}) {
  {!orders.length&&<p>{ar?'لا توجد طلبات بعد.':'No orders yet.'}</p>}
  {orders.map(o=><article className="panel" key={o.id}><p dir="ltr" className="muted">{o.id}</p>
  <p className="price">{money(o.buyer_id===uid?o.buyer_total_due_piasters:o.device_price_piasters,locale)}</p>
- <p>{label(o.order_status)} · {label(o.payment_status)}</p></article>)}</section>}
+ <p>{label(o.order_status)} · {label(o.payment_status)}</p>
+ {o.order_status==='completed'&&<div className="review-compose"><h3>{ar?'قيّم هذا التسليم':'Review this handover'}</h3>
+  <label>{ar?'التقييم':'Rating'}<select className="field" value={reviewDrafts[o.id]?.rating||5} onChange={e=>setReviewDrafts({...reviewDrafts,[o.id]:{rating:Number(e.target.value),title:reviewDrafts[o.id]?.title||'',body:reviewDrafts[o.id]?.body||''}})}>{[5,4,3,2,1].map(n=><option key={n} value={n}>{'★'.repeat(n)} · {n}/5</option>)}</select></label>
+  <label>{ar?'العنوان':'Title'}<input className="field" maxLength={120} value={reviewDrafts[o.id]?.title||''} onChange={e=>setReviewDrafts({...reviewDrafts,[o.id]:{rating:reviewDrafts[o.id]?.rating||5,title:e.target.value,body:reviewDrafts[o.id]?.body||''}})}/></label>
+  <label>{ar?'التجربة':'Review'}<textarea className="field" maxLength={2000} value={reviewDrafts[o.id]?.body||''} onChange={e=>setReviewDrafts({...reviewDrafts,[o.id]:{rating:reviewDrafts[o.id]?.rating||5,title:reviewDrafts[o.id]?.title||'',body:e.target.value}})}/></label>
+  <label>{ar?'صور أو فيديوهات فتح المنتج · اختياري':'Unboxing photos or short video · optional'}<input type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm" multiple onChange={e=>setReviewFiles({...reviewFiles,[o.id]:Array.from(e.target.files||[]).slice(0,4)})}/></label>
+  <button className="secondary" disabled={busy} onClick={()=>void submitReview(o.id)}>{ar?'إرسال التقييم':'Submit review'}</button>
+ </div>}</article>)}</section>}
  {uid&&kind==='inspection'&&<section className="panel"><h2>{ar?'حالات الفحص':'Inspection cases'}</h2>
  {!cases.length&&<p>{ar?'لا توجد حالات فحص بعد.':'No inspection cases yet.'}</p>}
  {cases.map(c=><article className="panel" key={c.id}><p>{label(c.status)} {c.final_result&&label(c.final_result)}</p>
