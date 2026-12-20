@@ -187,3 +187,38 @@ html[data-theme=dark] .panel,html[data-theme=dark] .card {
  .character-point { animation:pose-in .36s ease-out; }
  @keyframes pose-in { from {opacity:.45; transform:translateY(2px)} to {opacity:1; transform:translateY(0)} }
 }
+
+/* Crisp system typography and translucent navigation */
+:root {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Arabic", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+.dock {
+  background: linear-gradient(160deg, #ffffffed, #f1f6f2d9);
+  border: 1px solid #ffffffed;
+  box-shadow: 0 10px 32px #13251b26, inset 0 1px 0 #fff, inset 0 -1px 0 #b4c5bb70;
+  backdrop-filter: blur(28px) saturate(175%);
+  -webkit-backdrop-filter: blur(28px) saturate(175%);
+}
+.dock a {
+  transition: background-color .2s ease, color .2s ease, transform .2s ease;
+}
+.dock a[aria-current=page] {
+  background: linear-gradient(150deg, #e0f8e9, #cbeed9);
+  box-shadow: inset 0 1px 0 #ffffffb3;
+}
+html[data-theme=dark] .dock {
+  background: linear-gradient(160deg, #35423bee, #1c2520e8);
+  border-color: #697a708c;
+  box-shadow: 0 10px 32px #0005, inset 0 1px 0 #ffffff2b;
+}
+html[data-theme=dark] .dock a[aria-current=page] {
+  background: linear-gradient(150deg, #235d39, #17472b);
+  box-shadow: inset 0 1px 0 #ffffff20;
+}
+.market-feed .card { border-color: #dce5de; }
+.market-feed h3 { line-height: 1.35; }
+.field:focus-visible, .dock a:focus-visible { outline: 2px solid #00883d; outline-offset: 3px; }
+html[data-theme=dark] .market-feed .card { border-color: #3b443e; }
+@media(prefers-reduced-motion:reduce) { .dock a { transition:none; } }
