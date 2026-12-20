@@ -31,7 +31,9 @@ export function ServicePortal({kind}:{kind:'inspection'|'rewards'|'wallet'}) {
  const [message,setMessage]=useState(''),[busy,setBusy]=useState(false),[loaded,setLoaded]=useState(false);
  const [orders,setOrders]=useState<Order[]>([]),[cases,setCases]=useState<Inspection[]>([]),[entries,setEntries]=useState<Entry[]>([]);
  const [referral,setReferral]=useState(''),[input,setInput]=useState('');
- const [results,setResults]=useState<Record<string,Record<string,boolean>>>({});\n const [reviewDrafts,setReviewDrafts]=useState<Record<string,{rating:number;title:string;body:string}>>({});\n const [reviewFiles,setReviewFiles]=useState<Record<string,File[]>>({});
+ const [results,setResults]=useState<Record<string,Record<string,boolean>>>({});
+ const [reviewDrafts,setReviewDrafts]=useState<Record<string,{rating:number;title:string;body:string}>>({});
+ const [reviewFiles,setReviewFiles]=useState<Record<string,File[]>>({});
  function label(s:string){return states[s]?.[ar?0:1]||s;}
  async function load() {
   const db=getSupabase(); if(!db){setMessage(w.unavailable);return;}
