@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useLocale } from './site';
+import { VipAlertStatus } from './referral-share';
 import { categoryNames, defaultPreferences, marketCategories, marketCities, cityLabels, readPreferences, roleNames, roles,
  type MarketPreferences } from '@/lib/market-categories';
 export function MarketSettings(){
@@ -25,6 +26,7 @@ export function MarketSettings(){
    <input className="field" maxLength={200} value={prefs.keywords||''} placeholder={ar?'مثلاً مكيف، سماعات':'e.g. AC, headphones'} onChange={e=>save({...prefs,keywords:e.target.value})}/>
   </label>
   <button className="pill" onClick={()=>void toggleAlerts()}>{prefs.alerts?(ar?'إيقاف تنبيهات البرق ⚡':'Disable Lightning Push Alerts ⚡'):(ar?'تفعيل تنبيهات البرق ⚡':'Enable Lightning Push Alerts ⚡')}</button>
+  <VipAlertStatus/>
   {message&&<p role="status">{message}</p>}
  </section>;
 }
