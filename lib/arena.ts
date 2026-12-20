@@ -1,3 +1,4 @@
+/opt/homebrew/Library/Homebrew/cmd/shellenv.sh: line 18: /bin/ps: Operation not permitted
 export type ArenaAuction = {
  id:string; listing_id:string; title:string; city:string; category:string;
  starts_at:string; ends_at:string; start_piasters:number; highest_piasters:number|null;
@@ -41,8 +42,8 @@ export const demoLots = [
  ['iPhone 15 Pro · 256 GB','Cairo','phones',38000,14,5],
  ['MacBook Pro M3','Riyadh','computers',78500,7,45],
  ['PlayStation 5','Jeddah','gaming',21500,10,15],
- ['iPhone 14 Pro · 128 GB','Giza','phones',29500,6,30],
- ['iPad Air M2','Dubai','computers',31000,9,45],
+ ['iPad Pro M4 · 11-inch','Dubai','computers',51000,9,45],
+ ['Apple Watch Ultra 2','Cairo','wearables',24500,6,30],
 ] as const;
 
 
