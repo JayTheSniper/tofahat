@@ -31,7 +31,7 @@ export function MarketNotifications(){
    setItems(rows.slice(0,20));setUnread(fresh.length);
    if(prefs.alerts&&known.size&&fresh.some(a=>!notified.has(key(a)))&&'Notification' in window&&Notification.permission==='granted'){
     const next=fresh.find(a=>!notified.has(key(a)))!;notified.add(key(next));
-    try{new Notification(ar?'عرض جديد في تفاحات':'New Tofahat auction',{body:next.title});}catch{}
+    try{new Notification(ar?'عرض جديد في فوموديل':'New Fomodeal auction',{body:next.title});}catch{}
    }
   }
   void refresh();const timer=window.setInterval(()=>void refresh(),20000);

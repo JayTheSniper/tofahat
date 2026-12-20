@@ -410,3 +410,10 @@ main,section,article,form {min-width:0}
 .form-page {max-width:640px;margin:20px auto;display:grid;gap:12px}
 .form-page h1 {font-size:clamp(24px,4vw,36px);font-weight:800}
 .form-page label {display:grid;gap:5px}
+
+/* Fomodeal identity */
+.fomo-brand {display:inline-flex;align-items:center;gap:8px;direction:ltr;color:var(--ink,#101411);line-height:1;font-size:clamp(23px,5vw,30px);font-weight:800;letter-spacing:-.065em}
+.fomo-brand img {width:32px;height:40px;object-fit:contain;flex:none}
+html[data-theme=dark] .fomo-brand {color:#f5f7f5}
+.character-art.character-point {transform:rotate(-2deg) scale(1.015);transform-origin:50% 90%}
+@media(max-width:420px){.fomo-brand img{width:27px;height:34px}}

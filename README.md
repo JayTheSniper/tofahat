@@ -1,4 +1,4 @@
-# Tofahat v4.0 | تفاحات
+# Fomodeal v4.0 | فوموديل
 
 An Arabic-first marketplace for pre-owned iPhones in Egypt. The interface switches between Arabic and English immediately and remembers the selected language.
 
@@ -48,7 +48,7 @@ the flag. Payments and promotions require their own provider setup and funding.
 
 ## Character and auctions
 
-The supplied Tofahat character artwork is used in the marketplace and floating guide. The guide respects reduced-motion preferences. Voice is opt-in and uses the browser's speech synthesis, with language and voice availability depending on the device. No human portraits are included in the character artwork.
+The supplied Fomodeal character artwork is used in the marketplace and floating guide. The guide respects reduced-motion preferences. Voice is opt-in and uses the browser's speech synthesis, with language and voice availability depending on the device. No human portraits are included in the character artwork.
 
 Visit /auctions for the auction stage. A signed-in owner can start an ascending auction from their active listing. The server serializes bids, enforces the minimum increment and closing time, and exposes per-auction aliases in the public feed. The page refreshes every ten seconds while visible. Bids are non-binding offer requests. After closing, the winning bidder can create an ordinary pending offer for seller acceptance. Existing descending-auction tables remain unchanged. Auctions do not collect payments or automatically complete a purchase.
 
@@ -68,4 +68,4 @@ The white logo is a scalable SVG traced from the supplied artwork. The original 
 
 Records marked as samples appear as a device guide without prices or purchase actions. Published listings retain their transaction controls. Device previews provide an interactive, illustrative turntable for supported iPhones and link to the corresponding Apple specifications. Other products show an illustration without unverified measurements.
 
-The character uses two poses from supplied Tofahat artwork. Small movements and pose changes respect reduced-motion preferences. The source images are raster artwork, so enlargement cannot add original detail.
+The character uses the supplied seated Fomodeal artwork. Small movements respect reduced-motion preferences. The source images are raster artwork, so enlargement cannot add original detail.
