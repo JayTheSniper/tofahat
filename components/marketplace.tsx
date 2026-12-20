@@ -34,9 +34,9 @@ export function Marketplace() {
     (category === 'all' || x.model.includes(category)) &&
     (x.title+' '+x.city+' '+(cities[x.city] || '')).toLowerCase().includes(query.toLowerCase().trim())
   ),[items,category,query]);
-  return <main>
+  return <main className="marketplace">
     <section className="hero">
-      <span className="muted">{w.market} · Tofahat</span>
+      <span className="hero-label">{w.market} · Tofahat</span>
       <h1>{w.heading}</h1><p>{w.intro}</p>
       <Link href="/sell" className="primary">{w.sell}</Link>
     </section>
@@ -46,7 +46,7 @@ export function Marketplace() {
     <h2 className="text-xl mb-4">{w.latest}</h2>
     {failed && <p role="status" className="muted">{w.failed}</p>}
     {!visible.length && <p className="panel">{w.noResults}</p>}
-    <div className="grid">{visible.map(item=><article key={item.id} className="card">
+    <div className="grid market-feed">{visible.map(item=><article key={item.id} className="card">
       <div className="product">{item.image_url && /^https:\/\//.test(item.image_url)
         ? <Image src={item.image_url} alt={item.title} width={320} height={155} unoptimized />
         : <Smartphone size={72} strokeWidth={1.2} color="#839588" aria-hidden="true" />}</div>

@@ -1,5 +1,4 @@
 'use client';
-import Image from 'next/image';
 import Link from 'next/link';
 import { createContext, useContext, useEffect, useState, Suspense } from 'react';
 import { Radar, ScanLine, Gift, Wallet } from 'lucide-react';
@@ -33,7 +32,8 @@ export function Site({ children }: { children: React.ReactNode }) {
   return <LocaleContext.Provider value={locale}>
     <div className="shell">
       <header className="header">
-        <Link href="/" className="brand" aria-label={w.brand}><Image src="/tofahat-logo.png" alt={w.brand} width="130" height="72" style={{objectFit:'contain',mixBlendMode:'multiply'}} /></Link>
+        <Link href="/" className="brand" aria-label={w.brand}><span className="brand-mark" aria-hidden="true">ت</span>
+          <span><strong>{w.brand}</strong><small>{locale==='ar'?'سوق الأجهزة والملحقات':'Devices and accessories'}</small></span></Link>
         <button className="pill" onClick={toggle} aria-label={locale === 'ar' ? 'Switch to English' : 'التبديل إلى العربية'}>{locale === 'ar' ? 'EN' : 'العربية'}</button>
       </header>
       {children}
