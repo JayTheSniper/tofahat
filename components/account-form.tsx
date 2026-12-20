@@ -51,8 +51,9 @@ export function AccountForm({mode}:{mode:'admin'|'sell'}){
     setMessage(r.ok?(ar?'تم التحقق من صلاحية الإدارة.':'Administrator verified.'):(ar?'غير مصرح.':'Forbidden.'));return;
    }
    const amount=Number(price),qty=Number(quantity);
-   if(!title.trim()||!city.trim()||!/^https:\/\//.test(image)||!Number.isFinite(amount)||amount<1||amount>10000000||!Number.isInteger(qty)||qty<1||qty>100000){
-    setMessage(ar?'تحقق من بيانات المنتج ورابط الصورة.':'Check the product details and image URL.');return;
+   const imageUrls=image.split(/[\n,]+/).map(x=>x.trim()).filter(Boolean);
+   if(!title.trim()||!city.trim()||imageUrls.length<1||imageUrls.length>3||imageUrls.some(x=>!/^https:\/\//i.test(x))||!Number.isFinite(amount)||amount<1||amount>10000000||!Number.isInteger(qty)||qty<1||qty>100000){
+    setMessage(ar?'تحقق من بيانات المنتج وروابط الصور (حتى ٣).':'Check product details and add 1–3 HTTPS photo URLs.');return;
    }
    let videoUrl:string|null=null,uploadedPath:string|null=null;
    if(video){
@@ -65,9 +66,19 @@ export function AccountForm({mode}:{mode:'admin'|'sell'}){
     if(uploaded.error){setMessage(ar?'تعذر رفع الفيديو. قد يحتاج تخزين الفيديو إلى تفعيل من إعدادات قاعدة البيانات.':'Video upload failed. Product video storage may need its database migration.');return;}
     videoUrl=db.storage.from('listing-videos').getPublicUrl(uploadedPath).data.publicUrl;
    }
-   const r=await db.from('listings').insert({owner_id:session.user.id,title,brand:'',market_category:category,quantity:qty,model:title,condition:'good',price_piasters:Math.round(amount*100),city,description:'',image_url:image,image_urls:[image],video_url:videoUrl,is_sample:false,seller_type:'c2c',status:'active'});
+   const r=await db.from('listings').insert({owner_id:session.user.id,title,brand:'',market_category:category,quantity:qty,model:title,condition:'good',price_piasters:Math.round(amount*100),city,description:'',image_url:imageUrls[0],image_urls:imageUrls,video_url:videoUrl,is_sample:false,seller_type:'c2c',status:'active'}).select('id').single();
    if(r.error&&uploadedPath)await db.storage.from('listing-videos').remove([uploadedPath]);
-   setMessage(r.error?(ar?'تعذر إرسال الإعلان.':'Unable to submit listing.'):(ar?'أُرسل الإعلان للمراجعة والاعتماد.':'Listing submitted for review.'));
+   if(r.error||!r.data){setMessage(ar?'تعذر إرسال الإعلان.':'Unable to submit listing.');return;}
+   setMessage(ar?'أُرسل الإعلان للمراجعة والاعتماد.':'Listing submitted for review.');
+   if(!videoUrl){
+    try{
+     const generated=await fetch('/api/ai/reel',{method:'POST',headers:{Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify({listingId:r.data.id,imageUrls,locale})});
+     const result=await generated.json() as {videoUrl?:string;error?:string};
+     if(generated.ok&&result.videoUrl)setMessage(ar?'تم نشر الإعلان وتجهيز فيديو المنتج.':'Listing published and product reel generated.');
+     else if(generated.status===503)setMessage(ar?'نُشر الإعلان؛ توليد الفيديو يحتاج إعداد مزوّد الفيديو في الخادم.':'Listing published. AI reel generation needs a configured video provider.');
+     else setMessage(ar?'نُشر الإعلان؛ تعذر توليد الفيديو حالياً.':'Listing published. Reel generation is temporarily unavailable.');
+    }catch{setMessage(ar?'نُشر الإعلان؛ تعذر الاتصال بمولّد الفيديو.':'Listing published. Could not reach the video generator.');}
+   }
   }finally{setBusy(false);}
  }
  return <main className="form-page"><h1>{mode==='sell'?(ar?'اعرض للبيع':'Sell an item'):(ar?'الإدارة':'Administration')}</h1>
@@ -79,7 +90,7 @@ export function AccountForm({mode}:{mode:'admin'|'sell'}){
     <label>{ar?'عدد القطع':'Quantity'}<input className="field" type="number" min="1" max="100000" value={quantity} onChange={e=>setQuantity(e.target.value)}/></label>
     <label>{ar?'السعر بالجنيه':'Price in EGP'}<input className="field" type="number" min="1" value={price} onChange={e=>setPrice(e.target.value)}/></label>
     <label>{ar?'المدينة':'City'}<input className="field" value={city} onChange={e=>setCity(e.target.value)}/></label>
-    <label>{ar?'رابط صورة المنتج':'Product image URL'}<input className="field" type="url" placeholder="https://" value={image} onChange={e=>setImage(e.target.value)}/></label>
+    <label>{ar?'روابط صور المنتج (١–٣، مفصولة بفاصلة أو سطر)':'Product image URLs (1–3, comma or line separated)'}<input className="field" type="text" placeholder="https://cdn.example.com/product.jpg" value={image} onChange={e=>setImage(e.target.value)}/></label>
     <label className="optional-video-field"><span><Video size={17}/>{ar?'فيديو المنتج · اختياري':'Product video · optional'}</span>
      <input className="field" type="file" accept="video/mp4,video/quicktime,video/webm" onChange={e=>setVideo(e.target.files?.[0]||null)}/>
     </label>
