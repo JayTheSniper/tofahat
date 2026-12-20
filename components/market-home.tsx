@@ -48,7 +48,10 @@ export function MarketHome() {
     <h1>{ar?'حلبة المزادات اللحظية':'Live Flash Auctions'}</h1>
     <div className="arena-mode"><Activity size={18}/><span>AI Dynamic Rush Timer</span><strong>{now?mode.mode:'Standard'} · {now?mode.minutes:15} {ar?'دقيقة':'min'}</strong></div>
    </div>
-   <Image src="/fomodeal-mascot.webp" width={180} height={180} alt="" priority className="arena-mascot"/>
+   <div className="fomo-stage" aria-hidden="true">
+    <span className="stage-halo"/><span className="stage-shadow"/>
+    <Image src="/fomodeal-mascot.webp" width={580} height={715} alt="" priority className="arena-mascot"/>
+   </div>
   </section>
   <ReferralLanding/>
   {busy&&<p role="status">{ar?'جار التحميل…':'Loading…'}</p>}
