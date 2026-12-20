@@ -49,7 +49,7 @@ export function Marketplace() {
   return <main className="marketplace">
     <section className="hero mascot-hero">
       <div className="hero-content">
-      <span className="hero-label">{w.market} · Fomodeal</span>
+      <span className="hero-label">{w.market} · FOMODEAL</span>
       <h1>{w.heading}</h1><p>{w.intro}</p>
       <div className="hero-actions"><Link href="/sell" className="primary">{w.sell}</Link><Link href="/welcome" className="pill">{locale==='ar'?'ساحة المزادات':'Auction stage'}</Link><ShareButton /></div>
       </div><Mascot />
@@ -58,7 +58,7 @@ export function Marketplace() {
     <section className="quick-actions" aria-label={locale==='ar'?'وصول سريع':'Quick access'}>
       <Link href="/auctions"><span>◉</span><strong>{locale==='ar'?'المزاد اللحظي':'Live auctions'}</strong><small>{locale==='ar'?'تابع المزايدات':'Follow bids'}</small></Link>
       <Link href="/#market-list"><span>↗</span><strong>{locale==='ar'?'المساومة':'Make an offer'}</strong><small>{locale==='ar'?'اختر جهازاً وقدّم عرضاً':'Choose a device to offer'}</small></Link>
-      <Link href="/kit"><span>✦</span><strong>{locale==='ar'?'فوموديل كيت':'Fomodeal Kit'}</strong><small>{locale==='ar'?'الإكسسوارات والحماية':'Accessories and protection'}</small></Link>
+      <Link href="/kit"><span>✦</span><strong>{locale==='ar'?'فومو كيت':'FOMODEAL Kit'}</strong><small>{locale==='ar'?'الإكسسوارات والحماية':'Accessories and protection'}</small></Link>
     </section>
     <input className="field" value={query} onChange={e=>setQuery(e.target.value)} placeholder={w.search} aria-label={w.search} />
     <div className="filters">{['all',...Array.from(new Set(items.map(item=>item.model)))].map(c=>

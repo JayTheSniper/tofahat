@@ -17,8 +17,8 @@ export function MascotGuide(){
  const {pose,changePose}=useCharacterPose('guide');
  const [request,setRequest]=useState(''),[task,setTask]=useState<TofahaTask|null>(null);
  const last=useRef<Record<string,number>>({});
- const tips=ar?['أهلاً بك! أنا شخصية فوموديل، وحامل جرس المزاد.','حين تصل مزايدة جديدة، أقرع الجرس وأعلن السعر.','حتى الجرس يحتاج ثانية لالتقاط أنفاسه! راجع السعر والوقت.']:
-  ['Hello! I am the Fomodeal character.','The bell announces new bids in the auction stage.','Check the price and time before bidding.'];
+ const tips=ar?['أهلاً بك! أنا شخصية فومو، وحامل جرس المزاد.','حين تصل مزايدة جديدة، أقرع الجرس وأعلن السعر.','حتى الجرس يحتاج ثانية لالتقاط أنفاسه! راجع السعر والوقت.']:
+  ['Hello! I am the FOMODEAL character.','The bell announces new bids in the auction stage.','Check the price and time before bidding.'];
  const speak=useCallback((text:string)=>{
   if(!('speechSynthesis' in window))return;
   window.speechSynthesis.cancel();
@@ -39,7 +39,7 @@ export function MascotGuide(){
     next[a.id]=a.highest_piasters;
     if(last.current[a.id]!==undefined && a.highest_piasters>last.current[a.id]){
      const amount=money(a.highest_piasters,locale),alias=a.events[0]?.alias||'';
-     speak(ar?'جرس فوموديل! المزايد '+alias+' قدّم '+amount:'Fomodeal bell! Bidder '+alias+' offered '+amount);
+     speak(ar?'جرس فومو! المزايد '+alias+' قدّم '+amount:'FOMODEAL bell! Bidder '+alias+' offered '+amount);
     }
    }
    last.current=next;
@@ -54,11 +54,11 @@ export function MascotGuide(){
   else if('speechSynthesis' in window)window.speechSynthesis.cancel();
  }
  return <aside className="mascot-guide">
-  {open&&<section className="guide-panel" aria-label={ar?'مساعد فوموديل':'Fomodeal guide'}>
-   <div className="header"><strong>{ar?'فومو · مساعد فوموديل':'Fomo · Fomodeal assistant'}</strong><button onClick={()=>setOpen(false)} aria-label={ar?'إغلاق':'Close'}><X size={18}/></button></div>
+  {open&&<section className="guide-panel" aria-label={ar?'مساعد فومو':'FOMODEAL guide'}>
+   <div className="header"><strong>{ar?'فومو · مساعد فومو':'FOMODEAL · FOMODEAL assistant'}</strong><button onClick={()=>setOpen(false)} aria-label={ar?'إغلاق':'Close'}><X size={18}/></button></div>
    <div className="guide-scene">
     <FomoPose scene={sceneForPath(path)} className="guide-pose"/>
-    <div><strong>{ar?'فومو':'Fomo'}</strong><p role="status">{tips[step]}</p></div>
+    <div><strong>{ar?'فومو':'FOMODEAL'}</strong><p role="status">{tips[step]}</p></div>
    </div>
    <form className="guide-task" onSubmit={e=>{
     e.preventDefault();
@@ -66,7 +66,7 @@ export function MascotGuide(){
     setTask(resolveTofahaTask(request,ar));changePose();
    }}>
     <input value={request} maxLength={120} onChange={e=>setRequest(e.target.value)}
-      placeholder={ar?'اطلب مهمة من فومو':'Ask Fomo for a task'} aria-label={ar?'طلبك لفومو':'Your task for Fomo'}/>
+      placeholder={ar?'اطلب مهمة من فومو':'Ask FOMODEAL for a task'} aria-label={ar?'طلبك لفومو':'Your task for FOMODEAL'}/>
     <button className="primary" disabled={!request.trim()} aria-label={ar?'إرسال الطلب':'Submit task'}><Send size={16}/></button>
    </form>
    {task&&<a className="pill guide-result" href={task.href} onClick={()=>setOpen(false)}>{task.label} ↗</a>}
@@ -79,7 +79,7 @@ export function MascotGuide(){
     <Link className="primary" href="/auctions" onClick={()=>setOpen(false)}><Bell size={16}/> {ar?'المزادات':'Auctions'}</Link>
    </div>
   </section>}
-  <button className="guide-toggle" onClick={()=>{setOpen(!open);changePose();}} aria-expanded={open} aria-label={ar?'افتح شخصية فوموديل':'Open Fomodeal character'}>
+  <button className="guide-toggle" onClick={()=>{setOpen(!open);changePose();}} aria-expanded={open} aria-label={ar?'افتح شخصية فومو':'Open FOMODEAL character'}>
    <CharacterArt pose={pose}/>
   </button>
  </aside>;

@@ -1,15 +1,16 @@
 import type { Metadata, Viewport } from 'next';
+import '@fontsource-variable/baloo-bhaijaan-2';
 import './globals.css';
 import { Site } from '@/components/site';
 
 export const viewport: Viewport = {width:'device-width',initialScale:1,viewportFit:'cover'};
 
 export const metadata: Metadata = {
-  title: 'Fomodeal | فوموديل',
+  title: 'FOMODEAL | فومو',
   description: 'An Arabic-first marketplace for pre-owned devices.',
-  applicationName: 'Fomodeal',
-  icons: { apple: '/apple-touch-icon.png', icon: '/icon-192.png' },
-  appleWebApp: { capable: true, title: 'Fomodeal', statusBarStyle: 'default' },
+  applicationName: 'FOMODEAL',
+  icons: { icon: '/fomo-brand/mark.svg' },
+  appleWebApp: { capable: true, title: 'FOMODEAL', statusBarStyle: 'default' },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

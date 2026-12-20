@@ -63,7 +63,7 @@ export function AuctionStage(){
    const old=known.current[a.id];
    if(old!==undefined && a.highest_piasters!==null && a.highest_piasters!==old && soundRef.current){
     const alias=a.events[0]?.alias||'';
-    say(ar?'جرس فوموديل! مزايد '+alias+' قدّم '+money(a.highest_piasters,locale):'Fomodeal bell! Bidder '+alias+' offered '+money(a.highest_piasters,locale),ar);
+    say(ar?'جرس فومو! مزايد '+alias+' قدّم '+money(a.highest_piasters,locale):'FOMODEAL bell! Bidder '+alias+' offered '+money(a.highest_piasters,locale),ar);
    }
    known.current[a.id]=a.highest_piasters;
   }
@@ -80,7 +80,7 @@ export function AuctionStage(){
  useEffect(()=>()=>{if('speechSynthesis' in window)window.speechSynthesis.cancel();},[]);
  function toggleSound(){
   const next=!sound;setSound(next);soundRef.current=next;
-  if(next){ring();say(ar?'أهلاً بكم في مزاد فوموديل!':'Welcome to the Fomodeal auction!',ar);}
+  if(next){ring();say(ar?'أهلاً بكم في مزاد فومو!':'Welcome to the FOMODEAL auction!',ar);}
   else if('speechSynthesis' in window)window.speechSynthesis.cancel();
  }
  async function bid(a:Auction,claim=false){
@@ -105,9 +105,9 @@ export function AuctionStage(){
  return <main className="auction-stage">
   <section className="panel auction-intro">
    <CharacterArt className="auction-mascot" pose="point"/>
-   <div><span className="hero-label">{ar?'استوديو فوموديل':'Fomodeal Studio'}</span>
+   <div><span className="hero-label">{ar?'استوديو فومو':'FOMODEAL Studio'}</span>
     <h1>{ar?'ساحة المزادات':'Auction stage'}</h1>
-    <p>{ar?'تابع المزايدات مع شخصية فوموديل وجرس المزاد.':'Follow bids with the Fomodeal character and auction bell.'}</p>
+    <p>{ar?'تابع المزايدات مع شخصية فومو وجرس المزاد.':'Follow bids with the FOMODEAL character and auction bell.'}</p>
     <p className="muted">{escrow===null
       ?(ar?'المزايدة تتطلب رصيد تأمين مؤكداً.':'Bidding requires verified escrow.')
       :(ar?'التأمين المتاح · ':'Available escrow · ')+money(escrow,locale)}</p>

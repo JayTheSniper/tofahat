@@ -6,12 +6,15 @@ import { useLocale } from './site';
 
 export function StudioWelcome(){
  const ar=useLocale()==='ar';
- return <section className="studio-welcome" aria-label={ar?'مرحباً بك في فومو':'Welcome to Fomo'}>
+ return <section className="studio-welcome" aria-label={ar?'مرحباً بك في فومو':'Welcome to FOMODEAL'}>
   <div className="studio-copy">
    <span className="studio-kicker"><span className="studio-dot"/>{ar?'حلبة المزادات اللحظية':'Live Flash Auctions'}</span>
-   <h1>{ar?<>صفقتك القادمة<br/><em>مع فومو</em></>:<>Your next deal<br/><em>with Fomo</em></>}</h1>
-   <p>{ar?'تابع المزادات، راجع التفاصيل، وشارك الصفقة التي تعجبك.':'Follow auctions, review details, and share the deals you love.'}</p>
-   <Link href="/journey" className="studio-link"><Sparkles size={16}/>{ar?'اكتشف رحلة فومو':'Explore the Fomo journey'}<ArrowUpLeft size={15}/></Link>
+   <h1>{ar?<>مزادات لحظية<br/><em>بأفضل الأسعار</em></>:<>Live auctions<br/><em>at better prices</em></>}</h1>
+   <p>{ar?'آيفون • سيارات • وأكثر':'iPhone • Cars • More'}</p>
+   <div className="studio-actions">
+    <a href="#fomo-entry" className="studio-link"><Sparkles size={16}/>{ar?'ابدأ المزاد الآن ⚡':'Start an auction ⚡'}<ArrowUpLeft size={15}/></a>
+    <Link href="/showcase" className="studio-secondary">{ar?'شاهد تجربة فومو':'Explore FOMODEAL'}</Link>
+   </div>
   </div>
   <div className="studio-visual" aria-hidden="true">
    <div className="studio-ring ring-a"/><div className="studio-ring ring-b"/>
