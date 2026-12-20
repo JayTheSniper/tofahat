@@ -60,6 +60,22 @@ footer { display:flex; flex-wrap:wrap; gap:18px; margin-top:32px; font-size:13px
 .market-feed .price { font-size:20px; }
 .market-feed .actions > * { border-radius:16px; padding:10px; font-size:13px; }
 
+.header-brand-nav { display:flex; align-items:center; gap:10px; }
+.brand-menu-trigger { display:inline-flex; align-items:center; padding:0; border:0; background:transparent; color:inherit; cursor:pointer; }
+.header-search { display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:40px; padding:0 12px; border:1px solid #ffffff35; border-radius:999px; background:#ffffff10; color:inherit; text-decoration:none; backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); }
+.header-menu-dialog { position:fixed; inset-block-start:calc(10px + env(safe-area-inset-top,0px)); inset-inline-end:12px; margin:0; width:min(92vw,360px); max-width:none; max-height:calc(100dvh - 24px); padding:0; border:0; border-radius:24px; background:transparent; color:var(--ink,#101411); }
+.header-menu-dialog::backdrop { background:#050a0788; backdrop-filter:blur(5px); -webkit-backdrop-filter:blur(5px); }
+.header-menu-card { display:grid; gap:12px; max-height:calc(100dvh - 24px); overflow:auto; padding:16px; border:1px solid #92a89950; border-radius:24px; background:var(--surface,#fff); box-shadow:0 20px 60px #0003; }
+.header-menu-top { display:flex; align-items:center; justify-content:space-between; }
+.header-menu-close { display:grid; place-items:center; width:38px; height:38px; padding:0; }
+.header-menu-notifications { display:flex; justify-content:flex-end; }
+.header-menu-links { display:grid; gap:4px; }
+.header-menu-links a { display:flex; align-items:center; gap:12px; min-height:46px; padding:8px 10px; border-radius:14px; color:inherit; text-decoration:none; }
+.header-menu-links a:hover,.header-menu-links a:focus-visible { background:#7a9c8520; }
+.header-menu-legal { display:flex; flex-wrap:wrap; gap:8px 14px; padding-top:12px; border-top:1px solid #8a9b8f30; font-size:13px; }
+.header-menu-legal a { color:var(--muted,#617067); }
+.header-menu-language { display:flex; align-items:center; gap:9px; justify-content:center; min-height:42px; border:0; border-radius:14px; background:#7a9c8520; color:inherit; cursor:pointer; }
+.header-search { order:2; }
 .header-tools,.hero-actions,.social-options { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
 .header-tools .pill { padding:8px 12px; font-size:13px; }
 .control-menu,.share-control { position:relative; }
@@ -282,6 +298,17 @@ html[data-theme=dark] .pill.selected { background:linear-gradient(150deg,#28e57a
 
 /* Live market */
 .market-home {display:grid;gap:18px;padding-bottom:24px}
+.market-discovery-head { position:sticky; top:calc(60px + env(safe-area-inset-top,0px)); z-index:8; display:grid; gap:10px; padding:8px 0; background:color-mix(in srgb,var(--bg,#f7faf8) 88%,transparent); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); }
+.market-search { display:flex; align-items:center; gap:10px; min-height:48px; padding:0 14px; border:1px solid #8aa39366; border-radius:16px; background:var(--surface,#fff); color:var(--muted,#64746a); box-shadow:0 5px 18px #0c201012; }
+.market-search input { flex:1; width:100%; min-width:0; border:0; outline:0; background:transparent; color:var(--ink,#101411); font:inherit; }
+.market-tabs { overflow-x:auto; flex-wrap:nowrap; scrollbar-width:none; }
+.market-tabs::-webkit-scrollbar { display:none; }
+.market-tabs [role=tab] { flex:none; }
+.market-video-tile { overflow:hidden; }
+.market-seller-video { width:100%; aspect-ratio:9/16; max-height:65vh; object-fit:cover; border-radius:17px; background:#111; }
+.seller-video-label { margin-inline-start:auto; padding:3px 8px; border-radius:999px; background:#819a8922; font-size:11px; }
+.optional-video-field > span { display:flex; align-items:center; gap:7px; }
+@media(max-width:600px) { .header-search { width:40px; padding:0; } .header-search span { display:none; } .market-discovery-head { top:calc(56px + env(safe-area-inset-top,0px)); } }
 .market-welcome {
  display:flex;align-items:center;justify-content:space-between;gap:16px;
  padding:clamp(18px,4vw,32px);border-radius:30px;overflow:hidden;
