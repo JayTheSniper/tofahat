@@ -1,5 +1,6 @@
 create role anon;
 create role authenticated;
+create role service_role;
 create schema auth;
 create schema private;
 create table auth.users(id uuid primary key);

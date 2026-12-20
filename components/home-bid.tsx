@@ -17,8 +17,11 @@ export function HomeBid({id,minimum,onBid,listingId,title,endsAt}:{id:string;min
   try{
    const {data:{user}}=await db.auth.getUser();
    if(!user){setLogin(true);setMessage(ar?'سجل الدخول للمزايدة.':'Sign in to bid.');return;}
-   const r=await db.rpc('place_live_bid_v1',{p_auction:id,p_amount:value,p_request:crypto.randomUUID()});
-   if(r.error){setMessage(r.error.message.includes('escrow')?(ar?'يلزم تأمين مؤكد متاح.':'Verified escrow is required.'):(ar?'تعذر تسجيل المزايدة. حدّث السعر.':'Bid failed. Refresh the price.'));return;}
+   const {data:{session}}=await db.auth.getSession();
+   if(!session?.access_token){setMessage(ar?'انتهت الجلسة. سجّل الدخول مجدداً.':'Session expired. Sign in again.');return;}
+   const response=await fetch('/api/auctions/bid',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},
+    body:JSON.stringify({auctionId:id,amountPiasters:value,requestId:crypto.randomUUID()})});
+   if(!response.ok){setMessage(ar?'تعذر تسجيل المزايدة. يلزم تأمين مؤكد وتحديث السعر.':'Bid failed. A verified hold and current price are required.');return;}
    setAmount('');setSubmitted(true);reactMascot('bid');setMessage(ar?'تم تسجيل المزايدة.':'Bid recorded.');onBid();
   }finally{setBusy(false);}
  }

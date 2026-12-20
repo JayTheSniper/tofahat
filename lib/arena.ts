@@ -1,4 +1,3 @@
-/opt/homebrew/Library/Homebrew/cmd/shellenv.sh: line 18: /bin/ps: Operation not permitted
 export type ArenaAuction = {
  id:string; listing_id:string; title:string; city:string; category:string;
  starts_at:string; ends_at:string; start_piasters:number; highest_piasters:number|null;
