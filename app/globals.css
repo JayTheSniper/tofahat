@@ -652,7 +652,7 @@ html[data-theme=dark] .brand-symbol { background-image:url('/images/fomodeal-rib
  border:0; border-radius:0; box-shadow:none;
 }
 .header .brand-symbol { --brand-direction:1; transition:transform 180ms cubic-bezier(.2,.8,.2,1); }
-html[dir="rtl"] .header .brand-symbol { --brand-direction:-1; transform:scaleX(-1); }
+html[dir="rtl"] .header .brand-symbol { --brand-direction:1; transform:none; }
 @media (prefers-reduced-motion:no-preference) {
  .header .brand:hover .brand-symbol, .header .brand:focus-visible .brand-symbol { transform:scaleX(var(--brand-direction,1)) translateY(-1px) rotate(-1deg); }
  .header .brand:active .brand-symbol { transform:scaleX(var(--brand-direction,1)) scale(.97); }
@@ -700,6 +700,10 @@ body:has(.swipe-stage) .fomo-agent .agent-launch { display:none; }
 .stage-shade {
  background:linear-gradient(180deg,#080d0aa8 0%,#0a0a0a18 24%,transparent 43%,#080b09a8 75%,#080b09f2 100%);
 }
+.stage-final-countdown { position:absolute; z-index:4; inset-block-start:36%; inset-inline-start:50%; transform:translate(-50%,-50%); display:grid; justify-items:center; gap:4px; min-width:128px; padding:12px 18px; border:1px solid #ffffff42; border-radius:22px; background:#08110ddd; color:#fff; text-align:center; box-shadow:0 12px 42px #0005; backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); pointer-events:none; }
+.stage-final-countdown strong { font-size:clamp(56px,15vw,112px); line-height:.95; font-variant-numeric:tabular-nums; text-shadow:0 5px 24px #0008; }
+.stage-final-countdown span { font-size:12px; color:#e3f4e9; }
+@media(prefers-reduced-motion:no-preference) { .stage-final-countdown strong { animation:countdown-settle 240ms cubic-bezier(.2,.8,.2,1) both; } @keyframes countdown-settle { from {opacity:.72;transform:scale(.94)} to {opacity:1;transform:scale(1)} } }
 .stage-top-meta {
  position:absolute; z-index:2; top:calc(72px + env(safe-area-inset-top,0px)); inset-inline-start:clamp(14px,3vw,44px);
  display:flex; flex-wrap:wrap; gap:7px; max-width:calc(100% - 90px); align-items:center;
