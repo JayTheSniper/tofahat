@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { useEffect, useState } from 'react';
 import { Activity, Clock3, MapPin } from 'lucide-react';
 import { HomeBid } from './home-bid';
+import { ReferralShare, ReferralLanding } from './referral-share';
 import { useLocale } from './site';
 import { getSupabase } from '@/lib/supabase';
 import { money } from '@/lib/market';
@@ -49,6 +50,7 @@ export function MarketHome() {
    </div>
    <Image src="/fomodeal-mascot.webp" width={180} height={180} alt="" priority className="arena-mascot"/>
   </section>
+  <ReferralLanding/>
   {busy&&<p role="status">{ar?'جار التحميل…':'Loading…'}</p>}
   {error&&<p role="status" className="panel">{ar?'تعذر تحديث السوق حالياً.':'Market updates are unavailable.'}</p>}
   {!busy&&!error&&!live.length&&<div className="panel">{ar?'لا توجد مزادات مطابقة الآن.':'No matching live auctions.'} <Link className="pill" href="/account">{ar?'حسابي وتفضيلاتي':'My preferences'}</Link></div>}
@@ -63,6 +65,7 @@ export function MarketHome() {
      <strong className="price">{money(a.highest_piasters??a.start_piasters,locale)}</strong>
      <span className="arena-clock" dir="ltr"><Clock3 size={16}/> {timer}</span>
      <HomeBid id={a.id} minimum={a.highest_piasters===null?a.start_piasters:a.highest_piasters+a.increment_piasters} onBid={()=>window.dispatchEvent(new Event('tofahat-bid'))}/>
+     <ReferralShare auctionId={a.id} title={a.title}/>
      <Link className="pill" href={'/listing/'+a.listing_id}>{ar?'تفاصيل المزاد':'Auction details'}</Link>
     </article>;
    })}
