@@ -45,3 +45,17 @@ The v4 checkout, counter-offers and inspection submission are gated by
 `NEXT_PUBLIC_TOFAHAT_V4_COMMERCE_ENABLED`. Keep it false until the production
 migration is explicitly approved, applied and verified. Rebuild after changing
 the flag. Payments and promotions require their own provider setup and funding.
+
+## Character and auctions
+
+The supplied Tofahat character artwork is used in the marketplace and floating guide. The guide respects reduced-motion preferences. Voice is opt-in and uses the browser's speech synthesis, with language and voice availability depending on the device. No human portraits are included in the character artwork.
+
+Visit /auctions for the auction stage. A signed-in owner can start an ascending auction from their active listing. The server serializes bids, enforces the minimum increment and closing time, and exposes per-auction aliases in the public feed. The page refreshes every ten seconds while visible. Bids are non-binding offer requests. After closing, the winning bidder can create an ordinary pending offer for seller acceptance. Existing descending-auction tables remain unchanged. Auctions do not collect payments or automatically complete a purchase.
+
+Apply both live-bidding migrations before deploying the auction interface. The grant migration explicitly restricts write RPCs to authenticated users.
+
+## Social sign-in and sharing
+
+Email OTP remains available. Facebook, X, Google and Apple buttons appear when enabled in Supabase Auth. Configure each provider in the provider console and Supabase, with the Supabase callback URL and allowed application redirect URLs. Snapchat, Instagram and TikTok require separately supported OAuth integrations and credentials. If configured as Supabase custom providers, list their IDs in NEXT_PUBLIC_TOFAHAT_CUSTOM_AUTH_PROVIDERS, for example custom:snapchat. Provider eligibility and permissions must be verified with each platform. WhatsApp sharing opens a user-initiated share link. WhatsApp messaging or phone OTP requires separate provider configuration.
+
+The appearance menu supports system theme, time-of-day theme, and explicit light or dark preferences. The time-of-day setting uses the device's local time.

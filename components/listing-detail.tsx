@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { getSupabase } from '@/lib/supabase';
 import { money, words, type Listing } from '@/lib/market';
 import { useLocale } from './site';
+import { StartAuction } from './start-auction';
 export function ListingDetail({id}:{id:string}) {
   const locale=useLocale(), w=words[locale];
   const [item,setItem]=useState<Listing|null>(null);
@@ -23,6 +24,7 @@ export function ListingDetail({id}:{id:string}) {
     {!done?<p>{w.loading}</p>:!item?<p>{w.noResults}</p>:<>
       <h1 className="text-2xl font-black">{item.title}</h1><p>{item.is_sample?w.demo:w.published}</p>
       <p className="price">{money(item.price_piasters,locale)}</p>
+      {!item.is_sample&&<StartAuction listingId={item.id}/>}
       <Link href="/" className="pill inline-block">{w.market}</Link>
     </>}
   </main>;

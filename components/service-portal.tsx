@@ -5,6 +5,7 @@ import { getSupabase } from '@/lib/supabase';
 import { commerceEnabled } from '@/lib/features';
 import { money, words } from '@/lib/market';
 import { useLocale } from './site';
+import { SocialSignIn } from './social-sign-in';
 
 type Order={id:string;device_price_piasters:number;buyer_total_due_piasters:number;order_status:string;payment_status:string;created_at:string;buyer_id:string;seller_id:string};
 type Inspection={id:string;order_id:string;status:string;final_result:string;assigned_inspector_id:string|null};
@@ -84,7 +85,7 @@ export function ServicePortal({kind}:{kind:'inspection'|'rewards'|'wallet'}) {
   if(!r.error)await load();
  }
  return <main><h1 className="text-3xl font-black mt-6">{w[kind]}</h1>
- {!uid&&loaded?<section className="panel grid gap-3"><h2>{w.signin}</h2>
+ {!uid&&loaded?<section className="panel grid gap-3"><h2>{w.signin}</h2><SocialSignIn/>
   <input className="field" type="email" placeholder={w.email} value={email} onChange={e=>setEmail(e.target.value)} />
   {sent&&<input className="field" placeholder={w.code} value={code} onChange={e=>setCode(e.target.value)} />}
   <button className="primary" disabled={busy||!email||(sent&&!code)} onClick={()=>void signIn()}>{sent?w.verify:w.send}</button>

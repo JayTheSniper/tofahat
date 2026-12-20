@@ -5,6 +5,9 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Smartphone } from 'lucide-react';
 import { useLocale } from './site';
 import { VerifiedReviews } from './verified-reviews';
+import { Mascot } from './mascot';
+import { ShareButton } from './share-button';
+import { SocialSignIn } from './social-sign-in';
 import { getSupabase } from '@/lib/supabase';
 import { money, words, type Listing } from '@/lib/market';
 import { samples } from '@/lib/samples';
@@ -36,10 +39,12 @@ export function Marketplace() {
     (x.title+' '+x.city+' '+(cities[x.city] || '')).toLowerCase().includes(query.toLowerCase().trim())
   ),[items,category,query]);
   return <main className="marketplace">
-    <section className="hero">
+    <section className="hero mascot-hero">
+      <div className="hero-content">
       <span className="hero-label">{w.market} · Tofahat</span>
       <h1>{w.heading}</h1><p>{w.intro}</p>
-      <Link href="/sell" className="primary">{w.sell}</Link>
+      <div className="hero-actions"><Link href="/sell" className="primary">{w.sell}</Link><Link href="/auctions" className="pill">{locale==='ar'?'ساحة المزادات':'Auction stage'}</Link><ShareButton /></div>
+      </div><Mascot />
     </section>
     <input className="field" value={query} onChange={e=>setQuery(e.target.value)} placeholder={w.search} aria-label={w.search} />
     <div className="filters">{['all','iPhone 16','iPhone 15','iPhone 14','iPhone 13'].map(c=>
@@ -56,6 +61,7 @@ export function Marketplace() {
         <h3 dir="auto">{item.is_sample ? item.title : <Link href={'/listing/'+item.id}>{item.title}</Link>}</h3><p className="price">{money(item.price_piasters,locale)}</p>
         <div className="actions"><button className="secondary" onClick={()=>setModal({item,action:'offer'})}>{w.offer}</button>
         <button className="primary" onClick={()=>setModal({item,action:'buy'})}>{w.buy}</button></div>
+        {!item.is_sample && <ShareButton path={'/listing/'+item.id} title={item.title} />}
       </div>
     </article>)}</div>
     <VerifiedReviews />
@@ -119,7 +125,7 @@ function ActionDialog({item,action,close}: {item:Listing; action:'offer'|'buy'; 
     <div className="header"><h2>{action==='offer'?w.offer:w.buy}</h2><button className="pill" onClick={close}>{w.close}</button></div>
     <p dir="auto">{item.title} · {money(item.price_piasters,locale)}</p>
     {item.is_sample ? <p className="muted">{w.sampleOnly}</p> : !commerceEnabled ? <p className="muted">{w.unavailable}</p> : !signed ?
-      <><input className="field" type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder={w.email} aria-label={w.email} />
+      <><SocialSignIn /><input className="field" type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder={w.email} aria-label={w.email} />
       {sent && <input className="field" value={code} onChange={e=>setCode(e.target.value)} placeholder={w.code} aria-label={w.code} />}
       <button className="primary" disabled={busy||!email||(sent&&!code)} onClick={()=>void signIn(sent)}>{sent?w.verify:w.send}</button></> :
       <>{action==='offer' && <input className="field" type="number" min="1" step=".01" value={amount} onChange={e=>setAmount(e.target.value)} placeholder={w.amount} aria-label={w.amount} />}
