@@ -54,7 +54,7 @@ export function MarketHome() {
     <FomoPose scene="seated" className="arena-mascot"/>
    </div>
   </section>
-  <div className="fomo-route-bar"><Link href="/journey" className="pill">{ar?'اكتشف رحلة الصفقة مع فومو ديل':'Explore the deal journey with Fomo Deal'}</Link></div>
+  <div className="fomo-route-bar"><Link href="/journey" className="pill">{ar?'اكتشف رحلة الصفقة مع فومو':'Explore the deal journey with FOMODEAL'}</Link></div>
   <ReferralLanding/>
   {busy&&<p role="status">{ar?'جار التحميل…':'Loading…'}</p>}
   {error&&<p role="status" className="panel">{ar?'تعذر تحديث السوق حالياً.':'Market updates are unavailable.'}</p>}

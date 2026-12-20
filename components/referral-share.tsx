@@ -16,7 +16,7 @@ export function ReferralShare({auctionId,title}:{auctionId:string;title:string})
   const url=new URL('/',window.location.origin);
   url.searchParams.set('ref',data);url.hash='auction-'+auctionId;
   try{
-   if(navigator.share)await navigator.share({title,text:ar?'شاهد هذا المزاد على فومو ديل':'See this auction on Fomo Deal',url:url.href});
+   if(navigator.share)await navigator.share({title,text:ar?'شاهد هذا المزاد على فومو':'See this auction on FOMODEAL',url:url.href});
    else await navigator.clipboard.writeText(url.href);
    setMessage(ar?'رابط الإحالة جاهز للمشاركة.':'Referral link shared or copied.');
   }catch(e){if(!(e instanceof Error&&e.name==='AbortError'))setMessage(ar?'تعذر نسخ الرابط.':'Unable to share link.');}

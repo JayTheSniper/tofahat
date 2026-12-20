@@ -24,12 +24,12 @@ export function SocialShare(){
   if(name==='Facebook'){window.open('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(url),'_blank','noopener,noreferrer');return;}
   if(name==='X'){window.open('https://twitter.com/intent/tweet?url='+encodeURIComponent(url),'_blank','noopener,noreferrer');return;}
   try{
-   if(navigator.share){await navigator.share({title:'Fomo Deal',url});return;}
+   if(navigator.share){await navigator.share({title:'FOMODEAL',url});return;}
    await navigator.clipboard.writeText(url);setMessage(ar?'تم نسخ الرابط للمشاركة.':'Link copied for sharing.');
   }catch(e){if(!(e instanceof Error&&e.name==='AbortError'))setMessage(ar?'الرابط https://fomodeal.com':'https://fomodeal.com');}
  }
- return <section className="social-share" aria-label={ar?'مشاركة فومو ديل':'Share Fomo Deal'}>
-  <div className="social-heading"><Share2 size={16}/><strong>{ar?'شارك فومو ديل':'Share Fomo Deal'}</strong></div>
+ return <section className="social-share" aria-label={ar?'مشاركة فومو':'Share FOMODEAL'}>
+  <div className="social-heading"><Share2 size={16}/><strong>{ar?'شارك فومو':'Share FOMODEAL'}</strong></div>
   <div className="social-strip">{platforms.map(p=><button key={p} className="social-button" title={p} aria-label={p} onClick={()=>void share(p)}><SocialMark name={p}/><span>{p}</span></button>)}</div>
   {message&&<p role="status"><Copy size={14}/> {message}</p>}
  </section>;

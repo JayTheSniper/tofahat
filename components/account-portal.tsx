@@ -24,7 +24,7 @@ export function AccountPortal(){
   {user===undefined?<p aria-busy="true">…</p>:user?<>
    <section className="account-section"><p dir="auto">{user}</p><ProfileEditor/></section>
    <nav className="account-services">
-    {([{href:'/copilot',label:'Speak to Fomo Deal',Icon:Sparkles},
+    {([{href:'/copilot',label:'Speak to FOMODEAL',Icon:Sparkles},
      {href:'/inspection',label:ar?'الفحص الذكي':'Inspection',Icon:ScanLine},
      {href:'/rewards',label:ar?'المكافآت':'Rewards',Icon:Gift},
      {href:'/wallet',label:ar?'محفظتي والتأمين':'Wallet & escrow',Icon:Wallet},

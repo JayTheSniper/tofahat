@@ -3,7 +3,7 @@ import Image from 'next/image';
 export function BrandLogo(){
  return <span className="brand-art fomo-brand" aria-hidden="true">
   <Image src="/fomo-brand/mark.svg" alt="" width={850} height={1050} priority unoptimized/>
-  <span className="fomo-wordmark"><b dir="rtl">فومو ديل</b><small dir="ltr">Fomo Deal</small></span>
+  <span className="fomo-wordmark"><b dir="rtl">فومو</b><small dir="ltr">FOMODEAL</small></span>
  </span>;
 }
 

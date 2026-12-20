@@ -6,7 +6,7 @@ import { useLocale } from './site';
 export function DealCelebration(){
  const ar=useLocale()==='ar';
  const [open,setOpen]=useState(false),[message,setMessage]=useState('');
- const headline=ar?'أكملت صفقتي على Fomo Deal ⚡':'I completed a deal on Fomo Deal ⚡';
+ const headline=ar?'أكملت صفقتي على FOMODEAL ⚡':'I completed a deal on FOMODEAL ⚡';
  function makeCard():Promise<Blob>{
   return new Promise((resolve,reject)=>{
    const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1920;
@@ -15,9 +15,9 @@ export function DealCelebration(){
    ctx.fillStyle=bg;ctx.fillRect(0,0,1080,1920);
    ctx.fillStyle='#ffffffbb';ctx.beginPath();ctx.roundRect(65,410,950,1040,70);ctx.fill();
    ctx.fillStyle='#0a0a0a';ctx.textAlign='center';ctx.direction=ar?'rtl':'ltr';
-   ctx.font='bold 84px Arial';ctx.fillText('Fomo Deal',540,650);
+   ctx.font='bold 84px Arial';ctx.fillText('FOMODEAL',540,650);
    ctx.font='bold 54px Arial';ctx.fillText(ar?'أكملت صفقتي':'Deal completed',540,900);
-   ctx.fillStyle='#007d35';ctx.font='bold 60px Arial';ctx.fillText(ar?'فومو ديل ⚡':'Fomo Deal ⚡',540,1050);
+   ctx.fillStyle='#007d35';ctx.font='bold 60px Arial';ctx.fillText(ar?'فومو ⚡':'FOMODEAL ⚡',540,1050);
    ctx.fillStyle='#0a0a0a';ctx.font='36px Arial';ctx.fillText('fomodeal.com · @fomodeal',540,1340);
    canvas.toBlob(b=>b?resolve(b):reject(new Error()),'image/png');
   });
@@ -31,7 +31,7 @@ export function DealCelebration(){
  }
  return <div className="celebration">
   <button className="pill growth-pill" onClick={()=>setOpen(!open)}><Share2 size={16}/>{ar?'شارك صفقتك':'Share your deal'}</button>
-  {open&&<div className="celebration-card"><strong>Fomo Deal | فومو ديل</strong><h3>{headline}</h3><small dir="ltr">fomodeal.com · @fomodeal</small>
+  {open&&<div className="celebration-card"><strong>FOMODEAL | فومو</strong><h3>{headline}</h3><small dir="ltr">fomodeal.com · @fomodeal</small>
    <div className="actions"><a className="pill" target="_blank" rel="noopener noreferrer" href={'https://wa.me/?text='+encodeURIComponent(headline+' https://fomodeal.com')}>WhatsApp</a>
     <button className="pill" onClick={()=>void story()}><Download size={15}/>{ar?'مشاركة القصة':'Share story'}</button></div>
   </div>}

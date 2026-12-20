@@ -10,7 +10,7 @@ const products=[
  {name:'AirPods Pro 2',price:'8,200 EGP',image:'pods',badge:'✓ مفحوص'}
 ];
 function Lockup(){
- return <div className="showcase-lockup"><Image src="/fomo-brand/mark.svg" alt="" width={34} height={42} unoptimized/><span><b dir="rtl">فومو ديل</b><small dir="ltr">Fomo Deal</small></span></div>;
+ return <div className="showcase-lockup"><Image src="/fomo-brand/mark.svg" alt="" width={34} height={42} unoptimized/><span><b dir="rtl">فومو</b><small dir="ltr">FOMODEAL</small></span></div>;
 }
 function ProductRows(){
  return <div className="showcase-products">{products.map(p=><div className="showcase-product" key={p.name}>
@@ -21,13 +21,13 @@ function ProductRows(){
 export function BrandShowcase(){
  const ar=useLocale()==='ar';
  return <main className="brand-showcase">
-  <header className="showcase-heading"><div><Lockup/><h1>{ar?'تجربة فومو ديل':'The Fomo Deal experience'}</h1>
+  <header className="showcase-heading"><div><Lockup/><h1>{ar?'تجربة فومو':'The FOMODEAL experience'}</h1>
    <p>{ar?'تصوّر مرئي للواجهة · بيانات وأسعار توضيحية':'Interface concept · illustrative prices and data'}</p></div>
    <div className="showcase-tag"><MapPin size={15}/> {ar?'القاهرة':'Cairo'} · @fomodeal</div></header>
   <div className="device-stage">
    <section className="device-frame phone-frame onboarding-frame" aria-label="Onboarding concept">
     <div className="device-island"/><div className="device-screen onboard-screen"><Lockup/>
-     <h2>{ar?'مرحباً بك في فومو ديل':'Welcome to Fomo Deal'}</h2><p>{ar?'اكتشف حلبة المزادات اللحظية':'Discover live auctions'}</p>
+     <h2>{ar?'مرحباً بك في فومو':'Welcome to FOMODEAL'}</h2><p>{ar?'اكتشف حلبة المزادات اللحظية':'Discover live auctions'}</p>
      <Image src="/fomo-brand/bell-mascot.svg" alt="" width={220} height={200} unoptimized className="onboard-art"/>
      <div className="mock-cta"><Zap size={14}/> {ar?'ابدأ المزايدة الآن':'Start bidding'}</div>
      <div className="mock-providers">{ar?'تسجيل الدخول':'Sign in'}</div>
@@ -54,6 +54,6 @@ export function BrandShowcase(){
    </section>
   </div>
   <p className="showcase-note">{ar?'هذه معاينة تصميمية. أزرار الأجهزة توضيحية، ويمكنك فتح التطبيق من الرابط أدناه.':'This is a design preview. Device controls are illustrative.'}</p>
-  <Link href="/" className="primary">{ar?'العودة إلى فومو ديل':'Return to Fomo Deal'}</Link>
+  <Link href="/" className="primary">{ar?'العودة إلى فومو':'Return to FOMODEAL'}</Link>
  </main>;
 }
