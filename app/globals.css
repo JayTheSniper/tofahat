@@ -337,3 +337,7 @@ html[data-theme=dark] .pill.selected { background:linear-gradient(150deg,#28e57a
 .home-bid p {width:100%;font-size:13px}
 .seller-link {text-decoration:underline;text-underline-offset:3px}
 .community-badge {color:#16834b}
+.market-entry {max-width:400px;margin:8vh auto;display:grid;gap:16px;padding:24px;border-radius:28px;background:var(--surface,#fff);border:1px solid #9fb3a755}
+.market-entry form {display:grid;gap:10px}
+.entry-agreement {display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px}
+.entry-agreement a {text-decoration:underline}
