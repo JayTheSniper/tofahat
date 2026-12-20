@@ -8,6 +8,7 @@ import { MascotProvider } from './mascot-motion';
 import { RegionalProvider } from './regional-settings';
 import { ReferralCapture } from './referral-capture';
 import { ActionSheetProvider } from './action-sheet';
+import { LegalConsentRecorder } from './legal-consent-recorder';
 
 const LocaleContext = createContext<Locale>('ar');
 export function useLocale() { return useContext(LocaleContext); }
@@ -39,7 +40,7 @@ export function Site({ children }: { children: React.ReactNode }) {
     localStorage.setItem('tofahat-locale', next);
   }
   return <LocaleContext.Provider value={locale}>
-    <MascotProvider><RegionalProvider ar={locale==='ar'}><ActionSheetProvider ar={locale==='ar'}><Suspense fallback={null}><ReferralCapture/></Suspense><div className="shell">
+    <MascotProvider><RegionalProvider ar={locale==='ar'}><ActionSheetProvider ar={locale==='ar'}><Suspense fallback={null}><ReferralCapture/></Suspense><LegalConsentRecorder/><div className="shell">
       <header className="header"><HeaderMenu locale={locale} onToggle={toggle}/></header>
       {children}
       <footer><Link href="/auctions">{locale==='ar'?'المزادات':'Auctions'}</Link><Link href="/offers">{locale==='ar'?'العروض':'Offers'}</Link></footer>
