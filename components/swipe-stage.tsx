@@ -9,6 +9,7 @@ import { useActionSheet } from './action-sheet';
 import { MascotStage } from './brand-art';
 import { useMascotMotion } from './mascot-motion';
 import { LotArt } from './lot-art';
+import { StageProductArt } from './stage-product-art';
 import { ShareButton } from './share-button';
 import { getSupabase } from '@/lib/supabase';
 import { matchesRegion } from '@/lib/regions';
@@ -85,7 +86,7 @@ function StageShare({item,ar,active}:{item:StageItem;ar:boolean;active:boolean})
 }
 function StageSlide({item,active,near,offset,photos,onDemoBid,onDemoClose,onDemoJump,onReset}:{
  item:StageItem;active:boolean;near:boolean;offset:number;photos:string[];
- onDemoBid:(id:string)=>void;onDemoClose:(id:string)=>void;onDemoJump:(id:string)=>void;onReset:()=>void
+ onDemoBid:(id:string)=>void;onDemoClose:(id:string)=>void;onDemoJump:(id:string)=>void;onReset:(id:string)=>void
 }){
  const locale=useLocale(),ar=locale==='ar',open=useActionSheet(),{event,sequence}=useMascotMotion();
  const [now,setNow]=useState(0),[photoIndex,setPhotoIndex]=useState(0),[showArt,setShowArt]=useState(false);
@@ -130,7 +131,9 @@ function StageSlide({item,active,near,offset,photos,onDemoBid,onDemoClose,onDemo
     <div className="stage-photo-blur" style={{backgroundImage:'url('+JSON.stringify(photo)+')'}}/>
     <div className="stage-photo-motion" key={photo}><Image src={photo} alt="" fill sizes="100vw" unoptimized
      loading="eager" className="stage-product-photo"/></div>
-   </>:<div className="stage-illustration"><LotArt title={item.title} category={item.category}/></div>}
+   </>:<div className="stage-illustration">{['gaming','audio','computers'].includes(item.category)
+    ?<StageProductArt title={item.title} category={item.category}/>
+    :<LotArt title={item.title} category={item.category}/>}</div>}
   </div>
   <div className="stage-shade" aria-hidden="true"/>
   <div className="stage-top-meta">
@@ -186,7 +189,7 @@ function StageSlide({item,active,near,offset,photos,onDemoBid,onDemoClose,onDemo
      {!!item.demo.leader&&<button className="stage-secondary" onClick={()=>onDemoClose(item.id)}>{ar?'اقبل العرض دلوقتي ⚡':'Accept offer ⚡'}</button>}
      <button className="stage-secondary" onClick={()=>onDemoJump(item.id)}>{ar?'اختبار تمديد +30ث':'Test +30s overtime'}</button>
     </>}
-    {phase!=='open'&&<button className="stage-secondary" onClick={onReset}>{ar?'أعد التجربة':'Reset demo'}</button>}
+    {phase!=='open'&&<button className="stage-secondary" onClick={()=>onReset(item.id)}>{ar?'أعد التجربة':'Reset demo'}</button>}
    </div>}
    <div className="stage-legal">
     <Link href="/terms">{ar?'الشروط':'Terms'}</Link><Link href="/privacy">{ar?'الخصوصية':'Privacy'}</Link>
@@ -297,7 +300,10 @@ export function SwipeStage(){
   if(result.error)return;
   updateDemo(id,()=>result.lot);reactMascot('overtime');
  }
- function reset(){setDemos(createDemoLots(Date.now()));indexRef.current=0;setIndex(0);scroll.current?.scrollTo({top:0,behavior:'instant'});reactMascot('start');}
+ function reset(id:string){
+  const fresh=createDemoLots(Date.now()).find(lot=>lot.id===id);
+  if(fresh){updateDemo(id,()=>fresh);reactMascot('start');}
+ }
  return <>
   <main className="swipe-stage" ref={scroll} onScroll={onScroll} tabIndex={0}
    aria-label={ar?'منصة المزادات بالتمرير':'Vertical auction stage'}>
