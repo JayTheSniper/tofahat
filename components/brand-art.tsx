@@ -9,6 +9,6 @@ export function BrandLogo(){
 
 export function CharacterArt({className='',pose='rest'}:{className?:string;pose?:'rest'|'point'}){
  return <span key={pose} className={'character-art '+className+(pose==='point'?' character-point':'')} aria-hidden="true">
-  <Image src="/fomo-brand/standing.svg" alt="" width={580} height={715} sizes="(max-width: 600px) 100px, 160px"/>
+  <Image src="/fomo-brand/bell-mascot.svg" alt="" width={520} height={500} unoptimized sizes="(max-width: 600px) 100px, 160px"/>
  </span>;
 }

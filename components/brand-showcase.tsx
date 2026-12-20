@@ -28,7 +28,7 @@ export function BrandShowcase(){
    <section className="device-frame phone-frame onboarding-frame" aria-label="Onboarding concept">
     <div className="device-island"/><div className="device-screen onboard-screen"><Lockup/>
      <h2>{ar?'مرحباً بك في فومو ديل':'Welcome to Fomo Deal'}</h2><p>{ar?'اكتشف حلبة المزادات اللحظية':'Discover live auctions'}</p>
-     <Image src="/fomo-brand/seated.svg" alt="" width={220} height={200} unoptimized className="onboard-art"/>
+     <Image src="/fomo-brand/bell-mascot.svg" alt="" width={220} height={200} unoptimized className="onboard-art"/>
      <div className="mock-cta"><Zap size={14}/> {ar?'ابدأ المزايدة الآن':'Start bidding'}</div>
      <div className="mock-providers">{ar?'تسجيل الدخول':'Sign in'}</div>
     </div>
@@ -47,7 +47,7 @@ export function BrandShowcase(){
     <div className="device-screen laptop-screen"><div className="laptop-top"><Lockup/><span>fomodeal.com</span></div>
      <div className="laptop-content"><div><h2>{ar?'مزادات لحظية بأفضل الأسعار':'Live auctions at better prices'}</h2><p>{ar?'آيفون • سيارات • وأكثر':'iPhone • Cars • More'}</p>
       <div className="mock-cta">{ar?'ابدأ المزاد الآن':'Start an auction'} ⚡</div></div>
-      <Image src="/fomo-brand/standing.svg" alt="" width={190} height={210} unoptimized/>
+      <Image src="/fomo-brand/bell-mascot.svg" alt="" width={190} height={210} unoptimized/>
      </div>
      <ProductRows/>
     </div>
