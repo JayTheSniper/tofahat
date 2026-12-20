@@ -356,3 +356,57 @@ html[data-theme=dark] .pill.selected { background:linear-gradient(150deg,#28e57a
  .market-character:active .character-art {animation:tofa-nod .45s ease-in-out}
  @keyframes tofa-nod {0%,100%{transform:rotate(0)}35%{transform:translateY(-4px) rotate(-4deg)}70%{transform:rotate(3deg)}}
 }
+
+/* Responsive application layout */
+html {min-width:280px;scroll-padding-top:12px}
+body {min-height:100vh;min-height:100dvh}
+.shell {max-width:1200px;padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.header {min-height:52px;gap:8px}
+.header-tools {flex-wrap:nowrap;gap:6px}
+.header .brand img {width:clamp(80px,22vw,120px);height:auto}
+.header-tools .pill,.notification-trigger {min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center}
+.notification-trigger {position:relative;padding:8px}
+.notification-trigger span {position:absolute;top:0;inset-inline-end:0;background:#087b3b;color:white;border-radius:20px;padding:1px 5px;font-size:10px}
+.notification-panel {width:min(280px,calc(100vw - 32px));max-height:55dvh;overflow:auto}
+.notification-panel a {padding:8px;border-radius:10px}
+.phone-auth,.phone-auth form,.agreement-step,.account-section {display:grid;gap:12px}
+.auth-tabs {display:flex;gap:4px;padding:4px;border-radius:16px;background:#91ad9b25}
+.auth-tabs button {flex:1;padding:10px;border-radius:12px;min-height:44px}
+.auth-tabs .active {background:var(--surface,#fff);box-shadow:0 2px 8px #0002;font-weight:700}
+.phone-auth label {display:grid;gap:6px;font-size:14px}
+.phone-auth .primary {gap:8px}
+.market-entry {width:min(420px,100%);margin:clamp(20px,7vh,80px) auto}
+.agreement-step {max-width:620px;margin:24px auto}
+.agreement-scroll {max-height:45dvh;overflow:auto;overscroll-behavior:contain;padding:18px;border:1px solid #91ad9b66;border-radius:20px;line-height:1.8}
+.agreement-scroll h2 {margin:12px 0 5px}
+.account-title {font-size:clamp(24px,4vw,36px);margin:20px 0}
+.account-section {padding:18px;border:1px solid #91ad9b55;border-radius:20px;margin:12px 0}
+.market-home {padding-top:16px}
+.market-tile {min-width:0;overflow-wrap:anywhere}
+.market-cards {grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));align-items:start}
+.market-cards:empty {display:none}
+main,section,article,form {min-width:0}
+@media(min-width:768px) {
+ .shell {padding-inline:32px}
+ .market-cards {gap:16px}
+ .account-services {grid-template-columns:repeat(4,minmax(0,1fr))}
+ .market-entry {padding:28px}
+}
+@media(min-width:1024px) {
+ .market-home {gap:22px}
+ .market-cards {grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:480px) {
+ .shell {padding-inline:max(12px,env(safe-area-inset-left,0px)) max(12px,env(safe-area-inset-right,0px))}
+ .market-entry {padding:18px;margin:20px auto}
+ .market-compact-tools {gap:6px;flex-wrap:wrap}
+ .market-compact-tools .market-character {width:40px;height:52px}
+ .market-compact-tools .pill,.market-compact-tools .primary {padding:9px 12px}
+ .account-services a {padding:10px;gap:6px}
+ .home-bid .primary {padding-inline:14px}
+}
+.wallet-status {max-width:640px;margin:20px auto;display:grid;gap:12px}
+.wallet-status h1 {font-size:clamp(24px,4vw,36px);font-weight:800}
+.form-page {max-width:640px;margin:20px auto;display:grid;gap:12px}
+.form-page h1 {font-size:clamp(24px,4vw,36px);font-weight:800}
+.form-page label {display:grid;gap:5px}

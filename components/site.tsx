@@ -5,6 +5,7 @@ import { createContext, useContext, useEffect, useState, Suspense } from 'react'
 import { usePathname } from 'next/navigation';
 import { words, type Locale } from '@/lib/market';
 import { MascotGuide } from './mascot-guide';
+import { MarketNotifications } from './market-notifications';
 
 const LocaleContext = createContext<Locale>('ar');
 export function useLocale() { return useContext(LocaleContext); }
@@ -19,6 +20,16 @@ export function Site({ children }: { children: React.ReactNode }) {
     document.documentElement.lang = locale;
     document.documentElement.dir = locale === 'ar' ? 'rtl' : 'ltr';
   }, [locale]);
+  useEffect(()=>{
+    const media=window.matchMedia('(prefers-color-scheme: dark)');
+    function apply(){
+      const mode=localStorage.getItem('tofahat-appearance')||'system',hour=new Date().getHours();
+      document.documentElement.dataset.theme=(mode==='dark'||(mode==='system'&&media.matches)||(mode==='auto'&&(hour<7||hour>=19)))?'dark':'light';
+    }
+    apply();media.addEventListener('change',apply);window.addEventListener('tofahat-theme',apply);
+    const timer=window.setInterval(apply,60000);
+    return ()=>{media.removeEventListener('change',apply);window.removeEventListener('tofahat-theme',apply);clearInterval(timer);};
+  },[]);
   function toggle() {
     const next = locale === 'ar' ? 'en' : 'ar';
     setLocale(next);
@@ -28,7 +39,7 @@ export function Site({ children }: { children: React.ReactNode }) {
     <div className="shell">
       <header className="header">
         <Link href="/" className="brand" aria-label={w.brand}><BrandLogo/></Link>
-        <div className="header-tools"><Link className="pill" href="/account">{locale==='ar'?'حسابي':'Account'}</Link><button className="pill" onClick={toggle} aria-label={locale === 'ar' ? 'Switch to English' : 'التبديل إلى العربية'}>{locale === 'ar' ? 'EN' : 'العربية'}</button></div>
+        <div className="header-tools"><MarketNotifications/><Link className="pill" href="/account">{locale==='ar'?'حسابي':'Account'}</Link><button className="pill" onClick={toggle} aria-label={locale === 'ar' ? 'Switch to English' : 'التبديل إلى العربية'}>{locale === 'ar' ? 'EN' : 'العربية'}</button></div>
       </header>
       {children}
       <footer><Link href="/auctions">{locale==='ar'?'المزادات':'Auctions'}</Link><Link href="/offers">{locale==='ar'?'العروض':'Offers'}</Link><Link href="/terms">{w.terms}</Link><Link href="/privacy">{w.privacy}</Link><Link href="/refund-policy">{w.refund}</Link><Link href="/admin">{w.admin}</Link></footer>
