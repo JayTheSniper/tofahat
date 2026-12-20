@@ -861,3 +861,10 @@ html[data-theme=dark] .action-sheet .secondary,html[data-theme=dark] .action-she
 .public-profile-heading .profile-avatar,.public-profile-heading .profile-avatar-empty { width:88px; height:88px; flex:none; }
 .public-profile-heading h1 { margin:0 0 6px; }
 html[data-theme=dark] .profile-avatar-empty { background:linear-gradient(140deg,#183b29,#102018); color:#83f1af; border-color:#70d39555; }
+
+.signup-consent { display:flex; align-items:flex-start; gap:10px; padding:12px; border:1px solid #8a9b8f40; border-radius:16px; font-size:13px; line-height:1.55; }
+.signup-consent input { flex:0 0 auto; width:18px; height:18px; margin-top:2px; accent-color:#00a94f; }
+.signup-consent span { display:grid; gap:4px; }
+.signup-consent a { text-decoration:underline; text-underline-offset:2px; }
+.signup-consent small { color:var(--muted,#617067); font-size:11px; }
+html[data-theme=dark] .signup-consent { border-color:#526258; }
