@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { BrandLogo } from './brand-art';
 import { createContext, useContext, useEffect, useState, Suspense } from 'react';
-import { words, type Locale } from '@/lib/market';
+import type { Locale } from '@/lib/market';
 import { FomoAgent } from './fomo-agent';
 import { MascotProvider } from './mascot-motion';
 import { RegionalProvider } from './regional-settings';
@@ -14,7 +14,6 @@ const LocaleContext = createContext<Locale>('ar');
 export function useLocale() { return useContext(LocaleContext); }
 export function Site({ children }: { children: React.ReactNode }) {
   const [locale, setLocale] = useState<Locale>('ar');
-  const w = words[locale];
   useEffect(() => {
     const saved = localStorage.getItem('tofahat-locale');
     if (saved === 'en' || saved === 'ar') queueMicrotask(()=>setLocale(saved));
@@ -45,7 +44,7 @@ export function Site({ children }: { children: React.ReactNode }) {
         <div className="header-tools"><MarketNotifications/><SheetButton className="pill" kind="account">{locale==='ar'?'حسابي':'Account'}</SheetButton><button className="pill" onClick={toggle} aria-label={locale === 'ar' ? 'Switch to English' : 'التبديل إلى العربية'}>{locale === 'ar' ? 'EN' : 'العربية'}</button></div>
       </header>
       {children}
-      <footer><Link href="/auctions">{locale==='ar'?'المزادات':'Auctions'}</Link><Link href="/offers">{locale==='ar'?'العروض':'Offers'}</Link><Link href="/terms">{w.terms}</Link><Link href="/privacy">{w.privacy}</Link><Link href="/refund-policy">{w.refund}</Link><Link href="/admin">{w.admin}</Link></footer>
+      <footer><Link href="/auctions">{locale==='ar'?'المزادات':'Auctions'}</Link><Link href="/offers">{locale==='ar'?'العروض':'Offers'}</Link></footer>
     </div>
     <Suspense fallback={null}><FomoAgent/></Suspense></ActionSheetProvider></RegionalProvider></MascotProvider>
   </LocaleContext.Provider>;

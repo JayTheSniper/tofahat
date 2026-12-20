@@ -35,5 +35,10 @@ export function AccountPortal(){
    <MarketSettings/>
    <button className="secondary" onClick={()=>void signOut()}>{ar?'تسجيل الخروج':'Sign out'}</button>
   </>:<section className="account-section"><PhoneAuth/><PasskeyAction/><SocialSignIn/></section>}
+  <nav className="account-legal" aria-label={ar?'المعلومات القانونية':'Legal information'}>
+   <Link href="/terms">{ar?'الشروط':'Terms'}</Link>
+   <Link href="/privacy">{ar?'الخصوصية':'Privacy'}</Link>
+   <Link href="/refund-policy">{ar?'الاسترجاع':'Refunds'}</Link>
+  </nav>
  </main>;
 }
