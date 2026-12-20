@@ -2,8 +2,8 @@ import Image from 'next/image';
 
 export function BrandLogo(){
  return <span className="brand-art fomo-brand" aria-hidden="true">
-  <Image src="/fomodeal-mark.webp" alt="" width={116} height={146} priority unoptimized/>
-  <span>fomodeal</span>
+  <Image src="/fomodeal-mark.svg" alt="" width={116} height={146} priority unoptimized/>
+  <span>FomoDeal</span>
  </span>;
 }
 
