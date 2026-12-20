@@ -422,3 +422,19 @@ html[data-theme=dark] .fomo-brand {color:#f5f7f5}
 .fomo-brand .fomo-lockup { display: grid; line-height: 1.05; letter-spacing: 0; }
 .fomo-lockup b { font-weight: 900; }
 .fomo-lockup small { font-size: .42em; font-weight: 800; letter-spacing: -.02em; }
+
+/* Original FomoDeal artwork and wordmark */
+.header .fomo-brand .fomo-original-lockup {
+  width: clamp(132px, 19vw, 190px);
+  height: auto;
+  object-fit: contain;
+}
+html[data-theme=dark] .fomo-brand { background: #fff; border-radius: 12px; padding: 3px; }
+.character-art img { object-fit: contain; }
+@keyframes original-mascot-breathe {
+  0%, 100% { transform: translateY(0) rotate(-.4deg); }
+  50% { transform: translateY(-2px) rotate(.45deg); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .character-art { transform-origin: 50% 95%; animation: original-mascot-breathe 4.8s ease-in-out infinite; }
+}
