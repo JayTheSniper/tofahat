@@ -92,6 +92,44 @@ $;
 revoke all on function public.market_reputation_v1(uuid) from public;
 grant execute on function public.market_reputation_v1(uuid) to anon,authenticated;
 
+create table if not exists public.seller_stories(
+ id uuid primary key default gen_random_uuid(),
+ owner_id uuid not null references auth.users(id) on delete cascade,
+ video_url text not null,
+ caption text not null default '',
+ created_at timestamptz not null default now(),
+ expires_at timestamptz not null default (now()+interval '24 hours'),
+ check(expires_at>created_at)
+);
+create index if not exists seller_stories_active_idx on public.seller_stories(expires_at desc);
+alter table public.seller_stories enable row level security;
+do $ begin
+ if not exists(select 1 from pg_policies where schemaname='public' and tablename='seller_stories' and policyname='seller_stories_active_read') then
+  create policy seller_stories_active_read on public.seller_stories for select to anon,authenticated using(expires_at>now());
+ end if;
+ if not exists(select 1 from pg_policies where schemaname='public' and tablename='seller_stories' and policyname='seller_stories_owner_insert') then
+  create policy seller_stories_owner_insert on public.seller_stories for insert to authenticated with check(owner_id=auth.uid() and expires_at<=now()+interval '24 hours');
+ end if;
+ if not exists(select 1 from pg_policies where schemaname='public' and tablename='seller_stories' and policyname='seller_stories_owner_delete') then
+  create policy seller_stories_owner_delete on public.seller_stories for delete to authenticated using(owner_id=auth.uid());
+ end if;
+end $;
+grant select,insert,delete on public.seller_stories to anon,authenticated;
+
+insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
+values('seller-stories','seller-stories',true,26214400,array['video/mp4','video/quicktime','video/webm'])
+on conflict(id) do update set public=true,file_size_limit=excluded.file_size_limit,allowed_mime_types=excluded.allowed_mime_types;
+do $ begin
+ if not exists(select 1 from pg_policies where schemaname='storage' and tablename='objects' and policyname='seller_stories_owner_insert') then
+  create policy seller_stories_owner_insert on storage.objects for insert to authenticated
+   with check(bucket_id='seller-stories' and split_part(name,'/',1)=auth.uid()::text);
+ end if;
+ if not exists(select 1 from pg_policies where schemaname='storage' and tablename='objects' and policyname='seller_stories_owner_delete') then
+  create policy seller_stories_owner_delete on storage.objects for delete to authenticated
+   using(bucket_id='seller-stories' and split_part(name,'/',1)=auth.uid()::text);
+ end if;
+end $;
+
 -- Include approved merchant inventory in public live auction discovery without
 -- claiming it is Certified Hub inspected.
 create or replace function public.market_auction_feed_v2()
