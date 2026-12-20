@@ -27,14 +27,14 @@ export function MarketNotifications(){
    let known=new Set<string>();
    try{known=new Set(JSON.parse(localStorage.getItem('tofahat-notice-seen-'+userId)||'[]') as string[]);}catch{}
    const key=(a:Notice)=>a.id+(Date.parse(a.starts_at)>Date.now()?'-scheduled':'-live');
-   const fresh=rows.filter(a=>!known.has(key(a)));
+   const fresh=rows.filter(a=>Date.now()>=Date.parse(a.starts_at)+30000&&!known.has(key(a)));
    setItems(rows.slice(0,20));setUnread(fresh.length);
    if(prefs.alerts&&known.size&&fresh.some(a=>!notified.has(key(a)))&&'Notification' in window&&Notification.permission==='granted'){
     const next=fresh.find(a=>!notified.has(key(a)))!;notified.add(key(next));
     try{new Notification(ar?'عرض جديد في فوموديل':'New Fomodeal auction',{body:next.title});}catch{}
    }
   }
-  void refresh();const timer=window.setInterval(()=>void refresh(),20000);
+  void refresh();const timer=window.setInterval(()=>void refresh(),5000);
   document.addEventListener('visibilitychange',refresh);
   const {data:{subscription}}=db.auth.onAuthStateChange(()=>{queueMicrotask(()=>void refresh());});
   return ()=>{active=false;clearInterval(timer);document.removeEventListener('visibilitychange',refresh);subscription.unsubscribe();};

@@ -6,6 +6,7 @@ import { commerceEnabled } from '@/lib/features';
 import { money, words } from '@/lib/market';
 import { useLocale } from './site';
 import { SocialSignIn } from './social-sign-in';
+import { DealCelebration } from './deal-celebration';
 
 type Order={id:string;device_price_piasters:number;buyer_total_due_piasters:number;order_status:string;payment_status:string;created_at:string;buyer_id:string;seller_id:string};
 type Inspection={id:string;order_id:string;status:string;final_result:string;assigned_inspector_id:string|null};
@@ -61,6 +62,11 @@ export function ServicePortal({kind}:{kind:'inspection'|'rewards'|'wallet'}) {
  useEffect(()=>{queueMicrotask(()=>void load()); // Load authenticated records from Supabase.
  // eslint-disable-next-line react-hooks/exhaustive-deps
  },[kind]);
+ useEffect(()=>{
+  if(kind==='rewards'){
+   try{const ref=localStorage.getItem('fomo-pending-referral');if(ref)setInput(ref);}catch{}
+  }
+ },[kind]);
  async function signIn() {
   const db=getSupabase();if(!db){setMessage(w.unavailable);return;}
   setBusy(true);
@@ -74,7 +80,7 @@ export function ServicePortal({kind}:{kind:'inspection'|'rewards'|'wallet'}) {
   const db=getSupabase();if(!db)return;
   const r=await db.rpc('apply_referral_code',{p_code:input.trim().toUpperCase()});
   setMessage(r.error?w.error:(ar?'تم تطبيق رمز الإحالة.':'Referral code applied.'));
-  if(!r.error){setInput('');await load();}
+  if(!r.error){try{localStorage.removeItem('fomo-pending-referral');}catch{}setInput('');await load();}
  }
  async function complete(id:string) {
   const db=getSupabase();if(!db)return;
@@ -104,7 +110,8 @@ export function ServicePortal({kind}:{kind:'inspection'|'rewards'|'wallet'}) {
  {!orders.length&&<p>{ar?'لا توجد طلبات بعد.':'No orders yet.'}</p>}
  {orders.map(o=><article className="panel" key={o.id}><p dir="ltr" className="muted">{o.id}</p>
  <p className="price">{money(o.buyer_id===uid?o.buyer_total_due_piasters:o.device_price_piasters,locale)}</p>
- <p>{label(o.order_status)} · {label(o.payment_status)}</p></article>)}</section>}
+ <p>{label(o.order_status)} · {label(o.payment_status)}</p>
+ {o.order_status==='completed'&&o.buyer_id===uid&&<DealCelebration/>}</article>)}</section>}
  {uid&&kind==='inspection'&&<section className="panel"><h2>{ar?'حالات الفحص':'Inspection cases'}</h2>
  {!cases.length&&<p>{ar?'لا توجد حالات فحص بعد.':'No inspection cases yet.'}</p>}
  {cases.map(c=><article className="panel" key={c.id}><p>{label(c.status)} {c.final_result&&label(c.final_result)}</p>
