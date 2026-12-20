@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { ScanLine, Gift, Wallet, Package } from 'lucide-react';
 import { useLocale } from './site';
 import { SocialSignIn } from './social-sign-in';
 import { getSupabase } from '@/lib/supabase';
@@ -32,7 +33,14 @@ export function AccountPortal(){
  async function signOut(){const db=getSupabase();if(db){await db.auth.signOut();setUser('');}}
  return <main><h1 className="text-3xl font-black mt-6">{ar?'حسابي':'My account'}</h1>
  <section className="panel grid gap-3">
- {user?<><p dir="auto">{user}</p><ProfileEditor/><div className="actions"><span>{ar?'المظهر':'Appearance'}</span><Appearance/></div><PasskeyAction register/><MarketSettings/><Link className="pill" href="/offers">{ar?'العروض':'Offers'}</Link>
+ {user?<><p dir="auto">{user}</p>
+ <nav className="account-services">
+  {([{href:'/inspection',label:ar?'الفحص الذكي':'Inspection',Icon:ScanLine},
+   {href:'/rewards',label:ar?'المكافآت':'Rewards',Icon:Gift},
+   {href:'/wallet',label:ar?'محفظتي':'Wallet',Icon:Wallet},
+   {href:'/sell',label:ar?'بيع منتج':'Sell an item',Icon:Package}]).map(({href,label,Icon})=>
+    <Link key={href} href={href}><Icon size={20}/><span>{label}</span></Link>)}
+ </nav><ProfileEditor/><div className="actions"><span>{ar?'المظهر':'Appearance'}</span><Appearance/></div><PasskeyAction register/><MarketSettings/><Link className="pill" href="/offers">{ar?'العروض':'Offers'}</Link>
  <Link className="pill" href="/wallet">{w.wallet}</Link><button className="secondary" onClick={()=>void signOut()}>{ar?'تسجيل الخروج':'Sign out'}</button></>:
  <><h2>{w.signin}</h2><SocialSignIn/>
  <input className="field" type="email" placeholder={w.email} value={email} onChange={e=>setEmail(e.target.value)}/>

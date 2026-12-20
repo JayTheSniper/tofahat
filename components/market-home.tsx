@@ -5,6 +5,7 @@ import { Store } from 'lucide-react';
 import { CharacterArt } from './brand-art';
 import { ShareButton } from './share-button';
 import { HomeBid } from './home-bid';
+import { AuctionPreview } from './auction-preview';
 import { useCharacterPose } from './use-character-pose';
 import { useLocale } from './site';
 import { getSupabase } from '@/lib/supabase';
@@ -64,7 +65,8 @@ export function MarketHome(){
    <button className="market-character" onClick={changePose} aria-label={ar?'حرّك تفاحة':'Animate Tofaha'}><CharacterArt pose={pose}/></button>
    <div className="market-tabs">
     <button className={'pill '+(tab==='fixed'?'selected':'')} onClick={()=>setTab(tab==='fixed'?'live':'fixed')}><Store size={17}/> {ar?'السوق الثابت':'Fixed listings'}</button>
-    <Link className="pill" href="/account">{ar?'حسابي':'Account'}</Link>
+    <Link className="primary" href="/sell">{ar?'اعرض للبيع':'Sell'}</Link>
+    <AuctionPreview/>
    </div>
   </div>
   {tab==='fixed'&&<div className="market-chips"><button className="pill" onClick={()=>setTab('live')}>{ar?'العودة للمزادات':'Back to auctions'}</button>
