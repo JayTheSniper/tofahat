@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import Image from 'next/image';
+import { CharacterArt } from './brand-art';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Bell, BellRing, Volume2, VolumeX } from 'lucide-react';
 import { useLocale } from './site';
@@ -90,7 +90,7 @@ export function AuctionStage(){
  }
  return <main className="auction-stage">
   <section className="panel auction-intro">
-   <Image className="auction-mascot" src="/tofahat-green-mascot.webp" width={130} height={130} alt="" priority/>
+   <CharacterArt className="auction-mascot"/>
    <div><span className="hero-label">{ar?'استوديو تفاحات':'Tofahat Studio'}</span>
     <h1>{ar?'ساحة المزادات':'Auction stage'}</h1>
     <p>{ar?'تابع المزايدات مع شخصية تفاحات وجرس المزاد.':'Follow bids with the Tofahat character and auction bell.'}</p>

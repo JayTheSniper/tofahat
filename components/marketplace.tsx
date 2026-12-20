@@ -1,8 +1,7 @@
 'use client';
-import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Smartphone } from 'lucide-react';
+import { DeviceIllustration } from './device-illustration';
 import { useLocale } from './site';
 import { VerifiedReviews } from './verified-reviews';
 import { Mascot } from './mascot';
@@ -53,9 +52,7 @@ export function Marketplace() {
     {failed && <p role="status" className="muted">{w.failed}</p>}
     {!visible.length && <p className="panel">{w.noResults}</p>}
     <div className="grid market-feed">{visible.map(item=><article key={item.id} className="card">
-      <div className="product">{item.image_url && /^https:\/\//.test(item.image_url)
-        ? <Image src={item.image_url} alt={item.title} width={320} height={155} unoptimized />
-        : <Smartphone size={72} strokeWidth={1.2} color="#839588" aria-hidden="true" />}</div>
+      <div className="product"><DeviceIllustration model={item.model}/></div>
       <div className="card-body">
         <div className="header"><span className="muted">{item.is_sample?w.demo:w.published}</span><span className="muted">{locale==='ar'?(cities[item.city]||item.city):item.city}</span></div>
         <h3 dir="auto">{item.is_sample ? item.title : <Link href={'/listing/'+item.id}>{item.title}</Link>}</h3><p className="price">{money(item.price_piasters,locale)}</p>

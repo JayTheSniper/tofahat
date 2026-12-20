@@ -1,5 +1,5 @@
 'use client';
-import Image from 'next/image';
+import { CharacterArt } from './brand-art';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -59,7 +59,7 @@ export function MascotGuide(){
    </div>
   </section>}
   <button className="guide-toggle" onClick={()=>setOpen(!open)} aria-expanded={open} aria-label={ar?'افتح شخصية تفاحات':'Open Tofahat character'}>
-   <Image src="/tofahat-green-mascot.webp" width={54} height={54} alt=""/>
+   <CharacterArt/>
   </button>
  </aside>;
 }

@@ -116,3 +116,27 @@ details > summary { cursor:pointer; font-weight:700; }
  .guide-toggle img { animation:guide-idle 14s ease-in-out infinite; }
  @keyframes guide-idle { 0%,88%,100% {transform:translateY(0)} 91% {transform:translateY(-3px) rotate(-3deg)} 95% {transform:translateY(0) rotate(2deg)} }
 }
+.market-feed .product .device-illustration { width:100%; height:100%; max-width:150px; }
+.market-feed .product { background:radial-gradient(ellipse at 50% 30%,#fff,#e4ece7); }
+html[data-theme=dark] .market-feed .product { background:radial-gradient(ellipse at 50% 30%,#55635b,#303a33); }
+
+/* Transparent brand artwork follows the surface on which it appears. */
+.brand-art,.character-art { display:block; }
+.brand-art img { width:108px; height:auto; object-fit:contain; }
+.character-art img { width:100%; height:100%; object-fit:contain; }
+.art-dark { display:none; }
+html[data-theme=dark] .brand-art .art-light,
+html[data-theme=dark] .character-art .art-light,
+.mascot-hero .character-art .art-light { display:none; }
+html[data-theme=dark] .brand-art .art-dark,
+html[data-theme=dark] .character-art .art-dark,
+.mascot-hero .character-art .art-dark { display:block; }
+.mascot-button { width:112px; height:112px; padding:3px; background:transparent; border:0; border-radius:0; box-shadow:none; overflow:visible; }
+.mascot-button .character-art { width:100%; height:100%; }
+.mascot-button img { width:100%; height:100%; }
+.guide-toggle { background:#e6f9ec; }
+.guide-toggle .character-art { width:46px; height:46px; }
+html[data-theme=dark] .guide-toggle { background:#26352c; border-color:#506659; }
+html[data-theme=dark] .brand img { background:transparent; border-radius:0; }
+.auction-mascot { width:clamp(70px,23vw,130px); height:auto; flex-shrink:0; }
+@media(max-width:420px) { .mascot-button { width:76px; height:76px; } .brand-art img { width:82px; } }

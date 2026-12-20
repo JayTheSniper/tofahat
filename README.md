@@ -59,3 +59,7 @@ Apply both live-bidding migrations before deploying the auction interface. The g
 Email OTP remains available. Facebook, X, Google and Apple buttons appear when enabled in Supabase Auth. Configure each provider in the provider console and Supabase, with the Supabase callback URL and allowed application redirect URLs. Snapchat, Instagram and TikTok require separately supported OAuth integrations and credentials. If configured as Supabase custom providers, list their IDs in NEXT_PUBLIC_TOFAHAT_CUSTOM_AUTH_PROVIDERS, for example custom:snapchat. Provider eligibility and permissions must be verified with each platform. WhatsApp sharing opens a user-initiated share link. WhatsApp messaging or phone OTP requires separate provider configuration.
 
 The appearance menu supports system theme, time-of-day theme, and explicit light or dark preferences. The time-of-day setting uses the device's local time.
+
+Public listing thumbnails use local device illustrations. Unreviewed external image URLs are retained in listing records and are never embedded in the public marketplace. A moderation workflow is needed before displaying seller photographs.
+
+The white logo is a scalable SVG traced from the supplied artwork. The original chrome artwork is retained for light surfaces. Transparent assets adapt to the selected theme. Enlarged raster exports preserve the source design and cannot restore detail absent from the supplied image.
