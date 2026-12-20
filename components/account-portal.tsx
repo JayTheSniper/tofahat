@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ScanLine, Gift, Wallet, Package } from 'lucide-react';
+import { ScanLine, Gift, Wallet, Package, Sparkles } from 'lucide-react';
 import { useLocale } from './site';
 import { getSupabase } from '@/lib/supabase';
 import { ProfileEditor } from './profile-editor';
@@ -24,7 +24,8 @@ export function AccountPortal(){
   {user===undefined?<p aria-busy="true">…</p>:user?<>
    <section className="account-section"><p dir="auto">{user}</p><ProfileEditor/></section>
    <nav className="account-services">
-    {([{href:'/inspection',label:ar?'الفحص الذكي':'Inspection',Icon:ScanLine},
+    {([{href:'/copilot',label:'Speak to Fomo',Icon:Sparkles},
+     {href:'/inspection',label:ar?'الفحص الذكي':'Inspection',Icon:ScanLine},
      {href:'/rewards',label:ar?'المكافآت':'Rewards',Icon:Gift},
      {href:'/wallet',label:ar?'محفظتي والتأمين':'Wallet & escrow',Icon:Wallet},
      {href:'/sell',label:ar?'بيع منتج':'Sell an item',Icon:Package}]).map(({href,label,Icon})=>
