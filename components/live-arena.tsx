@@ -1,14 +1,17 @@
 'use client';
-import Image from 'next/image';
 import Link from 'next/link';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Activity, ArrowUpRight, BadgeCheck, Clock3, Gavel, Radio, Users } from 'lucide-react';
-import character from '../public/fomodeal-original-character.webp';
+import { MascotStage } from './brand-art';
+import { MascotCaption, MascotSoundToggle } from './mascot-motion';
+import { openCopilot, reactMascot } from '@/lib/mascot-events';
 import { useLocale } from './site';
 import { SheetButton, useActionSheet } from './action-sheet';
 import { ShareButton } from './share-button';
 import { LotArt } from './lot-art';
 import { DemoArena } from './demo-arena';
+import { useRegion } from './regional-settings';
+import { matchesRegion } from '@/lib/regions';
 import { countdown, auctionMode, recommendMode, type ArenaAuction, type ArenaMode } from '@/lib/arena';
 import { money } from '@/lib/market';
 import styles from '../app/home.module.css';
@@ -16,16 +19,27 @@ import styles from '../app/home.module.css';
 const labels:Record<ArenaMode,{ar:string;en:string}>={rush:{ar:'وضع الذروة ⚡',en:'Rush'},standard:{ar:'الوضع السريع',en:'Standard'},offpeak:{ar:'وضع السهرانين',en:'Off-peak'}};
 
 export function LiveArena(){
- const locale=useLocale(),ar=locale==='ar',open=useActionSheet();
+ const locale=useLocale(),ar=locale==='ar',open=useActionSheet(),region=useRegion();
  const [rows,setRows]=useState<ArenaAuction[]>([]),[state,setState]=useState<'loading'|'ready'|'error'>('loading');
  const [now,setNow]=useState(0),[offset,setOffset]=useState(0);
  const [showAll,setShowAll]=useState(false);
+ const observed=useRef<Map<string,{end:number;price:number}>|null>(null);
+ const ended=useRef(new Set<string>());
  const refresh=useCallback(async()=>{
   try{
    const res=await fetch('/api/agent/live-auctions',{cache:'no-store'});
    if(!res.ok)throw new Error('feed');
    const data=await res.json() as {auctions:ArenaAuction[];server_now:string};
-   setRows(Array.isArray(data.auctions)?data.auctions:[]);
+   const incoming=Array.isArray(data.auctions)?data.auctions:[];
+   if(observed.current){
+    for(const a of incoming){
+     const old=observed.current.get(a.id),price=a.highest_piasters??a.start_piasters;
+     if(!old)reactMascot('start');
+     else if(price>old.price)reactMascot(Date.parse(a.ends_at)>old.end?'overtime':'bid');
+    }
+   }
+   observed.current=new Map(incoming.map(a=>[a.id,{end:Date.parse(a.ends_at),price:a.highest_piasters??a.start_piasters}]));
+   setRows(incoming);
    const t=Date.now();setNow(t);setOffset(Date.parse(data.server_now)-t||0);setState('ready');
   }catch{setState('error');setRows([]);}
  },[]);
@@ -37,8 +51,15 @@ export function LiveArena(){
   document.addEventListener('visibilitychange',visible);window.addEventListener('tofahat-bid',visible);
   return ()=>{clearTimeout(initial);clearInterval(tick);clearInterval(poll);document.removeEventListener('visibilitychange',visible);window.removeEventListener('tofahat-bid',visible);};
  },[refresh]);
- const live=rows.filter(a=>Date.parse(a.ends_at)>now+offset);
- const showingDemo=state!=='loading'&&!live.length;
+ useEffect(()=>{
+  if(!now)return;
+  for(const [id,lot] of observed.current||[]){
+   if(lot.end<=now+offset&&!ended.current.has(id)){ended.current.add(id);reactMascot('end');}
+  }
+ },[now,offset]);
+ const active=rows.filter(a=>Date.parse(a.ends_at)>now+offset);
+ const live=active.filter(a=>matchesRegion(a.city,region));
+ const showingDemo=state!=='loading'&&!active.length;
  const visibleCards=showAll?live:live.slice(0,8);
  const ending=live.filter(a=>Date.parse(a.ends_at)-(now+offset)<=240000).length;
  const mode=recommendMode(live.length,new Date(now||0).getHours());
@@ -59,7 +80,11 @@ export function LiveArena(){
    </div>
    <div className={styles.art}>
     {ending>0&&<p className="arena-bubble" role="status">{ar?'🔥 '+ending+' مزادات هتخلص خلال 4 دقائق':'🔥 '+ending+' auctions end within 4 minutes'}</p>}
-    <Image src={character} alt={ar?'شخصية فومو بجرس المزاد':'Fomo with auction bell'} priority unoptimized className="living-hero"/>
+    <MascotCaption ar={ar}/>
+    <button type="button" className={styles.heroMascot} onClick={openCopilot} aria-label={ar?'افتح مساعد فومو':'Open Fomo Copilot'}>
+     <MascotStage base="square"/>
+    </button>
+    <MascotSoundToggle ar={ar}/>
    </div>
   </section>
   <section id="live-auctions" className="arena-section" aria-labelledby="arena-title">
@@ -73,6 +98,7 @@ export function LiveArena(){
     :(ar?'لا توجد مزادات نشطة الآن. يمكنك تجربة المزادات محلياً.':'No active auctions right now. Try the local auction sandbox.')}
     <button onClick={()=>void refresh()}>{ar?'تحديث':'Refresh'}</button></p>}
    {showingDemo&&<DemoArena/>}
+   {active.length>0&&!live.length&&<p className="arena-notice" role="status">{ar?'لا توجد مزادات نشطة في المنطقة المختارة. غيّر المنطقة من أعلى الصفحة.':'No active auctions in the selected region. Change the region in the header.'}</p>}
    {!showingDemo&&<div className="arena-grid">
     {state!=='loading'&&visibleCards.map(a=>{
      const mode=auctionMode(a.starts_at,a.ends_at);

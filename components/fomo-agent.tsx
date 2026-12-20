@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { Camera, Mic, Search, Send, Sparkles, X } from 'lucide-react';
-import { CharacterArt } from './brand-art';
+import { CharacterArt, MascotStage } from './brand-art';
+import { OPEN_COPILOT } from '@/lib/mascot-events';
 import { useLocale } from './site';
 import { money } from '@/lib/market';
 import { localComparablePrice, scoutAuctions, type ArenaAuction } from '@/lib/arena';
@@ -22,6 +23,10 @@ export function FomoAgent(){
  const speech=useRef<SpeechInput|null>(null);
  useEffect(()=>()=>{if(photo)URL.revokeObjectURL(photo);},[photo]);
  useEffect(()=>()=>speech.current?.stop(),[]);
+ useEffect(()=>{
+  const open=()=>{if(!dialog.current?.open)dialog.current?.showModal();};
+  window.addEventListener(OPEN_COPILOT,open);return ()=>window.removeEventListener(OPEN_COPILOT,open);
+ },[]);
  async function feed(){
   const res=await fetch('/api/agent/live-auctions',{cache:'no-store'});
   if(!res.ok)throw new Error('unavailable');
@@ -91,7 +96,7 @@ export function FomoAgent(){
    <div className="sheet-inner">
     <div className="sheet-header"><strong>{ar?'مساعد فومو الذكي':'Fomo Agent'}</strong>
      <button className="pill" onClick={()=>dialog.current?.close()} aria-label={ar?'إغلاق':'Close'}><X size={18}/></button></div>
-    <div className="agent-intro"><CharacterArt/><p>{ar?'اسألني عن المزادات أو قارن الأسعار المتاحة.':'Ask about live auctions or compare available prices.'}</p></div>
+    <div className="agent-intro"><MascotStage base="round"/><p>{ar?'اسألني عن المزادات أو قارن الأسعار المتاحة.':'Ask about live auctions or compare available prices.'}</p></div>
     <div className="agent-tabs" role="group" aria-label={ar?'مهام المساعد':'Agent tasks'}>
      {(['scout','photo','bid'] as const).map((t,i)=><button key={t} className={tab===t?'selected':''} onClick={()=>switchTab(t)}>
       {(ar?['البحث','تسعير بالصور','مسودة مزايدة']:['Scout','Photo pricing','Bid draft'])[i]}</button>)}

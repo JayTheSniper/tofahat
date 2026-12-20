@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { getSupabase } from '@/lib/supabase';
 import { useLocale } from './site';
 import { ShareButton } from './share-button';
+import { reactMascot } from '@/lib/mascot-events';
 export function HomeBid({id,minimum,onBid,listingId,title,endsAt}:{id:string;minimum:number;onBid:()=>void;listingId?:string;title?:string;endsAt?:string}){
  const ar=useLocale()==='ar';
  const [submitted,setSubmitted]=useState(false);
@@ -18,7 +19,7 @@ export function HomeBid({id,minimum,onBid,listingId,title,endsAt}:{id:string;min
    if(!user){setLogin(true);setMessage(ar?'سجل الدخول للمزايدة.':'Sign in to bid.');return;}
    const r=await db.rpc('place_live_bid_v1',{p_auction:id,p_amount:value,p_request:crypto.randomUUID()});
    if(r.error){setMessage(r.error.message.includes('escrow')?(ar?'يلزم تأمين مؤكد متاح.':'Verified escrow is required.'):(ar?'تعذر تسجيل المزايدة. حدّث السعر.':'Bid failed. Refresh the price.'));return;}
-   setAmount('');setSubmitted(true);setMessage(ar?'تم تسجيل المزايدة.':'Bid recorded.');onBid();
+   setAmount('');setSubmitted(true);reactMascot('bid');setMessage(ar?'تم تسجيل المزايدة.':'Bid recorded.');onBid();
   }finally{setBusy(false);}
  }
  return <><form className="home-bid" onSubmit={e=>{e.preventDefault();void submit();}}>

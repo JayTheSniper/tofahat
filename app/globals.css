@@ -530,3 +530,83 @@ html[data-theme=dark] .viral-icons .share-icon { color:#d9fbe5; background:#2635
 .demo-toolbar span { color:#087238; font-weight:800; }
 .demo-stars button { color:#b87800; padding:6px; }
 .demo-dialog .actions > * { min-width:130px; }
+
+/* The approved ribbon symbol is the sole header mark. */
+.header .fomo-brand { display:inline-flex; align-items:center; padding:0; background:transparent; }
+.brand-symbol { display:block; width:35px; height:44px; background:url('/images/fomodeal-logo.png') center/contain no-repeat; }
+html[data-theme=dark] .brand-symbol {
+ background:linear-gradient(155deg,#fff 4%,#d5d9da 30%,#fff 47%,#aeb6b8 75%,#fff);
+ mask:url('/images/fomodeal-logo.png') center/contain no-repeat;
+ -webkit-mask:url('/images/fomodeal-logo.png') center/contain no-repeat;
+}
+.character-art .mascot-svg { display:block; width:100%; height:auto; overflow:visible; }
+.mascot-flat { display:none; }
+.mascot-part { transform-box:view-box; }
+.mascot-arm-left { transform-origin:37% 44%; }
+.mascot-arm-right { transform-origin:65% 43%; }
+.mascot-leg-left { transform-origin:32% 80%; }
+.mascot-leg-right { transform-origin:57% 79%; }
+.mascot-stage { position:relative; display:block; isolation:isolate; }
+.mascot-stage .character-art { position:relative; z-index:1; width:100%; }
+.mascot-plinth { position:absolute; z-index:0; bottom:1%; left:15%; width:70%; height:14%;
+ border:1px solid #ffffffdf; border-radius:20px;
+ background:linear-gradient(155deg,#fff 4%,#e4f3e9 35%,#a1d5b5 72%,#e6fff0);
+ transform:perspective(520px) rotateX(54deg) rotateZ(-7deg);
+ box-shadow:0 12px 0 #a9cdb6,0 18px 0 #c1ddca,0 23px 30px #173b2233,inset 0 2px 4px #fff;
+}
+.mascot-base-round .mascot-plinth { border-radius:50%; }
+.mascot-base-glass .mascot-plinth { border-radius:14px; background:linear-gradient(140deg,#d7ffea,#00c85377,#eafff3); }
+.hero-character,.heroMascot { touch-action:manipulation; }
+.mascot-sound { display:inline-flex; align-items:center; gap:6px; font-size:12px; padding:7px 12px; }
+.mascot-caption { position:absolute; z-index:3; top:0; inset-inline-start:3%; border-radius:17px; padding:8px 12px;
+ background:#fff; color:#075b29; border:1px solid #c9e8d2; box-shadow:0 8px 24px #123b2026; font-size:13px; font-weight:800; }
+.auction-mascot-stage { width:clamp(82px,23vw,145px); flex-shrink:0; }
+.agent-intro .mascot-stage { width:68px; flex-shrink:0; }
+@media (prefers-reduced-motion:no-preference) {
+ .mascot-svg { transform-origin:50% 92%; animation:mascot-breathe 5s ease-in-out infinite; }
+ .mascot-arm-left { animation:mascot-gavel-idle 4.8s ease-in-out infinite; }
+ .mascot-arm-right { animation:mascot-arm-idle 4.2s ease-in-out infinite; }
+ .mascot-leg-left { animation:mascot-foot-left 3.6s ease-in-out infinite; }
+ .mascot-leg-right { animation:mascot-foot-right 3.6s ease-in-out infinite; }
+ button:hover .mascot-arm-right,button:focus-visible .mascot-arm-right { animation:mascot-wave 1.1s ease-in-out infinite; }
+ .mascot-react-start .mascot-arm-right,.mascot-react-win .mascot-arm-right { animation:mascot-wave .65s ease-in-out 4; }
+ .mascot-react-bid .mascot-arm-left,.mascot-react-overtime .mascot-arm-left { animation:mascot-gavel .65s ease-in-out 3; }
+ .mascot-react-end .mascot-arm-left { animation:mascot-gavel .9s ease-in-out 2; }
+ .mascot-react-win .mascot-svg,.mascot-react-overtime .mascot-svg { animation:mascot-leap .7s ease-in-out 3; }
+ .mascot-react-bid .mascot-svg { animation:mascot-leap .7s ease-in-out 1; }
+ .mascot-caption { animation:mascot-caption-in .2s ease-out; }
+ @keyframes mascot-breathe { 0%,100% {transform:translate3d(0,0,0) scaleY(1)} 50% {transform:translate3d(0,-2px,0) scaleY(1.004)} }
+ @keyframes mascot-gavel-idle { 0%,100% {transform:rotate(0)} 50% {transform:rotate(-1.3deg)} }
+ @keyframes mascot-arm-idle { 0%,100% {transform:rotate(0)} 50% {transform:rotate(1.4deg)} }
+ @keyframes mascot-foot-left { 0%,76%,100% {transform:rotate(0)} 84% {transform:rotate(-1.4deg)} 92% {transform:rotate(.5deg)} }
+ @keyframes mascot-foot-right { 0%,82%,100% {transform:rotate(0)} 90% {transform:rotate(1.4deg)} 96% {transform:rotate(0)} }
+ @keyframes mascot-wave { 0%,100% {transform:rotate(0)} 25% {transform:rotate(-20deg)} 55% {transform:rotate(-12deg)} 75% {transform:rotate(-22deg)} }
+ @keyframes mascot-gavel { 0%,100% {transform:rotate(0)} 45% {transform:rotate(-10deg)} 75% {transform:rotate(3deg)} }
+ @keyframes mascot-leap { 0%,100% {transform:translate3d(0,0,0) rotate(0)} 45% {transform:translate3d(0,-14px,0) rotate(-2deg)} 80% {transform:translate3d(0,1px,0) rotate(1deg)} }
+ @keyframes mascot-caption-in { from {opacity:0;transform:translateY(5px)} to {opacity:1;transform:translateY(0)} }
+}
+@media (prefers-reduced-motion:reduce) {
+ .mascot-flat { display:block; } .mascot-parts { display:none; }
+}
+
+.winner-card { position:relative; overflow:hidden; display:flex; align-items:center; gap:16px;
+ padding:16px; border-radius:24px; border:1px solid #00c85344;
+ background:linear-gradient(145deg,#fff,#e1ffed); color:#0a0a0a; }
+.winner-card h3 { margin:0 0 10px; }
+.winner-mascot { width:clamp(70px,20vw,120px); flex:none; }
+.winner-confetti { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+.winner-confetti i { position:absolute; width:6px; height:10px; top:-12px;
+ left:calc(5% + var(--i)*8%); border-radius:2px; background:#00c853; opacity:.65; }
+.winner-confetti i:nth-child(3n) { background:#b79b58; }
+@media (prefers-reduced-motion:no-preference) {
+ .winner-confetti i { animation:winner-fall 1.7s ease-in calc(var(--i)*.045s) both; }
+ @keyframes winner-fall { from {transform:translate3d(0,-12px,0) rotate(0)} to {transform:translate3d(12px,220px,0) rotate(420deg);opacity:0} }
+}
+@media (prefers-reduced-motion:reduce) { .winner-confetti { display:none; } }
+.region-trigger { display:inline-flex; align-items:center; gap:6px; }
+.region-sheet { max-width:min(480px,calc(100vw - 24px)); }
+.invite-alerts { margin-top:20px; padding:16px; border:1px solid var(--line,#dce5df); border-radius:18px; }
+@media(max-width:600px) {
+ .region-trigger { font-size:12px; padding:7px 9px; }
+ .header-tools { gap:5px; }
+}

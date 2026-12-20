@@ -1,0 +1,9 @@
+export type MascotEvent='start'|'bid'|'overtime'|'end'|'win';
+export const MASCOT_EVENT='fomodeal-mascot-event';
+export const OPEN_COPILOT='fomodeal-open-copilot';
+export function reactMascot(event:MascotEvent){
+ if(typeof window!=='undefined')window.dispatchEvent(new CustomEvent(MASCOT_EVENT,{detail:event}));
+}
+export function openCopilot(){
+ if(typeof window!=='undefined')window.dispatchEvent(new Event(OPEN_COPILOT));
+}

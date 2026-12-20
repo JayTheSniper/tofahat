@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
-import { CharacterArt } from './brand-art';
+import { MascotStage } from './brand-art';
+import { reactMascot } from '@/lib/mascot-events';
 import { ShareButton } from './share-button';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Bell, BellRing, Volume2, VolumeX } from 'lucide-react';
@@ -64,6 +65,7 @@ export function AuctionStage(){
   for(const a of f.auctions){
    const old=known.current[a.id];
    if(old!==undefined && a.highest_piasters!==null && a.highest_piasters!==old && soundRef.current){
+    reactMascot('bid');
     const alias=a.events[0]?.alias||'';
     say(ar?'جرس فوموديل! مزايد '+alias+' قدّم '+money(a.highest_piasters,locale):'Fomodeal bell! Bidder '+alias+' offered '+money(a.highest_piasters,locale),ar);
    }
@@ -100,13 +102,13 @@ export function AuctionStage(){
      ?(ar?'يلزم رصيد تأمين مؤكد ومتاح قبل المزايدة.':'A verified available escrow balance is required to bid.')
      :(ar?'تعذر التنفيذ. حدّث المزاد وتحقق من الوقت والسعر.':'Unable to submit. Check the current price and time.')):
      claim?(ar?'تم إنشاء العرض. تابع من صفحة العروض.':'Offer created. Continue on the Offers page.'):(ar?'تم تسجيل المزايدة.':'Bid recorded.'));
-   if(!r.error){setAmounts(v=>({...v,[a.id]:''}));setShared({lot:a,won:claim});}
+   if(!r.error){setAmounts(v=>({...v,[a.id]:''}));setShared({lot:a,won:claim});reactMascot(claim?'win':'bid');}
    await load();
   }finally{setBusy('');}
  }
  return <main className="auction-stage">
   <section className="panel auction-intro">
-   <CharacterArt className="auction-mascot" pose="point"/>
+   <MascotStage className="auction-mascot-stage" base="glass"/>
    <div><span className="hero-label">{ar?'استوديو فوموديل':'Fomodeal Studio'}</span>
     <h1>{ar?'ساحة المزادات':'Auction stage'}</h1>
     <p>{ar?'تابع المزايدات مع شخصية فوموديل وجرس المزاد.':'Follow bids with the Fomodeal character and auction bell.'}</p>

@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useLocale } from './site';
+import { InviteAlerts } from './invite-alerts';
 import { categoryNames, cityNames, defaultPreferences, marketCategories, marketCities, readPreferences, roleNames, roles,
  type MarketPreferences } from '@/lib/market-categories';
 export function MarketSettings(){
@@ -24,6 +25,7 @@ export function MarketSettings(){
    <input className="field" maxLength={200} value={prefs.keywords||''} placeholder={ar?'مثلاً مكيف، سماعات':'e.g. AC, headphones'} onChange={e=>save({...prefs,keywords:e.target.value})}/>
   </label>
   <button className="pill" onClick={()=>void toggleAlerts()}>{prefs.alerts?(ar?'إيقاف التنبيهات':'Disable alerts'):(ar?'تفعيل التنبيهات':'Enable alerts')}</button>
+  <InviteAlerts ar={ar}/>
   {message&&<p role="status">{message}</p>}
  </section>;
 }
