@@ -71,6 +71,27 @@ end $$;
 revoke all on function public.create_handover_review_media_v1(uuid,integer,text,text,text[]) from public,anon;
 grant execute on function public.create_handover_review_media_v1(uuid,integer,text,text,text[]) to authenticated;
 
+create or replace function public.market_reputation_v1(p_id uuid) returns jsonb
+language sql stable security definer set search_path='' as $
+ select jsonb_build_object('id',p.id,'name',p.display_name,'city',p.city,'avatar_url',p.avatar_url,
+  'reviewers',s.people,'rating',s.average,'community_verified',s.positive>=20,
+  'reviews',coalesce((select jsonb_agg(x.item) from (
+   select jsonb_build_object('id',r.id,'rating',r.rating,'title',r.title,'body',r.body,'media_urls',r.media_urls,
+    'is_verified_qr_purchase',r.is_verified_qr_purchase) item
+   from public.reviews r where r.reviewee_id=p.id and r.reviewer_id<>p.id
+    and r.verified_handover and r.moderation_status='published'
+   order by r.created_at desc limit 20
+  ) x),'[]'::jsonb))
+ from public.profiles p cross join lateral (
+  select count(distinct reviewer_id) people,round(avg(rating)::numeric,1) average,
+   count(distinct reviewer_id) filter(where rating>=4) positive
+  from public.reviews where reviewee_id=p.id and reviewer_id<>p.id
+   and verified_handover and moderation_status='published'
+ ) s where p.id=p_id
+$;
+revoke all on function public.market_reputation_v1(uuid) from public;
+grant execute on function public.market_reputation_v1(uuid) to anon,authenticated;
+
 -- Include approved merchant inventory in public live auction discovery without
 -- claiming it is Certified Hub inspected.
 create or replace function public.market_auction_feed_v2()
