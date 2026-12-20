@@ -15,7 +15,9 @@ export function Site({ children }: { children: React.ReactNode }) {
   const [locale, setLocale] = useState<Locale>('ar');
   useEffect(() => {
     const saved = localStorage.getItem('tofahat-locale');
-    if (saved === 'en' || saved === 'ar') queueMicrotask(()=>setLocale(saved));
+    if (saved === 'en' || saved === 'ar') { queueMicrotask(()=>setLocale(saved)); return; }
+    const preferred=[navigator.language,...navigator.languages].filter(Boolean).map(x=>x.toLowerCase());
+    queueMicrotask(()=>setLocale(preferred.some(x=>x.startsWith('ar'))?'ar':'en'));
   }, []);
   useEffect(() => {
     document.documentElement.lang = locale;
