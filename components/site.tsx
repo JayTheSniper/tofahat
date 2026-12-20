@@ -38,7 +38,7 @@ export function Site({ children }: { children: React.ReactNode }) {
   return <LocaleContext.Provider value={locale}>
     <div className="shell">
       <header className="header">
-        <Link href="/" className="brand" aria-label={w.brand}><BrandLogo/></Link>
+        <Link href="/" className="brand" aria-label="FOMODEAL | فومو"><BrandLogo/></Link>
         <div className="header-tools"><MarketNotifications/><Link className="pill" href="/account">{locale==='ar'?'حسابي':'Account'}</Link><button className="pill" onClick={toggle} aria-label={locale === 'ar' ? 'Switch to English' : 'التبديل إلى العربية'}>{locale === 'ar' ? 'EN' : 'العربية'}</button></div>
       </header>
       {children}
