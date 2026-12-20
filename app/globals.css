@@ -617,13 +617,15 @@ html[data-theme=dark] .brand-symbol { background-image:url('/images/fomodeal-rib
  backdrop-filter:blur(24px) saturate(1.45); -webkit-backdrop-filter:blur(24px) saturate(1.45);
 }
 .shell:has(.swipe-stage) > .header .brand-symbol {
+ display:block; position:relative; width:40px; height:46px; flex:none;
  background:url('/images/fomodeal-ribbon-white.png') center/contain no-repeat;
- filter:drop-shadow(0 1px 5px #fff8);
+ background-color:transparent; filter:none; animation:none;
  border:0; border-radius:0; box-shadow:none;
 }
-.shell:has(.swipe-stage) > .header .brand-symbol { position:relative; isolation:isolate; width:40px; height:46px; background:url('/images/fomodeal-ribbon-white.png') center/contain no-repeat; filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 7px #d8ffea) drop-shadow(0 0 14px #31ee91a8); border:0; border-radius:0; box-shadow:none; }
-.shell:has(.swipe-stage) > .header .fomo-brand { filter:none; padding:0; background:transparent; background-color:transparent; box-shadow:none; border:0; border-radius:0; }
-@media (prefers-reduced-motion:no-preference) { .shell:has(.swipe-stage) > .header .brand-symbol { animation:brand-glow 4.8s ease-in-out infinite alternate; } @keyframes brand-glow { from { filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 6px #d8ffea) drop-shadow(0 0 11px #31ee9166); } to { filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 8px #d8ffea) drop-shadow(0 0 16px #31ee91b8); } } }
+.shell:has(.swipe-stage) > .header .fomo-brand {
+ filter:none; padding:0; background:transparent; background-color:transparent;
+ box-shadow:none; border:0; border-radius:0;
+}
 .shell:has(.swipe-stage) > .header .pill {
  background:#15231de8; border:1px solid #d9fce74d; color:#fff; box-shadow:inset 0 1px 0 #ffffff30;
 }
