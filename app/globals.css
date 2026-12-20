@@ -1,3 +1,6 @@
+Warning: truncated output (original token count: 15200)
+Total output lines: 820
+
 @import "tailwindcss";
 :root { background: #f7f8f7; color: #101411; font-family: Arial, "Noto Sans Arabic", sans-serif; }
 * { box-sizing: border-box; }
@@ -319,188 +322,7 @@ html[data-theme=dark] .pill.selected { background:linear-gradient(150deg,#28e57a
 }
 .share-menu .share-icon {
  display:grid;place-items:center;width:40px;height:40px;padding:0;border-radius:13px;
- color:white;border:0;transition:transform .16s ease;box-shadow:inset 0 1px 0 #ffffff40;
-}
-.share-menu .share-icon:hover {transform:translateY(-2px)}
-.share-whatsapp {background:#128c54}
-.share-facebook {background:#1877f2}
-.share-telegram {background:#229ed9}
-.share-x {background:#151515}
-.share-linkedin {background:#0a66c2}
-.share-menu .share-neutral {background:#e6eee8;color:#193a27}
-.share-status {grid-column:1/-1;font-size:12px;max-width:168px}
-@media(prefers-reduced-motion:reduce){.share-menu .share-icon{transition:none}}
-.market-compact-tools {display:flex;align-items:center;justify-content:space-between;gap:12px}
-.market-compact-tools .market-character {width:54px;height:68px}
-.home-bid {display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.home-bid input {flex:1;min-width:90px;width:100px;background:var(--surface,#fff);color:inherit;border:1px solid #93a99b;border-radius:14px;padding:10px}
-.home-bid p {width:100%;font-size:13px}
-.seller-link {text-decoration:underline;text-underline-offset:3px}
-.community-badge {color:#16834b}
-.market-entry {max-width:400px;margin:8vh auto;display:grid;gap:16px;padding:24px;border-radius:28px;background:var(--surface,#fff);border:1px solid #9fb3a755}
-.market-entry form {display:grid;gap:10px}
-.entry-agreement {display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px}
-.entry-agreement a {text-decoration:underline}
-
-.account-services {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.account-services a {display:flex;align-items:center;gap:10px;padding:13px;border:1px solid #97b5a455;border-radius:16px;background:linear-gradient(145deg,#8bcaa51a,#8bcaa505)}
-.auction-preview-dialog {position:fixed;inset:0;margin:auto;width:min(420px,calc(100vw - 28px));padding:22px;border:1px solid #94b5a3;border-radius:26px;background:var(--surface,#fff);color:var(--ink,#101411);box-shadow:0 24px 70px #0005}
-.auction-preview-dialog::backdrop {background:#08130db3;backdrop-filter:blur(6px)}
-.preview-stage {display:flex;align-items:center;gap:18px;padding:16px;margin:12px 0;border-radius:20px;background:linear-gradient(145deg,#163c26,#0d2115);color:white}
-.preview-stage .character-art {width:90px;height:116px;flex:none}
-.preview-stage .art-light {display:none}
-.preview-stage .art-dark {display:block}
-.auction-preview-dialog .actions {margin-top:12px}
-.mascot-guide {bottom:calc(16px + env(safe-area-inset-bottom,0px))}
-@media(prefers-reduced-motion:no-preference) {
- .market-character:active .character-art {animation:tofa-nod .45s ease-in-out}
- @keyframes tofa-nod {0%,100%{transform:rotate(0)}35%{transform:translateY(-4px) rotate(-4deg)}70%{transform:rotate(3deg)}}
-}
-
-/* Responsive application layout */
-html {min-width:280px;scroll-padding-top:12px}
-body {min-height:100vh;min-height:100dvh}
-.shell {max-width:1200px;padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
-.header {min-height:52px;gap:8px}
-.header-tools {flex-wrap:nowrap;gap:6px}
-.header .brand img {width:clamp(80px,22vw,120px);height:auto}
-.header-tools .pill,.notification-trigger {min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center}
-.notification-trigger {position:relative;padding:8px}
-.notification-trigger span {position:absolute;top:0;inset-inline-end:0;background:#087b3b;color:white;border-radius:20px;padding:1px 5px;font-size:10px}
-.notification-panel {width:min(280px,calc(100vw - 32px));max-height:55dvh;overflow:auto}
-.notification-panel a {padding:8px;border-radius:10px}
-.phone-auth,.phone-auth form,.agreement-step,.account-section {display:grid;gap:12px}
-.auth-tabs {display:flex;gap:4px;padding:4px;border-radius:16px;background:#91ad9b25}
-.auth-tabs button {flex:1;padding:10px;border-radius:12px;min-height:44px}
-.auth-tabs .active {background:var(--surface,#fff);box-shadow:0 2px 8px #0002;font-weight:700}
-.phone-auth label {display:grid;gap:6px;font-size:14px}
-.phone-auth .primary {gap:8px}
-.market-entry {width:min(420px,100%);margin:clamp(20px,7vh,80px) auto}
-.agreement-step {max-width:620px;margin:24px auto}
-.agreement-scroll {max-height:45dvh;overflow:auto;overscroll-behavior:contain;padding:18px;border:1px solid #91ad9b66;border-radius:20px;line-height:1.8}
-.agreement-scroll h2 {margin:12px 0 5px}
-.account-title {font-size:clamp(24px,4vw,36px);margin:20px 0}
-.account-section {padding:18px;border:1px solid #91ad9b55;border-radius:20px;margin:12px 0}
-.market-home {padding-top:16px}
-.market-tile {min-width:0;overflow-wrap:anywhere}
-.market-cards {grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));align-items:start}
-.market-cards:empty {display:none}
-main,section,article,form {min-width:0}
-@media(min-width:768px) {
- .shell {padding-inline:32px}
- .market-cards {gap:16px}
- .account-services {grid-template-columns:repeat(4,minmax(0,1fr))}
- .market-entry {padding:28px}
-}
-@media(min-width:1024px) {
- .market-home {gap:22px}
- .market-cards {grid-template-columns:repeat(3,minmax(0,1fr))}
-}
-@media(max-width:480px) {
- .shell {padding-inline:max(12px,env(safe-area-inset-left,0px)) max(12px,env(safe-area-inset-right,0px))}
- .market-entry {padding:18px;margin:20px auto}
- .market-compact-tools {gap:6px;flex-wrap:wrap}
- .market-compact-tools .market-character {width:40px;height:52px}
- .market-compact-tools .pill,.market-compact-tools .primary {padding:9px 12px}
- .account-services a {padding:10px;gap:6px}
- .home-bid .primary {padding-inline:14px}
-}
-.wallet-status {max-width:640px;margin:20px auto;display:grid;gap:12px}
-.wallet-status h1 {font-size:clamp(24px,4vw,36px);font-weight:800}
-.form-page {max-width:640px;margin:20px auto;display:grid;gap:12px}
-.form-page h1 {font-size:clamp(24px,4vw,36px);font-weight:800}
-.form-page label {display:grid;gap:5px}
-
-/* Fomodeal identity */
-.fomo-brand {display:inline-flex;align-items:center;gap:8px;direction:ltr;color:var(--ink,#101411);line-height:1;font-size:clamp(23px,5vw,30px);font-weight:800;letter-spacing:-.065em}
-.fomo-brand img {width:32px;height:40px;object-fit:contain;flex:none}
-html[data-theme=dark] .fomo-brand {color:#f5f7f5}
-.character-art.character-point {transform:rotate(-2deg) scale(1.015);transform-origin:50% 90%}
-@media(max-width:420px){.fomo-brand img{width:27px;height:34px}}
-
-/* FOMODEAL Arabic-first lockup */
-.fomo-brand .fomo-lockup { display: grid; line-height: 1.05; letter-spacing: 0; }
-.fomo-lockup b { font-weight: 900; }
-.fomo-lockup small { font-size: .42em; font-weight: 800; letter-spacing: -.02em; }
-
-/* Original FomoDeal artwork and wordmark */
-.header .fomo-brand .fomo-original-lockup {
-  width: clamp(132px, 19vw, 190px);
-  height: auto;
-  object-fit: contain;
-}
-html[data-theme=dark] .fomo-brand { background: #fff; border-radius: 12px; padding: 3px; }
-.character-art img { object-fit: contain; }
-@keyframes original-mascot-breathe {
-  0%, 100% { transform: translateY(0) rotate(-.4deg); }
-  50% { transform: translateY(-2px) rotate(.45deg); }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .character-art { transform-origin: 50% 95%; animation: original-mascot-breathe 4.8s ease-in-out infinite; }
-}
-
-/* White studio surfaces and responsive live arena */
-:root,body { background:#fff; color:#0a0a0a; }
-html:not([data-theme=dark]) body { background:#fff; color:#0a0a0a; }
-.arena-section { margin-top:clamp(26px,5vw,56px); scroll-margin-top:16px; }
-.arena-heading,.sheet-header { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
-.arena-heading h2 { margin:4px 0 18px; font-size:clamp(25px,4vw,42px); font-weight:900; letter-spacing:-.04em; }
-.arena-kicker,.arena-mode,.lot-mode,.lot-meta,.lot-link { display:inline-flex; align-items:center; gap:6px; }
-.arena-kicker,.lot-mode { color:#087238; font-weight:800; font-size:13px; }
-.arena-mode,.lot-status,.lot-clock { border-radius:999px; padding:7px 11px; font-size:12px; font-weight:800; }
-.arena-mode,.lot-status { background:#d9fbe5; color:#075b29; }
-.arena-notice { padding:12px 16px; border:1px solid #d8e9dd; border-radius:18px; background:#f5fff8; color:#31513a; font-size:14px; margin:0 0 18px; }
-.arena-notice button { margin-inline-start:12px; text-decoration:underline; font-weight:700; }
-.arena-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; }
-.arena-card { overflow:hidden; border:1px solid #0a0a0a12; border-radius:25px; background:#ffffffed;
- box-shadow:0 12px 40px #0000000d,inset 0 1px 0 #fff; backdrop-filter:blur(24px); display:flex; flex-direction:column; }
-.arena-art { position:relative; display:grid; place-items:center; height:clamp(140px,18vw,195px);
- background:radial-gradient(ellipse at 50% 25%,#fff 10%,#e9f9ef 70%,#dcefe3); overflow:hidden; }
-.arena-art .device-illustration,.arena-art .lot-illustration { width:75%; height:85%; max-width:200px; }
-.lot-status,.lot-clock { position:absolute; top:10px; }
-.lot-status { inset-inline-start:10px; }
-.lot-clock { inset-inline-end:10px; display:flex; align-items:center; gap:4px; background:#ffffffdf; color:#17261b; font-variant-numeric:tabular-nums; }
-.arena-card-body { display:grid; gap:9px; padding:16px; flex:1; align-content:start; }
-.arena-card-body h3 { font-size:clamp(17px,2vw,21px); font-weight:850; line-height:1.35; margin:0; }
-.lot-meta { color:#52645a; font-size:13px; flex-wrap:wrap; margin:0; }
-.lot-meta span { display:inline-flex; gap:3px; align-items:center; color:#087238; }
-.lot-price { font-size:clamp(19px,2.2vw,25px); font-weight:900; color:#0a0a0a; }
-.arena-card .primary,.arena-card .secondary { width:100%; }
-.lot-link { justify-content:center; color:#176b38; font-weight:700; font-size:13px; }
-.arena-card .share-control { justify-self:center; }
-.arena-bubble { position:absolute; inset-inline-start:4%; top:2%; padding:8px 12px; background:#fff; border:1px solid #d7efdf; border-radius:16px; font-size:13px; font-weight:700; box-shadow:0 8px 24px #17472b18; }
-.living-hero { filter:drop-shadow(0 12px 16px #173b2222); }
-.action-sheet { position:fixed; inset:0; margin:auto; width:min(470px,calc(100% - 24px)); max-height:min(88dvh,760px);
- border:1px solid #ffffff; border-radius:30px; padding:0; background:#ffffffed; color:#0a0a0a;
- box-shadow:0 20px 70px #0a0a0a33,inset 0 1px 0 #fff; backdrop-filter:blur(32px) saturate(160%); overflow:auto; }
-.action-sheet::backdrop { background:#0a0a0a55; backdrop-filter:blur(5px); }
-.sheet-inner { padding:22px; display:grid; gap:16px; }
-.sheet-header strong { font-size:20px; font-weight:900; }
-.action-sheet .market-entry,.action-sheet .agreement-step { margin:0; width:100%; }
-.fomo-agent { position:fixed; z-index:8; bottom:calc(18px + env(safe-area-inset-bottom,0px)); inset-inline-end:18px; }
-.agent-launch { position:relative; width:66px; height:66px; padding:5px; border-radius:50%; border:1px solid #b1e8c3;
- background:radial-gradient(circle at 30% 10%,#fff,#d3f9df); box-shadow:0 8px 24px #0a0a0a25,inset 0 1px 0 #fff; }
-.agent-launch .character-art,.agent-intro .character-art { width:100%; height:100%; }
-.agent-launch > span:last-child { position:absolute; bottom:0; inset-inline-end:0; background:#00c853; color:#082b15; border-radius:50%; padding:4px; }
-.agent-intro { display:flex; align-items:center; gap:12px; }
-.agent-intro .character-art { width:68px; height:68px; flex-shrink:0; }
-.agent-tabs { display:flex; gap:5px; flex-wrap:wrap; }
-.agent-tabs button { padding:8px 12px; border-radius:99px; border:1px solid #dce5df; background:white; font-weight:700; font-size:13px; }
-.agent-tabs .selected { background:#d6f9e1; color:#075b29; }
-.agent-form,.agent-form label,.agent-results { display:grid; gap:10px; }
-.agent-photo { width:100%; max-height:150px; object-fit:contain; border-radius:14px; }
-.agent-results a { padding:10px; border-radius:14px; background:#edfff2; color:#075b29; font-weight:700; }
-html[data-theme=dark] .arena-card,html[data-theme=dark] .action-sheet { background:#222724; color:#f1f5f2; }
-html[data-theme=dark] .lot-price { color:#f1f5f2; }
-@media (max-width:900px) { .arena-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
-@media (max-width:680px) { .arena-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
- .arena-card { border-radius:19px; } .arena-card-body { padding:11px; gap:7px; }
- .arena-card .primary,.arena-card .secondary { padding:9px 5px; font-size:13px; }
- .arena-art { height:130px; } .lot-clock,.lot-status { top:6px; padding:4px 6px; font-size:10px; }
- .lot-clock { inset-inline-end:5px; } .lot-status { inset-inline-start:5px; }
- .arena-bubble { position:static; }
- .action-sheet { inset:auto 0 0; margin:0 auto; width:100%; max-height:90dvh; border-radius:28px 28px 0 0; padding-bottom:env(safe-area-inset-bottom,0px); }
- .sheet-inner { padding:18px; } .fomo-agent { inset-inline-end:12px; bottom:calc(12px + env(safe-area-inset-bottom,0px)); }
+ col…3200 tokens truncated…gent { inset-inline-end:12px; bottom:calc(12px + env(safe-area-inset-bottom,0px)); }
 }
 @media (prefers-reduced-motion:no-preference) {
  .action-sheet[open] { animation:sheet-in .22s ease-out; }
@@ -807,3 +629,14 @@ html[data-theme=dark] .action-sheet .secondary,html[data-theme=dark] .action-she
  .stage-legal { margin-top:4px; }
 }
 
+
+.profile-photo-editor,.public-profile-heading { display:flex; align-items:center; gap:14px; }
+.profile-avatar,.profile-avatar-empty { width:64px; height:64px; border-radius:50%; object-fit:cover; border:1px solid #ffffff70; background:linear-gradient(140deg,#d7ffea,#8eeab3); color:#116b37; }
+.profile-avatar-empty { display:grid; place-items:center; }
+.profile-photo-picker { position:relative; display:inline-flex; align-items:center; gap:7px; cursor:pointer; }
+.profile-photo-picker input { position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; }
+.profile-photo-picker:focus-within { outline:2px solid #00c853; outline-offset:3px; }
+.public-profile-card { display:grid; gap:12px; }
+.public-profile-heading .profile-avatar,.public-profile-heading .profile-avatar-empty { width:88px; height:88px; flex:none; }
+.public-profile-heading h1 { margin:0 0 6px; }
+html[data-theme=dark] .profile-avatar-empty { background:linear-gradient(140deg,#183b29,#102018); color:#83f1af; border-color:#70d39555; }
