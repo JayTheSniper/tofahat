@@ -6,12 +6,15 @@ import { PhoneAuth } from './phone-auth';
 import { PasskeyAction } from './passkey-action';
 import { SocialSignIn } from './social-sign-in';
 import { marketCategories, categoryNames, type MarketCategory } from '@/lib/market-categories';
+import { Video } from 'lucide-react';
+import { LegalConsent } from './legal-consent';
 export function AccountForm({mode}:{mode:'admin'|'sell'}){
  const locale=useLocale(),ar=locale==='ar';
  const [ready,setReady]=useState(false),[title,setTitle]=useState(''),[price,setPrice]=useState('');
- const [city,setCity]=useState(''),[image,setImage]=useState(''),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);
+ const [city,setCity]=useState(''),[image,setImage]=useState(''),[video,setVideo]=useState<File|null>(null),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);
  const [category,setCategory]=useState<MarketCategory>('electronics'),[quantity,setQuantity]=useState('1');
  const [appraisalNote,setAppraisalNote]=useState('');
+ const [consent,setConsent]=useState(false);
  useEffect(()=>{
   if(mode!=='sell')return;
   const timer=window.setTimeout(()=>{
@@ -51,12 +54,24 @@ export function AccountForm({mode}:{mode:'admin'|'sell'}){
    if(!title.trim()||!city.trim()||!/^https:\/\//.test(image)||!Number.isFinite(amount)||amount<1||amount>10000000||!Number.isInteger(qty)||qty<1||qty>100000){
     setMessage(ar?'تحقق من بيانات المنتج ورابط الصورة.':'Check the product details and image URL.');return;
    }
-   const r=await db.from('listings').insert({owner_id:session.user.id,title,brand:'',market_category:category,quantity:qty,model:title,condition:'good',price_piasters:Math.round(amount*100),city,description:'',image_url:image,image_urls:[image],is_sample:false,seller_type:'c2c',status:'active'});
+   let videoUrl:string|null=null,uploadedPath:string|null=null;
+   if(video){
+    if(!['video/mp4','video/quicktime','video/webm'].includes(video.type)||video.size<1||video.size>50*1024*1024){
+     setMessage(ar?'اختر فيديو MP4 أو MOV أو WebM بحجم لا يتجاوز ٥٠ ميغابايت.':'Choose an MP4, MOV, or WebM video up to 50 MB.');return;
+    }
+    const ext=video.type==='video/quicktime'?'mov':video.type==='video/webm'?'webm':'mp4';
+    uploadedPath=session.user.id+'/'+crypto.randomUUID()+'.'+ext;
+    const uploaded=await db.storage.from('listing-videos').upload(uploadedPath,video,{upsert:false,contentType:video.type,cacheControl:'3600'});
+    if(uploaded.error){setMessage(ar?'تعذر رفع الفيديو. قد يحتاج تخزين الفيديو إلى تفعيل من إعدادات قاعدة البيانات.':'Video upload failed. Product video storage may need its database migration.');return;}
+    videoUrl=db.storage.from('listing-videos').getPublicUrl(uploadedPath).data.publicUrl;
+   }
+   const r=await db.from('listings').insert({owner_id:session.user.id,title,brand:'',market_category:category,quantity:qty,model:title,condition:'good',price_piasters:Math.round(amount*100),city,description:'',image_url:image,image_urls:[image],video_url:videoUrl,is_sample:false,seller_type:'c2c',status:'active'});
+   if(r.error&&uploadedPath)await db.storage.from('listing-videos').remove([uploadedPath]);
    setMessage(r.error?(ar?'تعذر إرسال الإعلان.':'Unable to submit listing.'):(ar?'أُرسل الإعلان للمراجعة والاعتماد.':'Listing submitted for review.'));
   }finally{setBusy(false);}
  }
  return <main className="form-page"><h1>{mode==='sell'?(ar?'اعرض للبيع':'Sell an item'):(ar?'الإدارة':'Administration')}</h1>
-  <section className="account-section">{!ready?<><PhoneAuth/><PasskeyAction/><SocialSignIn/></>:<>
+  <section className="account-section">{!ready?<><LegalConsent checked={consent} onChange={setConsent}/><PhoneAuth allowSignup={consent}/><PasskeyAction/><SocialSignIn canContinue={consent}/></>:<>
    {mode==='sell'&&<>
     {appraisalNote&&<p className="muted">{appraisalNote}</p>}
     <label>{ar?'الفئة':'Category'}<select className="field" value={category} onChange={e=>setCategory(e.target.value as MarketCategory)}>{marketCategories.map(c=><option key={c} value={c}>{categoryNames[c][locale]}</option>)}</select></label>
@@ -65,6 +80,10 @@ export function AccountForm({mode}:{mode:'admin'|'sell'}){
     <label>{ar?'السعر بالجنيه':'Price in EGP'}<input className="field" type="number" min="1" value={price} onChange={e=>setPrice(e.target.value)}/></label>
     <label>{ar?'المدينة':'City'}<input className="field" value={city} onChange={e=>setCity(e.target.value)}/></label>
     <label>{ar?'رابط صورة المنتج':'Product image URL'}<input className="field" type="url" placeholder="https://" value={image} onChange={e=>setImage(e.target.value)}/></label>
+    <label className="optional-video-field"><span><Video size={17}/>{ar?'فيديو المنتج · اختياري':'Product video · optional'}</span>
+     <input className="field" type="file" accept="video/mp4,video/quicktime,video/webm" onChange={e=>setVideo(e.target.files?.[0]||null)}/>
+    </label>
+    <p className="muted">{video?video.name:(ar?'فيديو قصير من البائع، MP4/MOV/WebM حتى ٥٠ ميغابايت.':'Seller-recorded MP4/MOV/WebM, up to 50 MB.')}</p>
    </>}
    <button className="primary" disabled={busy} onClick={()=>void submit()}>{ar?'إرسال':'Submit'}</button>
   </>}{message&&<p role="status">{message}</p>}</section></main>;

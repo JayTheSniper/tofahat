@@ -10,9 +10,10 @@ import { PasskeyAction } from './passkey-action';
 import { MarketSettings } from './market-settings';
 import { PhoneAuth } from './phone-auth';
 import { SocialSignIn } from './social-sign-in';
+import { LegalConsent } from './legal-consent';
 
 export function AccountPortal(){
- const ar=useLocale()==='ar',[user,setUser]=useState<string|null|undefined>(undefined);
+ const ar=useLocale()==='ar',[user,setUser]=useState<string|null|undefined>(undefined),[consent,setConsent]=useState(false);
  useEffect(()=>{
   const db=getSupabase();if(!db){queueMicrotask(()=>setUser(null));return;}
   void db.auth.getSession().then(({data})=>setUser(data.session?.user.phone||data.session?.user.email||data.session?.user.id||null));
@@ -34,7 +35,7 @@ export function AccountPortal(){
     <PasskeyAction register/></section>
    <MarketSettings/>
    <button className="secondary" onClick={()=>void signOut()}>{ar?'تسجيل الخروج':'Sign out'}</button>
-  </>:<section className="account-section"><PhoneAuth/><PasskeyAction/><SocialSignIn/></section>}
+  </>:<section className="account-section"><LegalConsent checked={consent} onChange={setConsent}/><PhoneAuth allowSignup={consent}/><PasskeyAction/><SocialSignIn canContinue={consent}/></section>}
   <nav className="account-legal" aria-label={ar?'المعلومات القانونية':'Legal information'}>
    <Link href="/terms">{ar?'الشروط':'Terms'}</Link>
    <Link href="/privacy">{ar?'الخصوصية':'Privacy'}</Link>

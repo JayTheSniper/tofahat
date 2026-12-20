@@ -1,14 +1,14 @@
 'use client';
 import Link from 'next/link';
-import { BrandLogo } from './brand-art';
+import { HeaderMenu } from './header-menu';
 import { createContext, useContext, useEffect, useState, Suspense } from 'react';
 import type { Locale } from '@/lib/market';
 import { FomoAgent } from './fomo-agent';
 import { MascotProvider } from './mascot-motion';
 import { RegionalProvider } from './regional-settings';
 import { ReferralCapture } from './referral-capture';
-import { ActionSheetProvider, SheetButton } from './action-sheet';
-import { MarketNotifications } from './market-notifications';
+import { ActionSheetProvider } from './action-sheet';
+import { LegalConsentRecorder } from './legal-consent-recorder';
 
 const LocaleContext = createContext<Locale>('ar');
 export function useLocale() { return useContext(LocaleContext); }
@@ -16,7 +16,9 @@ export function Site({ children }: { children: React.ReactNode }) {
   const [locale, setLocale] = useState<Locale>('ar');
   useEffect(() => {
     const saved = localStorage.getItem('tofahat-locale');
-    if (saved === 'en' || saved === 'ar') queueMicrotask(()=>setLocale(saved));
+    if (saved === 'en' || saved === 'ar') { queueMicrotask(()=>setLocale(saved)); return; }
+    const preferred=[navigator.language,...navigator.languages].filter(Boolean).map(x=>x.toLowerCase());
+    queueMicrotask(()=>setLocale(preferred.some(x=>x.startsWith('ar'))?'ar':'en'));
   }, []);
   useEffect(() => {
     document.documentElement.lang = locale;
@@ -38,11 +40,8 @@ export function Site({ children }: { children: React.ReactNode }) {
     localStorage.setItem('tofahat-locale', next);
   }
   return <LocaleContext.Provider value={locale}>
-    <MascotProvider><RegionalProvider ar={locale==='ar'}><ActionSheetProvider ar={locale==='ar'}><Suspense fallback={null}><ReferralCapture/></Suspense><div className="shell">
-      <header className="header">
-        <Link href="/" className="brand" aria-label={locale==='ar'?'فومو ديل':'FomoDeal'}><BrandLogo/></Link>
-        <div className="header-tools"><MarketNotifications/><SheetButton className="pill" kind="account">{locale==='ar'?'حسابي':'Account'}</SheetButton><button className="pill" onClick={toggle} aria-label={locale === 'ar' ? 'Switch to English' : 'التبديل إلى العربية'}>{locale === 'ar' ? 'EN' : 'العربية'}</button></div>
-      </header>
+    <MascotProvider><RegionalProvider ar={locale==='ar'}><ActionSheetProvider ar={locale==='ar'}><Suspense fallback={null}><ReferralCapture/></Suspense><LegalConsentRecorder/><div className="shell">
+      <header className="header"><HeaderMenu locale={locale} onToggle={toggle}/></header>
       {children}
       <footer><Link href="/auctions">{locale==='ar'?'المزادات':'Auctions'}</Link><Link href="/offers">{locale==='ar'?'العروض':'Offers'}</Link></footer>
     </div>

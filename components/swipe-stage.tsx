@@ -2,7 +2,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDown, ArrowUp, Bell, BellOff, BadgeCheck, ChevronLeft, ChevronRight, Camera, Gavel, Share2, Sparkles, UserRound, Users, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Bell, BellOff, BadgeCheck, ChevronLeft, ChevronRight, Camera, Gavel, Share2, Sparkles, UserRound, X } from 'lucide-react';
 import { useLocale } from './site';
 import { useRegion } from './regional-settings';
 import { useActionSheet } from './action-sheet';
@@ -18,30 +18,15 @@ import { openCopilot, reactMascot } from '@/lib/mascot-events';
 import { loadReferralCode } from '@/lib/referral-client';
 import { referralUrl } from '@/lib/referral';
 import { galleryUrls, moveStage, stageIndex } from '@/lib/swipe-stage';
-import { auctionMode, closeDemo, countdown, createDemoLots, demoMinimum, demoPhase, demoTime, jumpDemo,
- placeDemoBid, type ArenaAuction, type DemoLot } from '@/lib/arena';
+import { auctionMode, countdown, type ArenaAuction } from '@/lib/arena';
 
 type StageItem={id:string;title:string;city:string;category:string;end:string;start:string;price:number;
- increment:number;bidders?:number;sellerId?:string;sellerName?:string;certified?:boolean;
- live?:ArenaAuction;demo?:DemoLot};
+ increment:number;sellerId?:string;sellerName?:string;certified?:boolean;live:ArenaAuction};
 type PhotoRow={id:string;image_url?:string;image_urls?:string[]};
-const DEMO_KEY='fomodeal-local-auction-sandbox-v1';
 function toLive(a:ArenaAuction):StageItem{
  return {id:a.id,title:a.title,city:a.city,category:a.category,end:a.ends_at,start:a.starts_at,
-  price:a.highest_piasters??a.start_piasters,increment:a.increment_piasters,bidders:a.bidder_count,
+  price:a.highest_piasters??a.start_piasters,increment:a.increment_piasters,
   sellerId:a.seller_id,sellerName:a.seller_name,certified:!!a.certified_at,live:a};
-}
-function toDemo(d:DemoLot):StageItem{
- return {id:d.id,title:d.title,city:d.city,category:d.category,end:new Date(d.endsAt).toISOString(),
-  start:new Date(d.endsAt-d.minutes*60000).toISOString(),price:d.price,increment:d.increment,bidders:d.bidCount,demo:d};
-}
-function readDemo(){
- try{
-  const saved=JSON.parse(sessionStorage.getItem(DEMO_KEY)||'null') as DemoLot[]|null;
-  if(Array.isArray(saved)&&saved.length===8&&saved.every(x=>typeof x.id==='string'&&
-   Number.isFinite(x.endsAt)&&Number.isFinite(x.clockOffset)))return saved;
- }catch{}
- return createDemoLots(Date.now());
 }
 function StageBell({ar}:{ar:boolean}){
  const {sound,toggleSound,event,sequence}=useMascotMotion();
@@ -84,10 +69,7 @@ function StageShare({item,ar,active}:{item:StageItem;ar:boolean;active:boolean})
   </dialog>
  </>;
 }
-function StageSlide({item,active,near,offset,photos,onDemoBid,onDemoClose,onDemoJump,onReset}:{
- item:StageItem;active:boolean;near:boolean;offset:number;photos:string[];
- onDemoBid:(id:string)=>void;onDemoClose:(id:string)=>void;onDemoJump:(id:string)=>void;onReset:(id:string)=>void
-}){
+function StageSlide({item,active,near,offset,photos}:{item:StageItem;active:boolean;near:boolean;offset:number;photos:string[]}){
  const locale=useLocale(),ar=locale==='ar',open=useActionSheet(),{event,sequence}=useMascotMotion();
  const [now,setNow]=useState(0),[photoIndex,setPhotoIndex]=useState(0),[showArt,setShowArt]=useState(false);
  const [lastChange,setLastChange]=useState<{price:number;overtime:boolean}|null>(null);
@@ -102,25 +84,21 @@ function StageSlide({item,active,near,offset,photos,onDemoBid,onDemoClose,onDemo
   if(!active)return;
   if(prior.current.price!==item.price){
    const overtime=Date.parse(item.end)>Date.parse(prior.current.end);
-   if(item.live)reactMascot(overtime?'overtime':'bid');
+   reactMascot(overtime?'overtime':'bid');
    queueMicrotask(()=>setLastChange({price:item.price,overtime}));
   }
   prior.current={price:item.price,end:item.end};
- },[active,item.price,item.end,item.live]);
- const time=item.demo?demoTime(item.demo,now):now+offset;
- const phase=item.demo?demoPhase(item.demo,now):time>=Date.parse(item.end)?'ended':'open';
- const ended=phase!=='open';
+ },[active,item.price,item.end]);
+ const time=now+offset,secondsRemaining=Math.max(0,Math.ceil((Date.parse(item.end)-time)/1000));
+ const ended=secondsRemaining===0;
  useEffect(()=>{
   if(!ended)endedEvent.current=false;
-  if(active&&now&&ended&&!endedEvent.current){
-   endedEvent.current=true;reactMascot(phase==='won'?'win':'end');
-  }
- },[active,now,ended,phase]);
+  if(active&&now&&ended&&!endedEvent.current){endedEvent.current=true;reactMascot('end');}
+ },[active,now,ended]);
  if(!near)return <article className="stage-slide" inert aria-hidden="true"/>;
  const mode=auctionMode(item.start,item.end);
  const modeLabel=mode==='rush'?(ar?'وضع الذروة':'Rush'):mode==='standard'?(ar?'الوضع السريع':'Standard'):(ar?'وضع السهرانين':'Off-peak');
- const photo=photos[photoIndex]||photos[0];
- const galleryCount=photos.length+(photos.length?1:0);
+ const photo=photos[photoIndex]||photos[0],galleryCount=photos.length+(photos.length?1:0);
  function galleryStep(delta:number){
   const next=(photoIndex+(showArt?photos.length:0)+delta+galleryCount)%galleryCount;
   setShowArt(next===photos.length);setPhotoIndex(next===photos.length?0:next);
@@ -129,17 +107,19 @@ function StageSlide({item,active,near,offset,photos,onDemoBid,onDemoClose,onDemo
   <div className="stage-media" aria-hidden="true">
    {photo&&!showArt?<>
     <div className="stage-photo-blur" style={{backgroundImage:'url('+JSON.stringify(photo)+')'}}/>
-    <div className="stage-photo-motion" key={photo}><Image src={photo} alt="" fill sizes="100vw" unoptimized
-     loading="eager" className="stage-product-photo"/></div>
+    <div className="stage-photo-motion" key={photo}><Image src={photo} alt="" fill sizes="100vw" unoptimized loading="eager" className="stage-product-photo"/></div>
    </>:<div className="stage-illustration">{['gaming','audio','computers','wearables'].includes(item.category)
-    ?<StageProductArt title={item.title} category={item.category}/>
-    :<LotArt title={item.title} category={item.category}/>}</div>}
+    ?<StageProductArt title={item.title} category={item.category}/>:<LotArt title={item.title} category={item.category}/>}</div>}
   </div>
   <div className="stage-shade" aria-hidden="true"/>
   <div className="stage-top-meta">
-   <span className="stage-chip stage-live"><i/> {item.demo?(ar?'تجريبي':'Demo'):(ar?'مباشر':'Live')}</span>
-   <span className={'stage-chip stage-timer'+(now&&Date.parse(item.end)-time<15000?' is-urgent':'')} dir="ltr">⚡ {now?countdown(item.end,time):'--:--'} <span dir={ar?'rtl':'ltr'}>· {modeLabel}</span></span>
+   <span className="stage-chip stage-live"><i/> {ar?'مباشر':'Live'}</span>
+   <span className={'stage-chip stage-timer'+(secondsRemaining<=15?' is-urgent':'')} dir="ltr">⚡ {now?countdown(item.end,time):'--:--'} <span dir={ar?'rtl':'ltr'}>· {modeLabel}</span></span>
   </div>
+  {active&&secondsRemaining<=10&&<div className="stage-final-countdown" role="status" aria-live="assertive" key={secondsRemaining}>
+   <strong>{new Intl.NumberFormat(ar?'ar-EG':'en-US',{useGrouping:false}).format(secondsRemaining)}</strong>
+   <span>{ended?(ar?'انتهى المزاد · جارٍ تحديث الحالة':'Auction ended · refreshing status'):(ar?'العد التنازلي للنهاية':'Final countdown')}</span>
+  </div>}
   {galleryCount>1&&<div className="stage-gallery" dir="ltr">
    <button type="button" onClick={()=>galleryStep(-1)} aria-label={ar?'الصورة السابقة':'Previous image'}><ChevronLeft size={18}/></button>
    <span>{(showArt?photos.length:photoIndex)+1}/{galleryCount}</span>
@@ -152,8 +132,7 @@ function StageSlide({item,active,near,offset,photos,onDemoBid,onDemoClose,onDemo
    </Link>
    <StageShare item={item} ar={ar} active={active}/>
    {item.sellerId?<Link className="stage-rail-button" href={'/profile/'+encodeURIComponent(item.sellerId)}>
-    <span className="stage-rail-icon">{<UserRound size={23}/>}</span>
-    <small>{ar?'البائع':'Seller'}</small></Link>:
+    <span className="stage-rail-icon"><UserRound size={23}/></span><small>{ar?'البائع':'Seller'}</small></Link>:
     <span className="stage-rail-button stage-rail-muted"><span className="stage-rail-icon"><UserRound size={23}/></span><small>{ar?'البائع':'Seller'}</small></span>}
    <button type="button" className="stage-rail-button" onClick={()=>{reactMascot('ring');openCopilot();}}>
     <span className="stage-rail-icon"><Sparkles size={23}/></span><small>{ar?'اسأل فومو':'Ask Fomo'}</small>
@@ -171,35 +150,24 @@ function StageSlide({item,active,near,offset,photos,onDemoBid,onDemoClose,onDemo
    {['🔥','⚡','💸','👑','🔥','⚡'].map((emoji,i)=><i key={i} style={{'--i':i} as React.CSSProperties}>{emoji}</i>)}
   </div>}
   <div className="stage-details">
-   <p className="stage-location">{item.city}{item.certified&&<> · <BadgeCheck size={15}/> {ar?'مفحوص':'Certified'}</>}
-    {item.demo&&<> · {ar?'محاكاة محلية':'Local simulation'}</>}</p>
+   <p className="stage-location">{item.city}{item.certified&&<> · <BadgeCheck size={15}/> {ar?'مفحوص':'Certified'}</>}</p>
    <h1 dir="auto">{item.title}</h1>
    <p className="stage-price">{money(item.price,locale)}</p>
    <p className="stage-ticker" aria-live="polite">
     {lastChange?(lastChange.overtime?(ar?'⚡ عرض جديد وتمديد 30 ثانية':'⚡ New bid and 30s overtime'):(ar?'🔥 عرض جديد · ':'🔥 New bid · ')+money(lastChange.price,locale)):
-     item.demo?.leader?(item.demo.leader==='you'?(ar?'⚡ أنت تتصدر الجولة':'⚡ You lead this round'):(ar?'🔥 مزايد تجريبي يتصدر':'🔥 A simulated bidder leads')):
-     ended?(ar?'انتهت الجولة':'Round ended'):(ar?'⚡ المزاد نشط وتُحدّث الأسعار دوريًا':'⚡ Auction active · prices refresh periodically')}
+     ended?(ar?'انتهى المزاد':'Auction ended'):(ar?'⚡ المزاد مباشر والسعر يتحدّث تلقائيًا':'⚡ Live auction · price updates automatically')}
    </p>
-   {item.live&&<div className="stage-bid-actions">
-    <button className="stage-bid" disabled={ended} onClick={()=>open({kind:'bid',auction:item.live!})}>
+   <div className="stage-bid-actions">
+    <button className="stage-bid" disabled={ended} onClick={()=>open({kind:'bid',auction:item.live})}>
      {ar?'زايد الآن ⚡':'Place bid ⚡'} · +{money(item.increment,locale)}</button>
     <Link className="stage-secondary" href="/offers"><Gavel size={16}/> {ar?'عروض البائع':'Seller offers'}</Link>
-   </div>}
-   {item.demo&&<div className="stage-bid-actions">
-    {phase==='open'&&<>
-     <button className="stage-bid" onClick={()=>onDemoBid(item.id)}>{ar?'زايد الآن ⚡':'Place demo bid ⚡'} · +{money(item.increment,locale)}</button>
-     {!!item.demo.leader&&<button className="stage-secondary" onClick={()=>onDemoClose(item.id)}>{ar?'اقبل العرض دلوقتي ⚡':'Accept offer ⚡'}</button>}
-     <button className="stage-secondary" onClick={()=>onDemoJump(item.id)}>{ar?'اختبار تمديد +30ث':'Test +30s overtime'}</button>
-    </>}
-    {phase!=='open'&&<button className="stage-secondary" onClick={()=>onReset(item.id)}>{ar?'أعد التجربة':'Reset demo'}</button>}
-   </div>}
+   </div>
   </div>
  </article>;
 }
-
 export function SwipeStage(){
  const ar=useLocale()==='ar',region=useRegion(),scroll=useRef<HTMLElement>(null);
- const [live,setLive]=useState<ArenaAuction[]>([]),[demos,setDemos]=useState<DemoLot[]>([]);
+ const [live,setLive]=useState<ArenaAuction[]>([]);
  const [status,setStatus]=useState<'loading'|'live'|'empty'|'error'>('loading');
  const [offset,setOffset]=useState(0),[index,setIndex]=useState(0);
  const [photos,setPhotos]=useState<Record<string,string[]>>({});
@@ -216,14 +184,13 @@ export function SwipeStage(){
     setLive(rows);setOffset(Date.parse(data.server_now)-Date.now()||0);setStatus(rows.length?'live':'empty');
    }catch{if(active){setLive([]);setStatus('error');}}
   }
-  const first=window.setTimeout(()=>{setDemos(readDemo());void refresh();},0);
+  const first=window.setTimeout(()=>void refresh(),0);
   const poll=window.setInterval(()=>{if(!document.hidden)void refresh();},15000);
   const visible=()=>{if(!document.hidden)void refresh();};
   window.addEventListener('tofahat-bid',visible);document.addEventListener('visibilitychange',visible);
   return ()=>{active=false;clearTimeout(first);clearInterval(poll);window.removeEventListener('tofahat-bid',visible);
    document.removeEventListener('visibilitychange',visible);};
  },[]);
- useEffect(()=>{if(demos.length)try{sessionStorage.setItem(DEMO_KEY,JSON.stringify(demos));}catch{}},[demos]);
  useEffect(()=>{
   const db=getSupabase();if(!db||!live.length)return;
   const ids=[...new Set(live.map(a=>a.listing_id))].filter(id=>!(id in photoCache.current));
@@ -248,9 +215,7 @@ export function SwipeStage(){
   }
   void load();return ()=>{active=false;};
  },[live]);
- const items=useMemo(()=>status==='live'
-  ?live.filter(a=>matchesRegion(a.city,region)).map(toLive)
-  :status==='loading'?[]:demos.filter(d=>matchesRegion(d.city,region)).map(toDemo),[live,demos,status,region]);
+ const items=useMemo(()=>live.filter(a=>matchesRegion(a.city,region)).map(toLive),[live,region]);
  const go=useCallback((delta:number)=>{
   const el=scroll.current;if(!el)return;
   const next=moveStage(indexRef.current,delta,items.length);
@@ -265,6 +230,11 @@ export function SwipeStage(){
   }
   window.addEventListener('keydown',key);return ()=>window.removeEventListener('keydown',key);
  },[go,items.length]);
+ function onScroll(){
+  const el=scroll.current;if(!el)return;
+  const next=stageIndex(el.scrollTop,el.clientHeight,items.length);
+  if(next!==indexRef.current){indexRef.current=next;setIndex(next);reactMascot('ring');}
+ }
  useEffect(()=>{
   const frame=requestAnimationFrame(()=>{
    const el=scroll.current;if(!el)return;
@@ -273,43 +243,15 @@ export function SwipeStage(){
   });
   return ()=>cancelAnimationFrame(frame);
  },[items.length]);
- function onScroll(){
-  const el=scroll.current;if(!el)return;
-  const next=stageIndex(el.scrollTop,el.clientHeight,items.length);
-  if(next!==indexRef.current){indexRef.current=next;setIndex(next);reactMascot('ring');}
- }
- function updateDemo(id:string,fn:(lot:DemoLot)=>DemoLot){
-  setDemos(old=>old.map(d=>d.id===id?fn(d):d));
- }
- function bid(id:string){
-  const d=demos.find(x=>x.id===id);if(!d)return;
-  const r=placeDemoBid(d,'you',demoMinimum(d),Date.now());
-  if(r.error)return;
-  updateDemo(id,()=>r.lot);reactMascot(r.extended?'overtime':'bid');
- }
- function close(id:string){
-  const d=demos.find(x=>x.id===id);if(!d||!d.leader)return;
-  updateDemo(id,x=>closeDemo(x,Date.now()));
- }
- function jump(id:string){
-  const d=demos.find(x=>x.id===id);if(!d)return;
-  const t=Date.now(),nearEnd=jumpDemo(d,t,15000);
-  const result=placeDemoBid(nearEnd,'other',demoMinimum(nearEnd),t);
-  if(result.error)return;
-  updateDemo(id,()=>result.lot);reactMascot('overtime');
- }
- function reset(id:string){
-  const fresh=createDemoLots(Date.now()).find(lot=>lot.id===id);
-  if(fresh){updateDemo(id,()=>fresh);reactMascot('start');}
- }
  return <>
   <main className="swipe-stage" ref={scroll} onScroll={onScroll} tabIndex={0}
    aria-label={ar?'منصة المزادات بالتمرير':'Vertical auction stage'}>
-   {status==='loading'&&<div className="stage-placeholder" role="status"><span className="stage-loader"/>{ar?'جار تحميل المزادات…':'Loading auctions…'}</div>}
-   {status!=='loading'&&!items.length&&<div className="stage-placeholder" role="status">{ar?'لا توجد مزادات في المنطقة المختارة. غيّر المنطقة من الأعلى.':'No auctions in this region. Change the region above.'}</div>}
-   {status==='error'&&items.length>0&&<div className="stage-feed-note">{ar?'المباشر غير متاح · محاكاة محلية':'Live feed unavailable · local demo'}</div>}
+   {status==='loading'&&<div className="stage-placeholder" role="status"><span className="stage-loader"/>{ar?'جار تحميل المزادات المباشرة…':'Loading live auctions…'}</div>}
+   {status==='empty'&&<div className="stage-placeholder" role="status">{ar?'لا توجد مزادات مباشرة الآن. استكشف المنتجات المتاحة في السوق.':'No live auctions right now. Explore in-stock products in the market.'}<Link className="pill" href="/market">{ar?'فتح السوق':'Open market'}</Link></div>}
+   {status==='error'&&<div className="stage-placeholder" role="status">{ar?'تعذر الاتصال بموجز المزادات المباشرة.':'Could not reach the live auction feed.'}<Link className="pill" href="/market">{ar?'استكشف السوق':'Browse the market'}</Link></div>}
+   {status==='live'&&!items.length&&<div className="stage-placeholder" role="status">{ar?'لا توجد مزادات في منطقتك حالياً.':'No live auctions in your selected area.'}<Link className="pill" href="/market">{ar?'استكشف السوق':'Browse the market'}</Link></div>}
    {items.map((item,i)=><StageSlide key={item.id} item={item} active={i===index} near={Math.abs(i-index)<=1} offset={offset}
-    photos={item.live?photos[item.live.listing_id]||[]:[]} onDemoBid={bid} onDemoClose={close} onDemoJump={jump} onReset={reset}/>)}
+    photos={photos[item.live.listing_id]||[]}/>)}
   </main>
   {items.length>1&&<nav className="stage-pagination" aria-label={ar?'التنقل بين المزادات':'Auction navigation'}>
    <button onClick={()=>go(-1)} disabled={index===0} aria-label={ar?'المزاد السابق':'Previous auction'}><ArrowUp size={19}/></button>
@@ -318,4 +260,3 @@ export function SwipeStage(){
   </nav>}
  </>;
 }
-
