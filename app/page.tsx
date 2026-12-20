@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import Image from 'next/image';
+import character from '../public/fomodeal-original-character.webp';
 import { MarketHome } from '@/components/market-home';
 import { MarketEntry } from '@/components/market-entry';
 import styles from './home.module.css';
@@ -17,7 +18,7 @@ export default function Home() {
         </div>
       </div>
       <div className={styles.art} aria-hidden="true">
-        <Image src="/fomodeal-original-character.webp" alt="" width={744} height={744} priority unoptimized />
+        <Image src={character} alt="" width={744} height={744} priority unoptimized />
       </div>
     </section>
     <div id="live-auctions" className={styles.market}>
