@@ -1,6 +1,8 @@
 'use client';
 import Link from 'next/link';
-import { CharacterArt } from './brand-art';
+import { MascotStage } from './brand-art';
+import { reactMascot } from '@/lib/mascot-events';
+import { ShareButton } from './share-button';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Bell, BellRing, Volume2, VolumeX } from 'lucide-react';
 import { useLocale } from './site';
@@ -39,6 +41,7 @@ export function AuctionStage(){
  const locale=useLocale(),ar=locale==='ar';
  const [feed,setFeed]=useState<Feed|null>(null),[now,setNow]=useState(0),[offset,setOffset]=useState(0);
  const [error,setError]=useState(false),[sound,setSound]=useState(false),[message,setMessage]=useState('');
+ const [shared,setShared]=useState<{lot:Auction;won:boolean}|null>(null);
  const [busy,setBusy]=useState(''),[amounts,setAmounts]=useState<Record<string,string>>({});
  const [escrow,setEscrow]=useState<number|null>(null);
  const known=useRef<Record<string,number|null>>({}),soundRef=useRef(false),active=useRef(true);
@@ -62,6 +65,7 @@ export function AuctionStage(){
   for(const a of f.auctions){
    const old=known.current[a.id];
    if(old!==undefined && a.highest_piasters!==null && a.highest_piasters!==old && soundRef.current){
+    reactMascot('bid');
     const alias=a.events[0]?.alias||'';
     say(ar?'جرس فوموديل! مزايد '+alias+' قدّم '+money(a.highest_piasters,locale):'Fomodeal bell! Bidder '+alias+' offered '+money(a.highest_piasters,locale),ar);
    }
@@ -98,13 +102,13 @@ export function AuctionStage(){
      ?(ar?'يلزم رصيد تأمين مؤكد ومتاح قبل المزايدة.':'A verified available escrow balance is required to bid.')
      :(ar?'تعذر التنفيذ. حدّث المزاد وتحقق من الوقت والسعر.':'Unable to submit. Check the current price and time.')):
      claim?(ar?'تم إنشاء العرض. تابع من صفحة العروض.':'Offer created. Continue on the Offers page.'):(ar?'تم تسجيل المزايدة.':'Bid recorded.'));
-   if(!r.error)setAmounts(v=>({...v,[a.id]:''}));
+   if(!r.error){setAmounts(v=>({...v,[a.id]:''}));setShared({lot:a,won:claim});reactMascot(claim?'win':'bid');}
    await load();
   }finally{setBusy('');}
  }
  return <main className="auction-stage">
   <section className="panel auction-intro">
-   <CharacterArt className="auction-mascot" pose="point"/>
+   <MascotStage className="auction-mascot-stage" base="glass"/>
    <div><span className="hero-label">{ar?'استوديو فوموديل':'Fomodeal Studio'}</span>
     <h1>{ar?'ساحة المزادات':'Auction stage'}</h1>
     <p>{ar?'تابع المزايدات مع شخصية فوموديل وجرس المزاد.':'Follow bids with the Fomodeal character and auction bell.'}</p>
@@ -116,6 +120,8 @@ export function AuctionStage(){
    </div>
   </section>
   {message&&<p role="status" className="panel">{message} <Link href="/account">{ar?'حسابي':'Account'}</Link> · <Link href="/offers">{ar?'العروض':'Offers'}</Link></p>}
+  {shared&&<section className="panel share-celebration"><h2>{shared.won?(ar?'تم تسجيل عرض الفوز ⚡':'Winning offer created ⚡'):(ar?'تم تسجيل مزايدتك ⚡':'Your bid was recorded ⚡')}</h2>
+   <ShareButton path={'/listing/'+shared.lot.listing_id} title={shared.lot.title} endsAt={shared.lot.ends_at} celebration={shared.won} bar/></section>}
   {error&&<p role="status" className="panel">{ar?'تعذر تحديث المزادات حالياً.':'Auction updates are currently unavailable.'} <button className="secondary" onClick={()=>void load()}>{ar?'إعادة المحاولة':'Retry'}</button></p>}
   {!feed&&!error&&<p role="status">{ar?'جار تحميل المزادات…':'Loading auctions…'}</p>}
   {feed&&!feed.auctions.length&&<section className="panel"><Bell size={24}/><h2>{ar?'الجرس ينتظر أول مزاد':'The bell is waiting for the first auction'}</h2>

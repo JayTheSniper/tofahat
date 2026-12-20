@@ -1,7 +1,8 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useLocale } from './site';
-import { categoryNames, defaultPreferences, marketCategories, readPreferences, roleNames, roles,
+import { InviteAlerts } from './invite-alerts';
+import { categoryNames, cityNames, defaultPreferences, marketCategories, marketCities, readPreferences, roleNames, roles,
  type MarketPreferences } from '@/lib/market-categories';
 export function MarketSettings(){
  const locale=useLocale(),ar=locale==='ar';
@@ -18,10 +19,13 @@ export function MarketSettings(){
  return <section className="market-setup"><h2>{ar?'تفضيلات السوق':'Market preferences'}</h2>
   <div className="market-chips">{roles.map(r=><button key={r} className={'pill '+(prefs.role===r?'selected':'')} onClick={()=>save({...prefs,role:r})}>{roleNames[r][locale]}</button>)}</div>
   <div className="market-chips">{marketCategories.map(c=><button key={c} className={'pill '+(prefs.categories.includes(c)?'selected':'')} onClick={()=>save({...prefs,categories:prefs.categories.includes(c)?prefs.categories.filter(x=>x!==c):[...prefs.categories,c]})}>{categoryNames[c][locale]}</button>)}</div>
+  <h3>{ar?'المدن':'Cities'}</h3>
+  <div className="market-chips">{marketCities.map(c=><button key={c} className={'pill '+(prefs.cities?.includes(c)?'selected':'')} onClick={()=>save({...prefs,cities:prefs.cities?.includes(c)?prefs.cities.filter(x=>x!==c):[...(prefs.cities||[]),c]})}>{cityNames[c][locale]}</button>)}</div>
   <label>{ar?'كلمات تهمك، افصل بينها بفاصلة':'Keywords, separated by commas'}
    <input className="field" maxLength={200} value={prefs.keywords||''} placeholder={ar?'مثلاً مكيف، سماعات':'e.g. AC, headphones'} onChange={e=>save({...prefs,keywords:e.target.value})}/>
   </label>
   <button className="pill" onClick={()=>void toggleAlerts()}>{prefs.alerts?(ar?'إيقاف التنبيهات':'Disable alerts'):(ar?'تفعيل التنبيهات':'Enable alerts')}</button>
+  <InviteAlerts ar={ar}/>
   {message&&<p role="status">{message}</p>}
  </section>;
 }

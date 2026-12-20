@@ -52,10 +52,10 @@ export function MarketHome(){
    .then(({data,error:err})=>{if(active){setError(!!err);setListings((data||[]) as Listing[]);}});
   return ()=>{active=false;};
  },[tab]);
- const matches=(category:MarketCategory,title:string)=>
-  (filter==='all'||category===filter)&&matchesInterests(category,title,prefs);
- const live=auctions.filter(a=>Date.parse(a.ends_at)>now&&matches(a.category,a.title));
- const fixed=listings.filter(a=>matches(a.market_category,a.title));
+ const matches=(category:MarketCategory,title:string,city:string)=>
+  (filter==='all'||category===filter)&&matchesInterests(category,title,prefs,city);
+ const live=auctions.filter(a=>Date.parse(a.ends_at)>now&&matches(a.category,a.title,a.city));
+ const fixed=listings.filter(a=>matches(a.market_category,a.title,a.city));
  return <main className="market-home">
   <div className="market-compact-tools">
    <button className="market-character" onClick={changePose} aria-label={ar?'حرّك فومو':'Animate Fomo'}><CharacterArt pose={pose}/></button>
@@ -84,7 +84,7 @@ export function MarketHome(){
     <p className="muted">{ar?'ينتهي':'Ends'} {new Date(a.ends_at).toLocaleTimeString(ar?'ar-EG':'en-EG',{hour:'2-digit',minute:'2-digit'})}</p>
     <p className="muted">{ar?'الكمية':'Quantity'} · {a.quantity}</p>
     {Date.parse(a.starts_at)>now?<p>{ar?'يبدأ':'Starts'} {new Date(a.starts_at).toLocaleTimeString(locale==='ar'?'ar-EG':'en-EG',{hour:'2-digit',minute:'2-digit'})}</p>:<HomeBid id={a.id} minimum={a.highest_piasters===null?a.start_piasters:a.highest_piasters+a.increment_piasters} onBid={()=>window.dispatchEvent(new Event('tofahat-bid'))}/>}
-    <ShareButton path={'/listing/'+a.listing_id} title={a.title}/>
+    <ShareButton path={'/listing/'+a.listing_id} title={a.title} endsAt={a.ends_at} bar/>
    </article>)}
    {tab==='fixed'&&fixed.map(a=><article className="market-tile" id={'auction-'+a.id} key={a.id}><div className="tile-meta">{categoryNames[a.market_category]?.[locale]} · {a.city}</div>
     <h2 dir="auto">{a.title}</h2><strong className="price">{money(a.price_piasters,locale)}</strong>

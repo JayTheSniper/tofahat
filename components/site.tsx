@@ -2,9 +2,12 @@
 import Link from 'next/link';
 import { BrandLogo } from './brand-art';
 import { createContext, useContext, useEffect, useState, Suspense } from 'react';
-import { usePathname } from 'next/navigation';
 import { words, type Locale } from '@/lib/market';
-import { MascotGuide } from './mascot-guide';
+import { FomoAgent } from './fomo-agent';
+import { MascotProvider } from './mascot-motion';
+import { RegionalProvider, RegionalTrigger } from './regional-settings';
+import { ReferralCapture } from './referral-capture';
+import { ActionSheetProvider, SheetButton } from './action-sheet';
 import { MarketNotifications } from './market-notifications';
 
 const LocaleContext = createContext<Locale>('ar');
@@ -36,19 +39,14 @@ export function Site({ children }: { children: React.ReactNode }) {
     localStorage.setItem('tofahat-locale', next);
   }
   return <LocaleContext.Provider value={locale}>
-    <div className="shell">
+    <MascotProvider><RegionalProvider ar={locale==='ar'}><ActionSheetProvider ar={locale==='ar'}><Suspense fallback={null}><ReferralCapture/></Suspense><div className="shell">
       <header className="header">
-        <Link href="/" className="brand" aria-label="FOMODEAL | فومو"><BrandLogo/></Link>
-        <div className="header-tools"><MarketNotifications/><Link className="pill" href="/account">{locale==='ar'?'حسابي':'Account'}</Link><button className="pill" onClick={toggle} aria-label={locale === 'ar' ? 'Switch to English' : 'التبديل إلى العربية'}>{locale === 'ar' ? 'EN' : 'العربية'}</button></div>
+        <Link href="/" className="brand" aria-label={locale==='ar'?'فومو ديل':'FomoDeal'}><BrandLogo/></Link>
+        <div className="header-tools"><RegionalTrigger ar={locale==='ar'}/><MarketNotifications/><SheetButton className="pill" kind="account">{locale==='ar'?'حسابي':'Account'}</SheetButton><button className="pill" onClick={toggle} aria-label={locale === 'ar' ? 'Switch to English' : 'التبديل إلى العربية'}>{locale === 'ar' ? 'EN' : 'العربية'}</button></div>
       </header>
       {children}
       <footer><Link href="/auctions">{locale==='ar'?'المزادات':'Auctions'}</Link><Link href="/offers">{locale==='ar'?'العروض':'Offers'}</Link><Link href="/terms">{w.terms}</Link><Link href="/privacy">{w.privacy}</Link><Link href="/refund-policy">{w.refund}</Link><Link href="/admin">{w.admin}</Link></footer>
     </div>
-    <Suspense fallback={null}><GuideVisibility/></Suspense>
+    <Suspense fallback={null}><FomoAgent/></Suspense></ActionSheetProvider></RegionalProvider></MascotProvider>
   </LocaleContext.Provider>;
-}
-
-function GuideVisibility(){
- const path=usePathname();
- return path==='/'?null:<MascotGuide/>;
 }

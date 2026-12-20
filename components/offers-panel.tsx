@@ -47,7 +47,7 @@ export function OffersPanel() {
       {commerceEnabled && counters[r.id]?.status==='pending' && r.status==='pending' && <div className="panel">
         <p>{locale==='ar'?'العرض المقابل':'Counter offer'} · {money(counters[r.id].amount_piasters,locale)}</p>
         {r.buyer_id===user && <div className="actions">
-          <button className="primary" onClick={()=>void answerCounter(r,true)}>{locale==='ar'?'قبول':'Accept'}</button>
+          <button className="primary" onClick={()=>void answerCounter(r,true)}>{locale==='ar'?'اقبل العرض دلوقتي ⚡':'Accept offer'}</button>
           <button className="secondary" onClick={()=>void answerCounter(r,false)}>{locale==='ar'?'رفض':'Decline'}</button>
         </div>}
       </div>}
@@ -58,7 +58,7 @@ export function OffersPanel() {
       </div>}
       {commerceEnabled && r.status==='pending' && <div className="actions">{r.buyer_id===user ?
         <button className="secondary" onClick={()=>void respond(r,'withdrawn')}>{locale==='ar'?'سحب العرض':'Withdraw'}</button> :
-        <><button className="primary" onClick={()=>void respond(r,'accepted')}>{locale==='ar'?'قبول':'Accept'}</button>
+        <><button className="primary" onClick={()=>void respond(r,'accepted')}>{locale==='ar'?'اقبل العرض دلوقتي ⚡':'Accept offer'}</button>
         <button className="secondary" onClick={()=>void respond(r,'rejected')}>{locale==='ar'?'رفض':'Reject'}</button></>}
       </div>}
     </article>)}</section>

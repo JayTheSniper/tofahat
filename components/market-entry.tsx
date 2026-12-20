@@ -33,7 +33,7 @@ export function MarketEntry({children}:{children:React.ReactNode}){
  if(signed&&accepted===null)return <main aria-busy="true"/>;
  if(signed&&accepted)return <>{children}</>;
  if(signed)return <AgreementStep busy={busy} message={message} onAccept={()=>void accept()}/>;
- return <main className="market-entry"><h1>{ar?'أدخل الفومو':'Enter FOMODEAL'}</h1>
+ return <main className="market-entry"><h1>{ar?'الدخول إلى فومو ديل':'Sign in to FomoDeal'}</h1>
   <PhoneAuth/><PasskeyAction/><SocialSignIn/>
   {message&&<p role="status">{message}</p>}
  </main>;

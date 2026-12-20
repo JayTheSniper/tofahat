@@ -2,56 +2,95 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, Copy, Share2 } from 'lucide-react';
 import { useLocale } from './site';
+import { loadReferralCode } from '@/lib/referral-client';
+import { referralUrl } from '@/lib/referral';
+import { countdown } from '@/lib/arena';
 
-type Network='whatsapp'|'facebook'|'telegram'|'x'|'linkedin';
-const networks:{id:Network;name:string}[]=[
- {id:'whatsapp',name:'WhatsApp'},{id:'facebook',name:'Facebook'},
- {id:'telegram',name:'Telegram'},{id:'x',name:'X'},{id:'linkedin',name:'LinkedIn'}
+type Network='whatsapp'|'instagram'|'tiktok'|'x'|'snapchat'|'facebook'|'youtube';
+const networks:{id:Network;name:string;native?:boolean}[]=[
+ {id:'whatsapp',name:'WhatsApp'},{id:'instagram',name:'Instagram',native:true},
+ {id:'tiktok',name:'TikTok',native:true},{id:'x',name:'X'},
+ {id:'snapchat',name:'Snapchat',native:true},{id:'facebook',name:'Facebook'},
+ {id:'youtube',name:'YouTube',native:true}
 ];
 function BrandIcon({network}:{network:Network}){
- return <svg viewBox="0 0 24 24" aria-hidden="true" width="23" height="23" fill="currentColor">
+ return <svg viewBox="0 0 24 24" aria-hidden="true" width="21" height="21" fill="currentColor">
   {network==='whatsapp'&&<><path fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" d="M20.6 11.6a8.7 8.7 0 0 1-12.8 7.7L3 20.6l1.3-4.7A8.7 8.7 0 1 1 20.6 11.6Z"/><path d="M8.2 7.3c.5-.4 1-.2 1.3.4l1 2.1c.2.4-.2.9-.8 1.5.8 1.6 2 2.6 3.6 3.3.6-.6 1-1.5 1.6-1.2l2.2 1c.6.3.6.8.3 1.4-.6 1.3-1.8 1.6-3.1 1.2-3.5-1.1-6.6-3.7-7.8-7.1-.4-1.1.7-2.3 1.7-2.6Z"/></>}
   {network==='facebook'&&<path d="M14 21v-8h2.8l.5-3.2H14V7.7c0-.9.4-1.6 1.7-1.6h1.8V3.2c-.8-.1-1.8-.2-2.7-.2-2.8 0-4.7 1.7-4.7 4.8v2H7.5V13h2.6v8Z"/>}
-  {network==='telegram'&&<path d="m2.7 11 17.7-6.8c.8-.3 1.4.2 1.1 1.2l-3 14c-.2 1-1 1.2-1.8.7l-4.7-3.5-2.3 2.3c-.3.3-.5.5-1 .5l.3-4.8 8.8-8c.4-.4-.1-.5-.6-.2L6.4 13.3l-4-1.2c-.9-.3-.9-.8.3-1.1Z"/>}
   {network==='x'&&<path d="M3 3h4.7l5.6 7.4L19.7 3H22l-7.6 9.2L22 21h-4.7l-6.1-8-6.7 8H2l8-9.8L3 3Zm3 1.8 12.2 14.4h1L7 4.8Z"/>}
-  {network==='linkedin'&&<path d="M5 8.5h3.4V20H5V8.5ZM6.7 3a2 2 0 1 1 0 4 2 2 0 0 1 0-4Zm4 5.5H14v1.6c.5-1 1.7-1.9 3.5-1.9 3.4 0 4 2.2 4 5.1V20H18v-6c0-1.5 0-3-1.9-3s-2.1 1.5-2.1 3v6h-3.3V8.5Z"/>}
+  {network==='instagram'&&<g fill="none" stroke="currentColor" strokeWidth="1.9"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.8" r="1" fill="currentColor" stroke="none"/></g>}
+  {network==='tiktok'&&<path d="M14 3h3c.2 2.3 1.5 3.7 4 4v3c-1.6 0-3.1-.5-4-1.2v7.1a5.8 5.8 0 1 1-6.3-5.8v3.1a2.7 2.7 0 1 0 3.3 2.7Z"/>}
+  {network==='snapchat'&&<path fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" d="M12 3c-3 0-5 2.2-5 5.3v3c-1.5-.6-2.7-.3-2.9.5-.2.8 1.4 1.5 2.6 2.1-.4 2.6-2.2 3.8-4 4.2 1.1 1.1 2.8.6 4.1 1.1 1.2 1 2.4.4 3.4 1.2 1.2 1 2.4 1 3.6 0 1-.8 2.2-.2 3.4-1.2 1.3-.5 3 .1 4.1-1.1-1.8-.4-3.6-1.6-4-4.2 1.2-.6 2.8-1.3 2.6-2.1-.2-.8-1.4-1.1-2.9-.5v-3C17 5.2 15 3 12 3Z"/>}
+  {network==='youtube'&&<><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="m10 9 5.5 3-5.5 3Z" fill="white"/></>}
  </svg>;
 }
-function shareUrl(network:Network,url:string){
- const u=encodeURIComponent(url);
- return {whatsapp:'https://wa.me/?text='+u,facebook:'https://www.facebook.com/sharer/sharer.php?u='+u,
- telegram:'https://t.me/share/url?url='+u,x:'https://twitter.com/intent/tweet?url='+u,
- linkedin:'https://www.linkedin.com/sharing/share-offsite/?url='+u}[network];
+function shareIntent(network:Network,url:string,message:string){
+ const u=encodeURIComponent(url),t=encodeURIComponent(message);
+ if(network==='whatsapp')return 'https://wa.me/?text='+encodeURIComponent(message+' '+url);
+ if(network==='facebook')return 'https://www.facebook.com/sharer/sharer.php?u='+u;
+ if(network==='x')return 'https://twitter.com/intent/tweet?text='+t+'&url='+u;
+ return '';
 }
-export function ShareButton({path='/',title}: {path?:string;title?:string}) {
+export function ShareButton({path='/',title,endsAt,celebration=false,bar=false}:{
+ path?:string;title?:string;endsAt?:string;celebration?:boolean;bar?:boolean
+}) {
  const ar=useLocale()==='ar';
- const [open,setOpen]=useState(false),[copied,setCopied]=useState(false),[failed,setFailed]=useState(false);
+ const [open,setOpen]=useState(bar),[code,setCode]=useState(''),[ready,setReady]=useState(false);
+ const [status,setStatus]=useState(''),[fallback,setFallback]=useState(false),[now,setNow]=useState(0);
  const ref=useRef<HTMLDivElement>(null);
- const url=()=>new URL(path,window.location.origin).href;
  useEffect(()=>{
   if(!open)return;
+  let active=true;
+  const refresh=()=>{void loadReferralCode().then(value=>{if(active){setCode(value);setReady(true);}});};
+  refresh();window.addEventListener('focus',refresh);window.addEventListener('tofahat-bid',refresh);window.addEventListener('fomodeal-referral-refresh',refresh);
+  return ()=>{active=false;window.removeEventListener('focus',refresh);window.removeEventListener('tofahat-bid',refresh);window.removeEventListener('fomodeal-referral-refresh',refresh);};
+ },[open]);
+ useEffect(()=>{
+  if(!open||!endsAt)return;
+  const update=()=>setNow(Date.now());
+  const first=window.setTimeout(update,0),timer=window.setInterval(update,1000);
+  return ()=>{clearTimeout(first);clearInterval(timer);};
+ },[open,endsAt]);
+ useEffect(()=>{
+  if(!open||bar)return;
   function outside(e:PointerEvent){if(!ref.current?.contains(e.target as Node))setOpen(false);}
   function key(e:KeyboardEvent){if(e.key==='Escape')setOpen(false);}
   document.addEventListener('pointerdown',outside);document.addEventListener('keydown',key);
   return ()=>{document.removeEventListener('pointerdown',outside);document.removeEventListener('keydown',key);};
- },[open]);
+ },[open,bar]);
+ const url=referralUrl(path,code);
+ const remaining=endsAt&&now?countdown(endsAt,now):'';
+ const message=(celebration?(ar?'فزت بعرض على فومو ديل ⚡':'I won an offer on FomoDeal ⚡'):
+  (ar?'شوف المزاد على فومو ديل 🔥':'See this FomoDeal auction 🔥'))+
+  (title?' · '+title:'')+(remaining?' · '+(ar?'الوقت المتبقي ':'Time left ')+remaining:'');
  async function copy(){
-  try{await navigator.clipboard.writeText(url());setCopied(true);setFailed(false);window.setTimeout(()=>setCopied(false),2200);}
-  catch{setFailed(true);}
+  try{await navigator.clipboard.writeText(message+' '+url);setStatus(ar?'تم نسخ الرابط':'Link copied');setFallback(false);}
+  catch{setFallback(true);setStatus(ar?'انسخ الرابط من الحقل':'Copy the link below');}
  }
  async function nativeShare(){
-  try{await navigator.share({title:title||'Fomodeal',url:url()});setOpen(false);}
-  catch(e){if(!(e instanceof Error&&e.name==='AbortError'))setFailed(true);}
+  if(!navigator.share){await copy();return;}
+  try{await navigator.share({title:title||'FomoDeal',text:message,url});setStatus(ar?'فُتحت مشاركة الجهاز':'Device share sheet opened');}
+  catch(e){if(!(e instanceof Error&&e.name==='AbortError'))await copy();}
  }
- return <div className="share-control" ref={ref}>
-  <button className="pill inline-flex items-center gap-2" aria-expanded={open} onClick={()=>{setOpen(!open);setFailed(false);}}><Share2 size={16}/>{ar?'مشاركة':'Share'}</button>
-  {open&&<div className="share-menu share-grid" aria-label={ar?'خيارات المشاركة':'Share options'}>
-   {networks.map(n=><a key={n.id} className={'share-icon share-'+n.id} href={shareUrl(n.id,url())}
-    target="_blank" rel="noopener noreferrer" aria-label={n.name} title={n.name} onClick={()=>setOpen(false)}><BrandIcon network={n.id}/></a>)}
-   <button className="share-icon share-neutral" onClick={()=>void copy()} title={ar?'نسخ الرابط':'Copy link'} aria-label={ar?'نسخ الرابط':'Copy link'}>{copied?<Check size={21}/>:<Copy size={21}/>}</button>
-   {typeof navigator!=='undefined'&&!!navigator.share&&<button className="share-icon share-neutral" onClick={()=>void nativeShare()} title={ar?'مشاركة الجهاز':'Device share'} aria-label={ar?'مشاركة الجهاز':'Device share'}><Share2 size={21}/></button>}
-   {copied&&<span className="share-status" role="status">{ar?'تم النسخ':'Copied'}</span>}
-   {failed&&<input className="share-status" readOnly value={typeof window!=='undefined'?url():''} aria-label={ar?'الرابط':'Link'} onFocus={e=>e.target.select()}/>}
+ return <div className={'share-control viral-share'+(bar?' viral-bar':'')} ref={ref}>
+  {!bar&&<button type="button" className="pill viral-trigger" aria-expanded={open} onClick={()=>{setOpen(!open);setReady(false);setStatus('');}}>
+   <Share2 size={16}/> {ar?'شارك واكسب 🔥':'Share & Earn 🔥'}</button>}
+  {open&&<div className={bar?'viral-options':'share-menu viral-options viral-popover'} aria-label={ar?'خيارات المشاركة':'Share options'}>
+   {bar&&<span className="viral-label"><Share2 size={14}/> {ar?'شارك واكسب 🔥':'Share & Earn 🔥'}</span>}
+   <div className="viral-icons">
+   {networks.map(n=>n.native?
+    <button type="button" key={n.id} className={'share-icon viral-'+n.id} disabled={!ready} onClick={()=>void nativeShare()}
+     aria-label={n.name+' · '+(ar?'مشاركة الجهاز أو النسخ':'device share or copy')} title={n.name+' · '+(ar?'مشاركة الجهاز':'Device share')}><BrandIcon network={n.id}/></button>:
+    <a key={n.id} className={'share-icon viral-'+n.id} href={shareIntent(n.id,url,message)} target="_blank" rel="noopener noreferrer"
+     aria-label={n.name} title={n.name} onClick={e=>{if(!ready)e.preventDefault();}}><BrandIcon network={n.id}/></a>)}
+   <button type="button" className="share-icon share-neutral" disabled={!ready} onClick={()=>void copy()} aria-label={ar?'نسخ الرابط':'Copy link'} title={ar?'نسخ الرابط':'Copy link'}>{status&&(status==='Link copied'||status==='تم نسخ الرابط')?<Check size={19}/>:<Copy size={19}/>}</button>
+   </div>
+   {!ready&&<small>{ar?'جار تجهيز الرابط…':'Preparing link…'}</small>}
+   {ready&&!code&&<small>{ar?'سجّل الدخول لإضافة رمز إحالتك.':'Sign in to add your referral code.'}</small>}
+   {ready&&code&&<small>{ar?'رابط إحالة شخصي. مشاركة الرابط لا تمنح رصيداً نقدياً تلقائياً.':'Personal referral link. Sharing does not automatically award cash credit.'}</small>}
+   {ready&&<small>{ar?'لإنستغرام وتيك توك وسناب ويوتيوب، اختر التطبيق من مشاركة الجهاز.':'For Instagram, TikTok, Snapchat and YouTube, choose the app in the device share sheet.'}</small>}
+   {status&&<small role="status">{status}</small>}
+   {fallback&&<input className="field" readOnly value={url} onFocus={e=>e.target.select()} aria-label={ar?'رابط المشاركة':'Share link'}/>}
   </div>}
  </div>;
 }
