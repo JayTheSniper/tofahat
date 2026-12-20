@@ -6,7 +6,6 @@ import { ArrowDown, ArrowUp, Bell, BellOff, BadgeCheck, ChevronLeft, ChevronRigh
 import { useLocale } from './site';
 import { useRegion } from './regional-settings';
 import { useActionSheet } from './action-sheet';
-import { MascotStage } from './brand-art';
 import { useMascotMotion } from './mascot-motion';
 import { LotArt } from './lot-art';
 import { StageProductArt } from './stage-product-art';
@@ -163,15 +162,6 @@ function StageSlide({item,active,near,offset,photos,onDemoBid,onDemoClose,onDemo
   {active&&event&&<div className="stage-reaction-burst" aria-hidden="true" key={'burst-'+sequence}>
    {['🔥','⚡','💸','👑','🔥','⚡'].map((emoji,i)=><i key={i} style={{'--i':i} as React.CSSProperties}>{emoji}</i>)}
   </div>}
-  <div className="stage-mascot-wrap">
-   {active&&event&&<span className="stage-reaction" key={sequence}>
-    {({start:ar?'بدأ المزاد!':'Auction live!',bid:ar?'المزايدة ولعت! 🔥':'Bidding is heating up! 🔥',
-      overtime:ar?'+30 ثانية!':'+30 seconds!',end:ar?'انتهت الجولة':'Round ended',win:ar?'مبروك! 🎉':'Congratulations! 🎉',ring:ar?'رن الجرس!':'Bell ringing!'})[event]}
-   </span>}
-   <span className={'stage-host-bells'+(event?' is-ringing':'')} aria-hidden="true"><Bell/><Bell/></span>
-   <button className="stage-mascot" type="button" aria-label={ar?'رن الجرس وافتح مساعد فومو':'Ring bell and open Fomo Copilot'}
-    onClick={()=>{reactMascot('ring');openCopilot();}}><MascotStage base="square"/></button>
-  </div>
   <div className="stage-details">
    <p className="stage-location">{item.city}{item.certified&&<> · <BadgeCheck size={15}/> {ar?'مفحوص':'Certified'}</>}
     {item.demo&&<> · {ar?'محاكاة محلية':'Local simulation'}</>}</p>
