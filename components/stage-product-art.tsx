@@ -1,3 +1,4 @@
+/opt/homebrew/Library/Homebrew/cmd/shellenv.sh: line 18: /bin/ps: Operation not permitted
 'use client';
 import { useId } from 'react';
 
@@ -28,6 +29,13 @@ export function StageProductArt({title,category}:{title:string;category:string})
     <rect x="-7" y="1" width="14" height="35" rx="7" fill={metal}/>
     <ellipse cx="0" cy="-1" rx="16" ry="13" fill={metal}/><ellipse cx={i?7:-7} cy="-2" rx="5" ry="7" fill="#35434d"/>
    </g>)}
+  </>: /watch|ساعة/i.test(title)?<>
+   <path d="M97 21 105 8 Q120 2 134 8 L143 24 140 54 143 104 134 130 Q119 137 105 130 L97 105 100 54Z" fill={metal} stroke="#687680" strokeWidth="2"/>
+   <rect x="68" y="42" width="104" height="76" rx="25" fill={metal} stroke="#65727d" strokeWidth="3"/>
+   <rect x="75" y="49" width="90" height="62" rx="19" fill="#101b20" stroke="#202d32" strokeWidth="2"/>
+   <circle cx="120" cy="80" r="23" fill={screen} opacity=".92"/>
+   <path d="M119 62v18l12 7" stroke="#d8fff0" strokeWidth="3" strokeLinecap="round" fill="none"/>
+   <circle cx="174" cy="81" r="5" fill="#e35b3d"/>
   </>: /ipad|tablet/i.test(title)?<>
    <rect x="67" y="12" width="106" height="133" rx="12" fill={metal}/>
    <rect x="72" y="17" width="96" height="123" rx="8" fill={screen}/>
