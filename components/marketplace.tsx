@@ -61,7 +61,7 @@ export function Marketplace() {
       <Link href="/kit"><span>✦</span><strong>{locale==='ar'?'تفاحات كيت':'Tofahat Kit'}</strong><small>{locale==='ar'?'الإكسسوارات والحماية':'Accessories and protection'}</small></Link>
     </section>
     <input className="field" value={query} onChange={e=>setQuery(e.target.value)} placeholder={w.search} aria-label={w.search} />
-    <div className="filters">{['all','iPhone 16','iPhone 15','iPhone 14','iPhone 13'].map(c=>
+    <div className="filters">{['all',...Array.from(new Set(items.map(item=>item.model)))].map(c=>
       <button key={c} className={'pill '+(category===c?'selected':'')} aria-pressed={category===c} onClick={()=>setCategory(c)}>{c==='all'?w.all:c}</button>)}</div>
     <h2 id="market-list" className="text-xl mb-4">{items.every(x=>x.is_sample)?w.catalog:w.latest}</h2>
     {failed && <p role="status" className="muted">{w.failed}</p>}
