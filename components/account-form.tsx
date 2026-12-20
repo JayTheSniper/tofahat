@@ -11,6 +11,20 @@ export function AccountForm({mode}:{mode:'admin'|'sell'}){
  const [city,setCity]=useState(''),[image,setImage]=useState(''),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);
  const [category,setCategory]=useState<MarketCategory>('electronics'),[quantity,setQuantity]=useState('1');
  useEffect(()=>{
+  if(mode!=='sell')return;
+  const timer=window.setTimeout(()=>{
+   try{
+    const draft=JSON.parse(sessionStorage.getItem('fomodeal-sell-draft')||'null');
+    if(!draft||typeof draft.title!=='string'||!Number.isFinite(draft.price)||draft.price<1)return;
+    setTitle(draft.title.slice(0,80));setPrice(String(draft.price));
+    setMessage(draft.source==='demo'?(ar?'السعر مرجع توضيحي محلي. عدّله قبل الإرسال.':'Price is an illustrative local reference. Edit it before submitting.'):
+     (ar?'تم ملء مسودة السعر والاسم. راجعها قبل الإرسال.':'Name and price filled into a draft. Review before submitting.'));
+    sessionStorage.removeItem('fomodeal-sell-draft');
+   }catch{}
+  },0);
+  return ()=>clearTimeout(timer);
+ },[mode,ar]);
+ useEffect(()=>{
   const db=getSupabase();if(!db)return;
   void db.auth.getSession().then(({data})=>setReady(!!data.session));
   const {data:{subscription}}=db.auth.onAuthStateChange((_e,s)=>setReady(!!s));

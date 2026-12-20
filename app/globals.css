@@ -524,3 +524,9 @@ html[data-theme=dark] .lot-price { color:#f1f5f2; }
 .share-celebration { border-color:#a9e9bd; background:radial-gradient(ellipse at top right,#d9fbe5,#fff 68%); }
 .viral-icons button:disabled { opacity:.5; cursor:wait; }
 html[data-theme=dark] .viral-icons .share-icon { color:#d9fbe5; background:#26352c; border-color:#526259; }
+
+.demo-toolbar { display:flex; justify-content:space-between; align-items:center; gap:12px; margin:12px 0 18px; }
+.demo-toolbar span,.demo-toolbar button,.demo-stars { display:inline-flex; align-items:center; gap:7px; }
+.demo-toolbar span { color:#087238; font-weight:800; }
+.demo-stars button { color:#b87800; padding:6px; }
+.demo-dialog .actions > * { min-width:130px; }

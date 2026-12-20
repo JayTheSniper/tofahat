@@ -1,23 +1,24 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { Camera, Mic, Search, Send, Sparkles, X } from 'lucide-react';
 import { CharacterArt } from './brand-art';
 import { useLocale } from './site';
 import { money } from '@/lib/market';
-import { scoutAuctions, type ArenaAuction } from '@/lib/arena';
+import { localComparablePrice, scoutAuctions, type ArenaAuction } from '@/lib/arena';
 
 type SpeechResult={results:{[index:number]:{[index:number]:{transcript:string}}}};
 type SpeechInput={lang:string;onresult:((event:SpeechResult)=>void)|null;onerror:(()=>void)|null;start:()=>void;stop:()=>void};
 type SpeechWindow=Window & {SpeechRecognition?:new()=>SpeechInput;webkitSpeechRecognition?:new()=>SpeechInput};
 
 export function FomoAgent(){
- const locale=useLocale(),ar=locale==='ar',dialog=useRef<HTMLDialogElement>(null);
+ const locale=useLocale(),ar=locale==='ar',dialog=useRef<HTMLDialogElement>(null),router=useRouter();
  const [tab,setTab]=useState<'scout'|'photo'|'bid'>('scout');
  const [query,setQuery]=useState(''),[model,setModel]=useState(''),[cap,setCap]=useState('');
  const [photo,setPhoto]=useState(''),[message,setMessage]=useState(''),[results,setResults]=useState<ArenaAuction[]|null>(null);
- const [busy,setBusy]=useState(false),[estimate,setEstimate]=useState<number|null>(null);
+ const [busy,setBusy]=useState(false),[estimate,setEstimate]=useState<number|null>(null),[source,setSource]=useState<'live'|'demo'>('live');
  const speech=useRef<SpeechInput|null>(null);
  useEffect(()=>()=>{if(photo)URL.revokeObjectURL(photo);},[photo]);
  useEffect(()=>()=>speech.current?.stop(),[]);
@@ -40,10 +41,26 @@ export function FomoAgent(){
   try{
    const matches=scoutAuctions(await feed(),model,Date.now());
    const prices=matches.map(a=>a.highest_piasters??a.start_piasters).sort((a,b)=>a-b);
-   if(!prices.length)setMessage(ar?'لا توجد مزادات مماثلة الآن.':'No comparable live auctions right now.');
-   else setEstimate(Math.round((prices[Math.floor((prices.length-1)/2)]+prices[Math.ceil((prices.length-1)/2)])/2));
-  }catch{setMessage(ar?'تعذر تحميل الأسعار المقارنة.':'Comparable prices are unavailable.');}
+   if(prices.length){
+    setSource('live');setEstimate(Math.round((prices[Math.floor((prices.length-1)/2)]+prices[Math.ceil((prices.length-1)/2)])/2));
+   }else{
+    const fallback=localComparablePrice(model);
+    if(fallback!==null){setSource('demo');setEstimate(fallback);}
+    else setMessage(ar?'لا توجد أسعار مقارنة متاحة لهذا الموديل.':'No comparable prices are available for this model.');
+   }
+  }catch{
+   const fallback=localComparablePrice(model);
+   if(fallback!==null){setSource('demo');setEstimate(fallback);}
+   else setMessage(ar?'تعذر تحميل الأسعار المقارنة.':'Comparable prices are unavailable.');
+  }
   finally{setBusy(false);}
+ }
+ function useEstimate(){
+  if(estimate===null)return;
+  try{
+   sessionStorage.setItem('fomodeal-sell-draft',JSON.stringify({title:model.trim(),price:estimate/100,source}));
+   dialog.current?.close();router.push('/sell');
+  }catch{setMessage(ar?'تعذر حفظ المسودة.':'Unable to save the draft.');}
  }
  function listen(){
   const w=window as SpeechWindow,Ctor=w.SpeechRecognition||w.webkitSpeechRecognition;
@@ -91,7 +108,7 @@ export function FomoAgent(){
        const f=e.target.files?.[0];setPhoto(f?URL.createObjectURL(f):'');setEstimate(null);
       }}/></label>
      {photo&&<Image className="agent-photo" src={photo} width={300} height={150} unoptimized alt={ar?'معاينة الصورة':'Photo preview'}/>}
-     <label>{ar?'الموديل للمقارنة':'Model for comparison'}<input className="field" value={model} maxLength={80} onChange={e=>setModel(e.target.value)} placeholder="iPhone 15 Pro"/></label>
+     <label>{ar?'الموديل للمقارنة':'Model for comparison'}<input className="field" value={model} maxLength={80} onChange={e=>{setModel(e.target.value);setEstimate(null);}} placeholder="iPhone 15 Pro"/></label>
      <p className="muted">{ar?'الصورة للمعاينة على جهازك. التقدير يعتمد على أسعار المزادات المطابقة.':'The photo stays on your device. Estimates use matching live auction prices.'}</p>
      <button className="primary" disabled={busy||!photo||!model.trim()}>{ar?'قارن الأسعار':'Compare prices'}</button>
     </form>}
@@ -102,7 +119,11 @@ export function FomoAgent(){
      <button className="primary" disabled={!model.trim()||Number(cap)<=0}><Send size={16}/> {ar?'احفظ المسودة':'Save draft'}</button>
     </form>}
     {message&&<p role="status">{message}</p>}
-    {estimate!==null&&<p className="arena-notice">{ar?'وسيط أسعار المزادات المطابقة':'Median matching auction price'} · {money(estimate,locale)}</p>}
+    {estimate!==null&&<div className="arena-notice">
+     <p>{source==='live'?(ar?'وسيط أسعار المزادات المطابقة':'Median matching auction price'):(ar?'مرجع توضيحي محلي':'Illustrative local reference')} · {money(estimate,locale)}</p>
+     <button className="primary" onClick={useEstimate}>{ar?'استخدم كمسودة إعلان':'Use in listing draft'}</button>
+     <p className="muted">{ar?'راجع السعر قبل النشر. الصورة لم تُحلل آلياً.':'Review the price before publishing. The photo was not analyzed by AI.'}</p>
+    </div>}
     {results&&<div className="agent-results">{results.length?results.map(a=><Link key={a.id} href={'/#auction-'+a.id} onClick={()=>dialog.current?.close()}>
      {a.title} · {money(a.highest_piasters??a.start_piasters,locale)}</Link>):<p>{ar?'لا توجد نتائج مطابقة.':'No matching auctions.'}</p>}</div>}
    </div>

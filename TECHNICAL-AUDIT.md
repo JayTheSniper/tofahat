@@ -10,7 +10,7 @@ This is a source and public-UI inventory. No authenticated production transactio
 
 | Route | Source and data |
 | --- | --- |
-| `/` | Previously gated by `MarketEntry`; proposed change browses the live Supabase feed as a guest. Eight labelled illustrative examples appear when the feed is empty or unavailable. Examples cannot be bid on. |
+| `/` | Previously gated by `MarketEntry`; proposed change browses the live Supabase feed as a guest. Eight labelled illustrative examples appear when the feed is empty or unavailable. Examples support local simulated bids only. |
 | `/auctions` | `AuctionStage` reads the Supabase live-bidding feed and displays a ticking deadline and bid events. No hardcoded live lots. |
 | `/listing/[id]` | `ListingDetail` reads an active listing from Supabase. An owner can start an auction through the existing form. |
 | `/profile/[id]` | `PublicProfile` reads the reputation RPC. Displays returned ratings and reviews. |
@@ -88,7 +88,7 @@ The proposal is not a complete production launch. In particular, a real payment/
 
 ## Verification
 
-`npm run lint`, `npm test` (14 passing), and `npm run build` passed locally. Next.js warned about an unrelated package-lock file outside the repository. A local browser server could not bind in the sandbox, so the new UI was not visually verified locally. The existing public site was inspected without submitting transactions.
+`npm run lint`, `npm test` (18 passing), and `npm run build` passed locally. Next.js warned about an unrelated package-lock file outside the repository. A local browser server could not bind in the sandbox, so the new UI was not visually verified locally. The existing public site was inspected without submitting transactions.
 
 ## Sharing follow-up
 
@@ -97,3 +97,13 @@ Auction cards, the auction stage, and successful bid/claim views now expose shar
 Links include the current user's existing referral code when available. Incoming referral codes are retained locally and prefilled on the rewards page for explicit application. Existing rewards are points. Sharing does not issue a 500 EGP credit or verify a social account.
 
 The payment, payout, identity verification, social verification and automatic bidding requests remain outstanding. No production transaction or AI vision service was activated. Security-sensitive authentication, cryptographic handover, payment webhooks and RLS changes were not implemented in this proposal.
+
+## Local sandbox and listing drafts
+
+The eight fallback lots now support a per-tab simulation of bids, a competing bidder, a final-15-second shortcut, +30-second overtime, seller acceptance, handover confirmation and a 1–5-star review. State is stored in the browser session. Reset clears the local rounds. These actions do not create orders, payments, verified handovers or production reviews.
+
+The photo preview can use matching live prices or, when unavailable, a clearly labelled illustrative local reference. The user can send the name and price to a reviewable /sell draft. No image inference or currency conversion is performed.
+
+## Remaining launch blockers
+
+Production atomic overtime and seller acceptance, real payment holds/refunds and settlement, cryptographic handover, production review submission, social and identity verification, autonomous bidding, Gemini inference and security-sensitive RLS work remain incomplete. Do not treat this PR as a production-ready financial release.

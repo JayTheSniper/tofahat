@@ -44,3 +44,61 @@ export const demoLots = [
  ['iPhone 14 Pro · 128 GB','Giza','phones',29500,6,30],
  ['iPad Air M2','Dubai','computers',31000,9,45],
 ] as const;
+
+
+export type DemoActor='you'|'other';
+export type DemoPhase='open'|'won'|'lost'|'ended'|'handed-over'|'reviewed';
+export type DemoLot={
+ id:string;title:string;city:string;category:string;minutes:number;
+ price:number;increment:number;bidCount:number;leader:DemoActor|null;
+ endsAt:number;clockOffset:number;stage:'open'|'closed'|'handed-over'|'reviewed';
+ overtime:number;rating?:number;comment?:string;
+};
+export const demoTime=(lot:DemoLot,now:number)=>now+lot.clockOffset;
+export function createDemoLots(now:number):DemoLot[]{
+ return demoLots.map(([title,city,category,price,count,minutes],i)=>({
+  id:'demo-'+i,title,city,category,minutes,price:price*100,
+  increment:Math.max(10000,Math.round(price*100*.01/100)*100),
+  bidCount:count,leader:null,endsAt:now+minutes*60000,clockOffset:0,stage:'open',overtime:0
+ }));
+}
+export function demoPhase(lot:DemoLot,now:number):DemoPhase {
+ if(lot.stage==='reviewed'||lot.stage==='handed-over')return lot.stage;
+ if(lot.stage==='closed'||demoTime(lot,now)>=lot.endsAt)
+  return lot.leader==='you'?'won':lot.leader==='other'?'lost':'ended';
+ return 'open';
+}
+export function demoMinimum(lot:DemoLot){return lot.leader?lot.price+lot.increment:lot.price;}
+export function placeDemoBid(lot:DemoLot,actor:DemoActor,price:number,now:number):
+ {lot:DemoLot;extended:boolean;error?:'closed'|'amount'} {
+ if(demoPhase(lot,now)!=='open')return {lot,extended:false,error:'closed'};
+ if(!Number.isSafeInteger(price)||price<demoMinimum(lot)||price>100000000000)
+  return {lot,extended:false,error:'amount'};
+ const remaining=lot.endsAt-demoTime(lot,now),extended=remaining>0&&remaining<=30000;
+ return {lot:{...lot,price,leader:actor,bidCount:lot.bidCount+1,
+  endsAt:lot.endsAt+(extended?30000:0),overtime:lot.overtime+(extended?1:0)},extended};
+}
+export function jumpDemo(lot:DemoLot,now:number,remaining:number):DemoLot {
+ if(demoPhase(lot,now)!=='open')return lot;
+ return {...lot,clockOffset:lot.clockOffset+Math.max(0,lot.endsAt-demoTime(lot,now)-remaining)};
+}
+export function closeDemo(lot:DemoLot,now:number):DemoLot {
+ if(demoPhase(lot,now)!=='open')return lot;
+ return {...lot,stage:'closed'};
+}
+export function handoverDemo(lot:DemoLot,now:number):DemoLot {
+ return demoPhase(lot,now)==='won'?{...lot,stage:'handed-over'}:lot;
+}
+export function reviewDemo(lot:DemoLot,now:number,rating:number,comment:string):DemoLot {
+ if(demoPhase(lot,now)!=='handed-over'||!Number.isInteger(rating)||rating<1||rating>5)return lot;
+ return {...lot,stage:'reviewed',rating,comment:comment.trim().slice(0,500)};
+}
+
+export function localComparablePrice(query:string):number|null {
+ const tokens=normalizeQuery(query).trim().split(/\s+/).filter(Boolean);
+ if(!tokens.length)return null;
+ const prices=demoLots.filter(([title])=>tokens.every(t=>normalizeQuery(title).includes(t)))
+  .map(([, , ,price])=>price*100).sort((a,b)=>a-b);
+ if(!prices.length)return null;
+ return Math.round((prices[Math.floor((prices.length-1)/2)]+prices[Math.ceil((prices.length-1)/2)])/2);
+}

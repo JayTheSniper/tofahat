@@ -8,7 +8,8 @@ import { useLocale } from './site';
 import { SheetButton, useActionSheet } from './action-sheet';
 import { ShareButton } from './share-button';
 import { LotArt } from './lot-art';
-import { countdown, auctionMode, recommendMode, demoLots, type ArenaAuction, type ArenaMode } from '@/lib/arena';
+import { DemoArena } from './demo-arena';
+import { countdown, auctionMode, recommendMode, type ArenaAuction, type ArenaMode } from '@/lib/arena';
 import { money } from '@/lib/market';
 import styles from '../app/home.module.css';
 
@@ -17,7 +18,7 @@ const labels:Record<ArenaMode,{ar:string;en:string}>={rush:{ar:'وضع الذر�
 export function LiveArena(){
  const locale=useLocale(),ar=locale==='ar',open=useActionSheet();
  const [rows,setRows]=useState<ArenaAuction[]>([]),[state,setState]=useState<'loading'|'ready'|'error'>('loading');
- const [now,setNow]=useState(0),[offset,setOffset]=useState(0),[demoStart,setDemoStart]=useState(0);
+ const [now,setNow]=useState(0),[offset,setOffset]=useState(0);
  const [showAll,setShowAll]=useState(false);
  const refresh=useCallback(async()=>{
   try{
@@ -29,7 +30,7 @@ export function LiveArena(){
   }catch{setState('error');setRows([]);}
  },[]);
  useEffect(()=>{
-  const initial=window.setTimeout(()=>{const start=Date.now();setDemoStart(start);setNow(start);void refresh();},0);
+  const initial=window.setTimeout(()=>{const start=Date.now();setNow(start);void refresh();},0);
   const tick=window.setInterval(()=>setNow(Date.now()),1000);
   const poll=window.setInterval(()=>{if(!document.hidden)void refresh();},15000);
   const visible=()=>{if(!document.hidden)void refresh();};
@@ -37,14 +38,8 @@ export function LiveArena(){
   return ()=>{clearTimeout(initial);clearInterval(tick);clearInterval(poll);document.removeEventListener('visibilitychange',visible);window.removeEventListener('tofahat-bid',visible);};
  },[refresh]);
  const live=rows.filter(a=>Date.parse(a.ends_at)>now+offset);
- const demos: ArenaAuction[]=demoLots.map(([title,city,category,price,count,minutes],i)=>({
-  id:'demo-'+i,listing_id:'',title,city,category,starts_at:new Date(demoStart||0).toISOString(),
-  ends_at:new Date((demoStart||0)+minutes*60000).toISOString(),start_piasters:price*100,
-  highest_piasters:null,increment_piasters:10000,bidder_count:count,certified_at:'demo'
- }));
  const showingDemo=state!=='loading'&&!live.length;
- const cards=showingDemo?demos:live;
- const visibleCards=showAll?cards:cards.slice(0,8);
+ const visibleCards=showAll?live:live.slice(0,8);
  const ending=live.filter(a=>Date.parse(a.ends_at)-(now+offset)<=240000).length;
  const mode=recommendMode(live.length,new Date(now||0).getHours());
  const jsonld={'@context':'https://schema.org','@type':'ItemList',itemListElement:live.map((a,i)=>({
@@ -74,16 +69,17 @@ export function LiveArena(){
    </div>
    {state==='loading'&&<p role="status">{ar?'جار تحميل المزادات…':'Loading auctions…'}</p>}
    {showingDemo&&<p className="arena-notice" role="status">{state==='error'
-    ?(ar?'تعذر الاتصال بالمزادات المباشرة. المعروض أمثلة توضيحية غير قابلة للمزايدة.':'Live feed unavailable. Examples are illustrative and cannot receive bids.')
-    :(ar?'لا توجد مزادات نشطة الآن. المعروض أمثلة توضيحية.':'No active auctions right now. Showing illustrative examples.')}
+    ?(ar?'تعذر الاتصال بالمزادات المباشرة. يمكنك تجربة المزادات محلياً.':'Live feed unavailable. Try the local auction sandbox.')
+    :(ar?'لا توجد مزادات نشطة الآن. يمكنك تجربة المزادات محلياً.':'No active auctions right now. Try the local auction sandbox.')}
     <button onClick={()=>void refresh()}>{ar?'تحديث':'Refresh'}</button></p>}
-   <div className="arena-grid">
+   {showingDemo&&<DemoArena/>}
+   {!showingDemo&&<div className="arena-grid">
     {state!=='loading'&&visibleCards.map(a=>{
      const mode=auctionMode(a.starts_at,a.ends_at);
      return <article className="arena-card" id={'auction-'+a.id} key={a.id}>
       <div className="arena-art"><LotArt title={a.title} category={a.category}/>
-       <span className="lot-status">{showingDemo?(ar?'مثال':'Example'):(ar?'مباشر':'Live')}</span>
-       <span className="lot-clock" dir="ltr"><Clock3 size={14}/> {countdown(a.ends_at,showingDemo?now:now+offset)}</span>
+       <span className="lot-status">{ar?'مباشر':'Live'}</span>
+       <span className="lot-clock" dir="ltr"><Clock3 size={14}/> {countdown(a.ends_at,now+offset)}</span>
       </div>
       <div className="arena-card-body">
        <span className="lot-mode">{labels[mode][locale]}</span>
@@ -91,15 +87,14 @@ export function LiveArena(){
        <p className="lot-meta">{a.city}{a.certified_at&&<span><BadgeCheck size={15}/> {ar?'مفحوص':'Certified'}</span>}</p>
        <strong className="lot-price">{money(a.highest_piasters??a.start_piasters,locale)}</strong>
        {typeof a.bidder_count==='number'&&<p className="lot-meta"><Users size={15}/> {a.bidder_count} {ar?'مزايد':'bidders'}</p>}
-       {showingDemo?<button className="secondary" disabled>{ar?'مثال توضيحي':'Illustrative example'}</button>:
-        <><button className="primary" onClick={()=>open({kind:'bid',auction:a})}>{ar?'زايد الآن ⚡':'Place bid ⚡'}</button>
+       {<><button className="primary" onClick={()=>open({kind:'bid',auction:a})}>{ar?'زايد الآن ⚡':'Place bid ⚡'}</button>
          <Link className="lot-link" href="/offers"><Gavel size={15}/> {ar?'مراجعة عروض البائع':'Review seller offers'}</Link>
          <ShareButton path={'/listing/'+a.listing_id} title={a.title} endsAt={a.ends_at} bar/></>}
       </div>
      </article>;
     })}
-   </div>
-   {cards.length>8&&<button className="secondary" onClick={()=>setShowAll(!showAll)}>{showAll?(ar?'عرض أقل':'Show less'):(ar?'عرض المزيد':'Show more')} <ArrowUpRight size={15}/></button>}
+   </div>}
+   {live.length>8&&<button className="secondary" onClick={()=>setShowAll(!showAll)}>{showAll?(ar?'عرض أقل':'Show less'):(ar?'عرض المزيد':'Show more')} <ArrowUpRight size={15}/></button>}
   </section>
   {live.length>0&&<script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(jsonld).replace(/</g,'\\u003c')}}/>}
  </>;
