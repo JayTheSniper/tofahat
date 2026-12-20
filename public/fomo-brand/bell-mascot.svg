@@ -6,7 +6,7 @@
  <radialGradient id="rim" cx=".27" cy=".2" r=".9"><stop stop-color="#666d6e"/><stop offset=".35" stop-color="#303537"/><stop offset=".68" stop-color="#090c0d"/><stop offset="1" stop-color="#424849"/></radialGradient>
  <linearGradient id="green" x1="0" y1="0" x2="1" y2=".8"><stop stop-color="#b6ffd0"/><stop offset=".15" stop-color="#36ef83"/><stop offset=".37" stop-color="#00c853"/><stop offset=".56" stop-color="#008b3c"/><stop offset=".72" stop-color="#00e676"/><stop offset="1" stop-color="#006c32"/></linearGradient>
  <radialGradient id="shadow"><stop stop-color="#111" stop-opacity=".22"/><stop offset="1" stop-color="#111" stop-opacity="0"/></radialGradient>
- <style>@keyframes ring{0%,85%,100%{transform:rotate(0)}89%{transform:rotate(-9deg)}94%{transform:rotate(7deg)}}.bell{transform-origin:350px 180px;animation:ring 5s ease-in-out infinite}@media(prefers-reduced-motion:reduce){.bell{animation:none}}</style>
+ <style>@keyframes ring{0%,85%,100%{transform:rotate(0)}89%{transform:rotate(-9deg)}94%{transform:rotate(7deg)}}.bell{transform-origin:358px 201px;animation:ring 5s ease-in-out infinite}@media(prefers-reduced-motion:reduce){.bell{animation:none}}</style>
 </defs>
 <ellipse cx="245" cy="456" rx="174" ry="22" fill="url(#shadow)"/>
 <!-- Two soft sculptural ribbon legs -->
@@ -21,13 +21,13 @@
 <path d="M293 74 C313 71 330 86 330 107 C330 128 314 144 294 145 C273 146 258 131 258 110 C258 93 272 77 293 74Z" fill="#fff" stroke="#121617" stroke-width="3"/>
 <path d="M176 114 C164 160 191 206 225 244 C248 268 258 286 249 310" fill="none" stroke="#a6adad" stroke-opacity=".33" stroke-width="2"/>
 <!-- Emerald bell and hand -->
-<g class="bell">
- <path d="M349 189 L360 158" stroke="#26332b" stroke-width="10" stroke-linecap="round"/>
- <path d="M348 158 C333 142 343 129 355 133 C370 137 370 151 359 160Z" fill="url(#green)" stroke="#008b3c" stroke-width="2"/>
- <path d="M333 167 C336 155 345 151 355 155 C369 159 377 170 374 184 C371 196 378 205 385 213 C369 222 340 214 326 199 C336 192 329 178 333 167Z" fill="url(#green)" stroke="#008b3c" stroke-width="2"/>
- <ellipse cx="355" cy="208" rx="32" ry="8" transform="rotate(19 355 208)" fill="url(#green)" stroke="#007530" stroke-width="2"/>
- <circle cx="355" cy="219" r="7" fill="url(#green)"/>
- <path d="M386 151 Q398 156 402 167 M392 140 Q409 146 415 160" fill="none" stroke="#00c853" stroke-width="4" stroke-linecap="round"/>
-</g>
+<g class="bell"><g transform="rotate(-25 358 201)">
+ <path d="M358 194 L358 219" stroke="#26332b" stroke-width="11" stroke-linecap="round"/>
+ <path d="M344 219 Q345 208 358 208 Q372 208 374 220" fill="url(#green)" stroke="#008b3c" stroke-width="2"/>
+ <path d="M331 240 C335 231 332 216 345 212 Q358 207 371 214 C384 222 379 234 387 243 L392 249 Q359 260 325 249Z" fill="url(#green)" stroke="#007a36" stroke-width="2"/>
+ <ellipse cx="359" cy="249" rx="34" ry="8" fill="url(#green)" stroke="#007530" stroke-width="2"/>
+ <circle cx="359" cy="258" r="7" fill="url(#green)" stroke="#007530"/>
+ <path d="M398 222 Q409 227 413 237 M404 211 Q421 218 427 231" fill="none" stroke="#00c853" stroke-width="4" stroke-linecap="round"/>
+</g></g>
 <path d="M341 194 C347 185 360 186 367 192 C375 199 370 211 360 215 L348 222 C336 221 330 207 341 194Z" fill="url(#body)" stroke="#141819" stroke-width="2"/>
 </svg>
