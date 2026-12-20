@@ -67,6 +67,7 @@ export function normalizeMerchantItem(row:Record<string,unknown>){
  const minutes=Number(pick('duration_minutes','duration')||5);
  const sku=String(pick('sku','id','handle')||'').trim().slice(0,100);
  const allowed=['phones','accessories','computers','audio','gaming','electronics'];
+ if(floor!==undefined&&(!Number.isFinite(Number(floor))||Number(floor)<start||Number(floor)>retail))throw new Error('Floor price must be between the starting bid and retail price.');
  if(!title||!allowed.includes(category)||!['new','open_box','like_new','good','fair','parts'].includes(condition)||
   !Number.isFinite(retail)||retail<1||retail>10000000||!Number.isFinite(start)||start<1||start>retail||
   ![5,15].includes(minutes)||imageList.length<1||imageList.length>8||
