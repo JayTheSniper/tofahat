@@ -14,7 +14,7 @@ export function ListingDetail({id}:{id:string}) {
     if(!db || !/^[0-9a-f-]{36}$/i.test(id)) {queueMicrotask(()=>setDone(true));return;}
     let active=true;
     void (async()=>{
-      const {data}=await db.from('listings').select('id,title,model,city,condition,price_piasters,image_url,is_sample,seller_type').eq('id',id).eq('status','active').maybeSingle();
+      const {data}=await db.from('listings').select('id,title,model,city,condition,price_piasters,image_url,is_sample,seller_type,certified_at').eq('id',id).eq('status','active').or('is_sample.eq.true,certified_at.not.is.null').maybeSingle();
       if(!active)return;
       setItem(data as Listing|null);setDone(true);
     })();

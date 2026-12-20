@@ -13,8 +13,8 @@ const content = {
     en: ['Data we use','We process account, listing and order information to operate the marketplace and manage transactions.','Data sharing','Order information is used as needed to provide inspection and transaction support.','You may request access or correction through the support channels available in your account.']
   },
   refund: {
-    ar: ['طلبات الاسترجاع','يمكنك تقديم طلب استرجاع أو الإبلاغ عن مشكلة من خلال دعم الطلب. تتم مراجعة الطلب وفق حالة المعاملة والحقوق المقررة قانوناً.','الفحص والتسليم','إثبات التسليم يؤكد الاستلام التشغيلي فقط ولا يسقط حقوق المستهلك الإلزامية.','تظل الحقوق القانونية المتعلقة بالعيوب والاسترداد سارية.'],
-    en: ['Return requests','You can request a return or report an issue through order support. Requests are reviewed according to the transaction and applicable law.','Inspection and handover','Handover evidence records receipt and does not waive mandatory consumer rights.','Statutory rights concerning defects and refunds remain applicable.']
+    ar: ['طلبات الاسترجاع','لا نقدم استرداداً اختيارياً خارج الحالات التي يوجبها القانون أو تنص عليها شروط الطلب. يمكنك الإبلاغ عن مشكلة أو طلب الاسترجاع من دعم الطلب وفق الحقوق القانونية.','الفحص والتسليم','إثبات التسليم يؤكد الاستلام التشغيلي فقط ولا يسقط حقوق المستهلك الإلزامية.','تظل الحقوق القانونية المتعلقة بالعيوب والاسترداد سارية.'],
+    en: ['Return requests','We do not offer discretionary refunds outside applicable legal rights or the order terms. You can report an issue or request a return through order support.','Inspection and handover','Handover evidence records receipt and does not waive mandatory consumer rights.','Statutory rights concerning defects and refunds remain applicable.']
   }
 };
 export function InfoPage({kind}: {kind:keyof typeof content}) {
