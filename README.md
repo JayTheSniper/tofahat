@@ -1,36 +1,40 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Tofahat v4.0 | تفاحات
 
-## Getting Started
+An Arabic-first marketplace for pre-owned iPhones in Egypt. The interface switches between Arabic and English immediately and remembers the selected language.
 
-First, run the development server:
+## Development
 
-```bash
+Use Node.js 22.18 or newer.
+
+```sh
+npm ci
+cp .env.example .env.local
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm run lint
+npm test
+npm run build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Set the Supabase project URL and public anon or publishable key in `.env.local`. Configure the same variables in the Vercel project. Never expose a service-role key. Without configuration the marketplace displays eight explicitly labelled sample listings. Samples cannot receive offers or purchases.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Marketplace
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Browse and filter listings, open listing details, submit offers, and create an order through the authenticated checkout. The Offers page supports acceptance, rejection, withdrawal and counter-offers. Email OTP sign-in requires the Supabase email template and provider configuration. The four-tab dock links to the market, inspection, rewards, and wallet. Inspection, rewards and wallet show authenticated records. Cash withdrawals remain unavailable. The web app supports iOS Add to Home Screen with standalone display and app icons.
 
-## Learn More
+New orders use a seller commission of 7% for individuals or 4.5% for certified shops. The buyer commission is zero. Inspection costs EGP 500, allocated to the engineer. Care Kit is an optional EGP 649 add-on. Existing order snapshots are preserved.
 
-To learn more about Next.js, take a look at the following resources:
+## Promotions
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The migration creates draft codes with zero budget. An authorized operator must confirm the promotion terms, allocate funding, and activate each code before use. The proposed values are EGP 50 for TOFAHAT50, the inspection fee for FREECHECK, EGP 550 off Care Kit for KIT99, and EGP 200 for AHMED200. Checkout validates eligibility and reserves budget atomically. A quote is revalidated at submission. Reserved budget requires an operator release if an unpaid order expires or is cancelled.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Release
 
-## Deploy on Vercel
+Review and test `supabase/migrations/20261220001858_tofahat_v4_fees.sql` against a staging copy of the current schema before applying it. The migration updates guarded order and inspection functions, adds checkout and quote RPCs, and protects listing and offer writes. It does not create verified inventory or reviews.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. Back up the database and record existing function definitions and constraints.
+2. Apply the migration to staging and run authenticated RLS, order concurrency, and payment-provider integration tests.
+3. Configure real payment and payout providers before accepting payments. Only verified provider events may mark an order paid.
+4. Confirm promo funding and activate approved codes.
+5. Review the legal copy with Egyptian counsel and verify mobile and desktop Preview deployments before promotion.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Rollback requires restoring the previous function definitions and constraints from the backup. Preserve financial snapshots and reconcile outstanding v4 orders and promotion reservations before removing new columns or tables. See `IMPLEMENTATION-REPORT.md` for verification status.
