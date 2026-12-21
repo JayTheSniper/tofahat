@@ -11,11 +11,12 @@ export async function GET(){
   .map(a=>({id:a.id,listing_id:a.listing_id,title:a.title,city:a.city,category:a.category,
    starts_at:a.starts_at,ends_at:a.ends_at,start_piasters:a.start_piasters,
    highest_piasters:a.highest_piasters,increment_piasters:a.increment_piasters,
-   bidder_count:a.bidder_count,certified_at:a.certified_at,seller_id:a.seller_id,seller_name:a.seller_name}));
+   bidder_count:a.bidder_count,certified_at:a.certified_at,seller_id:a.seller_id,seller_name:a.seller_name,
+   image_url:a.image_url,video_url:a.video_url}));
  const jsonld={'@context':'https://schema.org','@type':'ItemList',itemListElement:auctions.map((a,i)=>({
   '@type':'ListItem',position:i+1,item:{'@type':'Offer',name:a.title,
    price:(a.highest_piasters??a.start_piasters)/100,priceCurrency:'EGP',
-   url:'https://www.fomodeal.com/listing/'+encodeURIComponent(a.listing_id),
+   url:'https://fomodeal.com/listing/'+encodeURIComponent(a.listing_id),
    availability:'https://schema.org/InStock',validThrough:a.ends_at}
  }))};
  return Response.json({server_now:new Date(now).toISOString(),auctions,jsonld},

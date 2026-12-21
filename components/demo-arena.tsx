@@ -58,10 +58,10 @@ export function DemoArena(){
   setNow(t);
   if(result.error){setMessage(result.error==='closed'?(ar?'انتهت الجولة.':'Round ended.'):(ar?'أدخل مبلغاً عند الحد الأدنى أو أعلى.':'Enter at least the minimum bid.'));return;}
   update(()=>result.lot);setAmount('');reactMascot(result.extended?'overtime':'bid');
-  setMessage(result.extended?(ar?'تم تمديد الوقت 30 ثانية ⚡':'Overtime added 30 seconds ⚡'):
+  setMessage(result.extended?(ar?'تم تمديد الوقت 5 ثوانٍ ⚡':'Overtime added 5 seconds ⚡'):
    (ar?'سُجلت المزايدة التجريبية.':'Demo bid recorded.'));
  }
- function nearEnd(){if(!lot)return;const t=clock();setNow(t);update(x=>jumpDemo(x,t,15000));setMessage(ar?'انتقل وقت هذه الجولة إلى آخر 15 ثانية.':'This lot is now at its final 15 seconds.');}
+ function nearEnd(){if(!lot)return;const t=clock();setNow(t);update(x=>jumpDemo(x,t,3000));setMessage(ar?'انتقل وقت هذه الجولة إلى آخر 3 ثوانٍ.':'This lot is now at its final 3 seconds.');}
  function finish(){const t=clock();setNow(t);update(x=>closeDemo(x,t));reactMascot(lot?.leader==='you'?'win':'end');setMessage('');}
  function handover(){const t=clock();setNow(t);update(x=>handoverDemo(x,t));setMessage('');}
  function review(){const t=clock();setNow(t);update(x=>reviewDemo(x,t,rating,comment));setMessage(ar?'حُفظ التقييم التجريبي في هذه الجلسة.':'Demo review saved for this session.');}
@@ -101,7 +101,7 @@ export function DemoArena(){
      </form>
      <div className="actions">
       <button className="secondary" onClick={()=>bid('other')}>{ar?'محاكاة مزايد آخر':'Simulate another bidder'}</button>
-      <button className="secondary" onClick={nearEnd}>{ar?'اقفز لآخر 15 ثانية':'Jump to final 15s'}</button>
+      <button className="secondary" onClick={nearEnd}>{ar?'اختبر آخر 3 ثوانٍ':'Test final 3 seconds'}</button>
       {lot.leader&&<button className="secondary" onClick={finish}>{ar?'محاكاة قبول البائع':'Simulate seller acceptance'}</button>}
      </div>
     </>}

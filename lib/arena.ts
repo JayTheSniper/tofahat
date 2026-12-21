@@ -2,7 +2,7 @@ export type ArenaAuction = {
  id:string; listing_id:string; title:string; city:string; category:string;
  starts_at:string; ends_at:string; start_piasters:number; highest_piasters:number|null;
  increment_piasters:number; auction_type?:'ascending'|'reverse'; floor_price_piasters?:number; drop_piasters_per_second?:number; seller_id?:string; seller_name?:string;
- bidder_count?:number; certified_at?:string|null;
+ bidder_count?:number; certified_at?:string|null; image_url?:string|null; video_url?:string|null;
 };
 export type ArenaMode = 'rush'|'standard'|'offpeak';
 export const modeMinutes:Record<ArenaMode,number>={rush:5,standard:15,offpeak:45};
@@ -74,9 +74,9 @@ export function placeDemoBid(lot:DemoLot,actor:DemoActor,price:number,now:number
  if(demoPhase(lot,now)!=='open')return {lot,extended:false,error:'closed'};
  if(!Number.isSafeInteger(price)||price<demoMinimum(lot)||price>100000000000)
   return {lot,extended:false,error:'amount'};
- const remaining=lot.endsAt-demoTime(lot,now),extended=remaining>0&&remaining<=30000;
+ const remaining=lot.endsAt-demoTime(lot,now),extended=remaining>0&&remaining<=3000;
  return {lot:{...lot,price,leader:actor,bidCount:lot.bidCount+1,
-  endsAt:lot.endsAt+(extended?30000:0),overtime:lot.overtime+(extended?1:0)},extended};
+  endsAt:lot.endsAt+(extended?5000:0),overtime:lot.overtime+(extended?1:0)},extended};
 }
 export function jumpDemo(lot:DemoLot,now:number,remaining:number):DemoLot {
  if(demoPhase(lot,now)!=='open')return lot;

@@ -6,15 +6,17 @@ import { serviceSupabase } from '@/lib/supabase-request';
 
 export const sha256=(value:string)=>createHash('sha256').update(value).digest('hex');
 export function newMerchantKey(){const raw='fd_live_'+randomBytes(32).toString('base64url');return {raw,prefix:raw.slice(0,16),hash:sha256(raw)};}
-export async function merchantForRequest(request:Request){
+type MerchantAccount={id:string;owner_id:string;store_name:string;platform:string;status:string};
+export async function merchantForRequest(request:Request):Promise<{db:NonNullable<ReturnType<typeof serviceSupabase>>;merchant:MerchantAccount}|null>{
  const token=request.headers.get('authorization')?.match(/^Bearer (fd_live_[A-Za-z0-9_-]{40,})$/)?.[1];
  const db=serviceSupabase();if(!token||!db)return null;
  const {data:key}=await db.from('merchant_api_keys').select('id,merchant_id').eq('key_hash',sha256(token)).is('revoked_at',null).maybeSingle();
- if(!key)return null;
+ if(!key||typeof key.id!=='string'||typeof key.merchant_id!=='string')return null;
  const {data:merchant}=await db.from('merchant_accounts').select('id,owner_id,store_name,platform,status').eq('id',key.merchant_id).maybeSingle();
- if(!merchant||merchant.status!=='active')return null;
+ if(!merchant||typeof merchant.id!=='string'||typeof merchant.owner_id!=='string'||typeof merchant.store_name!=='string'||
+  typeof merchant.platform!=='string'||merchant.status!=='active')return null;
  await db.from('merchant_api_keys').update({last_used_at:new Date().toISOString()}).eq('id',key.id);
- return {db,merchant};
+ return {db,merchant:{id:merchant.id,owner_id:merchant.owner_id,store_name:merchant.store_name,platform:merchant.platform,status:merchant.status}};
 }
 function isPrivateIp(ip:string){
  if(isIP(ip)===4){const p=ip.split('.').map(Number);return p[0]===0||p[0]===10||p[0]===127||p[0]>=224||
@@ -77,19 +79,21 @@ export function normalizeMerchantItem(row:Record<string,unknown>){
 }
 export async function publishMerchantItem(merchant:{id:string;owner_id:string;store_name:string},row:Record<string,unknown>){
  const item=normalizeMerchantItem(row),id=crypto.randomUUID(),slug='deal-'+id.replaceAll('-','').slice(0,12);
- const {data:listing,error}=await serviceSupabase()!.from('listings').insert({
+ const db=serviceSupabase();if(!db)throw new Error('Merchant service is not configured.');
+ const {data:listing,error}=await db.from('listings').insert({
   id,owner_id:merchant.owner_id,title:item.title,brand:'',market_category:item.category,quantity:1,
   model:item.title,condition:item.condition,price_piasters:Math.round(item.retail*100),city:item.city,
   description:'Merchant clearance listing · SKU '+item.sku,image_url:item.images[0],image_urls:item.images,
   is_sample:false,seller_type:'merchant',status:'active',seo_slug:slug
  }).select('id').single();
- if(error||!listing)throw new Error('Could not create listing.');
+ if(error||!listing||typeof listing.id!=='string')throw new Error('Could not create listing.');
+ const listingId=listing.id;
  const end=new Date(Date.now()+item.minutes*60000).toISOString();
- const {data:auction,error:auctionError}=await serviceSupabase()!.from('live_bidding_auctions').insert({
-  listing_id:listing.id,seller_id:merchant.owner_id,starts_at:new Date().toISOString(),ends_at:end,
+ const {data:auction,error:auctionError}=await db.from('live_bidding_auctions').insert({
+  listing_id:listingId,seller_id:merchant.owner_id,starts_at:new Date().toISOString(),ends_at:end,
   start_piasters:Math.round(item.start*100),reserve_price_piasters:item.floor===null?null:Math.round(item.floor*100),
   increment_piasters:10000,rush_mode:item.minutes+'m',status:'live'
  }).select('id').single();
- if(auctionError||!auction){await serviceSupabase()!.from('listings').delete().eq('id',listing.id);throw new Error('Could not start auction.');}
- return {listingId:listing.id,auctionId:auction.id,slug,endAt:end};
+ if(auctionError||!auction||typeof auction.id!=='string'){await db.from('listings').delete().eq('id',listingId);throw new Error('Could not start auction.');}
+ return {listingId,auctionId:auction.id,slug,endAt:end};
 }

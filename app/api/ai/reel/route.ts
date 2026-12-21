@@ -1,6 +1,5 @@
 import { authenticatedSupabase, serviceSupabase } from '@/lib/supabase-request';
 
-export const runtime='nodejs';
 export async function POST(request:Request){
  const auth=await authenticatedSupabase(request);if(!auth)return Response.json({error:'Sign in required.'},{status:401});
  const endpoint=process.env.AI_REEL_API_URL,key=process.env.AI_REEL_API_KEY;
@@ -24,7 +23,7 @@ export async function POST(request:Request){
   const data=await response.json() as {video_url?:unknown;url?:unknown};
   const raw=typeof data.video_url==='string'?data.video_url:data.url;
   let videoUrl='';try{const u=new URL(String(raw));if(u.protocol!=='https:')throw new Error();videoUrl=u.href;}catch{return Response.json({error:'AI provider returned an invalid video URL.'},{status:502});}
-  const {error}=await db.from('listings').update({video_url:videoUrl}).eq('id',listing.id).eq('owner_id',auth.user.id);
+  const {error}=await db.from('listings').update({video_url:videoUrl}).eq('id',body.listingId).eq('owner_id',auth.user.id);
   if(error)return Response.json({error:'Video generated, but listing update failed.'},{status:503});
   return Response.json({videoUrl},{status:201,headers:{'Cache-Control':'no-store'}});
  }catch{return Response.json({error:'AI video provider timed out or was unavailable.'},{status:502});}

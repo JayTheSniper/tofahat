@@ -163,7 +163,7 @@ function StageSlide({item,active,near,offset,photos}:{item:StageItem;active:bool
    <h1 dir="auto">{item.title}</h1>
    <p className="stage-price">{money(item.price,locale)}</p>
    <p className="stage-ticker" aria-live="polite">
-    {lastChange?(lastChange.overtime?(ar?'⚡ عرض جديد وتمديد 30 ثانية':'⚡ New bid and 30s overtime'):(ar?'🔥 عرض جديد · ':'🔥 New bid · ')+money(lastChange.price,locale)):
+    {lastChange?(lastChange.overtime?(ar?'⚡ عرض جديد وتمديد 5 ثوانٍ':'⚡ New bid and 5s overtime'):(ar?'🔥 عرض جديد · ':'🔥 New bid · ')+money(lastChange.price,locale)):
      ended?(ar?'انتهى المزاد':'Auction ended'):item.auctionType==='reverse'?(ar?'⚡ السعر يهبط تلقائياً — أول مطالبة صالحة تفوز':'⚡ Live price drop · first valid claim wins'):(ar?'⚡ المزاد مباشر والسعر يتحدّث تلقائيًا':'⚡ Live auction · price updates automatically')}
    </p>
    <div className="stage-bid-actions">

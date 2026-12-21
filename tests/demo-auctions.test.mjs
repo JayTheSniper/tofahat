@@ -9,10 +9,10 @@ test('eight independent lots and bid increments',()=>{
  assert.equal(lots[0].leader,null);
  assert.equal(placeDemoBid(r.lot,'other',r.lot.price,now).error,'amount');
 });
-test('final 30 seconds extend the local deadline by 30 seconds',()=>{
- const lot=jumpDemo(createDemoLots(now)[0],now,15000);
+test('final 3 seconds extend the local deadline by 5 seconds',()=>{
+ const lot=jumpDemo(createDemoLots(now)[0],now,3000);
  const r=placeDemoBid(lot,'you',demoMinimum(lot),now);
- assert.equal(r.extended,true);assert.equal(r.lot.endsAt,lot.endsAt+30000);
+ assert.equal(r.extended,true);assert.equal(r.lot.endsAt,lot.endsAt+5000);
  assert.equal(r.lot.overtime,1);
 });
 test('local winner can complete handover and review',()=>{

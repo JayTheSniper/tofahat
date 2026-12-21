@@ -15,7 +15,7 @@ export function SellerStories(){
   const {data}=await db.from('seller_stories').select('id,owner_id,video_url,caption,created_at').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false}).limit(24);
   setStories((data||[]) as Story[]);
  }
- useEffect(()=>{void load();const timer=window.setInterval(()=>void load(),60000);return()=>clearInterval(timer);},[]);
+ useEffect(()=>{const initial=window.setTimeout(()=>void load(),0);const timer=window.setInterval(()=>void load(),60000);return()=>{clearTimeout(initial);clearInterval(timer);};},[]);
  useEffect(()=>{if(viewer&&!dialog.current?.open)dialog.current?.showModal();if(!viewer&&dialog.current?.open)dialog.current.close();},[viewer]);
  async function add(file?:File){
   if(!file)return;
@@ -41,7 +41,7 @@ export function SellerStories(){
   }catch{setMessage(ar?'تعذر نشر الستوري. تحقق من تطبيق تحديث قاعدة البيانات.':'Could not publish the story. Check that its database migration is applied.');}
   finally{setBusy(false);}
  }
- return <><div className="seller-stories" aria-label={ar?'ستوريز مباشرة':'Live stories'}>
+ return <><div className="seller-stories" aria-label={ar?'فيديوهات البائعين':'Seller stories'}>
   <label className="story-bubble story-add"><input ref={fileInput} type="file" accept="video/mp4,video/quicktime,video/webm" capture="environment" disabled={busy} onChange={e=>{void add(e.target.files?.[0]);e.currentTarget.value='';}}/><span><Plus size={20}/></span><small>{ar?'ستوريك':'Your story'}</small></label>
   {stories.map(story=><button className="story-bubble" key={story.id} type="button" onClick={()=>setViewer(story)} aria-label={ar?'شاهد ستوري':'Watch story'}>
    <span className="story-ring">{story.owner_id===stories[0]?.owner_id?'ف':'•'}</span><small>{story.owner_id===stories[0]?.owner_id?(ar?'بائع':'Seller'):(ar?'متجر':'Shop')}</small>

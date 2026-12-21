@@ -6,10 +6,10 @@ import { loadReferralCode } from '@/lib/referral-client';
 import { referralUrl } from '@/lib/referral';
 import { countdown } from '@/lib/arena';
 
-type Network='whatsapp'|'instagram'|'tiktok'|'x'|'snapchat'|'facebook'|'youtube';
+type Network='whatsapp'|'instagram'|'x'|'snapchat'|'facebook'|'youtube';
 const networks:{id:Network;name:string;native?:boolean}[]=[
  {id:'whatsapp',name:'WhatsApp'},{id:'instagram',name:'Instagram',native:true},
- {id:'tiktok',name:'TikTok',native:true},{id:'x',name:'X'},
+ {id:'x',name:'X'},
  {id:'snapchat',name:'Snapchat',native:true},{id:'facebook',name:'Facebook'},
  {id:'youtube',name:'YouTube',native:true}
 ];
@@ -19,7 +19,6 @@ function BrandIcon({network}:{network:Network}){
   {network==='facebook'&&<path d="M14 21v-8h2.8l.5-3.2H14V7.7c0-.9.4-1.6 1.7-1.6h1.8V3.2c-.8-.1-1.8-.2-2.7-.2-2.8 0-4.7 1.7-4.7 4.8v2H7.5V13h2.6v8Z"/>}
   {network==='x'&&<path d="M3 3h4.7l5.6 7.4L19.7 3H22l-7.6 9.2L22 21h-4.7l-6.1-8-6.7 8H2l8-9.8L3 3Zm3 1.8 12.2 14.4h1L7 4.8Z"/>}
   {network==='instagram'&&<g fill="none" stroke="currentColor" strokeWidth="1.9"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.8" r="1" fill="currentColor" stroke="none"/></g>}
-  {network==='tiktok'&&<path d="M14 3h3c.2 2.3 1.5 3.7 4 4v3c-1.6 0-3.1-.5-4-1.2v7.1a5.8 5.8 0 1 1-6.3-5.8v3.1a2.7 2.7 0 1 0 3.3 2.7Z"/>}
   {network==='snapchat'&&<path fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" d="M12 3c-3 0-5 2.2-5 5.3v3c-1.5-.6-2.7-.3-2.9.5-.2.8 1.4 1.5 2.6 2.1-.4 2.6-2.2 3.8-4 4.2 1.1 1.1 2.8.6 4.1 1.1 1.2 1 2.4.4 3.4 1.2 1.2 1 2.4 1 3.6 0 1-.8 2.2-.2 3.4-1.2 1.3-.5 3 .1 4.1-1.1-1.8-.4-3.6-1.6-4-4.2 1.2-.6 2.8-1.3 2.6-2.1-.2-.8-1.4-1.1-2.9-.5v-3C17 5.2 15 3 12 3Z"/>}
   {network==='youtube'&&<><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="m10 9 5.5 3-5.5 3Z" fill="white"/></>}
  </svg>;
@@ -88,7 +87,7 @@ export function ShareButton({path='/',title,endsAt,celebration=false,bar=false}:
    {!ready&&<small>{ar?'جار تجهيز الرابط…':'Preparing link…'}</small>}
    {ready&&!code&&<small>{ar?'سجّل الدخول لإضافة رمز إحالتك.':'Sign in to add your referral code.'}</small>}
    {ready&&code&&<small>{ar?'رابط إحالة شخصي. مشاركة الرابط لا تمنح رصيداً نقدياً تلقائياً.':'Personal referral link. Sharing does not automatically award cash credit.'}</small>}
-   {ready&&<small>{ar?'لإنستغرام وتيك توك وسناب ويوتيوب، اختر التطبيق من مشاركة الجهاز.':'For Instagram, TikTok, Snapchat and YouTube, choose the app in the device share sheet.'}</small>}
+   {ready&&<small>{ar?'لإنستغرام وسناب ويوتيوب، اختر التطبيق من مشاركة الجهاز.':'For Instagram, Snapchat and YouTube, choose the app in the device share sheet.'}</small>}
    {status&&<small role="status">{status}</small>}
    {fallback&&<input className="field" readOnly value={url} onFocus={e=>e.target.select()} aria-label={ar?'رابط المشاركة':'Share link'}/>}
   </div>}

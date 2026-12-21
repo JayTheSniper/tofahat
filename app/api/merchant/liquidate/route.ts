@@ -1,5 +1,4 @@
 import { merchantForRequest, publishMerchantItem } from '@/lib/merchant-api';
-export const runtime='nodejs';
 export async function POST(request:Request){
  const auth=await merchantForRequest(request);if(!auth)return Response.json({error:'Valid active merchant API key required.'},{status:401});
  let input:Record<string,unknown>;try{input=await request.json();}catch{return Response.json({error:'Invalid JSON.'},{status:400});}

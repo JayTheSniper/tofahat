@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Copy, KeyRound, RefreshCw, Store, Upload } from 'lucide-react';
 import { getSupabase } from '@/lib/supabase';
@@ -15,18 +15,18 @@ export function MerchantPortal(){
  const [name,setName]=useState(''),[platform,setPlatform]=useState('shopify'),[feedUrl,setFeedUrl]=useState('');
  const [account,setAccount]=useState<Account|null>(null),[keys,setKeys]=useState<KeyRow[]>([]);
  const [secret,setSecret]=useState(''),[keyInput,setKeyInput]=useState(''),[message,setMessage]=useState(''),[busy,setBusy]=useState(false),[signedIn,setSignedIn]=useState(false),[consent,setConsent]=useState(false);
- async function token(){
+ const token=useCallback(async()=>{
   const db=getSupabase();if(!db)return null;
   const {data:{session}}=await db.auth.getSession();return session?.access_token||null;
- }
- async function refresh(){
+ },[]);
+ const refresh=useCallback(async()=>{
   const t=await token();if(!t)return;
   const r=await fetch('/api/merchant/keys',{headers:{Authorization:'Bearer '+t},cache:'no-store'});
   if(!r.ok)return;
   const data=await r.json() as {merchant:Account|null;keys:KeyRow[]};
   setAccount(data.merchant);setKeys(data.keys);
- }
- useEffect(()=>{const db=getSupabase();if(!db)return;void db.auth.getSession().then(({data})=>{setSignedIn(!!data.session);if(data.session)void refresh();});const {data:{subscription}}=db.auth.onAuthStateChange((_e,s)=>{setSignedIn(!!s);if(s)void refresh();});return ()=>subscription.unsubscribe();},[]);
+ },[token]);
+ useEffect(()=>{const db=getSupabase();if(!db)return;void db.auth.getSession().then(({data})=>{setSignedIn(!!data.session);if(data.session)void refresh();});const {data:{subscription}}=db.auth.onAuthStateChange((_e,s)=>{setSignedIn(!!s);if(s)void refresh();});return ()=>subscription.unsubscribe();},[refresh]);
  async function createKey(){
   setBusy(true);setMessage('');setSecret('');
   try{

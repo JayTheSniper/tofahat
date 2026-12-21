@@ -1,2 +1,5 @@
-import { SwipeStage } from '@/components/swipe-stage';
-export default function Home(){return <SwipeStage/>;}
+import { MarketHome } from '@/components/market-home';
+
+export default function Home(){
+  return <MarketHome/>;
+}

@@ -1,8 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { serviceSupabase } from '@/lib/supabase-request';
-export const revalidate=300;
 export default async function sitemap():Promise<MetadataRoute.Sitemap>{
- const base='https://www.fomodeal.com',now=new Date();
+ const base='https://fomodeal.com',now=new Date();
  const staticRoutes=['','/market','/auctions','/offers','/merchants','/terms','/privacy','/refund-policy'];
  const routes:MetadataRoute.Sitemap=staticRoutes.map(path=>({url:base+path,lastModified:now,changeFrequency:path===''?'hourly':'daily',priority:path===''?1:0.65}));
  const db=serviceSupabase();if(!db)return routes;

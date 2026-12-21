@@ -5,7 +5,7 @@ export type Listing = {
 };
 export const words = {
   ar: {
-    brand: 'فوموديل', market: 'السوق', inspection: 'فحص ذكي', rewards: 'مكافآت', wallet: 'محفظتي',
+    brand: 'فومو', market: 'السوق', inspection: 'فحص ذكي', rewards: 'مكافآت', wallet: 'محفظتي',
     heading: 'اكتشف عروض الإلكترونيات', intro: 'تابع المزادات وعروض الإلكترونيات والإكسسوارات.',
     sell: 'اعرض جهازك', search: 'ابحث عن موديل أو مدينة', all: 'الكل', latest: 'أحدث العروض',
     catalog: 'دليل الأجهزة', published: 'إعلان منشور', offer: 'تقديم عرض', buy: 'شراء الآن',
@@ -24,7 +24,7 @@ export const words = {
     signInRequired: 'سجل الدخول للمتابعة.', invalid: 'أدخل قيمة صحيحة.',
   },
   en: {
-    brand: 'Fomodeal', market: 'Market', inspection: 'Smart inspection', rewards: 'Rewards', wallet: 'My wallet',
+    brand: 'FomoDeal', market: 'Market', inspection: 'Smart inspection', rewards: 'Rewards', wallet: 'My wallet',
     heading: 'Discover electronics offers', intro: 'Follow electronics and accessory auctions and listings.',
     sell: 'List your device', search: 'Search by model or city', all: 'All', latest: 'Latest listings',
     catalog: 'Device guide', published: 'Published listing', offer: 'Make offer', buy: 'Buy now',
