@@ -6,7 +6,9 @@ export const viewport: Viewport = {width:'device-width',initialScale:1,viewportF
 
 export const metadata: Metadata = {
   title: 'FOMODEAL | فومو',
-  description: 'An Arabic-first marketplace for pre-owned devices.',
+  description: 'Live auctions, seller videos and verified marketplace deals from FomoDeal.',
+  metadataBase: new URL('https://fomodeal.com'),
+  alternates: {canonical: '/'},
   applicationName: 'FOMODEAL',
   icons: { apple: '/apple-touch-icon.png', icon: '/icon-192.png' },
   appleWebApp: { capable: true, title: 'FOMODEAL', statusBarStyle: 'default' },

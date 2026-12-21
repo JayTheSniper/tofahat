@@ -24,6 +24,7 @@ export function HeaderMenu({locale,onToggle}:{locale:Locale;onToggle:()=>void}){
     <nav className="header-menu-links">
      <Link href="/account" onClick={close}><UserRound size={19}/>{ar?'الملف الشخصي والإعدادات':'Profile and settings'}</Link>
      <Link href="/market" onClick={close}><Store size={19}/>{ar?'السوق والفيديوهات':'Market and videos'}</Link>
+     <Link href="/merchants" onClick={close}><Store size={19}/>{ar?'بوابة التجار':'Merchant portal'}</Link>
      <Link href="/auctions" onClick={close}><Gavel size={19}/>{ar?'المزادات المباشرة':'Live auctions'}</Link>
      <Link href="/sell" onClick={close}><Package size={19}/>{ar?'بيع منتج':'Sell an item'}</Link>
      <Link href="/wallet" onClick={close}><Wallet size={19}/>{ar?'المحفظة والتأمين':'Wallet and hold'}</Link>

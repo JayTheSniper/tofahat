@@ -8,6 +8,7 @@ import { Bell, BellRing, Volume2, VolumeX } from 'lucide-react';
 import { useLocale } from './site';
 import { getSupabase } from '@/lib/supabase';
 import { money } from '@/lib/market';
+import { auctionCadenceLabel, auctionCadencePhase, auctionCadenceVoice, type AuctionCadencePhase } from '@/lib/auction-cadence';
 
 type Event={amount_piasters:number;created_at:string;alias:string};
 type Auction={id:string;listing_id:string;title:string;ends_at:string;start_piasters:number;increment_piasters:number;highest_piasters:number|null;events:Event[]};
@@ -45,6 +46,7 @@ export function AuctionStage(){
  const [busy,setBusy]=useState(''),[amounts,setAmounts]=useState<Record<string,string>>({});
  const [escrow,setEscrow]=useState<number|null>(null);
  const known=useRef<Record<string,number|null>>({}),soundRef=useRef(false),active=useRef(true);
+ const cadenceRef=useRef<{auctionId:string;phase:AuctionCadencePhase}>({auctionId:'',phase:'active'});
  useEffect(()=>{
   const db=getSupabase();if(!db)return;
   let active=true;
@@ -67,24 +69,39 @@ export function AuctionStage(){
    if(old!==undefined && a.highest_piasters!==null && a.highest_piasters!==old && soundRef.current){
     reactMascot('bid');
     const alias=a.events[0]?.alias||'';
-    say(ar?'جرس فوموديل! مزايد '+alias+' قدّم '+money(a.highest_piasters,locale):'Fomodeal bell! Bidder '+alias+' offered '+money(a.highest_piasters,locale),ar);
+    say(ar?'جرس فومو! مزايد '+alias+' قدّم '+money(a.highest_piasters,locale):'FomoDeal bell! Bidder '+alias+' offered '+money(a.highest_piasters,locale),ar);
    }
    known.current[a.id]=a.highest_piasters;
   }
   const time=Date.now();setNow(time);setOffset(Date.parse(f.server_now)-time);setFeed(f);setError(false);
  },[ar,locale]);
  useEffect(()=>{
+  if(!feed||!now)return;
+  const next=feed.auctions.map(a=>({auction:a,seconds:(Date.parse(a.ends_at)-now-offset)/1000}))
+   .filter(item=>item.seconds>0).sort((a,b)=>a.seconds-b.seconds)[0];
+  if(!next)return;
+  const phase=auctionCadencePhase(next.seconds),previous=cadenceRef.current;
+  const rank:Record<AuctionCadencePhase,number>={active:0,once:1,twice:2,ended:3};
+  if(previous.auctionId===next.auction.id&&rank[phase]>rank[previous.phase]&&(phase==='once'||phase==='twice')&&soundRef.current){
+   ring();say(auctionCadenceVoice(phase,locale),ar);
+  }
+  cadenceRef.current={auctionId:next.auction.id,phase};
+ },[feed,now,offset,locale,ar]);
+ useEffect(()=>{
   active.current=true;known.current={};
   const refresh=()=>{if(!document.hidden)void load();};
   refresh();
   const poll=window.setInterval(refresh,10000),tick=window.setInterval(()=>setNow(Date.now()),1000);
+  const db=getSupabase();
+  const channel=db?.channel('auction-room-live-updates').on('postgres_changes',
+   {event:'*',schema:'public',table:'live_auction_updates'},refresh).subscribe();
   document.addEventListener('visibilitychange',refresh);
-  return ()=>{active.current=false;clearInterval(poll);clearInterval(tick);document.removeEventListener('visibilitychange',refresh);};
+  return ()=>{active.current=false;clearInterval(poll);clearInterval(tick);if(db&&channel)void db.removeChannel(channel);document.removeEventListener('visibilitychange',refresh);};
  },[load]);
  useEffect(()=>()=>{if('speechSynthesis' in window)window.speechSynthesis.cancel();},[]);
  function toggleSound(){
   const next=!sound;setSound(next);soundRef.current=next;
-  if(next){ring();say(ar?'أهلاً بكم في مزاد فوموديل!':'Welcome to the Fomodeal auction!',ar);}
+  if(next){ring();say(ar?'أهلاً بكم في مزاد فومو!':'Welcome to the FomoDeal auction!',ar);}
   else if('speechSynthesis' in window)window.speechSynthesis.cancel();
  }
  async function bid(a:Auction,claim=false){
@@ -112,9 +129,9 @@ export function AuctionStage(){
  return <main className="auction-stage">
   <section className="panel auction-intro">
    <MascotStage className="auction-mascot-stage" base="glass"/>
-   <div><span className="hero-label">{ar?'استوديو فوموديل':'Fomodeal Studio'}</span>
+   <div><span className="hero-label">{ar?'استوديو فومو':'FomoDeal Studio'}</span>
     <h1>{ar?'ساحة المزادات':'Auction stage'}</h1>
-    <p>{ar?'تابع المزايدات مع شخصية فوموديل وجرس المزاد.':'Follow bids with the Fomodeal character and auction bell.'}</p>
+    <p>{ar?'تابع المزايدات مع شخصية فومو وجرس المزاد.':'Follow bids with the FomoDeal character and auction bell.'}</p>
     <p className="muted">{escrow===null
       ?(ar?'المزايدة تتطلب رصيد تأمين مؤكداً.':'Bidding requires verified escrow.')
       :(ar?'التأمين المتاح · ':'Available escrow · ')+money(escrow,locale)}</p>
@@ -132,10 +149,12 @@ export function AuctionStage(){
    <Link className="secondary" href="/">{ar?'تصفح السوق':'Browse market'}</Link></section>}
   {feed?.auctions.map(a=>{
    const seconds=(Date.parse(a.ends_at)-now-offset)/1000,ended=seconds<=0;
+   const cadence=auctionCadencePhase(seconds);
    const next=a.highest_piasters===null?a.start_piasters:a.highest_piasters+a.increment_piasters;
    return <article className="panel auction-card" id={'auction-'+a.id} key={a.id}>
     <div className="header"><Link href={'/listing/'+a.listing_id}><h2>{a.title}</h2></Link>
      <span className="auction-clock">{ended?(ar?'انتهى':'Ended'):remaining(seconds)}</span></div>
+    <p className={'auction-cadence auction-cadence-'+cadence} aria-live="polite">{auctionCadenceLabel(cadence,locale)}</p>
     <p className="price">{money(a.highest_piasters??a.start_piasters,locale)}</p>
     <p className="muted">{a.highest_piasters===null?(ar?'سعر البداية':'Starting price'):(ar?'أعلى مزايدة':'Highest bid')}</p>
     <div className="auction-events" aria-label={ar?'آخر المزايدات':'Recent bids'}>

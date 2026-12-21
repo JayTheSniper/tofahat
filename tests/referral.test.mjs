@@ -8,9 +8,10 @@ test('referral labels are normalized and bounded',()=>{
 });
 test('links retain the listing path, query and fragment',()=>{
  const url=new URL(referralUrl('/listing/123?view=full#details','abc123'));
- assert.equal(url.origin,'https://www.fomodeal.com');
+ assert.equal(url.origin,'https://fomodeal.com');
  assert.equal(url.pathname,'/listing/123');
  assert.equal(url.searchParams.get('view'),'full');
  assert.equal(url.searchParams.get('ref'),'ABC123');
+ assert.equal(url.searchParams.get('brokerId'),'ABC123');
  assert.equal(url.hash,'#details');
 });

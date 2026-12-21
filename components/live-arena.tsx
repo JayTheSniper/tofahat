@@ -65,7 +65,7 @@ export function LiveArena(){
  const mode=recommendMode(live.length,new Date(now||0).getHours());
  const jsonld={'@context':'https://schema.org','@type':'ItemList',itemListElement:live.map((a,i)=>({
   '@type':'ListItem',position:i+1,item:{'@type':'Offer',name:a.title,price:(a.highest_piasters??a.start_piasters)/100,
-  priceCurrency:'EGP',url:'https://www.fomodeal.com/listing/'+encodeURIComponent(a.listing_id),validThrough:a.ends_at}
+  priceCurrency:'EGP',url:'https://fomodeal.com/listing/'+encodeURIComponent(a.listing_id),validThrough:a.ends_at}
  }))};
  return <>
   <section className={styles.hero} aria-labelledby="home-title">

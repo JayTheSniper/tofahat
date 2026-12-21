@@ -12,7 +12,6 @@ const options:Option[]=[
  {id:'apple',label:'Apple',setting:'apple'},
  {id:'custom:snapchat',label:'Snapchat'},
  {id:'custom:instagram',label:'Instagram'},
- {id:'custom:tiktok',label:'TikTok'},
 ];
 export function SocialSignIn({canContinue=true}:{canContinue?:boolean}){
  const locale=useLocale(),ar=locale==='ar';

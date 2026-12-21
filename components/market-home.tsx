@@ -1,24 +1,26 @@
 'use client';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useEffect, useState } from 'react';
-import { Search, Store, Video } from 'lucide-react';
+import { Clock3, Search, Store, Video } from 'lucide-react';
 import { CharacterArt } from './brand-art';
 import { ShareButton } from './share-button';
 import { HomeBid } from './home-bid';
-import { AuctionPreview } from './auction-preview';
+import { SellerStories } from './seller-stories';
 import { useCharacterPose } from './use-character-pose';
 import { useLocale } from './site';
 import { getSupabase } from '@/lib/supabase';
 import { money } from '@/lib/market';
 import { normalizeQuery } from '@/lib/arena';
+import { countdown } from '@/lib/arena';
 import { categoryNames, defaultPreferences, matchesInterests, marketCategories, readPreferences,
  type MarketCategory, type MarketPreferences } from '@/lib/market-categories';
 
-type Auction={starts_at:string;quantity:number;seller_id:string;seller_name:string;increment_piasters:number;id:string;listing_id:string;title:string;category:MarketCategory;city:string;image_url:string;ends_at:string;start_piasters:number;highest_piasters:number|null};
+type Auction={starts_at:string;quantity:number;seller_id:string;seller_name:string;increment_piasters:number;id:string;listing_id:string;title:string;category:MarketCategory;city:string;image_url:string;video_url?:string|null;ends_at:string;start_piasters:number;highest_piasters:number|null;bidder_count?:number};
 type Listing={id:string;title:string;city:string;image_url:string;market_category:MarketCategory;price_piasters:number;video_url?:string|null};
 export function MarketHome(){
  const locale=useLocale(),ar=locale==='ar';
- const {pose,changePose}=useCharacterPose('market-home');
+ const {pose}=useCharacterPose('market-home');
  const [prefs,setPrefs]=useState<MarketPreferences>(defaultPreferences),[loaded,setLoaded]=useState(false);
  const [tab,setTab]=useState<'live'|'fixed'|'videos'>('live');
  const [query,setQuery]=useState('');
@@ -41,9 +43,12 @@ export function MarketHome(){
    setAuctions(rows);setNow(Date.now());
   }
   void refresh();const timer=window.setInterval(()=>void refresh(),15000);
+  const clock=window.setInterval(()=>setNow(Date.now()),1000);
+  const channel=db.channel('market-live-auction-updates').on('postgres_changes',
+   {event:'*',schema:'public',table:'live_auction_updates'},()=>void refresh()).subscribe();
   document.addEventListener('visibilitychange',refresh);
   window.addEventListener('tofahat-bid',refresh);
-  return ()=>{active=false;clearInterval(timer);document.removeEventListener('visibilitychange',refresh);window.removeEventListener('tofahat-bid',refresh);};
+  return ()=>{active=false;clearInterval(timer);clearInterval(clock);void db.removeChannel(channel);document.removeEventListener('visibilitychange',refresh);window.removeEventListener('tofahat-bid',refresh);};
  },[loaded,prefs.alerts,prefs.categories,ar]);
  useEffect(()=>{
   if(tab==='live')return;
@@ -69,6 +74,13 @@ export function MarketHome(){
  const fixed=listings.filter(a=>matches(a.market_category,a.title,a.city)&&matchesSearch(a.title,a.city,a.market_category));
  const videos=fixed.filter(a=>!!a.video_url);
  return <main className="market-home">
+  <div className="market-welcome market-welcome-compact">
+   <div><span className="market-kicker"><span className="live-dot"/> {ar?'مزادات وتسوق مباشر':'Live auctions and shopping'}</span>
+    <h1>{ar?'مزادات مباشرة وعروض من البائعين':'Live auctions and seller offers'}</h1>
+    <p>{ar?'شاهد المنتجات، تابع البائعين، وشارك في المزاد عند جاهزيتك.':'Watch product clips, follow sellers, and join an auction when you are ready.'}</p>
+   </div>
+   <Link className="primary" href="/sell">{ar?'اعرض منتجك':'List an item'}</Link>
+  </div>
   <div className="market-discovery-head">
    <label className="market-search"><Search size={19} aria-hidden="true"/>
     <input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder={ar?'ابحث عن منتج أو مزاد أو مدينة':'Search products, auctions, or cities'} aria-label={ar?'ابحث في السوق':'Search the market'}/>
@@ -77,13 +89,13 @@ export function MarketHome(){
     <button role="tab" aria-selected={tab==='live'} className={'pill '+(tab==='live'?'selected':'')} onClick={()=>setTab('live')}>{ar?'مزادات لايف':'Live auctions'}</button>
     <button role="tab" aria-selected={tab==='fixed'} className={'pill '+(tab==='fixed'?'selected':'')} onClick={()=>setTab('fixed')}><Store size={16}/>{ar?'متاح دائماً':'In stock'}</button>
     <button role="tab" aria-selected={tab==='videos'} className={'pill '+(tab==='videos'?'selected':'')} onClick={()=>setTab('videos')}><Video size={16}/>{ar?'فيديوهات البائعين':'Seller videos'}</button>
-    <Link className="primary" href="/sell">{ar?'بيع سريع':'Quick sell'}</Link>
-    <AuctionPreview/>
+    <Link className="primary" href="/auctions">{ar?'ساحة المزاد':'Auction room'}</Link>
    </div>
   </div>
-  {(tab==='fixed'||tab==='videos')&&<div className="market-chips">
+  <SellerStories/>
+  <div className="market-chips">
    {marketCategories.map(c=><button key={c} className={'pill '+(filter===c?'selected':'')} onClick={()=>setFilter(filter===c?'all':c)}>{categoryNames[c][locale]}</button>)}
-  </div>}
+  </div>
   {error&&<p role="status" className="panel">{ar?'تعذر تحديث السوق حالياً.':'Market updates are unavailable right now.'}</p>}
   {tab==='live'&&busy&&<p role="status">{ar?'جار التحميل…':'Loading…'}</p>}
   {tab==='live'&&!busy&&!error&&!live.length&&<section className="market-empty"><CharacterArt pose={pose}/><div>
@@ -93,18 +105,22 @@ export function MarketHome(){
   {tab==='fixed'&&!fixed.length&&<p className="panel">{ar?'لا توجد منتجات متاحة مطابقة الآن.':'No matching in-stock products.'}</p>}
   {tab==='videos'&&!videos.length&&<p className="panel">{ar?'لا توجد فيديوهات بائعين مطابقة بعد.':'No matching seller videos yet.'}</p>}
   <div className="market-cards">
-   {tab==='live'&&live.map(a=><article className="market-tile" id={'auction-'+a.id} key={a.id}>
-    <div className="tile-meta"><span className="live-dot"/> {categoryNames[a.category]?.[locale]} · {a.city}</div>
-    <h2 dir="auto">{a.title}</h2>
+  {tab==='live'&&live.map(a=><article className="market-tile market-live-tile" id={'auction-'+a.id} key={a.id}>
+    <div className="market-live-media">
+     {a.video_url?<video src={a.video_url} poster={a.image_url||undefined} muted playsInline controls preload="none" aria-label={ar?'فيديو المنتج':'Product video'}/>:a.image_url?<Image src={a.image_url} alt="" fill sizes="(max-width: 600px) 48vw, (max-width: 1000px) 31vw, 24vw" unoptimized/>:<CharacterArt pose={pose}/>}
+     <span className="market-live-tag"><span className="live-dot"/> {ar?'مزاد مباشر':'Live auction'}</span>
+     <span className="market-live-clock" dir="ltr"><Clock3 size={14}/>{countdown(a.ends_at,now)}</span>
+    </div>
+    <div className="tile-meta">{categoryNames[a.category]?.[locale]} · {a.city}</div>
+    <h2 dir="auto"><Link href={'/listing/'+a.listing_id}>{a.title}</Link></h2>
     {a.seller_id&&<Link className="seller-link" href={'/profile/'+a.seller_id}>{a.seller_name|| (ar?'البائع':'Seller')}</Link>}
     <strong className="price">{money(a.highest_piasters??a.start_piasters,locale)}</strong>
-    <p className="muted">{ar?'ينتهي':'Ends'} {new Date(a.ends_at).toLocaleTimeString(ar?'ar-EG':'en-EG',{hour:'2-digit',minute:'2-digit'})}</p>
-    <p className="muted">{ar?'الكمية':'Quantity'} · {a.quantity}</p>
-    {Date.parse(a.starts_at)>now?<p>{ar?'يبدأ':'Starts'} {new Date(a.starts_at).toLocaleTimeString(locale==='ar'?'ar-EG':'en-EG',{hour:'2-digit',minute:'2-digit'})}</p>:<HomeBid id={a.id} minimum={a.highest_piasters===null?a.start_piasters:a.highest_piasters+a.increment_piasters} onBid={()=>window.dispatchEvent(new Event('tofahat-bid'))}/>}
+    <p className="muted">{a.bidder_count??0} {ar?'مزايد':'bidders'} · {ar?'الكمية':'Quantity'} {a.quantity}</p>
+    {Date.parse(a.starts_at)>now?<p>{ar?'يبدأ':'Starts'} {new Date(a.starts_at).toLocaleTimeString(locale==='ar'?'ar-EG':'en-EG',{hour:'2-digit',minute:'2-digit'})}</p>:<HomeBid id={a.id} minimum={a.highest_piasters===null?a.start_piasters:a.highest_piasters+a.increment_piasters} listingId={a.listing_id} title={a.title} endsAt={a.ends_at} onBid={()=>window.dispatchEvent(new Event('tofahat-bid'))}/>}
     <ShareButton path={'/listing/'+a.listing_id} title={a.title} endsAt={a.ends_at} bar/>
    </article>)}
    {(tab==='fixed'?fixed:videos).map(a=><article className={'market-tile '+(tab==='videos'?'market-video-tile':'')} id={'listing-'+a.id} key={a.id}>
-    {tab==='videos'&&a.video_url&&<video className="market-seller-video" src={a.video_url} poster={a.image_url||undefined} controls muted playsInline preload="metadata" aria-label={ar?'فيديو المنتج من البائع':'Seller product video'}/>}
+    {tab==='videos'&&a.video_url&&<video className="market-seller-video" src={a.video_url} poster={a.image_url||undefined} controls muted playsInline preload="none" aria-label={ar?'فيديو المنتج من البائع':'Seller product video'}/>}
     <div className="tile-meta">{categoryNames[a.market_category]?.[locale]} · {a.city}{tab==='videos'&&<span className="seller-video-label">{ar?'فيديو البائع':'Seller video'}</span>}</div>
     <h2 dir="auto">{a.title}</h2><strong className="price">{money(a.price_piasters,locale)}</strong>
     <Link className="primary" href={'/listing/'+a.id}>{ar?'التفاصيل':'Details'}</Link><ShareButton path={'/listing/'+a.id} title={a.title}/>

@@ -42,7 +42,6 @@ export function MascotProvider({children}:{children:React.ReactNode}){
  }
  useEffect(()=>{
   function unlock(e:Event){
-   if(!document.querySelector('.swipe-stage'))return;
    if(e.target instanceof Element&&e.target.closest('[data-bell-toggle]'))return;
    if(!chosen.current&&!enabled.current)enableSound(false);
    remove();
@@ -85,7 +84,7 @@ export function MascotCaption({ar}:{ar:boolean}){
  if(!event)return null;
  const labels:Record<MascotEvent,[string,string]>={
   start:['بدأ المزاد! 🔔','The auction is live! 🔔'],bid:['🔥 عاش! المزايدة ولعت!','🔥 The bidding is heating up!'],
-  overtime:['⚡ زودنا 30 ثانية!','⚡ 30 seconds added!'],end:['انتهت الجولة 🔔','Round ended 🔔'],
+  overtime:['⚡ زودنا 5 ثوانٍ!','⚡ 5 seconds added!'],end:['انتهت الجولة 🔔','Round ended 🔔'],
   win:['مبروك الفوز! 🎉','Congratulations! 🎉'],ring:['رن الجرس! 🔔','Bell ringing! 🔔']
  };
  return <p key={sequence} className="mascot-caption" role="status">{labels[event][ar?0:1]}</p>;

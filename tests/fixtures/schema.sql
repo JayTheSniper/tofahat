@@ -13,7 +13,9 @@ $$;
 create function private.has_role(uuid,text) returns boolean language sql as $$select true$$;
 create table public.listings(
  id uuid primary key default gen_random_uuid(), owner_id uuid, title text, price_piasters bigint,
- seller_type text, status text, is_sample boolean default false, created_at timestamptz default now(),
+ seller_type text, status text, is_sample boolean default false, market_category text default 'phones',
+ city text default 'Cairo', image_url text, video_url text, quantity integer not null default 1,
+ certified_at timestamptz, created_at timestamptz default now(),
  updated_at timestamptz default now()
 );
 create table public.offers(

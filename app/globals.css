@@ -317,6 +317,10 @@ html[data-theme=dark] .pill.selected { background:linear-gradient(150deg,#28e57a
 }
 .market-welcome h1 {font-size:clamp(28px,6vw,44px);letter-spacing:-.035em;margin:8px 0}
 .market-welcome p {color:#d1e7d8;font-size:15px}
+.market-welcome-compact {min-height:0;padding:clamp(14px,2.5vw,24px);border-radius:24px}
+.market-welcome-compact h1 {font-size:clamp(20px,3vw,30px);margin:5px 0}
+.market-welcome-compact p {font-size:clamp(12px,1.5vw,14px);margin:0}
+.market-welcome-compact > .primary {flex:none;min-height:42px}
 .market-kicker,.tile-meta {font-size:13px;font-weight:600;display:flex;align-items:center;gap:7px}
 .market-character {border:0;background:transparent;width:clamp(78px,20vw,132px);height:clamp(100px,23vw,160px);flex:none}
 .market-character .character-art {height:100%;width:100%}
@@ -334,6 +338,40 @@ html[data-theme=dark] .pill.selected { background:linear-gradient(150deg,#28e57a
 .market-empty p {font-size:14px;margin:5px 0 10px}
 .market-cards {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:12px}
 .market-tile .tile-meta {color:var(--muted,#52685a)}
+.market-live-tile {min-width:0;padding:10px;gap:9px}
+.market-live-tile h2 {font-size:17px;line-height:1.35;margin:0}
+.market-live-tile h2 a {text-decoration:none;color:inherit}
+.market-live-media {position:relative;display:grid;place-items:center;aspect-ratio:4/3;overflow:hidden;border-radius:17px;background:radial-gradient(ellipse at 48% 25%,#fff,#e4f4e9 78%)}
+.market-live-media > img,.market-live-media > video {width:100%;height:100%;object-fit:cover}
+.auction-cadence {width:max-content;max-width:100%;margin:8px 0;padding:5px 11px;border:1px solid rgba(20,35,25,.14);border-radius:999px;background:rgba(255,255,255,.82);font-size:12px;font-weight:750;letter-spacing:.01em}
+.auction-cadence-once,.auction-cadence-twice {border-color:rgba(0,168,79,.34);color:#08763c;background:rgba(235,255,243,.94)}
+.auction-cadence-twice {animation:cadence-pulse .55s ease-in-out infinite alternate}
+.auction-cadence-ended {color:#5d625e;background:rgba(240,242,240,.92)}
+@keyframes cadence-pulse {from{transform:scale(1);box-shadow:0 0 0 rgba(0,168,79,0)}to{transform:scale(1.035);box-shadow:0 0 18px rgba(0,168,79,.22)}}
+@media (prefers-reduced-motion:reduce) {.auction-cadence-twice{animation:none}}
+.daily-gavel-streak {display:grid;gap:10px;margin-block:16px}
+.daily-gavel-streak>div {display:flex;align-items:center;gap:8px}
+.daily-gavel-streak h2 {margin:0;font-size:18px}
+.market-live-media > .character-art {position:absolute;inset:8% 16%;width:auto;height:auto}
+.market-live-media > .character-art img {width:100%;height:100%;object-fit:contain}
+.market-live-tag,.market-live-clock {position:absolute;top:9px;display:flex;align-items:center;gap:6px;padding:6px 9px;border-radius:999px;background:#fffffff0;color:#101411;font-size:11px;font-weight:800;box-shadow:0 3px 12px #0002}
+.market-live-tag {inset-inline-start:8px}
+.market-live-clock {inset-inline-end:8px;font-variant-numeric:tabular-nums}
+.market-live-tile .price {font-size:19px;font-weight:900}
+.market-live-tile .home-bid {grid-template-columns:minmax(0,1fr) auto;gap:6px}
+.market-live-tile .home-bid input {min-width:0;width:100%}
+.market-live-tile .home-bid p {grid-column:1/-1}
+@media(max-width:680px) {
+ .market-welcome-compact {align-items:flex-start;gap:8px;flex-direction:column}
+ .market-cards {grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .market-live-tile {padding:8px;gap:7px;border-radius:18px}
+ .market-live-media {aspect-ratio:1/1;border-radius:14px}
+ .market-live-tile h2 {font-size:14px}
+ .market-live-tile .muted,.market-live-tile .tile-meta {font-size:11px}
+ .market-live-tile .home-bid {grid-template-columns:1fr}
+ .market-live-tile .home-bid .primary {width:100%}
+}
+@media(max-width:370px) { .market-cards {grid-template-columns:1fr} }
 @media(prefers-reduced-motion:no-preference) {
  .market-character .character-art {animation:market-character-idle 10s ease-in-out infinite;transform-origin:50% 95%}
  @keyframes market-character-idle {0%,78%,100%{transform:rotate(0)}84%{transform:translateY(-2px) rotate(-2deg)}92%{transform:rotate(1deg)}}
@@ -565,13 +603,7 @@ html[data-theme=dark] .viral-icons .share-icon { color:#d9fbe5; background:#2635
 html[data-theme=dark] .header .fomo-brand { padding:0; background:transparent; background-color:transparent; border:0; border-radius:0; box-shadow:none; }
 .brand-symbol { display:block; width:38px; height:46px; background:url('/images/fomodeal-ribbon-black.png') center/contain no-repeat; }
 html[data-theme=dark] .brand-symbol { background-image:url('/images/fomodeal-ribbon-white.png'); }
-.character-art .mascot-svg { display:block; width:100%; height:auto; overflow:visible; }
-.mascot-flat { display:none; }
-.mascot-part { transform-box:view-box; }
-.mascot-arm-left { transform-origin:37% 44%; }
-.mascot-arm-right { transform-origin:65% 43%; }
-.mascot-leg-left { transform-origin:32% 80%; }
-.mascot-leg-right { transform-origin:57% 79%; }
+.character-art img { display:block; width:100%; height:100%; object-fit:contain; }
 .mascot-stage { position:relative; display:block; isolation:isolate; }
 .mascot-stage .character-art { position:relative; z-index:1; width:100%; }
 .mascot-plinth { position:absolute; z-index:0; bottom:1%; left:15%; width:70%; height:14%;
@@ -589,30 +621,16 @@ html[data-theme=dark] .brand-symbol { background-image:url('/images/fomodeal-rib
 .auction-mascot-stage { width:clamp(82px,23vw,145px); flex-shrink:0; }
 .agent-intro .mascot-stage { width:68px; flex-shrink:0; }
 @media (prefers-reduced-motion:no-preference) {
- .mascot-svg { transform-origin:50% 92%; animation:mascot-breathe 5s ease-in-out infinite; }
- .mascot-arm-left { animation:mascot-gavel-idle 4.8s ease-in-out infinite; }
- .mascot-arm-right { animation:mascot-arm-idle 4.2s ease-in-out infinite; }
- .mascot-leg-left { animation:mascot-foot-left 3.6s ease-in-out infinite; }
- .mascot-leg-right { animation:mascot-foot-right 3.6s ease-in-out infinite; }
- button:hover .mascot-arm-right,button:focus-visible .mascot-arm-right { animation:mascot-wave 1.1s ease-in-out infinite; }
- .mascot-react-start .mascot-arm-right,.mascot-react-win .mascot-arm-right { animation:mascot-wave .65s ease-in-out 4; }
- .mascot-react-bid .mascot-arm-left,.mascot-react-overtime .mascot-arm-left { animation:mascot-gavel .65s ease-in-out 3; }
- .mascot-react-end .mascot-arm-left { animation:mascot-gavel .9s ease-in-out 2; }
- .mascot-react-win .mascot-svg,.mascot-react-overtime .mascot-svg { animation:mascot-leap .7s ease-in-out 3; }
- .mascot-react-bid .mascot-svg { animation:mascot-leap .7s ease-in-out 1; }
+ .character-art { transform-origin:50% 88%; animation:mascot-host-idle 5.5s ease-in-out infinite; }
+ .mascot-react-start,.mascot-react-win,.mascot-react-overtime { animation:mascot-host-celebrate .72s ease-in-out 3; }
+ .mascot-react-bid,.mascot-react-ring { animation:mascot-host-ring .46s ease-in-out 2; }
+ .mascot-react-end { animation:mascot-host-settle .7s ease-in-out 1; }
  .mascot-caption { animation:mascot-caption-in .2s ease-out; }
- @keyframes mascot-breathe { 0%,100% {transform:translate3d(0,0,0) scaleY(1)} 50% {transform:translate3d(0,-2px,0) scaleY(1.004)} }
- @keyframes mascot-gavel-idle { 0%,100% {transform:rotate(0)} 50% {transform:rotate(-1.3deg)} }
- @keyframes mascot-arm-idle { 0%,100% {transform:rotate(0)} 50% {transform:rotate(1.4deg)} }
- @keyframes mascot-foot-left { 0%,76%,100% {transform:rotate(0)} 84% {transform:rotate(-1.4deg)} 92% {transform:rotate(.5deg)} }
- @keyframes mascot-foot-right { 0%,82%,100% {transform:rotate(0)} 90% {transform:rotate(1.4deg)} 96% {transform:rotate(0)} }
- @keyframes mascot-wave { 0%,100% {transform:rotate(0)} 25% {transform:rotate(-20deg)} 55% {transform:rotate(-12deg)} 75% {transform:rotate(-22deg)} }
- @keyframes mascot-gavel { 0%,100% {transform:rotate(0)} 45% {transform:rotate(-10deg)} 75% {transform:rotate(3deg)} }
- @keyframes mascot-leap { 0%,100% {transform:translate3d(0,0,0) rotate(0)} 45% {transform:translate3d(0,-14px,0) rotate(-2deg)} 80% {transform:translate3d(0,1px,0) rotate(1deg)} }
+ @keyframes mascot-host-idle { 0%,100% {transform:translate3d(0,0,0) rotate(0)} 50% {transform:translate3d(0,-3px,0) rotate(.35deg)} }
+ @keyframes mascot-host-celebrate { 0%,100% {transform:translate3d(0,0,0) rotate(0)} 42% {transform:translate3d(0,-11px,0) rotate(-2deg)} 76% {transform:translate3d(0,1px,0) rotate(1deg)} }
+ @keyframes mascot-host-ring { 0%,100% {transform:rotate(0)} 35% {transform:rotate(-3deg)} 70% {transform:rotate(3deg)} }
+ @keyframes mascot-host-settle { 0%,100% {transform:translateY(0)} 35% {transform:translateY(-3px)} }
  @keyframes mascot-caption-in { from {opacity:0;transform:translateY(5px)} to {opacity:1;transform:translateY(0)} }
-}
-@media (prefers-reduced-motion:reduce) {
- .mascot-flat { display:block; } .mascot-parts { display:none; }
 }
 
 .winner-card { position:relative; overflow:hidden; display:flex; align-items:center; gap:16px;
@@ -868,3 +886,5 @@ html[data-theme=dark] .profile-avatar-empty { background:linear-gradient(140deg,
 .signup-consent a { text-decoration:underline; text-underline-offset:2px; }
 .signup-consent small { color:var(--muted,#617067); font-size:11px; }
 html[data-theme=dark] .signup-consent { border-color:#526258; }
+
+.stage-stories-strip{position:absolute;z-index:18;inset-block-start:calc(env(safe-area-inset-top,0px) + 68px);inset-inline:12px;pointer-events:auto}.stage-stories-strip .seller-stories{max-width:min(100%,460px);margin-inline:auto}.stage-stories-strip .story-bubble{background:rgba(12,17,15,.42);backdrop-filter:blur(16px)}
