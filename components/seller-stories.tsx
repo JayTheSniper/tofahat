@@ -1,3 +1,4 @@
+/opt/homebrew/Library/Homebrew/cmd/shellenv.sh: line 18: /bin/ps: Operation not permitted
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { Plus, X } from 'lucide-react';
@@ -42,7 +43,10 @@ export function SellerStories(){
   finally{setBusy(false);}
  }
  return <><div className="seller-stories" aria-label={ar?'فيديوهات البائعين':'Seller stories'}>
-  <label className="story-bubble story-add"><input ref={fileInput} type="file" accept="video/mp4,video/quicktime,video/webm" capture="environment" disabled={busy} onChange={e=>{void add(e.target.files?.[0]);e.currentTarget.value='';}}/><span><Plus size={20}/></span><small>{ar?'ستوريك':'Your story'}</small></label>
+  <input className="story-file-input" ref={fileInput} type="file" accept="video/mp4,video/quicktime,video/webm" capture="environment" disabled={busy} tabIndex={-1} aria-hidden="true" onChange={e=>{void add(e.target.files?.[0]);e.currentTarget.value='';}}/>
+  <button className="story-bubble story-add" type="button" disabled={busy} onClick={()=>fileInput.current?.click()} aria-label={ar?'أضف ستوريك':'Add your story'}>
+   <span className="story-add-icon"><Plus size={19}/></span><small>{ar?'+ ستوريك':'+ Your story'}</small>
+  </button>
   {stories.map(story=><button className="story-bubble" key={story.id} type="button" onClick={()=>setViewer(story)} aria-label={ar?'شاهد ستوري':'Watch story'}>
    <span className="story-ring">{story.owner_id===stories[0]?.owner_id?'ف':'•'}</span><small>{story.owner_id===stories[0]?.owner_id?(ar?'بائع':'Seller'):(ar?'متجر':'Shop')}</small>
   </button>)}

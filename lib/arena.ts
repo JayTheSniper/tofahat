@@ -1,8 +1,13 @@
+/opt/homebrew/Library/Homebrew/cmd/shellenv.sh: line 18: /bin/ps: Operation not permitted
 export type ArenaAuction = {
  id:string; listing_id:string; title:string; city:string; category:string;
  starts_at:string; ends_at:string; start_piasters:number; highest_piasters:number|null;
  increment_piasters:number; auction_type?:'ascending'|'reverse'; floor_price_piasters?:number; drop_piasters_per_second?:number; seller_id?:string; seller_name?:string;
  bidder_count?:number; certified_at?:string|null; image_url?:string|null; video_url?:string|null;
+};
+export type StageDemoAuction = ArenaAuction & {
+ demo:true; demo_started_at:number; demo_duration_ms:number; demo_floor_price_piasters:number;
+ demo_drop_piasters_per_second:number; demo_bids:number; demo_claimed?:boolean;
 };
 export type ArenaMode = 'rush'|'standard'|'offpeak';
 export const modeMinutes:Record<ArenaMode,number>={rush:5,standard:15,offpeak:45};
@@ -44,6 +49,42 @@ export const demoLots = [
  ['iPad Pro M4 · 11-inch','Dubai','computers',51000,9,45],
  ['Apple Watch Ultra 2','Cairo','wearables',24500,6,30],
 ] as const;
+
+export function createStageDemoAuctions(now:number,cities?:readonly string[]):StageDemoAuction[]{
+ return demoLots.map(([title,defaultCity,category,price,,minutes],i)=>{
+  const start=price*100,reverse=i===5||i===6,duration=Math.max(5,minutes)*60_000;
+  const drop=Math.max(100,Math.round(start*.0005/100)*100);
+  return {id:'stage-demo-'+i,listing_id:'stage-demo-listing-'+i,title,
+   city:cities?.length?cities[i%cities.length]:defaultCity,category,starts_at:new Date(now).toISOString(),
+   ends_at:new Date(now+duration).toISOString(),start_piasters:start,highest_piasters:reverse?start:null,
+   increment_piasters:Math.max(10_000,Math.round(start*.01/100)*100),auction_type:reverse?'reverse':'ascending',
+   floor_price_piasters:Math.round(start*.65),drop_piasters_per_second:drop,bidder_count:0,
+   demo:true,demo_started_at:now,demo_duration_ms:duration,demo_floor_price_piasters:Math.round(start*.65),
+   demo_drop_piasters_per_second:drop,demo_bids:0};
+ });
+}
+export function stageDemoPrice(auction:StageDemoAuction,now:number):number{
+ if(auction.auction_type!=='reverse')return auction.highest_piasters??auction.start_piasters;
+ const elapsed=Math.max(0,Math.floor((now-auction.demo_started_at)/1000));
+ return Math.max(auction.demo_floor_price_piasters,auction.start_piasters-elapsed*auction.demo_drop_piasters_per_second);
+}
+export function bidOnStageDemo(auction:StageDemoAuction,now:number):StageDemoAuction{
+ if(auction.auction_type==='reverse'||Date.parse(auction.ends_at)<=now)return auction;
+ const price=(auction.highest_piasters??auction.start_piasters)+auction.increment_piasters;
+ const remaining=Date.parse(auction.ends_at)-now,extended=remaining>0&&remaining<=30_000;
+ return {...auction,highest_piasters:price,bidder_count:(auction.bidder_count||0)+1,demo_bids:auction.demo_bids+1,
+  ends_at:new Date(Date.parse(auction.ends_at)+(extended?30_000:0)).toISOString()};
+}
+export function claimStageDemo(auction:StageDemoAuction,now:number):StageDemoAuction{
+ if(auction.auction_type!=='reverse'||auction.demo_claimed||Date.parse(auction.ends_at)<=now)return auction;
+ return {...auction,highest_piasters:stageDemoPrice(auction,now),ends_at:new Date(now).toISOString(),
+  bidder_count:(auction.bidder_count||0)+1,demo_bids:auction.demo_bids+1,demo_claimed:true};
+}
+export function resetStageDemo(auction:StageDemoAuction,now:number):StageDemoAuction{
+ return {...auction,starts_at:new Date(now).toISOString(),ends_at:new Date(now+auction.demo_duration_ms).toISOString(),
+  highest_piasters:auction.auction_type==='reverse'?auction.start_piasters:null,bidder_count:0,demo_bids:0,
+  demo_started_at:now,demo_claimed:false};
+}
 
 
 export type DemoActor='you'|'other';

@@ -1,3 +1,4 @@
+/opt/homebrew/Library/Homebrew/cmd/shellenv.sh: line 18: /bin/ps: Operation not permitted
 'use client';
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
@@ -20,13 +21,13 @@ export function ActionSheetProvider({children,ar}:{children:React.ReactNode;ar:b
  return <SheetContext.Provider value={setAction}>{children}
   <dialog ref={dialog} className="action-sheet" onClose={()=>setAction(null)} onClick={e=>{if(e.target===e.currentTarget)close();}}>
    {action&&<div className="sheet-inner">
-    <div className="sheet-header"><strong>{ar?'الدخول إلى فومو ديل':'Enter FomoDeal'}</strong>
+    <div className="sheet-header"><strong>{ar?'أهلاً بك في فومو ديل':'Welcome to FomoDeal'}</strong>
      <button className="pill" onClick={close} aria-label={ar?'إغلاق':'Close'}><X size={18}/></button></div>
     <MarketEntry>
      {action.kind==='bid'?<><h2>{action.auction.title}</h2>
       <HomeBid id={action.auction.id} listingId={action.auction.listing_id} title={action.auction.title} endsAt={action.auction.ends_at} minimum={minimum} onBid={()=>window.dispatchEvent(new Event('tofahat-bid'))}/>
      </>:<Link className="primary" href={action.kind==='sell'?'/sell':'/account'} onClick={close}>
-      {action.kind==='sell'?(ar?'تابع لعرض سلعتك':'Continue to list an item'):(ar?'افتح حسابي':'Open my account')}
+      {action.kind==='sell'?(ar?'تابع لعرض سلعتك':'Continue to list an item'):(ar?'افتح ملفك الشخصي':'Open your profile')}
      </Link>}
     </MarketEntry>
    </div>}

@@ -1,11 +1,13 @@
+/opt/homebrew/Library/Homebrew/cmd/shellenv.sh: line 18: /bin/ps: Operation not permitted
 'use client';
 import { useState } from 'react';
 import { Fingerprint } from 'lucide-react';
 import { getSupabase } from '@/lib/supabase';
 import { useLocale } from './site';
-export function PasskeyAction({register=false,onSuccess}:{register?:boolean;onSuccess?:()=>void}){
+export function PasskeyAction({register=false,onSuccess,canContinue=true}:{register?:boolean;onSuccess?:()=>void;canContinue?:boolean}){
  const ar=useLocale()==='ar',[busy,setBusy]=useState(false),[message,setMessage]=useState('');
  async function run(){
+  if(!canContinue){setMessage(ar?'وافق على الشروط للمتابعة.':'Accept the terms to continue.');return;}
   const db=getSupabase();if(!db){setMessage(ar?'الخدمة غير متاحة.':'Service unavailable.');return;}
   setBusy(true);setMessage('');
   try{
