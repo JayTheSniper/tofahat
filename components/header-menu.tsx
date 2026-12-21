@@ -1,3 +1,4 @@
+/opt/homebrew/Library/Homebrew/cmd/shellenv.sh: line 18: /bin/ps: Operation not permitted
 'use client';
 import { useRef } from 'react';
 import Link from 'next/link';
@@ -5,9 +6,10 @@ import { Search, UserRound, Store, Gavel, Package, Wallet, Languages, X } from '
 import { BrandLogo } from './brand-art';
 import { MarketNotifications } from './market-notifications';
 import type { Locale } from '@/lib/market';
+import { useActionSheet } from './action-sheet';
 
 export function HeaderMenu({locale,onToggle}:{locale:Locale;onToggle:()=>void}){
- const ar=locale==='ar',dialog=useRef<HTMLDialogElement>(null);
+ const ar=locale==='ar',dialog=useRef<HTMLDialogElement>(null),openAction=useActionSheet();
  const close=()=>dialog.current?.close();
  return <div className="header-brand-nav">
   <button type="button" className="brand brand-menu-trigger" aria-label={ar?'الملف والإعدادات':'Profile and settings'}
@@ -22,7 +24,7 @@ export function HeaderMenu({locale,onToggle}:{locale:Locale;onToggle:()=>void}){
     </div>
     <div className="header-menu-notifications"><MarketNotifications/></div>
     <nav className="header-menu-links">
-     <Link href="/account" onClick={close}><UserRound size={19}/>{ar?'الملف الشخصي والإعدادات':'Profile and settings'}</Link>
+     <button type="button" onClick={()=>{close();openAction({kind:'account'});}}><UserRound size={19}/>{ar?'حسابي':'My account'}</button>
      <Link href="/market" onClick={close}><Store size={19}/>{ar?'السوق والفيديوهات':'Market and videos'}</Link>
      <Link href="/merchants" onClick={close}><Store size={19}/>{ar?'بوابة التجار':'Merchant portal'}</Link>
      <Link href="/auctions" onClick={close}><Gavel size={19}/>{ar?'المزادات المباشرة':'Live auctions'}</Link>

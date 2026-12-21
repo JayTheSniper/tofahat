@@ -1,3 +1,4 @@
+/opt/homebrew/Library/Homebrew/cmd/shellenv.sh: line 18: /bin/ps: Operation not permitted
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
@@ -94,9 +95,9 @@ export function FomoAgent(){
   </button>
   <dialog ref={dialog} className="action-sheet agent-sheet" onClick={e=>{if(e.target===e.currentTarget)dialog.current?.close();}}>
    <div className="sheet-inner">
-    <div className="sheet-header"><strong>{ar?'مساعد فومو الذكي':'Fomo Agent'}</strong>
+    <div className="sheet-header"><strong>{ar?'أهلاً، أنا فومو':'Hi, I’m Fomo'}</strong>
      <button className="pill" onClick={()=>dialog.current?.close()} aria-label={ar?'إغلاق':'Close'}><X size={18}/></button></div>
-    <div className="agent-intro"><MascotStage base="round"/><p>{ar?'اسألني عن المزادات أو قارن الأسعار المتاحة.':'Ask about live auctions or compare available prices.'}</p></div>
+    <div className="agent-intro"><MascotStage base="round"/><p>{ar?'كيف أساعدك؟ أقدر أبحث لك عن مزاد مباشر أو أساعدك في تقييم منتج.':'How can I help? I can find a live auction or help price an item.'}</p></div>
     <div className="agent-tabs" role="group" aria-label={ar?'مهام المساعد':'Agent tasks'}>
      {(['scout','photo','bid'] as const).map((t,i)=><button key={t} className={tab===t?'selected':''} onClick={()=>switchTab(t)}>
       {(ar?['البحث','تسعير بالصور','مسودة مزايدة']:['Scout','Photo pricing','Bid draft'])[i]}</button>)}

@@ -1,3 +1,4 @@
+/opt/homebrew/Library/Homebrew/cmd/shellenv.sh: line 18: /bin/ps: Operation not permitted
 'use client';
 import { useState } from 'react';
 import Link from 'next/link';
@@ -21,7 +22,7 @@ export function HomeBid({id,minimum,onBid,listingId,title,endsAt}:{id:string;min
    if(!session?.access_token){setMessage(ar?'انتهت الجلسة. سجّل الدخول مجدداً.':'Session expired. Sign in again.');return;}
    const response=await fetch('/api/auctions/bid',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},
     body:JSON.stringify({auctionId:id,amountPiasters:value,requestId:crypto.randomUUID()})});
-   if(!response.ok){setMessage(ar?'تعذر تسجيل المزايدة. يلزم تأمين مؤكد وتحديث السعر.':'Bid failed. A verified hold and current price are required.');return;}
+   if(!response.ok){setMessage(ar?'تعذر تسجيل المزايدة. حدّث السعر وتحقق من أن المزاد ما زال مفتوحاً.':'Bid failed. Refresh the price and confirm that the auction is still open.');return;}
    setAmount('');setSubmitted(true);reactMascot('bid');setMessage(ar?'تم تسجيل المزايدة.':'Bid recorded.');onBid();
   }finally{setBusy(false);}
  }

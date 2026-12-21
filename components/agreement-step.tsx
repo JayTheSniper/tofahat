@@ -1,3 +1,4 @@
+/opt/homebrew/Library/Homebrew/cmd/shellenv.sh: line 18: /bin/ps: Operation not permitted
 'use client';
 import { useRef, useState } from 'react';
 import Link from 'next/link';
@@ -11,9 +12,9 @@ export function AgreementStep({onAccept,busy,message}:{onAccept:()=>void;busy:bo
    const el=e.currentTarget;if(el.scrollTop+el.clientHeight>=el.scrollHeight-12)setRead(true);
   }}>
    <h2>{ar?'استخدام السوق':'Using the market'}</h2>
-   <p>{ar?'يجب أن تكون بيانات الإعلان دقيقة وأن يملك البائع حق بيع المنتج. المزايدات تخضع لشروط الإعلان والتحقق من التأمين.':'Listings must be accurate and sellers must have the right to sell the item. Bidding requires verified escrow.'}</p>
+   <p>{ar?'يجب أن تكون بيانات الإعلان دقيقة وأن يملك البائع حق بيع المنتج. يتطلب تقديم مزايدة مباشرة حساباً مسجلاً، ولا يلزم إيداع عربون لمجرد المزايدة.':'Listings must be accurate and sellers must have the right to sell the item. Live bidding requires a registered account; no deposit is required just to place a bid.'}</p>
    <h2>{ar?'التأمين والرسوم':'Escrow and fees'}</h2>
-   <p>{ar?'قد يُحجز رصيد التأمين المتاح عند المزايدة. يجب عرض المبلغ والرسوم قبل أي دفع. لا تدخل بيانات البنك أو البطاقة إلا في صفحة مزوّد الدفع المعتمد.':'Available escrow may be reserved for a bid. Amounts and fees must be shown before payment. Enter bank or card details only with the authorized payment provider.'}</p>
+   <p>{ar?'قد يتطلب الشراء الفوري رصيد ضمان متاحاً. يجب عرض المبلغ والرسوم قبل أي دفع. لا تدخل بيانات البنك أو البطاقة إلا في صفحة مزوّد الدفع المعتمد.':'An instant purchase may require available escrow funds. Amounts and fees must be shown before payment. Enter bank or card details only with the authorized payment provider.'}</p>
    <h2>{ar?'الاسترداد':'Refunds'}</h2>
    <p>{ar?'تخضع طلبات الاسترداد لشروط الطلب والحقوق القانونية الإلزامية. لا يسقط إثبات التسليم هذه الحقوق.':'Refund requests follow the order terms and mandatory consumer rights. Handover evidence does not waive those rights.'}</p>
    <h2>{ar?'الخصوصية':'Privacy'}</h2><p>{ar?'تُستخدم بيانات الحساب والإعلانات والطلبات لتشغيل السوق وإدارة المعاملات.':'Account, listing and order data are used to operate the market and manage transactions.'}</p>
