@@ -9,6 +9,7 @@ import { Appearance } from './appearance';
 import { PasskeyAction } from './passkey-action';
 import { MarketSettings } from './market-settings';
 import { PhoneAuth } from './phone-auth';
+import { EmailAuth } from './email-auth';
 import { SocialSignIn } from './social-sign-in';
 import { LegalConsent } from './legal-consent';
 
@@ -35,7 +36,7 @@ export function AccountPortal(){
     <PasskeyAction register/></section>
    <MarketSettings/>
    <button className="secondary" onClick={()=>void signOut()}>{ar?'تسجيل الخروج':'Sign out'}</button>
-  </>:<section className="account-section"><LegalConsent checked={consent} onChange={setConsent}/><PhoneAuth allowSignup={consent}/><PasskeyAction/><SocialSignIn canContinue={consent}/></section>}
+  </>:<section className="account-section"><LegalConsent checked={consent} onChange={setConsent}/><PhoneAuth allowSignup={consent}/><EmailAuth canContinue={consent}/><PasskeyAction canContinue={consent}/><SocialSignIn canContinue={consent}/></section>}
   <nav className="account-legal" aria-label={ar?'المعلومات القانونية':'Legal information'}>
    <Link href="/terms">{ar?'الشروط':'Terms'}</Link>
    <Link href="/privacy">{ar?'الخصوصية':'Privacy'}</Link>

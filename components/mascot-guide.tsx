@@ -16,8 +16,8 @@ export function MascotGuide(){
  const {pose,changePose}=useCharacterPose('guide');
  const [request,setRequest]=useState(''),[task,setTask]=useState<TofahaTask|null>(null);
  const last=useRef<Record<string,number>>({});
- const tips=ar?['أهلاً بك! أنا شخصية فومو وحامل جرس المزاد.','حين تصل مزايدة جديدة، أقرع الجرس وأعلن السعر.','حتى الجرس يحتاج ثانية لالتقاط أنفاسه! راجع السعر والوقت.']:
-  ['Hello! I am the FomoDeal character.','The bell announces new bids in the auction stage.','Check the price and time before bidding.'];
+ const tips=ar?['أهلاً، أنا فومو. كيف أساعدك؟','حين تصل مزايدة جديدة، أقرع الجرس وأعلن السعر.','راجع السعر والوقت قبل تأكيد المزايدة.']:
+  ['Hi, I’m Fomo. How can I help?','The bell announces new bids in the auction stage.','Check the price and time before confirming a bid.'];
  const speak=useCallback((text:string)=>{
   if(!('speechSynthesis' in window))return;
   window.speechSynthesis.cancel();
@@ -54,7 +54,7 @@ export function MascotGuide(){
  }
  return <aside className="mascot-guide">
   {open&&<section className="guide-panel" aria-label={ar?'مساعد فومو':'FomoDeal guide'}>
-   <div className="header"><strong>{ar?'مساعد فومو':'FomoDeal assistant'}</strong><button onClick={()=>setOpen(false)} aria-label={ar?'إغلاق':'Close'}><X size={18}/></button></div>
+   <div className="header"><strong>{ar?'أهلاً، أنا فومو':'Hi, I’m Fomo'}</strong><button onClick={()=>setOpen(false)} aria-label={ar?'إغلاق':'Close'}><X size={18}/></button></div>
    <div className="guide-scene">
     <CharacterArt pose={pose}/>
     <div><strong>{ar?'فومو':'Fomo'}</strong><p role="status">{tips[step]}</p></div>

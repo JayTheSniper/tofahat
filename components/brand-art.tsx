@@ -1,6 +1,5 @@
 'use client';
 import Image from 'next/image';
-import character from '../public/images/fomodeal-mascot.png';
 import { useMascotMotion } from './mascot-motion';
 
 export function BrandLogo(){
@@ -12,7 +11,7 @@ export function BrandLogo(){
 export function CharacterArt({className='',pose='rest'}:{className?:string;pose?:'rest'|'point'}){
  const {event,sequence}=useMascotMotion();
  return <span key={sequence} className={'character-art '+className+(pose==='point'?' character-point':'')+(event?' mascot-react-'+event:'')} aria-hidden="true">
-  <Image src={character} alt="" unoptimized/>
+  <Image src="/fomodeal-bell.svg" width={520} height={500} alt="" unoptimized/>
  </span>;
 }
 

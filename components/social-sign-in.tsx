@@ -12,6 +12,7 @@ const options:Option[]=[
  {id:'apple',label:'Apple',setting:'apple'},
  {id:'custom:snapchat',label:'Snapchat'},
  {id:'custom:instagram',label:'Instagram'},
+ {id:'custom:tiktok',label:'TikTok'},
 ];
 export function SocialSignIn({canContinue=true}:{canContinue?:boolean}){
  const locale=useLocale(),ar=locale==='ar';
@@ -39,11 +40,10 @@ export function SocialSignIn({canContinue=true}:{canContinue?:boolean}){
    if(r.error)setError(ar?'تعذر تسجيل الدخول.':'Sign-in could not be started.');
   }finally{setBusy(false);}
  }
- return <section className="social-signin">
-  {available.length ? <>
-    <p className="muted">{ar?'تسجيل الدخول باستخدام':'Continue with'}</p>
-    <div className="social-options">{available.map(o=><button key={o.id} className="secondary" disabled={busy||!canContinue} onClick={()=>void signIn(o.id)}>{o.label}</button>)}</div>
-  </> : <p className="muted">{ar?'يمكنك الدخول بالبريد الإلكتروني. خيارات الدخول الاجتماعي تنتظر إعداد مزوّديها.':'Use email to sign in. Social providers are awaiting configuration.'}</p>}
+ if(!available.length)return null;
+ return <section className="social-signin" aria-label={ar?'تسجيل الدخول الاجتماعي':'Social sign-in'}>
+  <p className="muted">{ar?'تسجيل الدخول باستخدام':'Continue with'}</p>
+  <div className="social-options">{available.map(o=><button key={o.id} className="secondary" disabled={busy||!canContinue} onClick={()=>void signIn(o.id)}>{o.label}</button>)}</div>
   {error&&<p role="alert">{error}</p>}
  </section>;
 }

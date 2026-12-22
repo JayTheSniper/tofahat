@@ -20,7 +20,7 @@ export function ReferralCapture(){
    try{
     const {data:{session}}=await db!.auth.getSession();
     if(!session)return;
-    const {error}=await db!.rpc('apply_referral_code',{p_code:code});
+    const {error}=await db!.rpc('apply_referral_code_v1',{p_code:code});
     if(!error)clearReferral();
    }catch{
     // Keep the captured code so a later authenticated session can retry it.
