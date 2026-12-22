@@ -1,36 +1,16 @@
-þŠmþ&yºÞÃòân¶«Ëñè™æë{Ü™ßì…éez{ì†X§{_?n)ÿ¦Ã©z¶­Š‰ç¢Ú^®h­µçZ[\Ü\Ýœ›ÛH	Û›ÙN\Ý	ÎÂš[\Ü\ÜÙ\œ›ÛH	Û›ÙN˜\ÜÙ\ÜÝšXÝ	ÎÂš[\ÜÜ\œÙP\˜Z\Ø[[\Ý˜]]™P\˜Z\Ø[Hœ›ÛH	Ë‹‹ÛX‹Ø\˜Z\Ø[ÉÎÂ\Ý
-	ØXØÙ\ÈHÝXÝ\™Y\˜Z\Ø[[™™\Ù\™\È›ÝÝ\œ™[˜ÚY\ÉË
-
-OOžÂˆÛÛœÝO\\œÙP\˜Z\Ø[
-Ý]N‰ÚTÛ™HMH›ÉËÜXÜÎ‰ÌMˆÐˆ0­È][š][IËØ]YÛÜžN‰ÜÛ™\ÉËÜ˜YN‰ÐIËšXÙQYÜŒÎšXÙTØ\ŽŒL\˜][Û“Z[]\ÎK›Ý\Î‰Õš\ÚX›HÙX\‰ßJNÂˆ\ÜÙ\™\]X[
-KœšXÙQYÜÎ
-NØ\ÜÙ\™\]X[
-KœšXÙTØ\‹L
-NØ\ÜÙ\™\]X[
-KœÜXÜË	ÌMˆÐˆ0­È][š][IÊNØ\ÜÙ\™\]X[
-KœÛÝ\˜ÙK	ÙÙ[Z[šIÊNÂŸJNÂ\Ý
-	Ü™Z™XÝÈ[˜[YÜ˜Y\È[™\˜][ÛœÈ[™›ÜÈ[\ØX›HšXÙ\ÉË
-
-OOžÂˆÛÛœÝO^Ý]N‰ÔÛ™IËØ]YÛÜžN‰ÜÛ™\ÉËÜ˜YN‰ÐIËšXÙQYÜ‹LKšXÙTØ\Ž’[™š[š]K\˜][Û“Z[]\ÎŒM_NÂˆ\ÜÙ\™\]X[
-\œÙP\˜Z\Ø[
-JKœšXÙQYÜ[
-NØ\ÜÙ\™\]X[
-\œÙP\˜Z\Ø[
-JKœšXÙTØ\‹[
-NÂˆ\ÜÙ\™\]X[
-\œÙP\˜Z\Ø[
-Ë‹‹˜KÜ˜YN‰ÐÉßJK[
-NØ\ÜÙ\™\]X[
-\œÙP\˜Z\Ø[
-Ë‹‹˜K\˜][Û“Z[]\ÎŽN_JK[
-NÂŸJNÂ\Ý
-	Ù˜[˜XÚÈ™]™\ˆÛZ[\È[XYÙH[˜[\Ú\ÈÜˆHÐTˆ][ÝIË
-
-OOžÂˆÛÛœÝOZ[\Ý˜]]™P\˜Z\Ø[
-	ÚTÛ™HMH›ÉËÎ
-NÂˆ\ÜÙ\™\]X[
-KœÛÝ\˜ÙK	Ú[\Ý˜]]™IÊNØ\ÜÙ\™\]X[
-K™Ü˜YK	Ý[šÛ›ÝÛ‰ÊNØ\ÜÙ\™\]X[
-KœšXÙTØ\‹[
-NØ\ÜÙ\™\]X[
-KœÜXÜË	ÉÊNÂŸJNÂ
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {parseAppraisal,illustrativeAppraisal} from '../lib/appraisal.ts';
+test('accepts a structured appraisal and preserves both currencies',()=>{
+ const a=parseAppraisal({title:'iPhone 15 Pro',specs:'256 GB Â· Titanium',category:'phones',grade:'A',priceEgp:38000,priceSar:2500,durationMinutes:5,notes:'Visible wear'});
+ assert.equal(a.priceEgp,38000);assert.equal(a.priceSar,2500);assert.equal(a.specs,'256 GB Â· Titanium');assert.equal(a.source,'gemini');
+});
+test('rejects invalid grades and durations and drops unusable prices',()=>{
+ const a={title:'Phone',category:'phones',grade:'A',priceEgp:-1,priceSar:Infinity,durationMinutes:15};
+ assert.equal(parseAppraisal(a).priceEgp,null);assert.equal(parseAppraisal(a).priceSar,null);
+ assert.equal(parseAppraisal({...a,grade:'C'}),null);assert.equal(parseAppraisal({...a,durationMinutes:99}),null);
+});
+test('fallback never claims image analysis or a SAR quote',()=>{
+ const a=illustrativeAppraisal('iPhone 15 Pro',38000);
+ assert.equal(a.source,'illustrative');assert.equal(a.grade,'unknown');assert.equal(a.priceSar,null);assert.equal(a.specs,'');
+});

@@ -1,28 +1,43 @@
-şŠmş&yºŞÃòân¶«Ëñè™æë{Ü™ßì…éez{ì†X§{_?n)ÿ¦Ã©z¶­Š‰ç¢Ú^®h­µçXÛÛœİÛİ[šY\Î”™XÛÜ™İš[™Ëİš[™Ï^ÂˆQÎ‰ÑYŞ\	ËĞN‰ÔØ]YH\˜XšXIËQN‰Õ[š]Y\˜Xˆ[Z\˜]\ÉË’‰Ğ˜Z˜Z[‰ËÕÎ‰Òİ]ØZ]	ËÓN‰ÓÛX[‰ËPN‰ÔX]\‰ËˆĞ‰Õ[š]YÚ[™ÙÛIËTÎ‰Õ[š]Yİ]\ÉËĞN‰ĞØ[˜YIËS‰Ò[™XIËÎ‰ÔZÚ\İ[‰Ë‘‰Ğ˜[™ÛY\Ú	ËÓ‰ĞÚ[˜IÂŸNÂ‚™[˜İ[ÛˆÛX[Š˜[YNœİš[™ß[
-^ÂˆYŠ]˜[YJ\™]\›ˆ	ÉÎÂˆ^Ü™]\›ˆXÛÙUT’PÛÛ\Û™[
-˜[YKœ™\XÙJ×
-ËÙË	È	ÊJKœ™\XÙJÖÏ—LWLY—KÙË	ÉÊKš[J
-KœÛXÙJ
-NßXØ]ÚÜ™]\›ˆ	ÉÎßBŸB™[˜İ[Ûˆ™\İ[
-Ú]Nœİš[™ËÛİ[Nœİš[™ËÛİ\˜ÙN‰Û™]ÛÜšÉß	Øœ›İÜÙ\‰Ê^ÂˆYŠXÚ]I‰ˆXÛİ[J\™]\›ˆ™\ÜÛœÙKšœÛÛŠÛØØ][Û›[KÚXY\œÎÉĞØXÚKPÛÛ›Û	Î‰Û›Ë\İÜ™Iß_JNÂˆÛÛœİX™[VØÚ]KÛİ[WK™š[\Š›ÛÛX[ŠKš›Ú[Š	Ë	ÊNÂˆ™]\›ˆ™\ÜÛœÙKšœÛÛŠÛØØ][ÛØÚ]N˜Ú]_Ûİ[KÛİ[KX™[Ûİ\˜Ù__KÚXY\œÎÉĞØXÚKPÛÛ›Û	Î‰Û›Ë\İÜ™Iß_JNÂŸB‚™^Ü\Ş[˜È[˜İ[ÛˆÑU
-™\]Y\İ”™\]Y\İ
-^ÂˆÛÛœİ\›[™]ÈT“
-™\]Y\İ\›
-K]]YOS[X™\Š\›œÙX\˜Ú\˜[\Ë™Ù]
-	Û]	ÊJKÛ™Ú]YOS[X™\Š\›œÙX\˜Ú\˜[\Ë™Ù]
-	ÛÛ‰ÊJNÂˆYŠ\›œÙX\˜Ú\˜[\Ëš\Ê	Û]	Ê_\›œÙX\˜Ú\˜[\Ëš\Ê	ÛÛ‰ÊJ^ÂˆYŠS[X™\‹š\Ñš[š]J]]YJ_S[X™\‹š\Ñš[š]JÛ™Ú]YJ_X]˜XœÊ]]YJOLX]˜XœÊÛ™Ú]YJOŒN
-^Âˆ™]\›ˆ™\ÜÛœÙKšœÛÛŠÙ\œ›Ü‰Ò[˜[YÛÛÜ™[˜]\ÉßKÜİ]\ÎXY\œÎÉĞØXÚKPÛÛ›Û	Î‰Û›Ë\İÜ™Iß_JNÂˆBˆ^ÂˆÛÛœİ™\ÜÛœÙOX]ØZ]™]Ú
-Î‹ËÛ›ÛZ[˜][K›Ü[œİ™Y]X\›Ü™ËÜ™]™\œÙOÙ›Ü›X]ZœÛÛŒ‰›ÛÛOLL	›]IÛ]]Y_I›ÛIÛÛ™Ú]Y_XÂˆXY\œÎÉĞXØÙ\S[™İXYÙIÎœ™\]Y\İšXY\œË™Ù]
-	ØXØÙ\[[™İXYÙIÊOËœÜ]
-	Ë	ÊVÌ_	Ù[‰Ë	Õ\Ù\‹PYÙ[	Î‰Ñ›Û[ÑX[ØØ][Ûˆ™Yš[	ßKˆÚYÛ˜[X›ÜÚYÛ˜[[Y[İ]
-L
-KØXÚN‰Û›Ë\İÜ™IÂˆJNÂˆYŠ™\ÜÛœÙK›ÚÊ^ÂˆÛÛœİ^[ØYX]ØZ]™\ÜÛœÙKšœÛÛŠ
-H\ÈØY™\ÜÏÎ”™XÛÜ™İš[™Ë[šÛ›İÛŸNÂˆÛÛœİY™\ÜÏ\^[ØY˜Y™\ÜßßNÂˆÛÛœİÚ]OTİš[™ÊY™\ÜË˜Ú]_Y™\ÜËİÛŸY™\ÜËš[YÙ_Y™\ÜË›][šXÚ\[]_Y™\ÜËœİX\˜ŸY™\ÜË˜Ûİ[_	ÉÊNÂˆÛÛœİÛİ[OTİš[™ÊY™\ÜË˜Ûİ[_	ÉÊNÂˆ™]\›ˆ™\İ[
-ÛX[ŠÚ]JKÛX[ŠÛİ[JK	Øœ›İÜÙ\‰ÊNÂˆBˆXØ]ÚßBˆ™]\›ˆ™\İ[
-	ÉË	ÉË	Øœ›İÜÙ\‰ÊNÂˆB‚ˆÛÛœİXY\œÏ\™\]Y\İšXY\œÎÂˆÛÛœİÚ]OXÛX[ŠXY\œË™Ù]
-	Ş]™\˜Ù[Z\XÚ]IÊ_XY\œË™Ù]
-	ØÙ‹Z\Ú]IÊJNÂˆÛÛœİÛÙOXÛX[ŠXY\œË™Ù]
-	Ş]™\˜Ù[Z\XÛİ[IÊ_XY\œË™Ù]
-	ØÙ‹Z\Ûİ[IÊJKÕ\\Ø\ÙJ
-NÂˆÛÛœİÛİ[OXÛİ[šY\ÖØÛÙW_ÛÙNÂˆ™]\›ˆ™\İ[
-Ú]KÛİ[K	Û™]ÛÜšÉÊNÂŸB
+const countries:Record<string,string>={
+ EG:'Egypt',SA:'Saudi Arabia',AE:'United Arab Emirates',BH:'Bahrain',KW:'Kuwait',OM:'Oman',QA:'Qatar',
+ GB:'United Kingdom',US:'United States',CA:'Canada',IN:'India',PK:'Pakistan',BD:'Bangladesh',CN:'China'
+};
+
+function clean(value:string|null){
+ if(!value)return '';
+ try{return decodeURIComponent(value.replace(/\+/g,' ')).replace(/[<>\u0000-\u001f]/g,'').trim().slice(0,80);}catch{return '';}
+}
+function result(city:string,country:string,source:'network'|'browser'){
+ if(!city&&!country)return Response.json({location:null},{headers:{'Cache-Control':'no-store'}});
+ const label=[city,country].filter(Boolean).join(', ');
+ return Response.json({location:{city:city||country,country,label,source}},{headers:{'Cache-Control':'no-store'}});
+}
+
+export async function GET(request:Request){
+ const url=new URL(request.url),latitude=Number(url.searchParams.get('lat')),longitude=Number(url.searchParams.get('lon'));
+ if(url.searchParams.has('lat')||url.searchParams.has('lon')){
+  if(!Number.isFinite(latitude)||!Number.isFinite(longitude)||Math.abs(latitude)>90||Math.abs(longitude)>180){
+   return Response.json({error:'Invalid coordinates'},{status:400,headers:{'Cache-Control':'no-store'}});
+  }
+  try{
+   const response=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&lat=${latitude}&lon=${longitude}`,{
+    headers:{'Accept-Language':request.headers.get('accept-language')?.split(',')[0]||'en','User-Agent':'FomoDeal location prefill'},
+    signal:AbortSignal.timeout(4500),cache:'no-store'
+   });
+   if(response.ok){
+    const payload=await response.json() as {address?:Record<string,unknown>};
+    const address=payload.address||{};
+    const city=String(address.city||address.town||address.village||address.municipality||address.suburb||address.county||'');
+    const country=String(address.country||'');
+    return result(clean(city),clean(country),'browser');
+   }
+  }catch{}
+  return result('','', 'browser');
+ }
+
+ const headers=request.headers;
+ const city=clean(headers.get('x-vercel-ip-city')||headers.get('cf-ipcity'));
+ const code=clean(headers.get('x-vercel-ip-country')||headers.get('cf-ipcountry')).toUpperCase();
+ const country=countries[code]||code;
+ return result(city,country,'network');
+}

@@ -1,16 +1,28 @@
-þŠmþ&yºÞÃòân¶«Ëñè™æë{Ü™ßì…éez{ì†X§{_?n)ÿ¦Ã©z¶­Š‰ç¢Ú^®h­µçY^ÜÛÛœÝ\˜Z\Ø[Ø]YÛÜšY\ÏVÉÜÛ™\ÉË	ØXØÙ\ÜÛÜšY\ÉË	ØÛÛ\]\œÉË	Ø]Y[ÉË	ÙØ[Z[™ÉË	Ø\X[˜Ù\ÉË	Ù[XÝ›ÛšXÜÉË	ÛÝ\‰×H\ÈÛÛœÝÂ™^Ü\H\˜Z\Ø[Ø]YÛÜžO]\[Ùˆ\˜Z\Ø[Ø]YÛÜšY\ÖÛ[X™\—NÂ™^Ü\H\˜Z\Ø[^Âˆ]NœÝš[™ÎÜÜXÜÎœÝš[™ÎØØ]YÛÜžN\˜Z\Ø[Ø]YÛÜžNÙÜ˜YN‰ÐJÉß	ÐIß	Ð‰ß	Ý[šÛ›ÝÛ‰ÎÂˆšXÙQYÜ›[X™\Ÿ[ÜšXÙTØ\Ž›[X™\Ÿ[Ù\˜][Û“Z[]\Î_M_ÌÛ›Ý\ÎœÝš[™ÎÂˆÛÝ\˜ÙN‰ÙÙ[Z[šIß	Ú[\Ý˜]]™IÎÂŸNÂ™[˜Ý[ÛˆšXÙJ˜[YN[šÛ›ÝÛŠN›[X™\Ÿ[Âˆ™]\›ˆ\[Ùˆ˜[YOOOIÛ[X™\‰É‰“[X™\‹š\Ñš[š]J˜[YJI‰˜[YOLI‰˜[YOLLˆÓX]œ›Ý[™
-˜[YJŒL
-KÌL›[ÂŸB™^Ü[˜Ý[Ûˆ\œÙP\˜Z\Ø[
-˜[YN[šÛ›ÝÛŠN\˜Z\Ø[[ÂˆYŠ]˜[Y_\[Ùˆ˜[YHOOIÛØš™XÝ	Ê\™]\›ˆ[ÂˆÛÛœÝ]˜[YH\È™XÛÜ™Ýš[™Ë[šÛ›ÝÛŽÂˆYŠ\[Ùˆ‹]HOOIÜÝš[™Éß]‹]Kš[J
-_X\˜Z\Ø[Ø]YÛÜšY\Ëš[˜ÛY\Ê‹˜Ø]YÛÜžH\È\˜Z\Ø[Ø]YÛÜžJ_ˆVÉÐJÉË	ÐIË	Ð‰Ë	Ý[šÛ›ÝÛ‰×Kš[˜ÛY\ÊÝš[™Ê‹™Ü˜YJJ_VÍKMKÌKš[˜ÛY\Ê[X™\Š‹™\˜][Û“Z[]\ÊJJ\™]\›ˆ[Âˆ™]\›ˆÝ]N‹]Kš[J
-KœÛXÙJ
-KØ]YÛÜžN‹˜Ø]YÛÜžH\È\˜Z\Ø[Ø]YÛÜžKˆÜXÜÎ\[Ùˆ‹œÜXÜÏOOIÜÝš[™ÉÏÝ‹œÜXÜËš[J
-KœÛXÙJÌ
-N‰ÉËˆÜ˜YN‹™Ü˜YH\È\˜Z\Ø[ÉÙÜ˜YI×KšXÙQYÜœšXÙJ‹œšXÙQYÜ
-KšXÙTØ\ŽœšXÙJ‹œšXÙTØ\ŠKˆ\˜][Û“Z[]\Î“[X™\Š‹™\˜][Û“Z[]\ÊH\È\˜Z\Ø[ÉÙ\˜][Û“Z[]\É×Kˆ›Ý\Î\[Ùˆ‹››Ý\ÏOOIÜÝš[™ÉÏÝ‹››Ý\ËœÛXÙJL
-N‰ÉËÛÝ\˜ÙN‰ÙÙ[Z[šIßNÂŸB™^Ü[˜Ý[Ûˆ[\Ý˜]]™P\˜Z\Ø[
-]NœÝš[™ËYÜ›[X™\ŠN\˜Z\Ø[Âˆ™]\›ˆÝ]N]KœÛXÙJ
-KÜXÜÎ‰ÉËØ]YÛÜžN‰ÛÝ\‰ËÜ˜YN‰Ý[šÛ›ÝÛ‰ËšXÙQYÜœšXÙJYÜ
-KšXÙTØ\Ž›[ˆ\˜][Û“Z[]\ÎŒMK›Ý\Î‰Ò[\Ý˜]]™HØØ[™Y™\™[˜ÙKˆ›ÈÝÈ[˜[\Ú\ÈØ\È\™›Ü›YY‰ËÛÝ\˜ÙN‰Ú[\Ý˜]]™IßNÂŸB™^ÜÛÛœÝ[XYÙU\\ÏVÉÚ[XYÙKÚœYÉË	Ú[XYÙKÜ™ÉË	Ú[XYÙKÝÙXœ	×NÂ™^ÜÛÛœÝX^[XYÙPž]\ÏM
-ŒL
-ŒLÂ
+export const appraisalCategories=['phones','accessories','computers','audio','gaming','appliances','electronics','other'] as const;
+export type AppraisalCategory=typeof appraisalCategories[number];
+export type Appraisal={
+ title:string;specs:string;category:AppraisalCategory;grade:'A+'|'A'|'B'|'unknown';
+ priceEgp:number|null;priceSar:number|null;durationMinutes:5|15|30;notes:string;
+ source:'gemini'|'illustrative';
+};
+function price(value:unknown):number|null{
+ return typeof value==='number'&&Number.isFinite(value)&&value>=1&&value<=10000000
+  ?Math.round(value*100)/100:null;
+}
+export function parseAppraisal(value:unknown):Appraisal|null{
+ if(!value||typeof value!=='object')return null;
+ const v=value as Record<string,unknown>;
+ if(typeof v.title!=='string'||!v.title.trim()||!appraisalCategories.includes(v.category as AppraisalCategory)||
+  !['A+','A','B','unknown'].includes(String(v.grade))||![5,15,30].includes(Number(v.durationMinutes)))return null;
+ return {title:v.title.trim().slice(0,80),category:v.category as AppraisalCategory,
+  specs:typeof v.specs==='string'?v.specs.trim().slice(0,300):'',
+  grade:v.grade as Appraisal['grade'],priceEgp:price(v.priceEgp),priceSar:price(v.priceSar),
+  durationMinutes:Number(v.durationMinutes) as Appraisal['durationMinutes'],
+  notes:typeof v.notes==='string'?v.notes.slice(0,500):'',source:'gemini'};
+}
+export function illustrativeAppraisal(title:string,egp:number):Appraisal{
+ return {title:title.slice(0,80),specs:'',category:'other',grade:'unknown',priceEgp:price(egp),priceSar:null,
+  durationMinutes:15,notes:'Illustrative local reference. No photo analysis was performed.',source:'illustrative'};
+}
+export const imageTypes=['image/jpeg','image/png','image/webp'];
+export const maxImageBytes=4*1024*1024;

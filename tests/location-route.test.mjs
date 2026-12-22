@@ -1,38 +1,34 @@
-þŠmþ&yºÞÃòân¶«Ëñè™æë{Ü™ßì…éez{ì†X§{_?n)ÿ¦Ã©z¶­Š‰ç¢Ú^®h­µçZ[\Ü\Ýœ›ÛH	Û›ÙN\Ý	ÎÂš[\Ü\ÜÙ\œ›ÛH	Û›ÙN˜\ÜÙ\ÜÝšXÝ	ÎÂš[\ÜÜ™XYš[TÞ[˜ßHœ›ÛH	Û›ÙN™œÉÎÂš[\ÜÜ[’[“™]ÐÛÛ^Hœ›ÛH	Û›ÙN›IÎÂš[\ÜÈœ›ÛH	Ý\\ØÜš\	ÎÂ‚˜ÛÛœÝÛÝ\˜ÙO\™XYš[TÞ[˜Ê™]ÈT“
-	Ë‹‹Ø\Ø\KÛØØ][Û‹Ü›Ý]KÉË[\Ü›Y]K\›
-K	Ý]Ž	ÊNÂ˜ÛÛœÝÛÙO]Ë˜[œÜ[S[Ù[JÛÝ\˜ÙKØÛÛ\[\“Ü[ÛœÎžÛ[Ù[NË“[Ù[RÚ[™ÛÛ[[Û’”Ë\™Ù]Ë”ØÜš\\™Ù]‘TÌŒŒŸ_JK›Ý]]^Â™[˜Ý[ÛˆÙ]
-™]Ú\Y™]Ú
-^ÂˆÛÛœÝ^ÜÏ^ßNÂˆ[’[“™]ÐÛÛ^
-ÛÙKÙ^ÜË™]Ú™™]Ú\‹™\ÜÛœÙKT“X›ÜÚYÛ˜[JNÂˆ™]\›ˆ^ÜË‘ÑUÂŸB‚\Ý
-	Ý\Ù\È\ÝY\Þ[Y[Ù[ÈXY\œÈÈ™Yš[Ú]H[™ÛÝ[žHÚ]Ý]^ÜÚ[™È[ˆT	Ë\Þ[˜Ê
-OOžÂˆÛÛœÝ™\]Y\Ý[™]È™\]Y\Ý
-	ÚÎ‹ËÙ›Û[ÙX[˜ÛÛKØ\KÛØØ][Û‰ËÚXY\œÎžÉÞ]™\˜Ù[Z\XÚ]IÎ‰ÓXY[˜]IË	Þ]™\˜Ù[Z\XÛÝ[žIÎ‰ÑQÉß_JNÂˆÛÛœÝ™\ÜÛœÙOX]ØZ]Ù]
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
+import ts from 'typescript';
 
-J™\]Y\Ý
-K^[ØYX]ØZ]™\ÜÛœÙKšœÛÛŠ
-NÂˆ\ÜÙ\™\]X[
-^[ØY›ØØ][Û‹›X™[	ÓXY[˜]KYÞ\	ÊNÂˆ\ÜÙ\™\]X[
-^[ØY›ØØ][Û‹œÛÝ\˜ÙK	Û™]ÛÜšÉÊNÂˆ\ÜÙ\™\]X[
-™\ÜÛœÙKšXY\œË™Ù]
-	ØØXÚKXÛÛ›Û	ÊK	Û›Ë\ÝÜ™IÊNÂŸJNÂ‚\Ý
-	Ü™]™\œÙHÙ[ØÛÙ\È˜[Yœ›ÝÜÙ\ˆÛÛÜ™[˜]\È[™™Z™XÝÈ[˜[YÛÛÜ™[˜]\ÉË\Þ[˜Ê
-OOžÂˆÛÛœÝ™]™\œÙOX\Þ[˜Ê
-OO”™\ÜÛœÙKšœÛÛŠØY™\ÜÎžØÚ]N‰Ôš^XY	ËÛÝ[žN‰ÔØ]YH\˜XšXIß_JNÂˆÛÛœÝ™\ÜÛœÙOX]ØZ]Ù]
-™]™\œÙJJ™]È™\]Y\Ý
-	ÚÎ‹ËÙ›Û[ÙX[˜ÛÛKØ\KÛØØ][ÛÛ]LÉ›ÛM‹‰ÊJNÂˆ\ÜÙ\™\]X[
+const source=readFileSync(new URL('../app/api/location/route.ts',import.meta.url),'utf8');
+const code=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+function get(fetcher=fetch){
+ const exports={};
+ runInNewContext(code,{exports,fetch:fetcher,Response,URL,AbortSignal});
+ return exports.GET;
+}
 
-]ØZ]™\ÜÛœÙKšœÛÛŠ
-JK›ØØ][Û‹›X™[	Ôš^XYØ]YH\˜XšXIÊNÂˆÛÛœÝ[˜[YX]ØZ]Ù]
-™]™\œÙJJ™]È™\]Y\Ý
-	ÚÎ‹ËÙ›Û[ÙX[˜ÛÛKØ\KÛØØ][ÛÛ]M	›ÛM‹‰ÊJNÂˆ\ÜÙ\™\]X[
-[˜[YœÝ]\Ë
-NÂŸJNÂ‚\Ý
-	Ü™]\›œÈ[ˆ[\HØØ][ÛˆÚ[ˆ™]ÛÜšÈÙ[ÛØØ][ÛˆXY\œÈ\™H[˜]˜Z[X›IË\Þ[˜Ê
-OOžÂˆÛÛœÝ™\ÜÛœÙOX]ØZ]Ù]
+test('uses trusted deployment geo headers to prefill city and country without exposing an IP',async()=>{
+ const request=new Request('https://fomodeal.com/api/location',{headers:{'x-vercel-ip-city':'Madinaty','x-vercel-ip-country':'EG'}});
+ const response=await get()(request),payload=await response.json();
+ assert.equal(payload.location.label,'Madinaty, Egypt');
+ assert.equal(payload.location.source,'network');
+ assert.equal(response.headers.get('cache-control'),'no-store');
+});
 
-J™]È™\]Y\Ý
-	ÚÎ‹ËÙ›Û[ÙX[˜ÛÛKØ\KÛØØ][Û‰ÊJNÂˆ\ÜÙ\™\]X[
+test('reverse geocodes valid browser coordinates and rejects invalid coordinates',async()=>{
+ const reverse=async()=>Response.json({address:{city:'Riyadh',country:'Saudi Arabia'}});
+ const response=await get(reverse)(new Request('https://fomodeal.com/api/location?lat=24.7&lon=46.6'));
+ assert.equal((await response.json()).location.label,'Riyadh, Saudi Arabia');
+ const invalid=await get(reverse)(new Request('https://fomodeal.com/api/location?lat=400&lon=46.6'));
+ assert.equal(invalid.status,400);
+});
 
-]ØZ]™\ÜÛœÙKšœÛÛŠ
-JK›ØØ][Û‹[
-NÂŸJNÂ
+test('returns an empty location when network geolocation headers are unavailable',async()=>{
+ const response=await get()(new Request('https://fomodeal.com/api/location'));
+ assert.equal((await response.json()).location,null);
+});

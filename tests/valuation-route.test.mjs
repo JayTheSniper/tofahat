@@ -1,50 +1,47 @@
-þŠmþ&yºÞÃòân¶«Ëñè™æë{Ü™ßì…éez{ì†X§{_?n)ÿ¦Ã©z¶­Š‰ç¢Ú^®h­µçZ[\Ü\Ýœ›ÛH	Û›ÙN\Ý	ÎÂš[\Ü\ÜÙ\œ›ÛH	Û›ÙN˜\ÜÙ\ÜÝšXÝ	ÎÂš[\ÜÜ™XYš[TÞ[˜ßHœ›ÛH	Û›ÙN™œÉÎÂš[\ÜÜ[’[“™]ÐÛÛ^Hœ›ÛH	Û›ÙN›IÎÂš[\ÜÈœ›ÛH	Ý\\ØÜš\	ÎÂš[\Ü
-ˆ\È\˜Z\Ø[œ›ÛH	Ë‹‹ÛX‹Ø\˜Z\Ø[ÉÎÂš[\Ü
-ˆ\È\™[˜Hœ›ÛH	Ë‹‹ÛX‹Ø\™[˜KÉÎÂ‚˜ÛÛœÝÛÙO]Ë˜[œÜ[S[Ù[J™XYš[TÞ[˜Ê™]ÈT“
-	Ë‹‹Ø\Ø\KØYÙ[Ý˜[X]KÜ›Ý]KÉË[\Ü›Y]K\›
-K	Ý]Ž	ÊKÂˆÛÛ\[\“Ü[ÛœÎžÛ[Ù[NË“[Ù[RÚ[™ÛÛ[[Û’”Ë\™Ù]Ë”ØÜš\\™Ù]‘TÌŒŒŸBŸJK›Ý]]^Â™[˜Ý[Ûˆ[™\Š[‹™]Ú\Š^ÂˆÛÛœÝ^ÜÏ^ßNÂˆ[’[“™]ÐÛÛ^
-ÛÙKÙ^ÜË™\]Z\™N›˜[YOO›˜[YOOOIÐÛX‹Ø\˜Z\Ø[	ÏØ\˜Z\Ø[˜\™[˜Kˆ›ØÙ\ÜÎžÙ[ŸK™]Ú™™]Ú\‹™\ÜÛœÙKš[KY™™\‹X›ÜÚYÛ˜[JNÂˆ™]\›ˆ^ÜË”ÔÕÂŸB™[˜Ý[Ûˆ™\]Y\Ý
-[IÚTÛ™HMH›ÉË\OIÚ[XYÙKÚœYÉÊ^ÂˆÛÛœÝ›Ü›O[™]È›Ü›Q]J
-NÂˆ›Ü›KœÙ]
-	Ú[XYÙIË™]Èš[JÉÙ^[\I×K	ÜÝËšœÉËÝ\_JJNÙ›Ü›KœÙ]
-	Ú[	Ë[
-NÂˆ™]\›ˆ™]È™\]Y\Ý
-	Ú‹ËÛØØ[ÜÝØ\KØYÙ[Ý˜[X]IËÛY]Ù‰ÔÔÕ	Ë›ÙN™›Ü›_JNÂŸB\Ý
-	Ý\Ù\È[ˆ^XÚ]H[\Ý˜]]™H˜[˜XÚÈÚ]Ý]HÛÛ™šYÝ\™Y›ÝšY\‰Ë\Þ[˜Ê
-OOžÂˆÛÛœÝ™\ÏX]ØZ][™\ŠßK
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
+import ts from 'typescript';
+import * as appraisal from '../lib/appraisal.ts';
+import * as arena from '../lib/arena.ts';
 
-OOžÝ›ÝÈ\œ›ÜŠ	Ý[™^XÝY›ÝšY\ˆØ[	ÊNßJJ™\]Y\Ý
-
-JNÂˆÛÛœÝØ\˜Z\Ø[˜_OX]ØZ]™\ËšœÛÛŠ
-NÂˆ\ÜÙ\™\]X[
-KœÛÝ\˜ÙK	Ú[\Ý˜]]™IÊNØ\ÜÙ\™\]X[
-K™Ü˜YK	Ý[šÛ›ÝÛ‰ÊNØ\ÜÙ\™\]X[
-KœšXÙTØ\‹[
-NÂŸJNÂ\Ý
-	ÛX\ÈÝXÝ\™YÙ[Z[šHÝ]][È[ˆ\˜Z\Ø[	Ë\Þ[˜Ê
-OOžÂˆ]›ÙNÂˆÛÛœÝ™]Ú\X\Þ[˜ÊÝ\›Ü[ÛœÊOOžÂˆ›ÙOR”ÓÓ‹œ\œÙJÜ[ÛœË˜›ÙJNÂˆ™]\›ˆ™\ÜÛœÙKšœÛÛŠØØ[™Y]\Î–ÞØÛÛ[žÜ\Î–ÞÝ^’”ÓÓ‹œÝš[™ÚYžJÂˆ]N‰ÚTÛ™HMH›ÉËÜXÜÎ‰ÌMˆÐˆ0­È][š][IËØ]YÛÜžN‰ÜÛ™\ÉËÜ˜YN‰ÐIËšXÙQYÜŒÎšXÙTØ\ŽŒL\˜][Û“Z[]\Î‰ÍIË›Ý\Î‰Õš\ÚX›HÙX\‰ÂˆJ_W__W_JNÂˆNÂˆÛÛœÝ™\ÏX]ØZ][™\ŠÑÑSRS’WÐTWÒÑVN‰Ý\Ý	ßK™]Ú\ŠJ™\]Y\Ý
-
-JNÂˆÛÛœÝØ\˜Z\Ø[˜_OX]ØZ]™\ËšœÛÛŠ
-NÂˆ\ÜÙ\™\]X[
-KœÛÝ\˜ÙK	ÙÙ[Z[šIÊNØ\ÜÙ\™\]X[
-K™\˜][Û“Z[]\ËJNØ\ÜÙ\™\]X[
-KœÜXÜË	ÌMˆÐˆ0­È][š][IÊNÂˆ\ÜÙ\™\]X[
-›ÙK˜ÛÛ[ÖÌKœ\ÖÌWKš[›[™Q]K›Z[YU\K	Ú[XYÙKÚœYÉÊNÂŸJNÂ\Ý
-	Ü™]\›œÈH\ÙY[™\ÜÛœÙHÚ[ˆH›ÝšY\ˆ˜Z[ÈÜˆHš[H›Ü›X]\È[œÝ\ÜY	Ë\Þ[˜Ê
-OOžÂˆÛÛœÝÜÝZ[™\ŠÑÑSRS’WÐTWÒÑVN‰Ý\Ý	ßK\Þ[˜Ê
-OOžÝ›ÝÈ\œ›ÜŠ	ÛÙ™›[™IÊNßJNÂˆÛÛœÝ˜[˜XÚÏX]ØZ]ÜÝ
-™\]Y\Ý
-
-JNÂˆ\ÜÙ\™\]X[
-
-]ØZ]˜[˜XÚËšœÛÛŠ
-JK˜\˜Z\Ø[œÛÝ\˜ÙK	Ú[\Ý˜]]™IÊNÂˆ\ÜÙ\™\]X[
-
-]ØZ]ÜÝ
-™\]Y\Ý
-	ÉË	Ý^ÜZ[‰ÊJJKœÝ]\Ë
-NÂˆ\ÜÙ\™\]X[
-
-]ØZ]ÜÝ
-™\]Y\Ý
-	Ý[šÛ›ÝÛˆ[Ù[	ÊJJKœÝ]\ËLÊNÂŸJNÂ
+const code=ts.transpileModule(readFileSync(new URL('../app/api/agent/valuate/route.ts',import.meta.url),'utf8'),{
+ compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}
+}).outputText;
+function handler(env,fetcher){
+ const exports={};
+ runInNewContext(code,{exports,require:name=>name==='@/lib/appraisal'?appraisal:arena,
+  process:{env},fetch:fetcher,Response,File,Buffer,AbortSignal});
+ return exports.POST;
+}
+function request(hint='iPhone 15 Pro',type='image/jpeg'){
+ const form=new FormData();
+ form.set('image',new File(['example'], 'photo.jpg',{type}));form.set('hint',hint);
+ return new Request('http://localhost/api/agent/valuate',{method:'POST',body:form});
+}
+test('uses an explicitly illustrative fallback without a configured provider',async()=>{
+ const res=await handler({},()=>{throw Error('unexpected provider call');})(request());
+ const {appraisal:a}=await res.json();
+ assert.equal(a.source,'illustrative');assert.equal(a.grade,'unknown');assert.equal(a.priceSar,null);
+});
+test('maps structured Gemini output into an appraisal',async()=>{
+ let body;
+ const fetcher=async(_url,options)=>{
+  body=JSON.parse(options.body);
+  return Response.json({candidates:[{content:{parts:[{text:JSON.stringify({
+   title:'iPhone 15 Pro',specs:'256 GB Â· Titanium',category:'phones',grade:'A',priceEgp:38000,priceSar:2500,durationMinutes:'5',notes:'Visible wear'
+  })}]}}]});
+ };
+ const res=await handler({GEMINI_API_KEY:'test'},fetcher)(request());
+ const {appraisal:a}=await res.json();
+ assert.equal(a.source,'gemini');assert.equal(a.durationMinutes,5);assert.equal(a.specs,'256 GB Â· Titanium');
+ assert.equal(body.contents[0].parts[1].inlineData.mimeType,'image/jpeg');
+});
+test('returns a useful response when the provider fails or the file format is unsupported',async()=>{
+ const post=handler({GEMINI_API_KEY:'test'},async()=>{throw Error('offline');});
+ const fallback=await post(request());
+ assert.equal((await fallback.json()).appraisal.source,'illustrative');
+ assert.equal((await post(request('','text/plain'))).status,400);
+ assert.equal((await post(request('unknown model'))).status,503);
+});

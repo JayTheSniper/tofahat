@@ -1,181 +1,244 @@
-şŠmş&yºŞÃòân¶«Ëñè™æë{Ü™ßì…éez{ì†X§{_?n)ÿ¦Ã©z¶­Š‰ç¢Ú^®h­µçIİ\ÙHÛY[	ÎÂš[\ÜÈ\ÙQY™™Xİ\ÙT™Y‹\ÙTİ]HHœ›ÛH	Ü™XXİ	ÎÂš[\Ü[XYÙHœ›ÛH	Û™^Ú[XYÙIÎÂš[\ÜÈ\ÙSØØ[HHœ›ÛH	Ë‹ÜÚ]IÎÂš[\ÜÈÙ]İ\X˜\ÙHHœ›ÛH	ĞÛX‹Üİ\X˜\ÙIÎÂš[\ÜÈÛ™P]]Hœ›ÛH	Ë‹ÜÛ™KX]]	ÎÂš[\ÜÈ[XZ[]]Hœ›ÛH	Ë‹Ù[XZ[X]]	ÎÂš[\ÜÈ\ÜÚÙ^PXİ[ÛˆHœ›ÛH	Ë‹Ü\ÜÚÙ^KXXİ[Û‰ÎÂš[\ÜÈÛØÚX[ÚYÛ’[ˆHœ›ÛH	Ë‹ÜÛØÚX[\ÚYÛ‹Z[‰ÎÂš[\ÜÈX\šÙ]Ø]YÛÜšY\ËØ]YÛÜS˜[Y\Ë\HX\šÙ]Ø]YÛÜHHœ›ÛH	ĞÛX‹ÛX\šÙ]XØ]YÛÜšY\ÉÎÂš[\ÜÈØ[Y\˜K[XYÙT\ËÜ\šÛ\ËšY[ËHœ›ÛH	ÛXÚYK\™XXİ	ÎÂš[\ÜÈYØ[ÛÛœÙ[Hœ›ÛH	Ë‹ÛYØ[XÛÛœÙ[	ÎÂš[\ÜÈ[XYÙU\\ËX^[XYÙP]\Ë\H\˜Z\Ø[Hœ›ÛH	ĞÛX‹Ø\˜Z\Ø[	ÎÂ\HÙ[XİYİÏ^Ùš[N‘š[NÜ™]šY]Îœİš[™ßNÂ™^Ü[˜İ[ÛˆXØÛİ[›Ü›JÛ[Ù_NÛ[ÙN‰ØYZ[‰ß	ÜÙ[	ßJ^ÂˆÛÛœİØØ[O]\ÙSØØ[J
-K\[ØØ[OOOIØ\‰ÎÂˆÛÛœİÜ™XYKÙ]™XYWO]\ÙTİ]J˜[ÙJKİ]KÙ]]WO]\ÙTİ]J	ÉÊKÜšXÙKÙ]šXÙWO]\ÙTİ]J	ÉÊNÂˆÛÛœİØÚ]KÙ]Ú]WO]\ÙTİ]J	ÉÊKÚ[XYÙKÙ][XYÙWO]\ÙTİ]J	ÉÊKÜİÜËÙ]İÜ×O]\ÙTİ]OÙ[XİYİÖ×OŠ×JNÂˆÛÛœİİÔ™]šY]Õ\›Ï]\ÙT™YŠ™]ÈÙ]İš[™ÏŠ
-JK\˜Z\Ø[ÛÛ›Û\]\ÙT™YX›ÜÛÛ›Û\Ÿ[Š[
-NÂˆÛÛœİİšY[ËÙ]šY[×O]\ÙTİ]Oš[_[Š[
-KÛY\ÜØYÙKÙ]Y\ÜØYÙWO]\ÙTİ]J	ÉÊKØ\ŞKÙ]\ŞWO]\ÙTİ]J˜[ÙJNÂˆÛÛœİØØ]YÛÜKÙ]Ø]YÛÜWO]\ÙTİ]OX\šÙ]Ø]YÛÜOŠ	Ù[Xİ›ÛšXÜÉÊKÜ]X[]KÙ]]X[]WO]\ÙTİ]J	ÌIÊKÜÜXÜËÙ]ÜXÜ×O]\ÙTİ]J	ÉÊNÂˆÛÛœİØ\˜Z\Ø[›İKÙ]\˜Z\Ø[›İWO]\ÙTİ]J	ÉÊNÂˆÛÛœİÛØØ][Û”İ]\ËÙ]ØØ][Û”İ]\×O]\ÙTİ]O	ÚYIß	Ù]Xİ[™Éß	Ù]XİY	ß	ÛX[X[	ÏŠ	ÚYIÊNÂˆÛÛœİØÛÛœÙ[Ù]ÛÛœÙ[O]\ÙTİ]J˜[ÙJNÂˆÛÛœİÜÚİÔX›\Ú]]Ù]ÚİÔX›\Ú]]O]\ÙTİ]J˜[ÙJNÂˆÛÛœİX›\Ú]]]\ÙT™YS[[Y[[Š[
-NÂˆ\ÙQY™™Xİ
-
-
-OOŠ
-OOØ\˜Z\Ø[ÛÛ›Û\‹˜İ\œ™[Ë˜X›Ü
-
-NÙ›ÜŠÛÛœİ\›ÙˆİÔ™]šY]Õ\›Ë˜İ\œ™[
-UT“œ™]›ÚÙSØš™XİT“
-\›
-NßK×JNÂˆ\ÙQY™™Xİ
-
-
-OOÂˆYŠ[ÙHOOIÜÙ[	Ê\™]\›ÂˆÛÛœİ[Y\]Ú[™İËœÙ][Y[İ]
-
-
-OOÂˆ^ÂˆÛÛœİ˜YR”ÓÓ‹œ\œÙJÙ\ÜÚ[Û”İÜ˜YÙK™Ù]][J	Ù›Û[ÙX[\Ù[Y˜Y	Ê_	Û[	ÊNÂˆYŠY˜Y\[Ùˆ˜Y]HOOIÜİš[™ÉßS[X™\‹š\Ñš[š]J˜YœšXÙJ_˜YœšXÙOJ\™]\›ÂˆÙ]]J˜Y]KœÛXÙJ
-JNÜÙ]šXÙJİš[™Ê˜YœšXÙJJNÂˆYŠ\[Ùˆ˜YœÜXÜÏOOIÜİš[™ÉÊ\Ù]ÜXÜÊ˜YœÜXÜËœÛXÙJÌ
-JNÂˆYŠX\šÙ]Ø]YÛÜšY\Ëš[˜ÛY\Ê˜Y˜Ø]YÛÜJJ\Ù]Ø]YÛÜJ˜Y˜Ø]YÛÜH\ÈX\šÙ]Ø]YÛÜJNÂˆYŠ˜YœÛİ\˜ÙOOOIÙÙ[Z[šIÉ‰–ÍKMKÌKš[˜ÛY\Ê˜Y™\˜][Û“Z[]\ÊI‰–ÉĞJÉË	ĞIË	Ğ‰Ë	İ[šÛ›İÛ‰×Kš[˜ÛY\Ê˜Y™Ü˜YJJ^ÂˆÙ]\˜Z\Ø[›İJ\Éö)öa6*¶`¶b¶b¶aH6)öa6.6)öaö,vbˆ6)öa6av`¶*¶,v+Nˆ	ÊÙ˜Y™Ü˜YJÉÈ0­È6av+ö*H6av`¶*¶,v+v*Nˆ	ÊÙ˜Y™\˜][Û“Z[]\ÊÉÈ6+ö`¶b¶`¶*Kˆ6,v)ö+6.H6)öa6*6b¶)öa¶)ö*ˆ6`¶*6a6)öa6a¶-6,K‰Î‚ˆ	ÔİYÙÙ\İYš\ÚX›HÜ˜YNˆ	ÊÙ˜Y™Ü˜YJÉÈ0­ÈİYÙÙ\İY\˜][Ûˆ	ÊÙ˜Y™\˜][Û“Z[]\ÊÉÈZ[‹ˆ™]šY]È™Y›Ü™HX›\Ú[™Ë‰ÊNÂˆBˆÙ]Y\ÜØYÙJ˜YœÛİ\˜ÙOOOIÙ[[ÉÏÊ\Éö)öa6,ö.v,H6av,v+6.H6*¶b6-¶b¶+vbˆ6av+va6b‹ˆ6.v+ödva6aÈ6`¶*6a6)öa6)v,v,ö)öa‰Î‰ÔšXÙH\È[ˆ[\İ˜]]™HØØ[™Y™\™[˜ÙKˆY]]™Y›Ü™HİX›Z][™Ë‰ÊN‚ˆ
-\Éö*¶aH6ava6(H6av,öb6+ö*H6)öa6)v.va6)öa‹ˆ6,v)ö+6.vaö)È6`¶*6a6)öa6)v,v,ö)öa‰Î‰Ó\İ[™È˜Yš[Yˆ™]šY]È™Y›Ü™HİX›Z][™Ë‰ÊJNÂˆÙ\ÜÚ[Û”İÜ˜YÙKœ™[[İ™R][J	Ù›Û[ÙX[\Ù[Y˜Y	ÊNÂˆXØ]ÚßBˆK
-NÂˆ™]\›ˆ
-
-OO˜ÛX\•[Y[İ]
-[Y\ŠNÂˆKÛ[ÙK\—JNÂˆ\ÙQY™™Xİ
-
-
-OOÂˆYŠ[ÙHOOIÜÙ[	Ê\™]\›Âˆ]Xİ]™O]YNÂˆÛÛœİ\SØØ][ÛJØØ][ÛÛX™[Îœİš[™ÎØÚ]OÎœİš[™ÎØÛİ[OÎœİš[™ß_[
-OOÂˆÛÛœİX™[[ØØ][ÛË›X™[Ëš[J
-_ÛØØ][ÛË˜Ú]KØØ][ÛË˜Ûİ[WK™š[\Š›ÛÛX[ŠKš›Ú[Š	Ë	ÊNÂˆYŠXXİ]™_[X™[
-\™]\›ˆ˜[ÙNÂˆÙ]Ú]Jİ\œ™[O˜İ\œ™[š[J
-OØİ\œ™[›X™[
-NÂˆÙ]ØØ][Û”İ]\Ê	Ù]XİY	ÊNÂˆ™]\›ˆYNÂˆNÂˆ\Ş[˜È[˜İ[Ûˆ]Xİ
-
-^ÂˆÙ]ØØ][Û”İ]\Ê	Ù]Xİ[™ÉÊNÂˆ^ÂˆÛÛœİ™\ÜÛœÙOX]ØZ]™]Ú
-	ËØ\KÛØØ][Û‰ËØØXÚN‰Û›Ë\İÜ™IßJNÂˆÛÛœİ]OX]ØZ]™\ÜÛœÙKšœÛÛŠ
-H\ÈÛØØ][ÛÎÛX™[Îœİš[™ÎØÚ]OÎœİš[™ÎØÛİ[OÎœİš[™ß_[NÂˆYŠ™\ÜÛœÙK›ÚÉ‰˜\SØØ][ÛŠ]K›ØØ][ÛŸ[
-J\™]\›ÂˆXØ]ÚßBˆYŠ[˜]šYØ]Ü‹™Ù[ÛØØ][ÛŠ^ÚYŠXİ]™J\Ù]ØØ][Û”İ]\Ê	ÛX[X[	ÊNÜ™]\›ßBˆ˜]šYØ]Ü‹™Ù[ÛØØ][Û‹™Ù]İ\œ™[ÜÚ][ÛŠÜÚ][ÛOÂˆÛÛœİ\˜[\Ï[™]ÈT“ÙX\˜Ú\˜[\ÊÛ]”İš[™ÊÜÚ][Û‹˜ÛÛÜ™Ë›]]YJKÛ”İš[™ÊÜÚ][Û‹˜ÛÛÜ™Ë›Û™Ú]YJ_JNÂˆ›ÚY™]Ú
-	ËØ\KÛØØ][ÛÉÊÜ\˜[\ËÔİš[™Ê
-KØØXÚN‰Û›Ë\İÜ™IßJK[Š\Ş[˜È™\ÜÛœÙOOÂˆÛÛœİ]OX]ØZ]™\ÜÛœÙKšœÛÛŠ
-H\ÈÛØØ][ÛÎÛX™[Îœİš[™ÎØÚ]OÎœİš[™ÎØÛİ[OÎœİš[™ß_[NÂˆYŠ\™\ÜÛœÙK›ÚßX\SØØ][ÛŠ]K›ØØ][ÛŸ[
-JZYŠXİ]™J\Ù]ØØ][Û”İ]\Ê	ÛX[X[	ÊNÂˆJK˜Ø]Ú
-
-
-OOÚYŠXİ]™J\Ù]ØØ][Û”İ]\Ê	ÛX[X[	ÊNßJNÂˆK
-
-OOÚYŠXİ]™J\Ù]ØØ][Û”İ]\Ê	ÛX[X[	ÊNßKÙ[˜X›RYÚXØİ\˜XŞN™˜[ÙKX^[][PYÙNL[Y[İ]ÌJNÂˆBˆ›ÚY]Xİ
-
-NÂˆ™]\›ˆ
-
-OOØXİ]™OY˜[ÙNßNÂˆKÛ[ÙWJNÂˆ\ÙQY™™Xİ
-
-
-OOÂˆÛÛœİYÙ]İ\X˜\ÙJ
-NÚYŠYŠ\™]\›Âˆ›ÚY‹˜]]™Ù]Ù\ÜÚ[ÛŠ
-K[Š
-Ù]_JOOœÙ]™XYJHY]KœÙ\ÜÚ[ÛŠJNÂˆÛÛœİÙ]NÜİXœØÜš\[ÛŸ_OY‹˜]]›Û]]İ]PÚ[™ÙJ
-ÙKÊOOœÙ]™XYJH\ÊJNÂˆ™]\›ˆ
-
-OOœİXœØÜš\[Û‹[œİXœØÜšX™J
-NÂˆK×JNÂˆ\ÙQY™™Xİ
-
-
-OOÂˆYŠÚİÔX›\Ú]]
-\X›\Ú]]˜İ\œ™[ËœØÜ›Û[ÕšY]ÊØ™Z]š[Ü‰ÜÛ[Ûİ	Ë›ØÚÎ‰Üİ\	ßJNÂˆKÜÚİÔX›\Ú]]JNÂˆ[˜İ[ÛˆYİÜÊš[\Î‘š[S\İ[
-N‘š[_[ÂˆYŠYš[\ÏË›[™İ
-\™]\›ˆ[ÂˆÛÛœİÙ[XİYP\œ˜^K™œ›ÛJš[\ÊNÂˆÛÛœİ[˜[Y\Ù[XİY™š[™
-š[OOˆZ[XYÙU\\Ëš[˜ÛY\Êš[K\J_š[KœÚ^™O_š[KœÚ^™O›X^[XYÙP]\ÊNÂˆYŠ[˜[Y
-^ÜÙ]Y\ÜØYÙJ\Éö)ö+¶*¶,H6-vb6,H”QÈ6(öb‘È6(öbÙX”6#6*6+v+6aH6(ö`¶-vbH6i6avb¶.¶)ö*6)öb¶*ˆ6a6a6-vb6,v*K‰Î‰Õ\ÙH”QË‘ÈÜˆÙX”İÜÈ\ÈPˆXXÚ‰ÊNÜ™]\›ˆ[ßBˆÛÛœİ]˜Z[X›OSX]›X^
-Ë\İÜË›[™İ
-KYY\Ù[XİYœÛXÙJ]˜Z[X›JK›X\
-š[OOÂˆÛÛœİ™]šY]ÏUT“˜Ü™X]SØš™XİT“
-š[JNÜİÔ™]šY]Õ\›Ë˜İ\œ™[˜Y
-™]šY]ÊNÜ™]\›ˆÙš[K™]šY]ßNÂˆJNÂˆÙ]İÜÊË‹‹œİÜË‹‹˜YYJNÂˆÙ]Y\ÜØYÙJİÜË›[™İ
-ÜÙ[XİY›[™İŒÏÊ\Éöb¶av`öaˆ6)v-¶)ö`v*H6hÈ6-vb6,H6`ö+v+È6(ö`¶-vbK‰Î‰Ö[İHØ[ˆY\ÈÈİÜË‰ÊN‰ÉÊNÂˆ™]\›ˆYYÌOË™š[_[ÂˆBˆ\Ş[˜È[˜İ[Ûˆ˜[YTİÊİÎ‘š[J^Âˆ\˜Z\Ø[ÛÛ›Û\‹˜İ\œ™[Ë˜X›Ü
-
-NÂˆÛÛœİÛÛ›Û\[™]ÈX›ÜÛÛ›Û\Š
-NØ\˜Z\Ø[ÛÛ›Û\‹˜İ\œ™[XÛÛ›Û\ÂˆÙ]\ŞJYJNÜÙ]\˜Z\Ø[›İJ	ÉÊNÜÙ]Y\ÜØYÙJ\Éö+6)ö,vcH6*¶+va6b¶a6)öa6-vb6,v*H6b6ava6(H6)öa6av,öb6+ö*x )‰Î‰Ğ[˜[^š[™ÈİÈ[™š[[™ÈH˜Y8 )‰ÊNÂˆ^ÂˆÛÛœİ›ÙO[™]È›Ü›Q]J
-NØ›ÙKœÙ]
-	Ú[XYÙIËİÊNØ›ÙKœÙ]
-	Ú[	Ë]Kš[J
-JNØ›ÙKœÙ]
-	ÛØØ[IËØØ[JNÂˆÛÛœİ™\ÜÛœÙOX]ØZ]™]Ú
-	ËØ\KØYÙ[İ˜[X]IËÛY]Ù‰ÔÔÕ	Ë›ÙKÚYÛ˜[˜ÛÛ›Û\‹œÚYÛ˜[JNÂˆÛÛœİ™\İ[X]ØZ]™\ÜÛœÙKšœÛÛŠ
-H\ÈØ\˜Z\Ø[Î\˜Z\Ø[NÂˆYŠ\™\ÜÛœÙK›Úß\™\İ[˜\˜Z\Ø[
-^ÜÙ]Y\ÜØYÙJ\Éö*¶.v,6,H6*¶`¶b¶b¶aH6)öa6-vb6,v*H6)öa6(¶a‹ˆ6(ö-¶`H6)ö,öaH6)öa6avb6+öb¶a6b6)öa6,ö.v,H6b¶+öb6b¶bö)Ë‰Î‰ÔİÈšXÚ[™È\È[˜]˜Z[X›Kˆ[\ˆH[Ù[[™šXÙHX[X[K‰ÊNÜ™]\›ßBˆÛÛœİ\˜Z\Ø[\™\İ[˜\˜Z\Ø[ÂˆYŠ\˜Z\Ø[]J\Ù]]J\˜Z\Ø[]JNÂˆYŠ\˜Z\Ø[œÜXÜÊ\Ù]ÜXÜÊ\˜Z\Ø[œÜXÜÊNÂˆYŠ\˜Z\Ø[œšXÙQYÜ
-\Ù]šXÙJİš[™Ê\˜Z\Ø[œšXÙQYÜ
-JNÂˆYŠX\šÙ]Ø]YÛÜšY\ËœÛÛYJ˜[YOO˜[YOOOX\˜Z\Ø[˜Ø]YÛÜJJ\Ù]Ø]YÛÜJ\˜Z\Ø[˜Ø]YÛÜH\ÈX\šÙ]Ø]YÛÜJNÂˆYŠ\˜Z\Ø[œÛİ\˜ÙOOOIÚ[\İ˜]]™IÊ^ÂˆÙ]\˜Z\Ø[›İJ\Éö)öa6,ö.v,H6av,v+6.H6*¶b6-¶b¶+vbˆ6av+va6b¶&È6a6aH6*¶cö+va6dva6)öa6-vb6,v*Kˆ6,v)ö+6.H6)öa6,ö.v,H6`¶*6a6)öa6a¶-6,K‰Î‰Ò[\İ˜]]™HØØ[šXÙHÛ›NÈH[XYÙHØ\È›İ[˜[^™Yˆ™]šY]È]™Y›Ü™HX›\Ú[™Ë‰ÊNÂˆY[Ù^ÂˆÙ]\˜Z\Ø[›İJ\Ø6*¶`¶+öb¶,H6(¶a6bˆ6av*6+ö)¶bˆ0­È6+v)öa6*H6.6)öaö,v*Nˆ	Ø\˜Z\Ø[™Ü˜Y_Kˆ6*¶+v`¶dv`ˆ6avaˆ6)öa6avb6)ö-v`v)ö*ˆ6b6)öa6,ö.v,K˜˜[š]X[RH\İ[X]H0­Èš\ÚX›HÛÛ™][Ûˆ	Ø\˜Z\Ø[™Ü˜Y_Kˆ™\šYHHÜXÜÈ[™šXÙK˜
-NÂˆBˆÙ]Y\ÜØYÙJ\Éö*¶aH6*¶+v+öb¶*È6)öa6av,öb6+ö*Kˆ6,v)ö+6.H6`öa6)öa6*6b¶)öa¶)ö*ˆ6`¶*6a6)öa6a¶-6,K‰Î‰Ñ˜Y\]Yˆ™]šY]È[]Z[È™Y›Ü™HX›\Ú[™Ë‰ÊNÂˆXØ]Ú
-\œ›ÜŠ^ÚYŠJ\œ›Üˆ[œİ[˜Ù[ÙˆÓQ^Ù\[Û‰‰™\œ›Ü‹›˜[YOOOIĞX›Ü\œ›Ü‰ÊJ\Ù]Y\ÜØYÙJ\Éö*¶.v,6,H6)öa6)ö*¶-v)öa6*6+¶+öav*H6)öa6*¶`¶b¶b¶aK‰Î‰ĞÛİ[›İ™XXÚH\˜Z\Ø[Ù\šXÙK‰ÊNßBˆš[˜[^ÚYŠ\˜Z\Ø[ÛÛ›Û\‹˜İ\œ™[OOXÛÛ›Û\Š^Ø\˜Z\Ø[ÛÛ›Û\‹˜İ\œ™[[[ÜÙ]\ŞJ˜[ÙJNß_BˆBˆ\Ş[˜È[˜İ[ÛˆİX›Z]
-
-^ÂˆYŠ[ÙOOOIÜÙ[	Ê^ÂˆÛÛœİ[[İ[S[X™\ŠšXÙJK]OS[X™\Š]X[]JK[XYÙU\›ÏZ[XYÙKœÜ]
-Ö×‹JËÊK›X\
-Oš[J
-JK™š[\Š›ÛÛX[ŠNÂˆYŠ]]Kš[J
-_XÚ]Kš[J
-_[XYÙU\›Ë›[™İ
-ÜİÜË›[™İ_[XYÙU\›Ë›[™İ
-ÜİÜË›[™İŒß[XYÙU\›ËœÛÛYJOˆK×šÎ—×ËÚK\İ
-
-J_S[X™\‹š\Ñš[š]J[[İ[
-_[[İ[_[[İ[ŒLS[X™\‹š\Ò[YÙ\Š]J_]O_]OŒL
-^ÂˆÙ]Y\ÜØYÙJ\Éö*¶+v`¶`ˆ6avaˆ6)öa6*6b¶)öa¶)ö*¶#6b6(ö-¶`H6avaˆ6-vb6,v*H6)va6bH6hÈ6-vb6,H6)v+6av)öa6bö)Ë‰Î‰ĞÚXÚÈH]Z[È[™Yx $ÌÈİÜÈ[ˆİ[‰ÊNÜ™]\›ÂˆBˆYŠšY[É‰ŠVÉİšY[ËÛ\	Ë	İšY[ËÜ]ZXÚİ[YIË	İšY[ËİÙX›I×Kš[˜ÛY\ÊšY[Ë\J_šY[ËœÚ^™O_šY[ËœÚ^™OL
-ŒL
-ŒL
-J^ÂˆÙ]Y\ÜØYÙJ\Éö)ö+¶*¶,H6`vb¶+öb¶bT6(öbSÕˆ6(öbÙX“H6*6+v+6aH6a6)È6b¶*¶+6)öb6,ˆ6ivh6avb¶.¶)ö*6)öb¶*‹‰Î‰ĞÚÛÜÙH[ˆTSÕ‹ÜˆÙX“HšY[È\ÈLP‹‰ÊNÜ™]\›ÂˆBˆYŠXÛÛœÙ[
-^ÜÙ]Y\ÜØYÙJ\Éöb6)ö`v`ˆ6.va6bH6)öa6-6,vb6-È6a6)v,v,ö)öa6)öa6)v.va6)öa‹‰Î‰ĞXØÙ\H\›\ÈÈX›\Ú\È\İ[™Ë‰ÊNÜ™]\›ßBˆBˆÛÛœİYÙ]İ\X˜\ÙJ
-NÚYŠYŠ\™]\›ÂˆÛÛœİÙ]NÜÙ\ÜÚ[ÛŸ_OX]ØZ]‹˜]]™Ù]Ù\ÜÚ[ÛŠ
-NÂˆYŠ\Ù\ÜÚ[ÛŠ^ÜÙ]™XYJ˜[ÙJNÚYŠ[ÙOOOIÜÙ[	Ê\Ù]ÚİÔX›\Ú]]
-YJNÜ™]\›ßBˆÙ]\ŞJYJNÂˆ]\ØYYšY[Ô]œİš[™ß[[[ÂˆÛÛœİ\ØYY[XYÙT]Îœİš[™Ö×OV×NÂˆ^ÂˆYŠ[ÙOOOIØYZ[‰Ê^ÂˆÛÛœİX]ØZ]™]Ú
-	ËØ\KØYZ[‰ËÚXY\œÎĞ]]Üš^˜][Û‰Ğ™X\™\ˆ	ÊÜÙ\ÜÚ[Û‹˜XØÙ\Ü×İÚÙ[Ÿ_JNÂˆÙ]Y\ÜØYÙJ‹›ÚÏÊ\Éö*¶aH6)öa6*¶+v`¶`ˆ6avaˆ6-va6)ö+vb¶*H6)öa6)v+ö)ö,v*K‰Î‰ĞYZ[š\İ˜]Üˆ™\šYšYY‰ÊNŠ\Éö.¶b¶,H6av-v,v+K‰Î‰Ñ›Ü˜šY[‹‰ÊJNÜ™]\›ÂˆBˆÛÛœİ[[İ[S[X™\ŠšXÙJK]OS[X™\Š]X[]JNÂˆÛÛœİ[XYÙU\›ÏZ[XYÙKœÜ]
-Ö×‹JËÊK›X\
-Oš[J
-JK™š[\Š›ÛÛX[ŠNÂˆYŠ]]Kš[J
-_XÚ]Kš[J
-_[XYÙU\›Ë›[™İ
-ÜİÜË›[™İ_[XYÙU\›Ë›[™İ
-ÜİÜË›[™İŒß[XYÙU\›ËœÛÛYJOˆK×šÎ—×ËÚK\İ
-
-J_S[X™\‹š\Ñš[š]J[[İ[
-_[[İ[_[[İ[ŒLS[X™\‹š\Ò[YÙ\Š]J_]O_]OŒL
-^ÂˆÙ]Y\ÜØYÙJ\Éö*¶+v`¶`ˆ6avaˆ6)öa6*6b¶)öa¶)ö*¶#6b6(ö-¶`H6avaˆ6-vb6,v*H6)va6bH6hÈ6-vb6,H6)v+6av)öa6bö)Ë‰Î‰ĞÚXÚÈH]Z[È[™Yx $ÌÈİÜÈ[ˆİ[‰ÊNÜ™]\›ÂˆBˆYŠšY[É‰ŠVÉİšY[ËÛ\	Ë	İšY[ËÜ]ZXÚİ[YIË	İšY[ËİÙX›I×Kš[˜ÛY\ÊšY[Ë\J_šY[ËœÚ^™O_šY[ËœÚ^™OL
-ŒL
-ŒL
-J^ÂˆÙ]Y\ÜØYÙJ\Éö)ö+¶*¶,H6`vb¶+öb¶bT6(öbSÕˆ6(öbÙX“H6*6+v+6aH6a6)È6b¶*¶+6)öb6,ˆ6ivh6avb¶.¶)ö*6)öb¶*‹‰Î‰ĞÚÛÜÙH[ˆTSÕ‹ÜˆÙX“HšY[È\ÈLP‹‰ÊNÜ™]\›ÂˆBˆ]šY[Õ\›œİš[™ß[[[ÂˆÛÛœİ\ØYY[XYÙU\›Îœİš[™Ö×OV×NÂˆ›ÜŠÛÛœİÙ[XİYİÈÙˆİÜÊ^ÂˆÛÛœİİÏ\Ù[XİYİË™š[NÂˆÛÛœİ^\İË\OOOIÚ[XYÙKÜ™ÉÏÉÜ™ÉÎœİË\OOOIÚ[XYÙKİÙXœ	ÏÉİÙXœ	Î‰ÚœÉÎÂˆÛÛœİ]\Ù\ÜÚ[Û‹\Ù\‹šY
-ÉËÉÊØÜ\Ëœ˜[™ÛUURQ
-
-JÉËÉÊØÜ\Ëœ˜[™ÛUURQ
-
-JÉË‰ÊÙ^ÂˆÛÛœİ\ØYYX]ØZ]‹œİÜ˜YÙK™œ›ÛJ	Ü™]šY]Ë[YYXIÊK\ØY
-]İËİ\Ù\™˜[ÙKÛÛ[\NœİË\KØXÚPÛÛ›Û‰ÌÍŒ	ßJNÂˆYŠ\ØYY™\œ›ÜŠ^ÂˆYŠ\ØYY[XYÙT]Ë›[™İ
-X]ØZ]‹œİÜ˜YÙK™œ›ÛJ	Ü™]šY]Ë[YYXIÊKœ™[[İ™J\ØYY[XYÙT]ÊNÂˆÙ]Y\ÜØYÙJ\Éö*¶.v,6,H6,v`v.H6)öa6-vb6,Kˆ6*¶+v`¶dv`ˆ6avaˆ6)ö*¶-v)öa6)öa6*¶+¶,¶b¶aˆ6*öaH6+v)öb6a6av+6+ö+öbö)Ë‰Î‰ÔİÈ\ØY˜Z[YˆÚXÚÈİÜ˜YÙHÛÛ›™Xİ]š]H[™HYØZ[‹‰ÊNÜ™]\›ÂˆBˆ\ØYY[XYÙT]Ëœ\Ú
-]
-NÂˆ\ØYY[XYÙU\›Ëœ\Ú
-‹œİÜ˜YÙK™œ›ÛJ	Ü™]šY]Ë[YYXIÊK™Ù]X›XÕ\›
-]
-K™]KœX›XÕ\›
-NÂˆBˆÛÛœİ[[XYÙU\›ÏVË‹‹\ØYY[XYÙU\›Ë‹‹š[XYÙU\›×NÂˆYŠšY[Ê^ÂˆÛÛœİ^]šY[Ë\OOOIİšY[ËÜ]ZXÚİ[YIÏÉÛ[İ‰ÎšY[Ë\OOOIİšY[ËİÙX›IÏÉİÙX›IÎ‰Û\	ÎÂˆ\ØYYšY[Ô]\Ù\ÜÚ[Û‹\Ù\‹šY
-ÉËÉÊØÜ\Ëœ˜[™ÛUURQ
-
-JÉË‰ÊÙ^ÂˆÛÛœİ\ØYYX]ØZ]‹œİÜ˜YÙK™œ›ÛJ	Û\İ[™Ë]šY[ÜÉÊK\ØY
-\ØYYšY[Ô]šY[Ëİ\Ù\™˜[ÙKÛÛ[\NšY[Ë\KØXÚPÛÛ›Û‰ÌÍŒ	ßJNÂˆYŠ\ØYY™\œ›ÜŠ^ÂˆYŠ\ØYY[XYÙT]Ë›[™İ
-X]ØZ]‹œİÜ˜YÙK™œ›ÛJ	Ü™]šY]Ë[YYXIÊKœ™[[İ™J\ØYY[XYÙT]ÊNÂˆ\ØYYšY[Ô][[ÂˆÙ]Y\ÜØYÙJ\Éö*¶.v,6,H6,v`v.H6)öa6`vb¶+öb¶bˆ6`¶+È6b¶+v*¶)ö+6*¶+¶,¶b¶aˆ6)öa6`vb¶+öb¶b6)va6bH6*¶`v.vb¶a6avaˆ6)v.v+ö)ö+ö)ö*ˆ6`¶)ö.v+ö*H6)öa6*6b¶)öa¶)ö*‹‰Î‰ÕšY[È\ØY˜Z[Yˆ›ÙXİšY[ÈİÜ˜YÙHX^H™YY]È]X˜\ÙHZYÜ˜][Û‹‰ÊNÜ™]\›ÂˆBˆšY[Õ\›Y‹œİÜ˜YÙK™œ›ÛJ	Û\İ[™Ë]šY[ÜÉÊK™Ù]X›XÕ\›
-\ØYYšY[Ô]
-K™]KœX›XÕ\›ÂˆBˆÛÛœİX]ØZ]‹™œ›ÛJ	Û\İ[™ÜÉÊKš[œÙ\
-ÛİÛ™\—ÚYœÙ\ÜÚ[Û‹\Ù\‹šY]Kœ˜[™‰ÉËX\šÙ]ØØ]YÛÜN˜Ø]YÛÜK]X[]Nœ]K[Ù[]KÛÛ™][Û‰ÙÛÛÙ	ËšXÙWÜX\İ\œÎ“X]œ›İ[™
-[[İ[
-ŒL
-KÚ]K\ØÜš\[ÛœÜXÜËš[J
-K[XYÙWİ\›˜[[XYÙU\›ÖÌK[XYÙWİ\›Î˜[[XYÙU\›ËšY[×İ\›šY[Õ\›\×ÜØ[\N™˜[ÙKÙ[\—İ\N‰ØÌ˜ÉËİ]\Î‰ØXİ]™IßJKœÙ[Xİ
-	ÚY	ÊKœÚ[™ÛJ
-NÂˆYŠ‹™\œ›Ü‰‰\ØYYšY[Ô]
-X]ØZ]‹œİÜ˜YÙK™œ›ÛJ	Û\İ[™Ë]šY[ÜÉÊKœ™[[İ™Jİ\ØYYšY[Ô]JNÂˆYŠ‹™\œ›Ü‰‰\ØYY[XYÙT]Ë›[™İ
-X]ØZ]‹œİÜ˜YÙK™œ›ÛJ	Ü™]šY]Ë[YYXIÊKœ™[[İ™J\ØYY[XYÙT]ÊNÂˆYŠ‹™\œ›ÜŸ\‹™]J^ÜÙ]Y\ÜØYÙJ\Éö*¶.v,6,H6)v,v,ö)öa6)öa6)v.va6)öa‹‰Î‰Õ[˜X›HÈİX›Z]\İ[™Ë‰ÊNÜ™]\›ßBˆ›ÜŠÛÛœİÙ[XİYİÈÙˆİÜÊ^ÕT“œ™]›ÚÙSØš™XİT“
-Ù[XİYİËœ™]šY]ÊNÜİÔ™]šY]Õ\›Ë˜İ\œ™[™[]JÙ[XİYİËœ™]šY]ÊNßBˆÙ]İÜÊ×JNÜÙ][XYÙJ	ÉÊNÂˆÙ]Y\ÜØYÙJ\Éö(öcö,v,öa6)öa6)v.va6)öaˆ6a6a6av,v)ö+6.v*H6b6)öa6)ö.v*¶av)ö+Ë‰Î‰Ó\İ[™ÈİX›Z]Y›Üˆ™]šY]Ë‰ÊNÂˆYŠ]šY[Õ\›
-^Âˆ^ÂˆÛÛœİÙ[™\˜]YX]ØZ]™]Ú
-	ËØ\KØZKÜ™Y[	ËÛY]Ù‰ÔÔÕ	ËXY\œÎĞ]]Üš^˜][Û‰Ğ™X\™\ˆ	ÊÜÙ\ÜÚ[Û‹˜XØÙ\Ü×İÚÙ[‹	ĞÛÛ[U\IÎ‰Ø\XØ][Û‹ÚœÛÛ‰ßK›ÙN’”ÓÓ‹œİš[™ÚYJÛ\İ[™ÒYœ‹™]KšY[XYÙU\›Î˜[[XYÙU\›ËØØ[_J_JNÂˆÛÛœİ™\İ[X]ØZ]Ù[™\˜]YšœÛÛŠ
-H\ÈİšY[Õ\›Îœİš[™ÎÙ\œ›ÜÎœİš[™ßNÂˆYŠÙ[™\˜]Y›ÚÉ‰œ™\İ[šY[Õ\›
-\Ù]Y\ÜØYÙJ\Éö*¶aH6a¶-6,H6)öa6)v.va6)öaˆ6b6*¶+6aöb¶,ˆ6`vb¶+öb¶b6)öa6ava¶*¶+‰Î‰Ó\İ[™ÈX›\ÚY[™›ÙXİ™Y[Ù[™\˜]Y‰ÊNÂˆ[ÙHYŠÙ[™\˜]Yœİ]\ÏOOMLÊ\Ù]Y\ÜØYÙJ\Éöa¶cö-6,H6)öa6)v.va6)öa¶&È6*¶b6a6b¶+È6)öa6`vb¶+öb¶b6b¶+v*¶)ö+6)v.v+ö)ö+È6av,¶b6dv+È6)öa6`vb¶+öb¶b6`vbˆ6)öa6+¶)ö+öaK‰Î‰Ó\İ[™ÈX›\ÚYˆRH™Y[Ù[™\˜][Ûˆ™YYÈHÛÛ™šYİ\™YšY[È›İšY\‹‰ÊNÂˆ[ÙHÙ]Y\ÜØYÙJ\Éöa¶cö-6,H6)öa6)v.va6)öa¶&È6*¶.v,6,H6*¶b6a6b¶+È6)öa6`vb¶+öb¶b6+v)öa6b¶)öbË‰Î‰Ó\İ[™ÈX›\ÚYˆ™Y[Ù[™\˜][Ûˆ\È[\Ü˜\š[H[˜]˜Z[X›K‰ÊNÂˆXØ]ÚÜÙ]Y\ÜØYÙJ\Éöa¶cö-6,H6)öa6)v.va6)öa¶&È6*¶.v,6,H6)öa6)ö*¶-v)öa6*6avb6a6dv+È6)öa6`vb¶+öb¶b‰Î‰Ó\İ[™ÈX›\ÚYˆÛİ[›İ™XXÚHšY[ÈÙ[™\˜]Ü‹‰ÊNßBˆBˆXØ]ÚÂˆYŠ\ØYYšY[Ô]
-]^Ø]ØZ]‹œİÜ˜YÙK™œ›ÛJ	Û\İ[™Ë]šY[ÜÉÊKœ™[[İ™Jİ\ØYYšY[Ô]JNßXØ]ÚßBˆYŠ\ØYY[XYÙT]Ë›[™İ
-]^Ø]ØZ]‹œİÜ˜YÙK™œ›ÛJ	Ü™]šY]Ë[YYXIÊKœ™[[İ™J\ØYY[XYÙT]ÊNßXØ]ÚßBˆÙ]Y\ÜØYÙJ\Éö+v+ö*È6+¶-ö(È6(ö*öa¶)ö(H6*¶+6aöb¶,ˆ6)öa6)v.va6)öa‹ˆ6+v)öb6a6av+6+ö+öbö)Ë‰Î‰ÔÛÛY][™ÈÙ[Ü›Û™ÈÚ[H™\\š[™ÈH\İ[™ËˆHYØZ[‹‰ÊNÂˆBˆš[˜[^ÜÙ]\ŞJ˜[ÙJNßBˆBˆ™]\›ˆXZ[ˆÛ\ÜÓ˜[YOH™›Ü›K\YÙHOÛ[ÙOOOIÜÙ[	ÏÊ\Éö)ö.v,v-ˆ6a6a6*6b¶.IÎ‰ÔÙ[[ˆ][IÊNŠ\Éö)öa6)v+ö)ö,v*IÎ‰ĞYZ[š\İ˜][Û‰Ê_OÚO‚ˆÛ[ÙOOOIÜÙ[	É‰Û\ÜÓ˜[YOHœÙ[Z[›È]]YØ\Éö-vb6dv,H6ava¶*¶+6`È6b6`¶+ödv,H6,ö.v,vaÈ6`¶*6a6*¶,ö+6b¶a6)öa6+ö+¶b6aˆ6,öa¶-öa6*6)öa6+ö+¶b6a6.va¶+È6a¶-6,H6)öa6)v.va6)öaˆ6`v`¶-Ë‰Î‰ÕZÙHH›ÙXİİÈ[™\İ[X]H]ÈšXÙH™Y›Ü™HÚYÛš[™È[‹ˆÚYÛ‹Z[ˆ\È™YYYÛ›HÈX›\Ú‰ßOÜŸBˆÙXİ[ÛˆÛ\ÜÓ˜[YOH˜XØÛİ[\ÙXİ[ÛˆÙ[YY]ÜˆÛ[ÙOOOIÜÙ[	ß™XYOÏ‚ˆÛ[ÙOOOIÜÙ[	É‰‚ˆØ\˜Z\Ø[›İI‰Û\ÜÓ˜[YOH›]]YØ\˜Z\Ø[›İ_OÜŸBˆX™[Ø\Éö)öa6`v)¶*IÎ‰ĞØ]YÛÜIßOÙ[XİÛ\ÜÓ˜[YOH™šY[ˆ˜[YO^ØØ]YÛÜ_HÛÚ[™ÙO^ÙOOœÙ]Ø]YÛÜJK\™Ù]˜[YH\ÈX\šÙ]Ø]YÛÜJ_OÛX\šÙ]Ø]YÛÜšY\Ë›X\
-ÏOÜ[ÛˆÙ^O^ØßH˜[YO^ØßOØØ]YÛÜS˜[Y\ÖØ×VÛØØ[W_OÛÜ[ÛŠ_OÜÙ[XİÛX™[‚ˆX™[Ø\Éö)ö,öaH6)öa6ava¶*¶+	Î‰Ô›ÙXİ˜[YIßO[œ]Û\ÜÓ˜[YOH™šY[ˆ˜[YO^İ]_HÛÚ[™ÙO^ÙOOœÙ]]JK\™Ù]˜[YJ_KÏÛX™[‚ˆX™[Ø\Éö)öa6avb6)ö-v`v)ö*‰Î‰ÔÜXÜÉßO[œ]Û\ÜÓ˜[YOH™šY[ˆ˜[YO^ÜÜXÜßHX^[™İ^ÌÌHÛÚ[™ÙO^ÙOOœÙ]ÜXÜÊK\™Ù]˜[YJ_KÏÛX™[‚ˆX™[Ø\Éö.v+ö+È6)öa6`¶-ö.IÎ‰Ô]X[]IßO[œ]Û\ÜÓ˜[YOH™šY[ˆ\OH›[X™\ˆˆZ[HŒHˆX^HŒLˆ˜[YO^Ü]X[]_HÛÚ[™ÙO^ÙOOœÙ]]X[]JK\™Ù]˜[YJ_KÏÛX™[‚ˆX™[Ø\Éö)öa6,ö.v,H6*6)öa6+6a¶b¶aÉÎ‰ÔšXÙH[ˆQÔ	ßO[œ]Û\ÜÓ˜[YOH™šY[ˆ\OH›[X™\ˆˆZ[HŒHˆ˜[YO^ÜšXÙ_HÛÚ[™ÙO^ÙOOœÙ]šXÙJK\™Ù]˜[YJ_KÏÛX™[‚ˆX™[Ø\Éö)öa6av+öb¶a¶*H6b6)öa6+öb6a6*IÎ‰ĞÚ]H[™Ûİ[IßO[œ]Û\ÜÓ˜[YOH™šY[ˆ˜[YO^ØÚ]_HÛÚ[™ÙO^ÙOOÜÙ]Ú]JK\™Ù]˜[YJNÜÙ]ØØ][Û”İ]\Ê	ÛX[X[	ÊNß_HXÙZÛ\^Ø\Éöav*ö)öaˆ6)öa6`¶)öaö,v*v#6av-v,IÎ‰ÙK™ËˆØZ\›ËYŞ\	ßKÏ‚ˆÛX[›ÛOHœİ]\Èˆ\šXK[]™OHœÛ]HˆÛ\ÜÓ˜[YO^ÉÛ]]YØØ][Û‹Z[	ÊÊØØ][Û”İ]\ÏOOIÙ]Xİ[™ÉÏÉÈØØ][Û‹Y]Xİ[™ÉÎ‰ÉÊ_OÛØØ][Û”İ]\ÏOOIÙ]Xİ[™ÉÏÊ\Éö+6)ö,vcH6)ö`ö*¶-6)ö`H6avb6`¶.v`È6)öa6*¶`¶,vb¶*6b¸ )‰Î‰Ñ]Xİ[™È[İ\ˆ\›Ş[X]HØØ][Û¸ )‰ÊN›ØØ][Û”İ]\ÏOOIÙ]XİY	ÏÊ\Éö*¶aH6ava6(H6)öa6avb6`¶.H6*¶a6`¶)ö)¶b¶)öbö&È6b¶av`öa¶`È6*¶.v+öb¶a6aË‰Î‰ÓØØ][Ûˆš[Y]]ÛX]XØ[NÈ[İHØ[ˆY]]‰ÊNŠ\Éöa¶,ö*¶+¶+öaH6avb6`¶.H6)öa6-6*6`ö*H6)öa6*¶`¶,vb¶*6b¶#6b6`¶+È6b¶-öa6*6)öa6av*¶-v`v+H6)v,6a¶)öbÈ6a6)ö,ö*¶+¶+ö)öaHÔË‰Î‰ÕÙH\ÙH\›Ş[X]H™]ÛÜšÈØØ][Ûˆš\œİÈ[İ\ˆœ›İÜÙ\ˆX^H\ÚÈ\›Z\ÜÚ[Ûˆ›ÜˆÔË‰Ê_OÜÛX[‚ˆÛX™[‚ˆ]ˆÛ\ÜÓ˜[YOH›\İ[™Ë\İË]\ØYÜ[ˆÛ\ÜÓ˜[YOH›\İ[™Ë\İË[X™[Ø\Éö-vb6,H6)öa6ava¶*¶+
-6+v*¶bH6hÊIÎ‰Ô›ÙXİİÜÈ
-\ÈÊIßOÜÜ[‚ˆ]ˆÛ\ÜÓ˜[YOH˜Xİ[ÛœÈ‚ˆX™[Û\ÜÓ˜[YOHœÙXÛÛ™\H\İ[™Ë\İË\XÚÙ\ˆØ[Y\˜HÚ^™O^ÌMßKÏØ\Éö)öa6*¶`¶-È6-vb6,v*IÎ‰ÕZÙHHİÉßBˆ[œ]\OH™š[HˆXØÙ\Hš[XYÙKÚœYË[XYÙKÜ™Ë[XYÙKİÙXœˆØ\\™OH™[š\›Û›Y[ˆ\ØX›Y^Ø\Ş_İÜË›[™İLßHÛÚ[™ÙO^ÙOOØÛÛœİİÏXYİÜÊK\™Ù]™š[\ÊNÚYŠİÊ]›ÚY˜[YTİÊİÊNÙK˜İ\œ™[\™Ù]˜[YOIÉÎß_KÏ‚ˆÛX™[‚ˆX™[Û\ÜÓ˜[YOHœÙXÛÛ™\H\İ[™Ë\İË\XÚÙ\ˆ[XYÙT\ÈÚ^™O^ÌMßKÏØ\Éö)ö+¶*¶,H6avaˆ6)öa6-vb6,IÎ‰ĞÚÛÜÙHİÜÉßBˆ[œ]\OH™š[HˆXØÙ\Hš[XYÙKÚœYË[XYÙKÜ™Ë[XYÙKİÙXœˆ][\H\ØX›Y^Ø\Ş_İÜË›[™İLßHÛÚ[™ÙO^ÙOOØÛÛœİİÏXYİÜÊK\™Ù]™š[\ÊNÚYŠİÊ]›ÚY˜[YTİÊİÊNÙK˜İ\œ™[\™Ù]˜[YOIÉÎß_KÏ‚ˆÛX™[‚ˆÙ]‚ˆÜİÜË›[™İŒ	‰]ˆÛ\ÜÓ˜[YOH›\İ[™Ë\İËYÜšYÜİÜË›X\
-
-İË[™^
-OO]ˆÛ\ÜÓ˜[YOH›\İ[™Ë\İË][XˆˆÙ^O^Ø	ÜİË™š[K›˜[Y_KIÜİË™š[K›\İ[ÙYšYYKIÚ[™^XO‚ˆ[XYÙHÜ˜Ï^ÜİËœ™]šY]ßHÚY^ÌÍŒHZYÚ^ÌÍŒH[›Ü[Z^™Y[^Ø\Ø6av.v)öb¶a¶*H6)öa6-vb6,v*H	Ú[™^
-Ì_X˜›ÙXİİÈ	Ú[™^
-Ì_H™]šY]ØKÏ‚ˆ]Ûˆ\OH˜]ÛˆˆÛ\ÜÓ˜[YOHœ[ˆ\šXK[X™[^Ø\Éö)v,¶)öa6*H6)öa6-vb6,v*IÎ‰Ô™[[İ™HİÉßHÛÛXÚÏ^Ê
-OOÕT“œ™]›ÚÙSØš™XİT“
-İËœ™]šY]ÊNÜİÔ™]šY]Õ\›Ë˜İ\œ™[™[]JİËœ™]šY]ÊNÜÙ]İÜÊİÜË™š[\Š
-ËJOOšHOOZ[™^
-JNß_OÚ^™O^ÌM_KÏØ]Û‚ˆÙ]Š_OÙ]ŸBˆÛ\ÜÓ˜[YOH›]]YØ\Éö-vb6,H”QÈ6(öb‘È6(öbÙX”6#6+v*¶bH6i6avb¶.¶)ö*6)öb¶*ˆ6a6a6-vb6,v*K‰Î‰Ò”QË‘ÈÜˆÙX”\ÈPˆ\ˆİË‰ßOÜ‚ˆÜİÜË›[™İŒ	‰]Ûˆ\OH˜]ÛˆˆÛ\ÜÓ˜[YOHœÙXÛÛ™\Hˆ\ØX›Y^Ø\Ş_HÛÛXÚÏ^Ê
-OO›ÚY˜[YTİÊİÜÖÌK™š[J_OÜ\šÛ\ÈÚ^™O^ÌMŸKÏØ\ŞOÊ\Éö+6)ö,vcH6ava6(H6)öa6av,öb6+ö*x )‰Î‰Ñš[[™ÈH˜Y8 )‰ÊNŠ\Éö(ö.v+È6*¶+va6b¶a6)öa6-vb6,v*IÎ‰Ô[ˆİÈ]]Ùš[YØZ[‰Ê_OØ]ÛŸBˆÙ]‚ˆX™[Ø\Éö,vb6)ö*6-È6-vb6,H6)v-¶)ö`vb¶*IÎ‰ĞY][Û˜[[XYÙHT“ÉßO[œ]Û\ÜÓ˜[YOH™šY[ˆ\OH^ˆXÙZÛ\HšÎ‹ËØÙ‹™^[\K˜ÛÛKÜ›ÙXİšœÈˆ˜[YO^Ú[XYÙ_HÛÚ[™ÙO^ÙOOœÙ][XYÙJK\™Ù]˜[YJ_KÏÛX™[‚ˆ]ˆÛ\ÜÓ˜[YOH›\İ[™Ë\İË]\ØYÜ[ˆÛ\ÜÓ˜[YOH›\İ[™Ë\İË[X™[šY[ÈÚ^™O^ÌMßKÏØ\Éö`vb¶+öb¶b6)öa6ava¶*¶+0­È6)ö+¶*¶b¶)ö,vb‰Î‰Ô›ÙXİšY[È0­ÈÜ[Û˜[	ßOÜÜ[‚ˆX™[Û\ÜÓ˜[YOHœÙXÛÛ™\H\İ[™Ë\İË\XÚÙ\ˆšY[ÈÚ^™O^ÌMßKÏİšY[ÏÊ\Éö*¶.¶b¶b¶,H6)öa6`vb¶+öb¶b	Î‰ĞÚ[™ÙHšY[ÉÊNŠ\Éö)ö+¶*¶,H6`vb¶+öb¶b6)öa6ava¶*¶+	Î‰ĞÚÛÜÙH›ÙXİšY[ÉÊ_Bˆ[œ]\OH™š[HˆXØÙ\HšY[ËÛ\šY[ËÜ]ZXÚİ[YKšY[ËİÙX›Hˆ\ØX›Y^Ø\Ş_HÛÚ[™ÙO^ÙOOœÙ]šY[ÊK\™Ù]™š[\ÏË–Ì_[
-_KÏ‚ˆÛX™[‚ˆÙ]‚ˆÛ\ÜÓ˜[YOH›]]YİšY[ÏİšY[Ë›˜[YNŠ\Éö`vb¶+öb¶b6`¶-vb¶,H6avaˆ6)öa6*6)ö)¶.v#TÓSÕ‹ÕÙX“H6+v*¶bH6ivh6avb¶.¶)ö*6)öb¶*‹‰Î‰ÔÙ[\‹\™XÛÜ™YTÓSÕ‹ÕÙX“K\ÈLP‹‰Ê_OÜ‚ˆÏŸBˆÛ[ÙOOOIÜÙ[	É‰YØ[ÛÛœÙ[ÚXÚÙY^ØÛÛœÙ[HÛÚ[™ÙO^ÜÙ]ÛÛœÙ[KÏŸBˆ]ÛˆÛ\ÜÓ˜[YOHœš[X\HÙ[\X›\Úˆ\ØX›Y^Ø\Ş_HÛÛXÚÏ^Ê
-OO›ÚYİX›Z]
-
-_OÛ[ÙOOOIÜÙ[	ÏÊ\Éö)öa¶-6,H6)v.va6)öa¶`ÉÎ‰ÔX›\Ú\İ[™ÉÊNŠ\Éö)v,v,ö)öa	Î‰ÔİX›Z]	Ê_OØ]Û‚ˆÛ[ÙOOOIÜÙ[	É‰ˆ\™XYI‰œÚİÔX›\Ú]]	‰ÙXİ[Ûˆ™Y^ÜX›\Ú]]HÛ\ÜÓ˜[YOHœX›\ÚX]]\[™[ˆ\šXK[X™[YOHœX›\ÚX]]]]H‚ˆ]Û\ÜÓ˜[YOH™^YXœ›İÈØ\Éö)öa6+¶-öb6*H6)öa6(ö+¶b¶,v*IÎ‰Ñ’SSÕT	ßOÜˆYHœX›\ÚX]]]]HØ\Éö,ö+6dva6)öa6+ö+¶b6a6a6av*¶)ö*6.v*H6)öa6a¶-6,IÎ‰ÔÚYÛˆ[ˆÈX›\Ú	ßOÚÛ\ÜÓ˜[YOH›]]YØ\Éöa6)È6b¶b6+6+È6.v,v*6b6aˆ6av,ö*6`‹ˆ6(ö`öava6*¶,ö+6b¶a6)öa6+ö+¶b6a6a6a¶-6,H6)öa6)v.va6)öa‹‰Î‰Ó›È\œ›Û\ÜÚ]ˆÛÛ\]HÚYÛ‹Z[ˆÈX›\ÚH\İ[™Ë‰ßOÜÙ]‚ˆÛ™P]][İÔÚYÛ\^ØÛÛœÙ[KÏ[XZ[]]Ø[ÛÛ[YO^ØÛÛœÙ[KÏ\ÜÚÙ^PXİ[ÛˆØ[ÛÛ[YO^ØÛÛœÙ[KÏÛØÚX[ÚYÛ’[ˆØ[ÛÛ[YO^ØÛÛœÙ[KÏ‚ˆÜÙXİ[ÛŸBˆÏYØ[ÛÛœÙ[ÚXÚÙY^ØÛÛœÙ[HÛÚ[™ÙO^ÜÙ]ÛÛœÙ[KÏÛ™P]][İÔÚYÛ\^ØÛÛœÙ[KÏ[XZ[]]Ø[ÛÛ[YO^ØÛÛœÙ[KÏ\ÜÚÙ^PXİ[ÛˆØ[ÛÛ[YO^ØÛÛœÙ[KÏÛØÚX[ÚYÛ’[ˆØ[ÛÛ[YO^ØÛÛœÙ[KÏÏŸ^ÛY\ÜØYÙI‰›ÛOHœİ]\ÈÛY\ÜØYÙ_OÜŸOÜÙXİ[ÛÛXZ[ÂŸB
+'use client';
+import { useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
+import { useLocale } from './site';
+import { getSupabase } from '@/lib/supabase';
+import { PhoneAuth } from './phone-auth';
+import { EmailAuth } from './email-auth';
+import { PasskeyAction } from './passkey-action';
+import { SocialSignIn } from './social-sign-in';
+import { marketCategories, categoryNames, type MarketCategory } from '@/lib/market-categories';
+import { Camera, ImagePlus, Sparkles, Video, X } from 'lucide-react';
+import { LegalConsent } from './legal-consent';
+import { imageTypes, maxImageBytes, type Appraisal } from '@/lib/appraisal';
+type SelectedPhoto={file:File;preview:string};
+export function AccountForm({mode}:{mode:'admin'|'sell'}){
+ const locale=useLocale(),ar=locale==='ar';
+ const [ready,setReady]=useState(false),[title,setTitle]=useState(''),[price,setPrice]=useState('');
+ const [city,setCity]=useState(''),[image,setImage]=useState(''),[photos,setPhotos]=useState<SelectedPhoto[]>([]);
+ const photoPreviewUrls=useRef(new Set<string>()),appraisalController=useRef<AbortController|null>(null);
+ const [video,setVideo]=useState<File|null>(null),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);
+ const [category,setCategory]=useState<MarketCategory>('electronics'),[quantity,setQuantity]=useState('1'),[specs,setSpecs]=useState('');
+ const [appraisalNote,setAppraisalNote]=useState('');
+ const [locationStatus,setLocationStatus]=useState<'idle'|'detecting'|'detected'|'manual'>('idle');
+ const [consent,setConsent]=useState(false);
+ const [showPublishAuth,setShowPublishAuth]=useState(false);
+ const publishAuth=useRef<HTMLElement|null>(null);
+ useEffect(()=>()=>{appraisalController.current?.abort();for(const url of photoPreviewUrls.current)URL.revokeObjectURL(url);},[]);
+ useEffect(()=>{
+  if(mode!=='sell')return;
+  const timer=window.setTimeout(()=>{
+   try{
+    const draft=JSON.parse(sessionStorage.getItem('fomodeal-sell-draft')||'null');
+    if(!draft||typeof draft.title!=='string'||!Number.isFinite(draft.price)||draft.price<1)return;
+    setTitle(draft.title.slice(0,80));setPrice(String(draft.price));
+    if(typeof draft.specs==='string')setSpecs(draft.specs.slice(0,300));
+    if(marketCategories.includes(draft.category))setCategory(draft.category as MarketCategory);
+    if(draft.source==='gemini'&&[5,15,30].includes(draft.durationMinutes)&&['A+','A','B','unknown'].includes(draft.grade)){
+     setAppraisalNote(ar?'Ø§Ù„ØªÙ‚ÙŠÙŠÙ… Ø§Ù„Ø¸Ø§Ù‡Ø±ÙŠ Ø§Ù„Ù…Ù‚ØªØ±Ø­: '+draft.grade+' Â· Ù…Ø¯Ø© Ù…Ù‚ØªØ±Ø­Ø©: '+draft.durationMinutes+' Ø¯Ù‚ÙŠÙ‚Ø©. Ø±Ø§Ø¬Ø¹ Ø§Ù„Ø¨ÙŠØ§Ù†Ø§Øª Ù‚Ø¨Ù„ Ø§Ù„Ù†Ø´Ø±.':
+      'Suggested visible grade: '+draft.grade+' Â· Suggested duration: '+draft.durationMinutes+' min. Review before publishing.');
+    }
+    setMessage(draft.source==='demo'?(ar?'Ø§Ù„Ø³Ø¹Ø± Ù…Ø±Ø¬Ø¹ ØªÙˆØ¶ÙŠØ­ÙŠ Ù…Ø­Ù„ÙŠ. Ø¹Ø¯Ù‘Ù„Ù‡ Ù‚Ø¨Ù„ Ø§Ù„Ø¥Ø±Ø³Ø§Ù„.':'Price is an illustrative local reference. Edit it before submitting.'):
+     (ar?'ØªÙ… Ù…Ù„Ø¡ Ù…Ø³ÙˆØ¯Ø© Ø§Ù„Ø¥Ø¹Ù„Ø§Ù†. Ø±Ø§Ø¬Ø¹Ù‡Ø§ Ù‚Ø¨Ù„ Ø§Ù„Ø¥Ø±Ø³Ø§Ù„.':'Listing draft filled. Review before submitting.'));
+    sessionStorage.removeItem('fomodeal-sell-draft');
+   }catch{}
+  },0);
+  return ()=>clearTimeout(timer);
+ },[mode,ar]);
+ useEffect(()=>{
+  if(mode!=='sell')return;
+  let active=true;
+  const applyLocation=(location:{label?:string;city?:string;country?:string}|null)=>{
+   const label=location?.label?.trim()||[location?.city,location?.country].filter(Boolean).join(', ');
+   if(!active||!label)return false;
+   setCity(current=>current.trim()?current:label);
+   setLocationStatus('detected');
+   return true;
+  };
+  async function detect(){
+   setLocationStatus('detecting');
+   try{
+    const response=await fetch('/api/location',{cache:'no-store'});
+    const data=await response.json() as {location?:{label?:string;city?:string;country?:string}|null};
+    if(response.ok&&applyLocation(data.location||null))return;
+   }catch{}
+   if(!navigator.geolocation){if(active)setLocationStatus('manual');return;}
+   navigator.geolocation.getCurrentPosition(position=>{
+    const params=new URLSearchParams({lat:String(position.coords.latitude),lon:String(position.coords.longitude)});
+    void fetch('/api/location?'+params.toString(),{cache:'no-store'}).then(async response=>{
+     const data=await response.json() as {location?:{label?:string;city?:string;country?:string}|null};
+     if(!response.ok||!applyLocation(data.location||null))if(active)setLocationStatus('manual');
+    }).catch(()=>{if(active)setLocationStatus('manual');});
+   },()=>{if(active)setLocationStatus('manual');},{enableHighAccuracy:false,maximumAge:900000,timeout:7000});
+  }
+  void detect();
+  return ()=>{active=false;};
+ },[mode]);
+ useEffect(()=>{
+  const db=getSupabase();if(!db)return;
+  void db.auth.getSession().then(({data})=>setReady(!!data.session));
+  const {data:{subscription}}=db.auth.onAuthStateChange((_e,s)=>setReady(!!s));
+  return ()=>subscription.unsubscribe();
+ },[]);
+ useEffect(()=>{
+  if(showPublishAuth)publishAuth.current?.scrollIntoView({behavior:'smooth',block:'start'});
+ },[showPublishAuth]);
+ function addPhotos(files:FileList|null):File|null{
+  if(!files?.length)return null;
+  const selected=Array.from(files);
+  const invalid=selected.find(file=>!imageTypes.includes(file.type)||file.size<1||file.size>maxImageBytes);
+  if(invalid){setMessage(ar?'Ø§Ø®ØªØ± ØµÙˆØ± JPEG Ø£Ùˆ PNG Ø£Ùˆ WebPØŒ Ø¨Ø­Ø¬Ù… Ø£Ù‚ØµÙ‰ Ù¤ Ù…ÙŠØºØ§Ø¨Ø§ÙŠØª Ù„Ù„ØµÙˆØ±Ø©.':'Use JPEG, PNG or WebP photos up to 4 MB each.');return null;}
+  const available=Math.max(0,3-photos.length),added=selected.slice(0,available).map(file=>{
+   const preview=URL.createObjectURL(file);photoPreviewUrls.current.add(preview);return {file,preview};
+  });
+  setPhotos([...photos,...added]);
+  setMessage(photos.length+selected.length>3?(ar?'ÙŠÙ…ÙƒÙ† Ø¥Ø¶Ø§ÙØ© Ù£ ØµÙˆØ± ÙƒØ­Ø¯ Ø£Ù‚ØµÙ‰.':'You can add up to 3 photos.'):'');
+  return added[0]?.file||null;
+ }
+ async function valuePhoto(photo:File){
+  appraisalController.current?.abort();
+  const controller=new AbortController();appraisalController.current=controller;
+  setBusy(true);setAppraisalNote('');setMessage(ar?'Ø¬Ø§Ø±Ù ØªØ­Ù„ÙŠÙ„ Ø§Ù„ØµÙˆØ±Ø© ÙˆÙ…Ù„Ø¡ Ø§Ù„Ù…Ø³ÙˆØ¯Ø©â€¦':'Analyzing photo and filling the draftâ€¦');
+  try{
+   const body=new FormData();body.set('image',photo);body.set('hint',title.trim());body.set('locale',locale);
+   const response=await fetch('/api/agent/valuate',{method:'POST',body,signal:controller.signal});
+   const result=await response.json() as {appraisal?:Appraisal};
+   if(!response.ok||!result.appraisal){setMessage(ar?'ØªØ¹Ø°Ø± ØªÙ‚ÙŠÙŠÙ… Ø§Ù„ØµÙˆØ±Ø© Ø§Ù„Ø¢Ù†. Ø£Ø¶Ù Ø§Ø³Ù… Ø§Ù„Ù…ÙˆØ¯ÙŠÙ„ ÙˆØ§Ù„Ø³Ø¹Ø± ÙŠØ¯ÙˆÙŠÙ‹Ø§.':'Photo pricing is unavailable. Enter the model and price manually.');return;}
+   const appraisal=result.appraisal;
+   if(appraisal.title)setTitle(appraisal.title);
+   if(appraisal.specs)setSpecs(appraisal.specs);
+   if(appraisal.priceEgp)setPrice(String(appraisal.priceEgp));
+   if(marketCategories.some(value=>value===appraisal.category))setCategory(appraisal.category as MarketCategory);
+   if(appraisal.source==='illustrative'){
+    setAppraisalNote(ar?'Ø§Ù„Ø³Ø¹Ø± Ù…Ø±Ø¬Ø¹ ØªÙˆØ¶ÙŠØ­ÙŠ Ù…Ø­Ù„ÙŠØ› Ù„Ù… ØªÙØ­Ù„Ù‘Ù„ Ø§Ù„ØµÙˆØ±Ø©. Ø±Ø§Ø¬Ø¹ Ø§Ù„Ø³Ø¹Ø± Ù‚Ø¨Ù„ Ø§Ù„Ù†Ø´Ø±.':'Illustrative local price only; the image was not analyzed. Review it before publishing.');
+   }else{
+    setAppraisalNote(ar?`ØªÙ‚Ø¯ÙŠØ± Ø¢Ù„ÙŠ Ù…Ø¨Ø¯Ø¦ÙŠ Â· Ø­Ø§Ù„Ø© Ø¸Ø§Ù‡Ø±Ø©: ${appraisal.grade}. ØªØ­Ù‚Ù‘Ù‚ Ù…Ù† Ø§Ù„Ù…ÙˆØ§ØµÙØ§Øª ÙˆØ§Ù„Ø³Ø¹Ø±.`:`Initial AI estimate Â· visible condition: ${appraisal.grade}. Verify the specs and price.`);
+   }
+   setMessage(ar?'ØªÙ… ØªØ­Ø¯ÙŠØ« Ø§Ù„Ù…Ø³ÙˆØ¯Ø©. Ø±Ø§Ø¬Ø¹ ÙƒÙ„ Ø§Ù„Ø¨ÙŠØ§Ù†Ø§Øª Ù‚Ø¨Ù„ Ø§Ù„Ù†Ø´Ø±.':'Draft updated. Review all details before publishing.');
+  }catch(error){if(!(error instanceof DOMException&&error.name==='AbortError'))setMessage(ar?'ØªØ¹Ø°Ø± Ø§Ù„Ø§ØªØµØ§Ù„ Ø¨Ø®Ø¯Ù…Ø© Ø§Ù„ØªÙ‚ÙŠÙŠÙ….':'Could not reach the appraisal service.');}
+  finally{if(appraisalController.current===controller){appraisalController.current=null;setBusy(false);}}
+ }
+ async function submit(){
+  if(mode==='sell'){
+   const amount=Number(price),qty=Number(quantity),imageUrls=image.split(/[\n,]+/).map(x=>x.trim()).filter(Boolean);
+   if(!title.trim()||!city.trim()||imageUrls.length+photos.length<1||imageUrls.length+photos.length>3||imageUrls.some(x=>!/^https:\/\//i.test(x))||!Number.isFinite(amount)||amount<1||amount>10000000||!Number.isInteger(qty)||qty<1||qty>100000){
+    setMessage(ar?'ØªØ­Ù‚Ù‚ Ù…Ù† Ø§Ù„Ø¨ÙŠØ§Ù†Ø§ØªØŒ ÙˆØ£Ø¶Ù Ù…Ù† ØµÙˆØ±Ø© Ø¥Ù„Ù‰ Ù£ ØµÙˆØ± Ø¥Ø¬Ù…Ø§Ù„Ù‹Ø§.':'Check the details and add 1â€“3 photos in total.');return;
+   }
+   if(video&&(!['video/mp4','video/quicktime','video/webm'].includes(video.type)||video.size<1||video.size>50*1024*1024)){
+    setMessage(ar?'Ø§Ø®ØªØ± ÙÙŠØ¯ÙŠÙˆ MP4 Ø£Ùˆ MOV Ø£Ùˆ WebM Ø¨Ø­Ø¬Ù… Ù„Ø§ ÙŠØªØ¬Ø§ÙˆØ² Ù¥Ù  Ù…ÙŠØºØ§Ø¨Ø§ÙŠØª.':'Choose an MP4, MOV, or WebM video up to 50 MB.');return;
+   }
+   if(!consent){setMessage(ar?'ÙˆØ§ÙÙ‚ Ø¹Ù„Ù‰ Ø§Ù„Ø´Ø±ÙˆØ· Ù„Ø¥Ø±Ø³Ø§Ù„ Ø§Ù„Ø¥Ø¹Ù„Ø§Ù†.':'Accept the terms to publish this listing.');return;}
+  }
+  const db=getSupabase();if(!db)return;
+  const {data:{session}}=await db.auth.getSession();
+  if(!session){setReady(false);if(mode==='sell')setShowPublishAuth(true);return;}
+  setBusy(true);
+  let uploadedVideoPath:string|null=null;
+  const uploadedImagePaths:string[]=[];
+  try{
+   if(mode==='admin'){
+    const r=await fetch('/api/admin',{headers:{Authorization:'Bearer '+session.access_token}});
+    setMessage(r.ok?(ar?'ØªÙ… Ø§Ù„ØªØ­Ù‚Ù‚ Ù…Ù† ØµÙ„Ø§Ø­ÙŠØ© Ø§Ù„Ø¥Ø¯Ø§Ø±Ø©.':'Administrator verified.'):(ar?'ØºÙŠØ± Ù…ØµØ±Ø­.':'Forbidden.'));return;
+   }
+   const amount=Number(price),qty=Number(quantity);
+   const imageUrls=image.split(/[\n,]+/).map(x=>x.trim()).filter(Boolean);
+   if(!title.trim()||!city.trim()||imageUrls.length+photos.length<1||imageUrls.length+photos.length>3||imageUrls.some(x=>!/^https:\/\//i.test(x))||!Number.isFinite(amount)||amount<1||amount>10000000||!Number.isInteger(qty)||qty<1||qty>100000){
+    setMessage(ar?'ØªØ­Ù‚Ù‚ Ù…Ù† Ø§Ù„Ø¨ÙŠØ§Ù†Ø§ØªØŒ ÙˆØ£Ø¶Ù Ù…Ù† ØµÙˆØ±Ø© Ø¥Ù„Ù‰ Ù£ ØµÙˆØ± Ø¥Ø¬Ù…Ø§Ù„Ù‹Ø§.':'Check the details and add 1â€“3 photos in total.');return;
+   }
+   if(video&&(!['video/mp4','video/quicktime','video/webm'].includes(video.type)||video.size<1||video.size>50*1024*1024)){
+    setMessage(ar?'Ø§Ø®ØªØ± ÙÙŠØ¯ÙŠÙˆ MP4 Ø£Ùˆ MOV Ø£Ùˆ WebM Ø¨Ø­Ø¬Ù… Ù„Ø§ ÙŠØªØ¬Ø§ÙˆØ² Ù¥Ù  Ù…ÙŠØºØ§Ø¨Ø§ÙŠØª.':'Choose an MP4, MOV, or WebM video up to 50 MB.');return;
+   }
+   let videoUrl:string|null=null;
+   const uploadedImageUrls:string[]=[];
+   for(const selectedPhoto of photos){
+    const photo=selectedPhoto.file;
+    const ext=photo.type==='image/png'?'png':photo.type==='image/webp'?'webp':'jpg';
+    const path=session.user.id+'/'+crypto.randomUUID()+'/'+crypto.randomUUID()+'.'+ext;
+    const uploaded=await db.storage.from('review-media').upload(path,photo,{upsert:false,contentType:photo.type,cacheControl:'3600'});
+    if(uploaded.error){
+     if(uploadedImagePaths.length)await db.storage.from('review-media').remove(uploadedImagePaths);
+     setMessage(ar?'ØªØ¹Ø°Ø± Ø±ÙØ¹ Ø§Ù„ØµÙˆØ±. ØªØ­Ù‚Ù‘Ù‚ Ù…Ù† Ø§ØªØµØ§Ù„ Ø§Ù„ØªØ®Ø²ÙŠÙ† Ø«Ù… Ø­Ø§ÙˆÙ„ Ù…Ø¬Ø¯Ø¯Ù‹Ø§.':'Photo upload failed. Check storage connectivity and try again.');return;
+    }
+    uploadedImagePaths.push(path);
+    uploadedImageUrls.push(db.storage.from('review-media').getPublicUrl(path).data.publicUrl);
+   }
+   const allImageUrls=[...uploadedImageUrls,...imageUrls];
+   if(video){
+    const ext=video.type==='video/quicktime'?'mov':video.type==='video/webm'?'webm':'mp4';
+    uploadedVideoPath=session.user.id+'/'+crypto.randomUUID()+'.'+ext;
+    const uploaded=await db.storage.from('listing-videos').upload(uploadedVideoPath,video,{upsert:false,contentType:video.type,cacheControl:'3600'});
+    if(uploaded.error){
+     if(uploadedImagePaths.length)await db.storage.from('review-media').remove(uploadedImagePaths);
+     uploadedVideoPath=null;
+     setMessage(ar?'ØªØ¹Ø°Ø± Ø±ÙØ¹ Ø§Ù„ÙÙŠØ¯ÙŠÙˆ. Ù‚Ø¯ ÙŠØ­ØªØ§Ø¬ ØªØ®Ø²ÙŠÙ† Ø§Ù„ÙÙŠØ¯ÙŠÙˆ Ø¥Ù„Ù‰ ØªÙØ¹ÙŠÙ„ Ù…Ù† Ø¥Ø¹Ø¯Ø§Ø¯Ø§Øª Ù‚Ø§Ø¹Ø¯Ø© Ø§Ù„Ø¨ÙŠØ§Ù†Ø§Øª.':'Video upload failed. Product video storage may need its database migration.');return;
+    }
+    videoUrl=db.storage.from('listing-videos').getPublicUrl(uploadedVideoPath).data.publicUrl;
+   }
+   const r=await db.from('listings').insert({owner_id:session.user.id,title,brand:'',market_category:category,quantity:qty,model:title,condition:'good',price_piasters:Math.round(amount*100),city,description:specs.trim(),image_url:allImageUrls[0],image_urls:allImageUrls,video_url:videoUrl,is_sample:false,seller_type:'c2c',status:'active'}).select('id').single();
+   if(r.error&&uploadedVideoPath)await db.storage.from('listing-videos').remove([uploadedVideoPath]);
+   if(r.error&&uploadedImagePaths.length)await db.storage.from('review-media').remove(uploadedImagePaths);
+   if(r.error||!r.data){setMessage(ar?'ØªØ¹Ø°Ø± Ø¥Ø±Ø³Ø§Ù„ Ø§Ù„Ø¥Ø¹Ù„Ø§Ù†.':'Unable to submit listing.');return;}
+   for(const selectedPhoto of photos){URL.revokeObjectURL(selectedPhoto.preview);photoPreviewUrls.current.delete(selectedPhoto.preview);}
+   setPhotos([]);setImage('');
+   setMessage(ar?'Ø£ÙØ±Ø³Ù„ Ø§Ù„Ø¥Ø¹Ù„Ø§Ù† Ù„Ù„Ù…Ø±Ø§Ø¬Ø¹Ø© ÙˆØ§Ù„Ø§Ø¹ØªÙ…Ø§Ø¯.':'Listing submitted for review.');
+   if(!videoUrl){
+    try{
+     const generated=await fetch('/api/ai/reel',{method:'POST',headers:{Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify({listingId:r.data.id,imageUrls:allImageUrls,locale})});
+     const result=await generated.json() as {videoUrl?:string;error?:string};
+     if(generated.ok&&result.videoUrl)setMessage(ar?'ØªÙ… Ù†Ø´Ø± Ø§Ù„Ø¥Ø¹Ù„Ø§Ù† ÙˆØªØ¬Ù‡ÙŠØ² ÙÙŠØ¯ÙŠÙˆ Ø§Ù„Ù…Ù†ØªØ¬.':'Listing published and product reel generated.');
+     else if(generated.status===503)setMessage(ar?'Ù†ÙØ´Ø± Ø§Ù„Ø¥Ø¹Ù„Ø§Ù†Ø› ØªÙˆÙ„ÙŠØ¯ Ø§Ù„ÙÙŠØ¯ÙŠÙˆ ÙŠØ­ØªØ§Ø¬ Ø¥Ø¹Ø¯Ø§Ø¯ Ù…Ø²ÙˆÙ‘Ø¯ Ø§Ù„ÙÙŠØ¯ÙŠÙˆ ÙÙŠ Ø§Ù„Ø®Ø§Ø¯Ù….':'Listing published. AI reel generation needs a configured video provider.');
+     else setMessage(ar?'Ù†ÙØ´Ø± Ø§Ù„Ø¥Ø¹Ù„Ø§Ù†Ø› ØªØ¹Ø°Ø± ØªÙˆÙ„ÙŠØ¯ Ø§Ù„ÙÙŠØ¯ÙŠÙˆ Ø­Ø§Ù„ÙŠØ§Ù‹.':'Listing published. Reel generation is temporarily unavailable.');
+    }catch{setMessage(ar?'Ù†ÙØ´Ø± Ø§Ù„Ø¥Ø¹Ù„Ø§Ù†Ø› ØªØ¹Ø°Ø± Ø§Ù„Ø§ØªØµØ§Ù„ Ø¨Ù…ÙˆÙ„Ù‘Ø¯ Ø§Ù„ÙÙŠØ¯ÙŠÙˆ.':'Listing published. Could not reach the video generator.');}
+   }
+  }catch{
+   if(uploadedVideoPath)try{await db.storage.from('listing-videos').remove([uploadedVideoPath]);}catch{}
+   if(uploadedImagePaths.length)try{await db.storage.from('review-media').remove(uploadedImagePaths);}catch{}
+   setMessage(ar?'Ø­Ø¯Ø« Ø®Ø·Ø£ Ø£Ø«Ù†Ø§Ø¡ ØªØ¬Ù‡ÙŠØ² Ø§Ù„Ø¥Ø¹Ù„Ø§Ù†. Ø­Ø§ÙˆÙ„ Ù…Ø¬Ø¯Ø¯Ù‹Ø§.':'Something went wrong while preparing the listing. Try again.');
+  }
+  finally{setBusy(false);}
+ }
+ return <main className="form-page"><h1>{mode==='sell'?(ar?'Ø§Ø¹Ø±Ø¶ Ù„Ù„Ø¨ÙŠØ¹':'Sell an item'):(ar?'Ø§Ù„Ø¥Ø¯Ø§Ø±Ø©':'Administration')}</h1>
+  {mode==='sell'&&<p className="sell-intro muted">{ar?'ØµÙˆÙ‘Ø± Ù…Ù†ØªØ¬Ùƒ ÙˆÙ‚Ø¯Ù‘Ø± Ø³Ø¹Ø±Ù‡ Ù‚Ø¨Ù„ ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø¯Ø®ÙˆÙ„. Ø³Ù†Ø·Ù„Ø¨ Ø§Ù„Ø¯Ø®ÙˆÙ„ Ø¹Ù†Ø¯ Ù†Ø´Ø± Ø§Ù„Ø¥Ø¹Ù„Ø§Ù† ÙÙ‚Ø·.':'Take a product photo and estimate its price before signing in. Sign-in is needed only to publish.'}</p>}
+  <section className="account-section sell-editor">{mode==='sell'||ready?<>
+   {mode==='sell'&&<>
+    {appraisalNote&&<p className="muted">{appraisalNote}</p>}
+    <label>{ar?'Ø§Ù„ÙØ¦Ø©':'Category'}<select className="field" value={category} onChange={e=>setCategory(e.target.value as MarketCategory)}>{marketCategories.map(c=><option key={c} value={c}>{categoryNames[c][locale]}</option>)}</select></label>
+    <label>{ar?'Ø§Ø³Ù… Ø§Ù„Ù…Ù†ØªØ¬':'Product name'}<input className="field" value={title} onChange={e=>setTitle(e.target.value)}/></label>
+    <label>{ar?'Ø§Ù„Ù…ÙˆØ§ØµÙØ§Øª':'Specs'}<input className="field" value={specs} maxLength={300} onChange={e=>setSpecs(e.target.value)}/></label>
+    <label>{ar?'Ø¹Ø¯Ø¯ Ø§Ù„Ù‚Ø·Ø¹':'Quantity'}<input className="field" type="number" min="1" max="100000" value={quantity} onChange={e=>setQuantity(e.target.value)}/></label>
+    <label>{ar?'Ø§Ù„Ø³Ø¹Ø± Ø¨Ø§Ù„Ø¬Ù†ÙŠÙ‡':'Price in EGP'}<input className="field" type="number" min="1" value={price} onChange={e=>setPrice(e.target.value)}/></label>
+    <label>{ar?'Ø§Ù„Ù…Ø¯ÙŠÙ†Ø© ÙˆØ§Ù„Ø¯ÙˆÙ„Ø©':'City and country'}<input className="field" value={city} onChange={e=>{setCity(e.target.value);setLocationStatus('manual');}} placeholder={ar?'Ù…Ø«Ø§Ù„: Ø§Ù„Ù‚Ø§Ù‡Ø±Ø©ØŒ Ù…ØµØ±':'e.g. Cairo, Egypt'}/>
+     <small role="status" aria-live="polite" className={'muted location-hint'+(locationStatus==='detecting'?' location-detecting':'')}>{locationStatus==='detecting'?(ar?'Ø¬Ø§Ø±Ù Ø§ÙƒØªØ´Ø§Ù Ù…ÙˆÙ‚Ø¹Ùƒ Ø§Ù„ØªÙ‚Ø±ÙŠØ¨ÙŠâ€¦':'Detecting your approximate locationâ€¦'):locationStatus==='detected'?(ar?'ØªÙ… Ù…Ù„Ø¡ Ø§Ù„Ù…ÙˆÙ‚Ø¹ ØªÙ„Ù‚Ø§Ø¦ÙŠØ§Ù‹Ø› ÙŠÙ…ÙƒÙ†Ùƒ ØªØ¹Ø¯ÙŠÙ„Ù‡.':'Location filled automatically; you can edit it.'):(ar?'Ù†Ø³ØªØ®Ø¯Ù… Ù…ÙˆÙ‚Ø¹ Ø§Ù„Ø´Ø¨ÙƒØ© Ø§Ù„ØªÙ‚Ø±ÙŠØ¨ÙŠØŒ ÙˆÙ‚Ø¯ ÙŠØ·Ù„Ø¨ Ø§Ù„Ù…ØªØµÙØ­ Ø¥Ø°Ù†Ø§Ù‹ Ù„Ø§Ø³ØªØ®Ø¯Ø§Ù… GPS.':'We use approximate network location first; your browser may ask permission for GPS.')}</small>
+    </label>
+    <div className="listing-photo-upload"><span className="listing-photo-label">{ar?'ØµÙˆØ± Ø§Ù„Ù…Ù†ØªØ¬ (Ø­ØªÙ‰ Ù£)':'Product photos (up to 3)'}</span>
+     <div className="actions">
+      <label className="secondary listing-photo-picker"><Camera size={17}/>{ar?'Ø§Ù„ØªÙ‚Ø· ØµÙˆØ±Ø©':'Take a photo'}
+       <input type="file" accept="image/jpeg,image/png,image/webp" capture="environment" disabled={busy||photos.length>=3} onChange={e=>{const photo=addPhotos(e.target.files);if(photo)void valuePhoto(photo);e.currentTarget.value='';}}/>
+      </label>
+      <label className="secondary listing-photo-picker"><ImagePlus size={17}/>{ar?'Ø§Ø®ØªØ± Ù…Ù† Ø§Ù„ØµÙˆØ±':'Choose photos'}
+       <input type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={busy||photos.length>=3} onChange={e=>{const photo=addPhotos(e.target.files);if(photo)void valuePhoto(photo);e.currentTarget.value='';}}/>
+      </label>
+     </div>
+     {photos.length>0&&<div className="listing-photo-grid">{photos.map((photo,index)=><div className="listing-photo-thumb" key={`${photo.file.name}-${photo.file.lastModified}-${index}`}>
+      <Image src={photo.preview} width={360} height={360} unoptimized alt={ar?`Ù…Ø¹Ø§ÙŠÙ†Ø© Ø§Ù„ØµÙˆØ±Ø© ${index+1}`:`Product photo ${index+1} preview`}/>
+      <button type="button" className="pill" aria-label={ar?'Ø¥Ø²Ø§Ù„Ø© Ø§Ù„ØµÙˆØ±Ø©':'Remove photo'} onClick={()=>{URL.revokeObjectURL(photo.preview);photoPreviewUrls.current.delete(photo.preview);setPhotos(photos.filter((_,i)=>i!==index));}}><X size={15}/></button>
+     </div>)}</div>}
+     <p className="muted">{ar?'ØµÙˆØ± JPEG Ø£Ùˆ PNG Ø£Ùˆ WebPØŒ Ø­ØªÙ‰ Ù¤ Ù…ÙŠØºØ§Ø¨Ø§ÙŠØª Ù„Ù„ØµÙˆØ±Ø©.':'JPEG, PNG or WebP, up to 4 MB per photo.'}</p>
+     {photos.length>0&&<button type="button" className="secondary" disabled={busy} onClick={()=>void valuePhoto(photos[0].file)}><Sparkles size={16}/>{busy?(ar?'Ø¬Ø§Ø±Ù Ù…Ù„Ø¡ Ø§Ù„Ù…Ø³ÙˆØ¯Ø©â€¦':'Filling the draftâ€¦'):(ar?'Ø£Ø¹Ø¯ ØªØ­Ù„ÙŠÙ„ Ø§Ù„ØµÙˆØ±Ø©':'Run photo autofill again')}</button>}
+    </div>
+    <label>{ar?'Ø±ÙˆØ§Ø¨Ø· ØµÙˆØ± Ø¥Ø¶Ø§ÙÙŠØ©':'Additional image URLs'}<input className="field" type="text" placeholder="https://cdn.example.com/product.jpg" value={image} onChange={e=>setImage(e.target.value)}/></label>
+    <div className="listing-photo-upload"><span className="listing-photo-label"><Video size={17}/>{ar?'ÙÙŠØ¯ÙŠÙˆ Ø§Ù„Ù…Ù†ØªØ¬ Â· Ø§Ø®ØªÙŠØ§Ø±ÙŠ':'Product video Â· optional'}</span>
+     <label className="secondary listing-photo-picker"><Video size={17}/>{video?(ar?'ØªØºÙŠÙŠØ± Ø§Ù„ÙÙŠØ¯ÙŠÙˆ':'Change video'):(ar?'Ø§Ø®ØªØ± ÙÙŠØ¯ÙŠÙˆ Ø§Ù„Ù…Ù†ØªØ¬':'Choose product video')}
+      <input type="file" accept="video/mp4,video/quicktime,video/webm" disabled={busy} onChange={e=>setVideo(e.target.files?.[0]||null)}/>
+     </label>
+    </div>
+    <p className="muted">{video?video.name:(ar?'ÙÙŠØ¯ÙŠÙˆ Ù‚ØµÙŠØ± Ù…Ù† Ø§Ù„Ø¨Ø§Ø¦Ø¹ØŒ MP4/MOV/WebM Ø­ØªÙ‰ Ù¥Ù  Ù…ÙŠØºØ§Ø¨Ø§ÙŠØª.':'Seller-recorded MP4/MOV/WebM, up to 50 MB.')}</p>
+   </>}
+   {mode==='sell'&&<LegalConsent checked={consent} onChange={setConsent}/>}
+   <button className="primary sell-publish" disabled={busy} onClick={()=>void submit()}>{mode==='sell'?(ar?'Ø§Ù†Ø´Ø± Ø¥Ø¹Ù„Ø§Ù†Ùƒ':'Publish listing'):(ar?'Ø¥Ø±Ø³Ø§Ù„':'Submit')}</button>
+   {mode==='sell'&&!ready&&showPublishAuth&&<section ref={publishAuth} className="publish-auth-panel" aria-labelledby="publish-auth-title">
+    <div><p className="eyebrow">{ar?'Ø§Ù„Ø®Ø·ÙˆØ© Ø§Ù„Ø£Ø®ÙŠØ±Ø©':'FINAL STEP'}</p><h2 id="publish-auth-title">{ar?'Ø³Ø¬Ù‘Ù„ Ø§Ù„Ø¯Ø®ÙˆÙ„ Ù„Ù…ØªØ§Ø¨Ø¹Ø© Ø§Ù„Ù†Ø´Ø±':'Sign in to publish'}</h2><p className="muted">{ar?'Ù„Ø§ ÙŠÙˆØ¬Ø¯ Ø¹Ø±Ø¨ÙˆÙ† Ù…Ø³Ø¨Ù‚. Ø£ÙƒÙ…Ù„ ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø¯Ø®ÙˆÙ„ Ù„Ù†Ø´Ø± Ø§Ù„Ø¥Ø¹Ù„Ø§Ù†.':'No upfront deposit. Complete sign-in to publish the listing.'}</p></div>
+    <PhoneAuth allowSignup={consent}/><EmailAuth canContinue={consent}/><PasskeyAction canContinue={consent}/><SocialSignIn canContinue={consent}/>
+   </section>}
+  </>:<><LegalConsent checked={consent} onChange={setConsent}/><PhoneAuth allowSignup={consent}/><EmailAuth canContinue={consent}/><PasskeyAction canContinue={consent}/><SocialSignIn canContinue={consent}/></>}{message&&<p role="status">{message}</p>}</section></main>;
+}
