@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createDemoLots, demoMinimum, demoPhase, placeDemoBid, jumpDemo, closeDemo, handoverDemo, reviewDemo, localComparablePrice,
- createStageDemoAuctions,stageDemoPrice,bidOnStageDemo,claimStageDemo,resetStageDemo } from '../lib/arena.ts';
+ createStageDemoAuctions,stageDemoPrice,bidOnStageDemo,claimStageDemo,resetStageDemo,demoLots } from '../lib/arena.ts';
+import { readFile } from 'node:fs/promises';
 const now=Date.parse('2026-12-20T12:00:00Z');
 test('eight independent lots and bid increments',()=>{
  const lots=createDemoLots(now);assert.equal(lots.length,8);
@@ -32,13 +33,11 @@ test('local reference prices are limited to matching illustrative lots',()=>{
  assert.equal(localComparablePrice('unknown vehicle'),null);
 });
 
-test('homepage stage fallback has eight MENA demo lots and both auction modes',()=>{
- const lots=createStageDemoAuctions(now,['Cairo','Riyadh']);
- assert.equal(lots.length,8);
- assert.ok(lots.every(lot=>lot.demo===true&&['Cairo','Riyadh'].includes(lot.city)));
- assert.ok(lots.some(lot=>lot.auction_type==='ascending'));
- assert.ok(lots.some(lot=>lot.auction_type==='reverse'));
- assert.ok(lots.every(lot=>lot.ends_at>new Date(now).toISOString()));
+test('production stage never invents live auctions when the database feed is empty',async()=>{
+ const source=await readFile(new URL('../components/swipe-stage.tsx',import.meta.url),'utf8');
+ assert.match(source,/const items=regionLive\.map\(toLive\)/);
+ assert.doesNotMatch(source,/createStageDemoAuctions|regionDemoRows|Local demo/);
+ assert.ok(demoLots.every(([title])=>!/mercedes|vehicle|car/i.test(title)));
 });
 
 test('stage demo bid increments price and gives a 30 second anti-snipe extension',()=>{
