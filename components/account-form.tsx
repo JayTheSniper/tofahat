@@ -1,20 +1,26 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
 import { useLocale } from './site';
 import { getSupabase } from '@/lib/supabase';
 import { PhoneAuth } from './phone-auth';
 import { PasskeyAction } from './passkey-action';
 import { SocialSignIn } from './social-sign-in';
 import { marketCategories, categoryNames, type MarketCategory } from '@/lib/market-categories';
-import { Video } from 'lucide-react';
+import { Camera, ImagePlus, Sparkles, Video, X } from 'lucide-react';
 import { LegalConsent } from './legal-consent';
+import { imageTypes, maxImageBytes, type Appraisal } from '@/lib/appraisal';
+type SelectedPhoto={file:File;preview:string};
 export function AccountForm({mode}:{mode:'admin'|'sell'}){
  const locale=useLocale(),ar=locale==='ar';
  const [ready,setReady]=useState(false),[title,setTitle]=useState(''),[price,setPrice]=useState('');
- const [city,setCity]=useState(''),[image,setImage]=useState(''),[video,setVideo]=useState<File|null>(null),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);
+ const [city,setCity]=useState(''),[image,setImage]=useState(''),[photos,setPhotos]=useState<SelectedPhoto[]>([]);
+ const photoPreviewUrls=useRef(new Set<string>());
+ const [video,setVideo]=useState<File|null>(null),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);
  const [category,setCategory]=useState<MarketCategory>('electronics'),[quantity,setQuantity]=useState('1');
  const [appraisalNote,setAppraisalNote]=useState('');
  const [consent,setConsent]=useState(false);
+ useEffect(()=>()=>{for(const url of photoPreviewUrls.current)URL.revokeObjectURL(url);},[]);
  useEffect(()=>{
   if(mode!=='sell')return;
   const timer=window.setTimeout(()=>{
@@ -40,11 +46,45 @@ export function AccountForm({mode}:{mode:'admin'|'sell'}){
   const {data:{subscription}}=db.auth.onAuthStateChange((_e,s)=>setReady(!!s));
   return ()=>subscription.unsubscribe();
  },[]);
+ function addPhotos(files:FileList|null){
+  if(!files?.length)return;
+  const selected=Array.from(files);
+  const invalid=selected.find(file=>!imageTypes.includes(file.type)||file.size<1||file.size>maxImageBytes);
+  if(invalid){setMessage(ar?'اختر صور JPEG أو PNG أو WebP، بحجم أقصى ٤ ميغابايت للصورة.':'Use JPEG, PNG or WebP photos up to 4 MB each.');return;}
+  const available=Math.max(0,3-photos.length),added=selected.slice(0,available).map(file=>{
+   const preview=URL.createObjectURL(file);photoPreviewUrls.current.add(preview);return {file,preview};
+  });
+  setPhotos([...photos,...added]);
+  setMessage(photos.length+selected.length>3?(ar?'يمكن إضافة ٣ صور كحد أقصى.':'You can add up to 3 photos.'):'');
+ }
+ async function valuePhoto(){
+  const photo=photos[0]?.file;if(!photo)return;
+  setBusy(true);setMessage('');
+  try{
+   const body=new FormData();body.set('image',photo);body.set('hint',title.trim());body.set('locale',locale);
+   const response=await fetch('/api/agent/valuate',{method:'POST',body});
+   const result=await response.json() as {appraisal?:Appraisal};
+   if(!response.ok||!result.appraisal){setMessage(ar?'تعذر تقييم الصورة الآن. أضف اسم الموديل والسعر يدويًا.':'Photo pricing is unavailable. Enter the model and price manually.');return;}
+   const appraisal=result.appraisal;
+   if(appraisal.title)setTitle(appraisal.title);
+   if(appraisal.priceEgp)setPrice(String(appraisal.priceEgp));
+   if(marketCategories.some(value=>value===appraisal.category))setCategory(appraisal.category as MarketCategory);
+   if(appraisal.source==='illustrative'){
+    setAppraisalNote(ar?'السعر مرجع توضيحي محلي؛ لم تُحلّل الصورة. راجع السعر قبل النشر.':'Illustrative local price only; the image was not analyzed. Review it before publishing.');
+   }else{
+    setAppraisalNote(ar?`تقدير آلي مبدئي · حالة ظاهرة: ${appraisal.grade}. تحقّق من المواصفات والسعر.`:`Initial AI estimate · visible condition: ${appraisal.grade}. Verify the specs and price.`);
+   }
+   setMessage(ar?'تم تحديث المسودة. راجع كل البيانات قبل النشر.':'Draft updated. Review all details before publishing.');
+  }catch{setMessage(ar?'تعذر الاتصال بخدمة التقييم.':'Could not reach the appraisal service.');}
+  finally{setBusy(false);}
+ }
  async function submit(){
   const db=getSupabase();if(!db)return;
   const {data:{session}}=await db.auth.getSession();
   if(!session){setReady(false);return;}
   setBusy(true);
+  let uploadedVideoPath:string|null=null;
+  const uploadedImagePaths:string[]=[];
   try{
    if(mode==='admin'){
     const r=await fetch('/api/admin',{headers:{Authorization:'Bearer '+session.access_token}});
@@ -52,34 +92,60 @@ export function AccountForm({mode}:{mode:'admin'|'sell'}){
    }
    const amount=Number(price),qty=Number(quantity);
    const imageUrls=image.split(/[\n,]+/).map(x=>x.trim()).filter(Boolean);
-   if(!title.trim()||!city.trim()||imageUrls.length<1||imageUrls.length>3||imageUrls.some(x=>!/^https:\/\//i.test(x))||!Number.isFinite(amount)||amount<1||amount>10000000||!Number.isInteger(qty)||qty<1||qty>100000){
-    setMessage(ar?'تحقق من بيانات المنتج وروابط الصور (حتى ٣).':'Check product details and add 1–3 HTTPS photo URLs.');return;
+   if(!title.trim()||!city.trim()||imageUrls.length+photos.length<1||imageUrls.length+photos.length>3||imageUrls.some(x=>!/^https:\/\//i.test(x))||!Number.isFinite(amount)||amount<1||amount>10000000||!Number.isInteger(qty)||qty<1||qty>100000){
+    setMessage(ar?'تحقق من البيانات، وأضف من صورة إلى ٣ صور إجمالًا.':'Check the details and add 1–3 photos in total.');return;
    }
-   let videoUrl:string|null=null,uploadedPath:string|null=null;
-   if(video){
-    if(!['video/mp4','video/quicktime','video/webm'].includes(video.type)||video.size<1||video.size>50*1024*1024){
-     setMessage(ar?'اختر فيديو MP4 أو MOV أو WebM بحجم لا يتجاوز ٥٠ ميغابايت.':'Choose an MP4, MOV, or WebM video up to 50 MB.');return;
+   if(video&&(!['video/mp4','video/quicktime','video/webm'].includes(video.type)||video.size<1||video.size>50*1024*1024)){
+    setMessage(ar?'اختر فيديو MP4 أو MOV أو WebM بحجم لا يتجاوز ٥٠ ميغابايت.':'Choose an MP4, MOV, or WebM video up to 50 MB.');return;
+   }
+   let videoUrl:string|null=null;
+   const uploadedImageUrls:string[]=[];
+   for(const selectedPhoto of photos){
+    const photo=selectedPhoto.file;
+    const ext=photo.type==='image/png'?'png':photo.type==='image/webp'?'webp':'jpg';
+    const path=session.user.id+'/'+crypto.randomUUID()+'/'+crypto.randomUUID()+'.'+ext;
+    const uploaded=await db.storage.from('review-media').upload(path,photo,{upsert:false,contentType:photo.type,cacheControl:'3600'});
+    if(uploaded.error){
+     if(uploadedImagePaths.length)await db.storage.from('review-media').remove(uploadedImagePaths);
+     setMessage(ar?'تعذر رفع الصور. تحقّق من اتصال التخزين ثم حاول مجددًا.':'Photo upload failed. Check storage connectivity and try again.');return;
     }
-    const ext=video.type==='video/quicktime'?'mov':video.type==='video/webm'?'webm':'mp4';
-    uploadedPath=session.user.id+'/'+crypto.randomUUID()+'.'+ext;
-    const uploaded=await db.storage.from('listing-videos').upload(uploadedPath,video,{upsert:false,contentType:video.type,cacheControl:'3600'});
-    if(uploaded.error){setMessage(ar?'تعذر رفع الفيديو. قد يحتاج تخزين الفيديو إلى تفعيل من إعدادات قاعدة البيانات.':'Video upload failed. Product video storage may need its database migration.');return;}
-    videoUrl=db.storage.from('listing-videos').getPublicUrl(uploadedPath).data.publicUrl;
+    uploadedImagePaths.push(path);
+    uploadedImageUrls.push(db.storage.from('review-media').getPublicUrl(path).data.publicUrl);
    }
-   const r=await db.from('listings').insert({owner_id:session.user.id,title,brand:'',market_category:category,quantity:qty,model:title,condition:'good',price_piasters:Math.round(amount*100),city,description:'',image_url:imageUrls[0],image_urls:imageUrls,video_url:videoUrl,is_sample:false,seller_type:'c2c',status:'active'}).select('id').single();
-   if(r.error&&uploadedPath)await db.storage.from('listing-videos').remove([uploadedPath]);
+   const allImageUrls=[...uploadedImageUrls,...imageUrls];
+   if(video){
+    const ext=video.type==='video/quicktime'?'mov':video.type==='video/webm'?'webm':'mp4';
+    uploadedVideoPath=session.user.id+'/'+crypto.randomUUID()+'.'+ext;
+    const uploaded=await db.storage.from('listing-videos').upload(uploadedVideoPath,video,{upsert:false,contentType:video.type,cacheControl:'3600'});
+    if(uploaded.error){
+     if(uploadedImagePaths.length)await db.storage.from('review-media').remove(uploadedImagePaths);
+     uploadedVideoPath=null;
+     setMessage(ar?'تعذر رفع الفيديو. قد يحتاج تخزين الفيديو إلى تفعيل من إعدادات قاعدة البيانات.':'Video upload failed. Product video storage may need its database migration.');return;
+    }
+    videoUrl=db.storage.from('listing-videos').getPublicUrl(uploadedVideoPath).data.publicUrl;
+   }
+   const r=await db.from('listings').insert({owner_id:session.user.id,title,brand:'',market_category:category,quantity:qty,model:title,condition:'good',price_piasters:Math.round(amount*100),city,description:'',image_url:allImageUrls[0],image_urls:allImageUrls,video_url:videoUrl,is_sample:false,seller_type:'c2c',status:'active'}).select('id').single();
+   if(r.error&&uploadedVideoPath)await db.storage.from('listing-videos').remove([uploadedVideoPath]);
+   if(r.error&&uploadedImagePaths.length)await db.storage.from('review-media').remove(uploadedImagePaths);
    if(r.error||!r.data){setMessage(ar?'تعذر إرسال الإعلان.':'Unable to submit listing.');return;}
+   for(const selectedPhoto of photos){URL.revokeObjectURL(selectedPhoto.preview);photoPreviewUrls.current.delete(selectedPhoto.preview);}
+   setPhotos([]);setImage('');
    setMessage(ar?'أُرسل الإعلان للمراجعة والاعتماد.':'Listing submitted for review.');
    if(!videoUrl){
     try{
-     const generated=await fetch('/api/ai/reel',{method:'POST',headers:{Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify({listingId:r.data.id,imageUrls,locale})});
+     const generated=await fetch('/api/ai/reel',{method:'POST',headers:{Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify({listingId:r.data.id,imageUrls:allImageUrls,locale})});
      const result=await generated.json() as {videoUrl?:string;error?:string};
      if(generated.ok&&result.videoUrl)setMessage(ar?'تم نشر الإعلان وتجهيز فيديو المنتج.':'Listing published and product reel generated.');
      else if(generated.status===503)setMessage(ar?'نُشر الإعلان؛ توليد الفيديو يحتاج إعداد مزوّد الفيديو في الخادم.':'Listing published. AI reel generation needs a configured video provider.');
      else setMessage(ar?'نُشر الإعلان؛ تعذر توليد الفيديو حالياً.':'Listing published. Reel generation is temporarily unavailable.');
     }catch{setMessage(ar?'نُشر الإعلان؛ تعذر الاتصال بمولّد الفيديو.':'Listing published. Could not reach the video generator.');}
    }
-  }finally{setBusy(false);}
+  }catch{
+   if(uploadedVideoPath)try{await db.storage.from('listing-videos').remove([uploadedVideoPath]);}catch{}
+   if(uploadedImagePaths.length)try{await db.storage.from('review-media').remove(uploadedImagePaths);}catch{}
+   setMessage(ar?'حدث خطأ أثناء تجهيز الإعلان. حاول مجددًا.':'Something went wrong while preparing the listing. Try again.');
+  }
+  finally{setBusy(false);}
  }
  return <main className="form-page"><h1>{mode==='sell'?(ar?'اعرض للبيع':'Sell an item'):(ar?'الإدارة':'Administration')}</h1>
   <section className="account-section">{!ready?<><LegalConsent checked={consent} onChange={setConsent}/><PhoneAuth allowSignup={consent}/><PasskeyAction/><SocialSignIn canContinue={consent}/></>:<>
@@ -90,7 +156,23 @@ export function AccountForm({mode}:{mode:'admin'|'sell'}){
     <label>{ar?'عدد القطع':'Quantity'}<input className="field" type="number" min="1" max="100000" value={quantity} onChange={e=>setQuantity(e.target.value)}/></label>
     <label>{ar?'السعر بالجنيه':'Price in EGP'}<input className="field" type="number" min="1" value={price} onChange={e=>setPrice(e.target.value)}/></label>
     <label>{ar?'المدينة':'City'}<input className="field" value={city} onChange={e=>setCity(e.target.value)}/></label>
-    <label>{ar?'روابط صور المنتج (١–٣، مفصولة بفاصلة أو سطر)':'Product image URLs (1–3, comma or line separated)'}<input className="field" type="text" placeholder="https://cdn.example.com/product.jpg" value={image} onChange={e=>setImage(e.target.value)}/></label>
+    <div className="listing-photo-upload"><span className="listing-photo-label">{ar?'صور المنتج (حتى ٣)':'Product photos (up to 3)'}</span>
+     <div className="actions">
+      <label className="secondary listing-photo-picker"><Camera size={17}/>{ar?'التقط صورة':'Take a photo'}
+       <input type="file" accept="image/jpeg,image/png,image/webp" capture="environment" disabled={busy||photos.length>=3} onChange={e=>{addPhotos(e.target.files);e.currentTarget.value='';}}/>
+      </label>
+      <label className="secondary listing-photo-picker"><ImagePlus size={17}/>{ar?'اختر من الصور':'Choose photos'}
+       <input type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={busy||photos.length>=3} onChange={e=>{addPhotos(e.target.files);e.currentTarget.value='';}}/>
+      </label>
+     </div>
+     {photos.length>0&&<div className="listing-photo-grid">{photos.map((photo,index)=><div className="listing-photo-thumb" key={`${photo.file.name}-${photo.file.lastModified}-${index}`}>
+      <Image src={photo.preview} width={360} height={360} unoptimized alt={ar?`معاينة الصورة ${index+1}`:`Product photo ${index+1} preview`}/>
+      <button type="button" className="pill" aria-label={ar?'إزالة الصورة':'Remove photo'} onClick={()=>{URL.revokeObjectURL(photo.preview);photoPreviewUrls.current.delete(photo.preview);setPhotos(photos.filter((_,i)=>i!==index));}}><X size={15}/></button>
+     </div>)}</div>}
+     <p className="muted">{ar?'صور JPEG أو PNG أو WebP، حتى ٤ ميغابايت للصورة.':'JPEG, PNG or WebP, up to 4 MB per photo.'}</p>
+     {photos.length>0&&<button type="button" className="secondary" disabled={busy} onClick={()=>void valuePhoto()}><Sparkles size={16}/>{ar?'قدّر السعر بالصورة':'Estimate from photo'}</button>}
+    </div>
+    <label>{ar?'روابط صور إضافية':'Additional image URLs'}<input className="field" type="text" placeholder="https://cdn.example.com/product.jpg" value={image} onChange={e=>setImage(e.target.value)}/></label>
     <label className="optional-video-field"><span><Video size={17}/>{ar?'فيديو المنتج · اختياري':'Product video · optional'}</span>
      <input className="field" type="file" accept="video/mp4,video/quicktime,video/webm" onChange={e=>setVideo(e.target.files?.[0]||null)}/>
     </label>
