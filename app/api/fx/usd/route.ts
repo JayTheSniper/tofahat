@@ -1,4 +1,3 @@
-/opt/homebrew/Library/Homebrew/cmd/shellenv.sh: line 18: /bin/ps: Operation not permitted
 type ExchangePayload={result?:string;rates?:Record<string,number>;time_last_update_utc?:string};
 export async function GET(){
  try{

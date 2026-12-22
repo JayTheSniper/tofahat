@@ -1,4 +1,3 @@
-/opt/homebrew/Library/Homebrew/cmd/shellenv.sh: line 18: /bin/ps: Operation not permitted
 'use client';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CalendarClock, Camera, Coffee, MapPin, QrCode, RefreshCw, Share2, Split, Store } from 'lucide-react';

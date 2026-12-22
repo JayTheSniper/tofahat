@@ -1,4 +1,3 @@
-/opt/homebrew/Library/Homebrew/cmd/shellenv.sh: line 18: /bin/ps: Operation not permitted
 'use client';
 import { useCallback, useEffect, useState } from 'react';
 import { BadgeCheck, BellRing, ClipboardList, MessageCircle, PackageCheck, Share2, Store } from 'lucide-react';
