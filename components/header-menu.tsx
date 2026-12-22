@@ -1,7 +1,7 @@
 'use client';
 import { useRef } from 'react';
 import Link from 'next/link';
-import { Search, Store, Gavel, Package, Wallet, Languages, X, MapPin, UsersRound } from 'lucide-react';
+import { Search, Gavel, Camera, Wallet, Languages, X, MapPin } from 'lucide-react';
 import { BrandLogo } from './brand-art';
 import { MarketNotifications } from './market-notifications';
 import type { Locale } from '@/lib/market';
@@ -24,12 +24,9 @@ export function HeaderMenu({locale,onToggle}:{locale:Locale;onToggle:()=>void}){
     <nav className="header-menu-links" aria-label={ar?'التنقل الرئيسي':'Main navigation'}>
      <Link href="/" onClick={close}><Gavel size={19}/>{ar?'لقطة اليوم':'Live auctions'}</Link>
      <Link href="/market" onClick={close}><Search size={19}/>{ar?'السوق':'Market'}</Link>
-     <Link href="/sell" onClick={close}><Package size={19}/>{ar?'بيع وصوّر':'Sell with a photo'}</Link>
-     <Link href="/offers" onClick={close}><Gavel size={19}/>{ar?'اطلبها وأنت مكانك':'Buyer requests'}</Link>
+     <Link href="/sell" onClick={close}><Camera size={19}/>{ar?'بيع':'Sell'}</Link>
      <Link href="/nearby" onClick={close}><MapPin size={19}/>{ar?'عروض جنبك':'Nearby offers'}</Link>
-     <Link href="/merchants" onClick={close}><Store size={19}/>{ar?'بوابة التجار':'Merchant portal'}</Link>
-     <Link href="/partners" onClick={close}><UsersRound size={19}/>{ar?'شركاء فومو':'Fomo partners'}</Link>
-     <Link href="/wallet" onClick={close}><Wallet size={19}/>{ar?'حسابي والمحفظة':'Account & wallet'}</Link>
+     <Link href="/wallet" onClick={close}><Wallet size={19}/>{ar?'محفظتي والشركاء':'Wallet & partners'}</Link>
     </nav>
     <div className="header-menu-legal">
      <Link href="/terms" onClick={close}>{ar?'الشروط':'Terms'}</Link>

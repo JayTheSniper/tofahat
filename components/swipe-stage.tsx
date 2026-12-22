@@ -242,10 +242,15 @@ export function SwipeStage(){
    }catch{if(active){setLive([]);setStatus('ready');}}
   }
   const first=window.setTimeout(()=>void refresh(),0);
-  const poll=window.setInterval(()=>{if(!document.hidden)void refresh();},15000);
+  const poll=window.setInterval(()=>{if(!document.hidden)void refresh();},60000);
+  const db=getSupabase();
+  const channel=db?.channel('swipe-stage-market-updates')
+   .on('postgres_changes',{event:'*',schema:'public',table:'live_auction_updates'},()=>{if(!document.hidden)void refresh();})
+   .on('postgres_changes',{event:'*',schema:'public',table:'reverse_drop_auctions'},()=>{if(!document.hidden)void refresh();})
+   .subscribe();
   const visible=()=>{if(!document.hidden)void refresh();};
   window.addEventListener('tofahat-bid',visible);document.addEventListener('visibilitychange',visible);
-  return ()=>{active=false;clearTimeout(first);clearInterval(poll);window.removeEventListener('tofahat-bid',visible);
+  return ()=>{active=false;clearTimeout(first);clearInterval(poll);if(db&&channel)void db.removeChannel(channel);window.removeEventListener('tofahat-bid',visible);
    document.removeEventListener('visibilitychange',visible);};
  },[]);
  useEffect(()=>{

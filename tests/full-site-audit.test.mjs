@@ -19,6 +19,7 @@ const apiRoutes = [
   'app/api/auctions/bid/route.ts', 'app/api/orders/handover/route.ts', 'app/api/reviews/route.ts',
   'app/api/reviews/reply/route.ts', 'app/api/team/activate/route.ts', 'app/api/admin/team-members/route.ts',
   'app/api/agent/local-blast/route.ts', 'app/api/fx/usd/route.ts', 'app/api/fomo-shield/authorize/route.ts',
+  'app/api/agent/parse-listing/route.ts',
   'app/api/fomo-shield/shipment/route.ts', 'app/api/fomo-shield/otp/route.ts', 'app/api/fomo-shield/delivery/route.ts',
   'app/api/webhooks/stripe/route.ts', 'app/api/webhooks/fomo-shield/carrier/route.ts', 'app/api/cron/fomo-shield-expire/route.ts',
 ];
@@ -69,8 +70,17 @@ test('sell flow exposes camera appraisal before auth and hides unconfigured OAut
   assert.match(form, /Take a product photo and estimate its price before signing in/);
   assert.match(form, /Publish listing/);
   assert.match(form, /<EmailAuth canContinue=\{consent\}\s*\/>/);
+  assert.match(form, /if\(added\[0\]\)void valuePhoto\(added\[0\]\.file,title\.trim\(\)\)/);
+  assert.doesNotMatch(form, /Estimate from photo|قدّر السعر بالصورة/);
+  assert.match(form, /\/api\/agent\/parse-listing/);
   assert.doesNotMatch(oauth, /providers are awaiting configuration/i);
   assert.match(oauth, /if\(!available\.length\)return null/);
+});
+
+test('legal consent links wrap naturally in the narrow sell form', () => {
+  const css = readFileSync(new URL('../app/globals.css', import.meta.url), 'utf8');
+  assert.match(css, /\.signup-consent > span \{ grid-column:2; display:block/);
+  assert.match(css, /grid-template-columns:18px minmax\(0,1fr\)/);
 });
 
 test('empty home stage exposes Fomo Shield and a direct photo-appraisal CTA', () => {
@@ -104,6 +114,7 @@ test('core API handlers return controlled statuses for empty and invalid request
     fetch(baseUrl + '/api/market'),
     fetch(baseUrl + '/api/auctions/reverse-drop'),
     fetch(baseUrl + '/api/agent/valuate', { method: 'POST' }),
+    fetch(baseUrl + '/api/agent/parse-listing', { method: 'POST' }),
     fetch(baseUrl + '/api/auctions/bid', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{' }),
     fetch(baseUrl + '/api/orders/handover', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }),
     fetch(baseUrl + '/api/reviews', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }),
@@ -122,5 +133,6 @@ test('core API handlers return controlled statuses for empty and invalid request
   ]);
   for (const response of checks) assert.notEqual(response.status, 500, `${response.url} returns a handled response`);
   assert.equal(checks[2].status, 400, 'valuation rejects an empty request without crashing');
-  assert.equal(checks[9].status, 401, 'local AI blast requires an authenticated merchant');
+  assert.equal(checks[3].status, 400, 'voice listing rejects an empty request without crashing');
+  assert.equal(checks[10].status, 401, 'local AI blast requires an authenticated merchant');
 });

@@ -8,23 +8,49 @@ import { EmailAuth } from './email-auth';
 import { PasskeyAction } from './passkey-action';
 import { SocialSignIn } from './social-sign-in';
 import { marketCategories, categoryNames, type MarketCategory } from '@/lib/market-categories';
-import { Camera, ImagePlus, Sparkles, Video, X } from 'lucide-react';
+import { Camera, Mic, X } from 'lucide-react';
 import { LegalConsent } from './legal-consent';
 import { imageTypes, maxImageBytes, type Appraisal } from '@/lib/appraisal';
+import { useRegion } from './regional-settings';
 type SelectedPhoto={file:File;preview:string};
+type SpeechResult={isFinal:boolean;0:{transcript:string}};
+type SpeechRecognitionLike={lang:string;continuous:boolean;interimResults:boolean;maxAlternatives:number;
+ onresult:((event:{resultIndex:number;results:ArrayLike<SpeechResult>})=>void)|null;
+ onerror:(()=>void)|null;onend:(()=>void)|null;start:()=>void;stop:()=>void};
+type SpeechRecognitionConstructor=new()=>SpeechRecognitionLike;
+async function videoFrame(file:File):Promise<File>{
+ const url=URL.createObjectURL(file),video=document.createElement('video');
+ try{
+  video.preload='metadata';video.muted=true;video.playsInline=true;video.src=url;
+  await new Promise<void>((resolve,reject)=>{video.onloadedmetadata=()=>resolve();video.onerror=()=>reject(new Error('Video unavailable'));});
+  if(!Number.isFinite(video.duration)||video.duration<=0)throw new Error('Video duration unavailable');
+  video.currentTime=Math.min(.8,video.duration/3);
+  await new Promise<void>((resolve,reject)=>{video.onseeked=()=>resolve();video.onerror=()=>reject(new Error('Video frame unavailable'));});
+  const scale=Math.min(1,1024/Math.max(video.videoWidth,video.videoHeight));
+  const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(video.videoWidth*scale));canvas.height=Math.max(1,Math.round(video.videoHeight*scale));
+  const context=canvas.getContext('2d');if(!context)throw new Error('Canvas unavailable');context.drawImage(video,0,0,canvas.width,canvas.height);
+  const blob=await new Promise<Blob>((resolve,reject)=>canvas.toBlob(value=>value?resolve(value):reject(new Error('Frame unavailable')),'image/jpeg',.82));
+  return new File([blob],'listing-frame.jpg',{type:'image/jpeg'});
+ }finally{URL.revokeObjectURL(url);video.removeAttribute('src');video.load();}
+}
 export function AccountForm({mode}:{mode:'admin'|'sell'}){
  const locale=useLocale(),ar=locale==='ar';
+ const region=useRegion(),currency=region?.region==='SA'?'SAR':'EGP';
+ const listingCity=region?(region.city||(region.region==='SA'?'Riyadh':'Cairo')):'';
  const [ready,setReady]=useState(false),[title,setTitle]=useState(''),[price,setPrice]=useState('');
- const [city,setCity]=useState(''),[image,setImage]=useState(''),[photos,setPhotos]=useState<SelectedPhoto[]>([]);
+ const [city,setCity]=useState(''),[description,setDescription]=useState(''),[photos,setPhotos]=useState<SelectedPhoto[]>([]);
  const photoPreviewUrls=useRef(new Set<string>());
  const [video,setVideo]=useState<File|null>(null),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);
  const [category,setCategory]=useState<MarketCategory>('electronics'),[quantity,setQuantity]=useState('1');
  const [appraisalNote,setAppraisalNote]=useState('');
- const [appraising,setAppraising]=useState(false);
+ const appraisalSequence=useRef(0),manualFields=useRef(new Set<string>());
+ const speechRecognition=useRef<SpeechRecognitionLike|null>(null),speechTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
+ const [listening,setListening]=useState(false);
  const [consent,setConsent]=useState(false);
  const [showPublishAuth,setShowPublishAuth]=useState(false);
  const publishAuth=useRef<HTMLElement|null>(null);
  useEffect(()=>()=>{for(const url of photoPreviewUrls.current)URL.revokeObjectURL(url);},[]);
+ useEffect(()=>()=>{if(speechTimer.current)clearTimeout(speechTimer.current);speechRecognition.current?.stop();},[]);
  useEffect(()=>{
   if(mode!=='sell')return;
   const timer=window.setTimeout(()=>{
@@ -32,7 +58,7 @@ export function AccountForm({mode}:{mode:'admin'|'sell'}){
     const draft=JSON.parse(sessionStorage.getItem('fomodeal-sell-draft')||'null');
     if(!draft||typeof draft.title!=='string'||!Number.isFinite(draft.price)||draft.price<1)return;
     setTitle(draft.title.slice(0,80));setPrice(String(draft.price));
-    if(marketCategories.includes(draft.category))setCategory(draft.category as MarketCategory);
+    if(marketCategories.some(value=>value===draft.category))setCategory(draft.category as MarketCategory);
     if(draft.source==='gemini'&&[5,15,30].includes(draft.durationMinutes)&&['A+','A','B','unknown'].includes(draft.grade)){
      setAppraisalNote(ar?'التقييم الظاهري المقترح: '+draft.grade+' · مدة مقترحة: '+draft.durationMinutes+' دقيقة. راجع البيانات قبل النشر.':
       'Suggested visible grade: '+draft.grade+' · Suggested duration: '+draft.durationMinutes+' min. Review before publishing.');
@@ -53,6 +79,52 @@ export function AccountForm({mode}:{mode:'admin'|'sell'}){
  useEffect(()=>{
   if(showPublishAuth)publishAuth.current?.scrollIntoView({behavior:'smooth',block:'start'});
  },[showPublishAuth]);
+ function applyAppraisal(appraisal:Appraisal,request:number){
+  if(request!==appraisalSequence.current)return;
+  if(appraisal.title&&!manualFields.current.has('title'))setTitle(appraisal.title);
+  if(!manualFields.current.has('price')){
+   const estimate=currency==='SAR'?appraisal.priceSar:appraisal.priceEgp;
+   if(estimate)setPrice(String(estimate));
+  }
+  if(!manualFields.current.has('category')&&marketCategories.some(value=>value===appraisal.category))setCategory(appraisal.category as MarketCategory);
+  if(!manualFields.current.has('description'))setDescription(appraisal.notes);
+  setAppraisalNote(appraisal.source==='illustrative'?
+   (ar?'مرجع سعري توضيحي فقط؛ لم تُحلل الصورة. راجع البيانات.':'Illustrative price reference only; the image was not analyzed. Review the details.'):
+   (ar?`تقدير أولي · حالة ظاهرة: ${appraisal.grade}. راجع المواصفات والسعر قبل النشر.`:`Initial estimate · visible condition: ${appraisal.grade}. Review specs and price before publishing.`));
+ }
+ async function valuePhoto(photo:File,hint=''){
+  const request=++appraisalSequence.current;manualFields.current.clear();
+  try{
+   const body=new FormData();body.set('image',photo);body.set('hint',hint);body.set('locale',locale);
+   const response=await fetch('/api/agent/valuate',{method:'POST',body,signal:AbortSignal.timeout(9000)});
+   const result=await response.json() as {appraisal?:Appraisal};
+   if(response.ok&&result.appraisal)applyAppraisal(result.appraisal,request);
+   else if(request===appraisalSequence.current)setAppraisalNote(ar?'تعذر التقدير التلقائي؛ يمكنك مراجعة التفاصيل يدويًا.':'Automatic estimate unavailable; you can review the details manually.');
+  }catch{if(request===appraisalSequence.current)setAppraisalNote(ar?'تعذر التقدير التلقائي؛ بقيت الصورة محفوظة في المسودة.':'Automatic estimate unavailable; your photo remains in the draft.');}
+ }
+ async function parseVoice(transcript:string){
+  const request=++appraisalSequence.current;manualFields.current.clear();
+  try{
+   const response=await fetch('/api/agent/parse-listing',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({transcript,locale}),signal:AbortSignal.timeout(9000)});
+   const result=await response.json() as {appraisal?:Appraisal};
+   if(response.ok&&result.appraisal)applyAppraisal(result.appraisal,request);
+   else if(request===appraisalSequence.current)setAppraisalNote(ar?'تعذر تحويل الصوت إلى مسودة. أعد المحاولة أو عدّل الحقول.':'Could not turn speech into a draft. Try again or edit the fields.');
+  }catch{if(request===appraisalSequence.current)setAppraisalNote(ar?'تعذر الاتصال بمحلل الصوت.':'Could not reach the voice parser.');}
+ }
+ function startVoice(){
+  if(speechRecognition.current)return;
+  const browser=window as typeof window&{SpeechRecognition?:SpeechRecognitionConstructor;webkitSpeechRecognition?:SpeechRecognitionConstructor};
+  const Recognition=browser.SpeechRecognition||browser.webkitSpeechRecognition;
+  if(!Recognition){setAppraisalNote(ar?'الإملاء الصوتي غير متاح في هذا المتصفح.':'Voice listing is unavailable in this browser.');return;}
+  let transcript='';const recognition=new Recognition();recognition.lang=ar?'ar-EG':'en-US';recognition.continuous=false;recognition.interimResults=true;recognition.maxAlternatives=1;
+  recognition.onresult=event=>{for(let i=event.resultIndex;i<event.results.length;i++)transcript+=event.results[i][0].transcript;};
+  recognition.onerror=()=>{speechRecognition.current=null;setListening(false);setAppraisalNote(ar?'تعذر تسجيل الصوت.':'Voice capture failed.');};
+  recognition.onend=()=>{speechRecognition.current=null;setListening(false);if(transcript.trim())void parseVoice(transcript.trim().slice(0,600));};
+  speechRecognition.current=recognition;setListening(true);navigator.vibrate?.(10);
+  try{recognition.start();speechTimer.current=setTimeout(()=>recognition.stop(),3000);}catch{speechRecognition.current=null;setListening(false);}
+ }
+ function stopVoice(){if(speechTimer.current){clearTimeout(speechTimer.current);speechTimer.current=null;}speechRecognition.current?.stop();}
  function addPhotos(files:FileList|null){
   if(!files?.length)return;
   const selected=Array.from(files);
@@ -63,33 +135,28 @@ export function AccountForm({mode}:{mode:'admin'|'sell'}){
   });
   setPhotos([...photos,...added]);
   setMessage(photos.length+selected.length>3?(ar?'يمكن إضافة ٣ صور كحد أقصى.':'You can add up to 3 photos.'):'');
+  if(added[0])void valuePhoto(added[0].file,title.trim());
  }
- async function valuePhoto(){
-  const photo=photos[0]?.file;if(!photo)return;
-  setAppraising(true);setMessage('');
+ async function addMedia(files:FileList|null){
+  const file=files?.[0];if(!file)return;
+  if(imageTypes.includes(file.type)){addPhotos(files);return;}
+  if(!['video/mp4','video/quicktime','video/webm'].includes(file.type)||file.size<1||file.size>50*1024*1024){
+   setMessage(ar?'اختر صورة JPEG أو PNG أو WebP أو فيديو MP4/MOV/WebM حتى ٥٠ ميغابايت.':'Choose a JPEG, PNG, or WebP photo, or MP4/MOV/WebM video up to 50 MB.');return;
+  }
+  const selectedAt=++appraisalSequence.current;setVideo(file);setMessage('');
   try{
-   const body=new FormData();body.set('image',photo);body.set('hint',title.trim());body.set('locale',locale);
-   const response=await fetch('/api/agent/valuate',{method:'POST',body});
-   const result=await response.json() as {appraisal?:Appraisal};
-   if(!response.ok||!result.appraisal){setMessage(ar?'تعذر تقييم الصورة الآن. أضف اسم الموديل والسعر يدويًا.':'Photo pricing is unavailable. Enter the model and price manually.');return;}
-   const appraisal=result.appraisal;
-   if(appraisal.title)setTitle(appraisal.title);
-   if(appraisal.priceEgp)setPrice(String(appraisal.priceEgp));
-   if(marketCategories.some(value=>value===appraisal.category))setCategory(appraisal.category as MarketCategory);
-   if(appraisal.source==='illustrative'){
-    setAppraisalNote(ar?'السعر مرجع توضيحي محلي؛ لم تُحلّل الصورة. راجع السعر قبل النشر.':'Illustrative local price only; the image was not analyzed. Review it before publishing.');
-   }else{
-    setAppraisalNote(ar?`تقدير آلي مبدئي · حالة ظاهرة: ${appraisal.grade}. تحقّق من المواصفات والسعر.`:`Initial AI estimate · visible condition: ${appraisal.grade}. Verify the specs and price.`);
-   }
-   setMessage(ar?'تم تحديث المسودة. راجع كل البيانات قبل النشر.':'Draft updated. Review all details before publishing.');
-  }catch{setMessage(ar?'تعذر الاتصال بخدمة التقييم.':'Could not reach the appraisal service.');}
-  finally{setAppraising(false);}
+   const frame=await videoFrame(file);
+   if(selectedAt!==appraisalSequence.current)return;
+   if(photos.length<3){const preview=URL.createObjectURL(frame);photoPreviewUrls.current.add(preview);setPhotos(current=>current.length<3?[...current,{file:frame,preview}]:current);}
+   await valuePhoto(frame,title.trim());
+  }
+  catch{setAppraisalNote(ar?'تعذر استخراج صورة من الفيديو؛ سيبقى الفيديو في المسودة.':'Could not inspect a frame; the video remains in the draft.');}
  }
  async function submit(){
   if(mode==='sell'){
-   const amount=Number(price),qty=Number(quantity),imageUrls=image.split(/[\n,]+/).map(x=>x.trim()).filter(Boolean);
-   if(!title.trim()||!city.trim()||imageUrls.length+photos.length<1||imageUrls.length+photos.length>3||imageUrls.some(x=>!/^https:\/\//i.test(x))||!Number.isFinite(amount)||amount<1||amount>10000000||!Number.isInteger(qty)||qty<1||qty>100000){
-    setMessage(ar?'تحقق من البيانات، وأضف من صورة إلى ٣ صور إجمالًا.':'Check the details and add 1–3 photos in total.');return;
+   const amount=Number(price),qty=Number(quantity);
+   if(!title.trim()||!(city||listingCity).trim()||photos.length<1||photos.length>3||!Number.isFinite(amount)||amount<1||amount>10000000||!Number.isInteger(qty)||qty<1||qty>100000){
+    setMessage(ar?'تحقق من البيانات وأضف صورة أو فيديو للمنتج.':'Check the details and add product media.');return;
    }
    if(video&&(!['video/mp4','video/quicktime','video/webm'].includes(video.type)||video.size<1||video.size>50*1024*1024)){
     setMessage(ar?'اختر فيديو MP4 أو MOV أو WebM بحجم لا يتجاوز ٥٠ ميغابايت.':'Choose an MP4, MOV, or WebM video up to 50 MB.');return;
@@ -108,9 +175,8 @@ export function AccountForm({mode}:{mode:'admin'|'sell'}){
     setMessage(r.ok?(ar?'تم التحقق من صلاحية الإدارة.':'Administrator verified.'):(ar?'غير مصرح.':'Forbidden.'));return;
    }
    const amount=Number(price),qty=Number(quantity);
-   const imageUrls=image.split(/[\n,]+/).map(x=>x.trim()).filter(Boolean);
-   if(!title.trim()||!city.trim()||imageUrls.length+photos.length<1||imageUrls.length+photos.length>3||imageUrls.some(x=>!/^https:\/\//i.test(x))||!Number.isFinite(amount)||amount<1||amount>10000000||!Number.isInteger(qty)||qty<1||qty>100000){
-    setMessage(ar?'تحقق من البيانات، وأضف من صورة إلى ٣ صور إجمالًا.':'Check the details and add 1–3 photos in total.');return;
+   if(!title.trim()||!(city||listingCity).trim()||photos.length<1||photos.length>3||!Number.isFinite(amount)||amount<1||amount>10000000||!Number.isInteger(qty)||qty<1||qty>100000){
+    setMessage(ar?'تحقق من البيانات وأضف صورة أو فيديو للمنتج.':'Check the details and add product media.');return;
    }
    if(video&&(!['video/mp4','video/quicktime','video/webm'].includes(video.type)||video.size<1||video.size>50*1024*1024)){
     setMessage(ar?'اختر فيديو MP4 أو MOV أو WebM بحجم لا يتجاوز ٥٠ ميغابايت.':'Choose an MP4, MOV, or WebM video up to 50 MB.');return;
@@ -129,7 +195,7 @@ export function AccountForm({mode}:{mode:'admin'|'sell'}){
     uploadedImagePaths.push(path);
     uploadedImageUrls.push(db.storage.from('review-media').getPublicUrl(path).data.publicUrl);
    }
-   const allImageUrls=[...uploadedImageUrls,...imageUrls];
+   const allImageUrls=uploadedImageUrls;
    if(video){
     const ext=video.type==='video/quicktime'?'mov':video.type==='video/webm'?'webm':'mp4';
     uploadedVideoPath=session.user.id+'/'+crypto.randomUUID()+'.'+ext;
@@ -141,12 +207,12 @@ export function AccountForm({mode}:{mode:'admin'|'sell'}){
     }
     videoUrl=db.storage.from('listing-videos').getPublicUrl(uploadedVideoPath).data.publicUrl;
    }
-   const r=await db.from('listings').insert({owner_id:session.user.id,title,brand:'',market_category:category,quantity:qty,model:title,condition:'good',price_piasters:Math.round(amount*100),city,description:'',image_url:allImageUrls[0],image_urls:allImageUrls,video_url:videoUrl,is_sample:false,seller_type:'c2c',status:'active'}).select('id').single();
+   const r=await db.from('listings').insert({owner_id:session.user.id,title,brand:'',market_category:category,quantity:qty,model:title,condition:'good',price_piasters:Math.round(amount*100),city:city||listingCity,description,image_url:allImageUrls[0],image_urls:allImageUrls,video_url:videoUrl,is_sample:false,seller_type:'c2c',status:'active'}).select('id').single();
    if(r.error&&uploadedVideoPath)await db.storage.from('listing-videos').remove([uploadedVideoPath]);
    if(r.error&&uploadedImagePaths.length)await db.storage.from('review-media').remove(uploadedImagePaths);
    if(r.error||!r.data){setMessage(ar?'تعذر إرسال الإعلان.':'Unable to submit listing.');return;}
    for(const selectedPhoto of photos){URL.revokeObjectURL(selectedPhoto.preview);photoPreviewUrls.current.delete(selectedPhoto.preview);}
-   setPhotos([]);setImage('');
+   setPhotos([]);setDescription('');setVideo(null);
    setMessage(ar?'أُرسل الإعلان للمراجعة والاعتماد.':'Listing submitted for review.');
    if(!videoUrl){
     try{
@@ -169,34 +235,29 @@ export function AccountForm({mode}:{mode:'admin'|'sell'}){
   <section className="account-section sell-editor">{mode==='sell'||ready?<>
    {mode==='sell'&&<>
     {appraisalNote&&<p className="muted">{appraisalNote}</p>}
-    <label>{ar?'الفئة':'Category'}<select className="field" value={category} onChange={e=>setCategory(e.target.value as MarketCategory)}>{marketCategories.map(c=><option key={c} value={c}>{categoryNames[c][locale]}</option>)}</select></label>
-    <label>{ar?'اسم المنتج':'Product name'}<input className="field" value={title} onChange={e=>setTitle(e.target.value)}/></label>
+    <label>{ar?'الفئة':'Category'}<select className="field" value={category} onChange={e=>{manualFields.current.add('category');setCategory(e.target.value as MarketCategory);}}>{marketCategories.map(c=><option key={c} value={c}>{categoryNames[c][locale]}</option>)}</select></label>
+    <label>{ar?'اسم المنتج':'Product name'}<input className="field" value={title} onChange={e=>{manualFields.current.add('title');setTitle(e.target.value);}}/></label>
+    <label>{ar?'المواصفات':'Specs'}<textarea className="field" rows={2} value={description} onChange={e=>{manualFields.current.add('description');setDescription(e.target.value);}}/></label>
     <label>{ar?'عدد القطع':'Quantity'}<input className="field" type="number" min="1" max="100000" value={quantity} onChange={e=>setQuantity(e.target.value)}/></label>
-    <label>{ar?'السعر بالجنيه':'Price in EGP'}<input className="field" type="number" min="1" value={price} onChange={e=>setPrice(e.target.value)}/></label>
-    <label>{ar?'المدينة':'City'}<input className="field" value={city} onChange={e=>setCity(e.target.value)}/></label>
-    <div className="listing-photo-upload"><span className="listing-photo-label">{ar?'صور المنتج (حتى ٣)':'Product photos (up to 3)'}</span>
+    <label>{ar?`سعر البداية (${currency})`:`Starting price (${currency})`}<input className="field" type="number" min="1" value={price} onChange={e=>{manualFields.current.add('price');setPrice(e.target.value);}}/></label>
+    <label>{ar?'المدينة':'City'}<input className="field" value={city||listingCity} onChange={e=>setCity(e.target.value)}/></label>
+    <div className="listing-photo-upload"><span className="listing-photo-label">{ar?'صورة أو فيديو للمنتج':'Product photo or video'}</span>
      <div className="actions">
-      <label className="secondary listing-photo-picker"><Camera size={17}/>{ar?'التقط صورة':'Take a photo'}
-       <input type="file" accept="image/jpeg,image/png,image/webp" capture="environment" disabled={busy||photos.length>=3} onChange={e=>{addPhotos(e.target.files);e.currentTarget.value='';}}/>
+      <label className="primary listing-photo-picker"><Camera size={18}/>{ar?'التقط أو ارفع صورة / فيديو':'Take or upload photo / video'}
+       <input type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm" capture="environment" disabled={busy} onChange={e=>{void addMedia(e.target.files);e.currentTarget.value='';}}/>
       </label>
-      <label className="secondary listing-photo-picker"><ImagePlus size={17}/>{ar?'اختر من الصور':'Choose photos'}
-       <input type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={busy||photos.length>=3} onChange={e=>{addPhotos(e.target.files);e.currentTarget.value='';}}/>
-      </label>
+      <button type="button" className={'secondary sell-voice-button'+(listening?' is-listening':'')} onPointerDown={e=>{e.preventDefault();startVoice();}} onPointerUp={stopVoice} onPointerCancel={stopVoice} onPointerLeave={e=>{if(e.buttons)stopVoice();}} onKeyDown={e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();startVoice();}}} onKeyUp={e=>{if(e.key===' '||e.key==='Enter')stopVoice();}} aria-pressed={listening}>
+       <Mic size={17}/>{listening?(ar?'تحدث الآن · ٣ ثوانٍ كحد أقصى':'Speak now · max 3 seconds'):(ar?'قلها بصوتك · اضغط مطولًا':'Hold to speak · up to 3 seconds')}
+      </button>
      </div>
      {photos.length>0&&<div className="listing-photo-grid">{photos.map((photo,index)=><div className="listing-photo-thumb" key={`${photo.file.name}-${photo.file.lastModified}-${index}`}>
       <Image src={photo.preview} width={360} height={360} unoptimized alt={ar?`معاينة الصورة ${index+1}`:`Product photo ${index+1} preview`}/>
       <button type="button" className="pill" aria-label={ar?'إزالة الصورة':'Remove photo'} onClick={()=>{URL.revokeObjectURL(photo.preview);photoPreviewUrls.current.delete(photo.preview);setPhotos(photos.filter((_,i)=>i!==index));}}><X size={15}/></button>
      </div>)}</div>}
-     <p className="muted">{ar?'صور JPEG أو PNG أو WebP، حتى ٤ ميغابايت للصورة.':'JPEG, PNG or WebP, up to 4 MB per photo.'}</p>
-     {photos.length>0&&<button type="button" className="secondary" aria-busy={appraising} disabled={busy||appraising} onClick={()=>void valuePhoto()}><Sparkles size={16}/>{appraising?(ar?'جارٍ تقدير السعر…':'Estimating price…'):(ar?'قدّر السعر بالصورة':'Estimate from photo')}</button>}
+     <p className="muted">{ar?'التقييم التلقائي يعمل في الخلفية. صورة حتى ٤ ميغابايت أو فيديو حتى ٥٠ ميغابايت.':'Auto-fill runs in the background. Photos up to 4 MB; video up to 50 MB.'}</p>
+     {video&&<p className="muted">{ar?'الفيديو المحدد: ':'Selected video: '}{video.name}</p>}
+     {appraisalNote&&<p className="muted" aria-live="polite">{appraisalNote}</p>}
     </div>
-    <label>{ar?'روابط صور إضافية':'Additional image URLs'}<input className="field" type="text" placeholder="https://cdn.example.com/product.jpg" value={image} onChange={e=>setImage(e.target.value)}/></label>
-    <div className="listing-photo-upload"><span className="listing-photo-label"><Video size={17}/>{ar?'فيديو المنتج · اختياري':'Product video · optional'}</span>
-     <label className="secondary listing-photo-picker"><Video size={17}/>{video?(ar?'تغيير الفيديو':'Change video'):(ar?'اختر فيديو المنتج':'Choose product video')}
-      <input type="file" accept="video/mp4,video/quicktime,video/webm" disabled={busy} onChange={e=>setVideo(e.target.files?.[0]||null)}/>
-     </label>
-    </div>
-    <p className="muted">{video?video.name:(ar?'فيديو قصير من البائع، MP4/MOV/WebM حتى ٥٠ ميغابايت.':'Seller-recorded MP4/MOV/WebM, up to 50 MB.')}</p>
    </>}
    {mode==='sell'&&<LegalConsent checked={consent} onChange={setConsent}/>}
    <button className="primary sell-publish" disabled={busy} onClick={()=>void submit()}>{mode==='sell'?(ar?'انشر إعلانك':'Publish listing'):(ar?'إرسال':'Submit')}</button>
