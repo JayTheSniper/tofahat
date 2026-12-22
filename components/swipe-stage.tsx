@@ -18,7 +18,7 @@ import { money } from '@/lib/market';
 import { openCopilot, reactMascot } from '@/lib/mascot-events';
 import { loadReferralCode } from '@/lib/referral-client';
 import { referralUrl } from '@/lib/referral';
-import { galleryUrls, moveStage, stageIndex } from '@/lib/swipe-stage';
+import { finalCountdownWord, galleryUrls, moveStage, stageIndex } from '@/lib/swipe-stage';
 import { auctionMode, bidOnStageDemo, claimStageDemo, countdown, createStageDemoAuctions, resetStageDemo,
  type ArenaAuction, type StageDemoAuction } from '@/lib/arena';
 import { SellerStories } from './seller-stories';
@@ -45,6 +45,13 @@ function StageBell({ar}:{ar:boolean}){
    {sound?<Bell size={23}/>:<BellOff size={23}/>}<i className="stage-ripple"/>
   </span><small>{sound?(ar?'الجرس شغال':'Bell on'):(ar?'الجرس':'Bell')}</small>
  </button>;
+}
+function speakFinalCountdown(seconds:number,ar:boolean){
+ if(!('speechSynthesis' in window))return;
+ window.speechSynthesis.cancel();
+ const voice=new SpeechSynthesisUtterance(finalCountdownWord(seconds,ar?'ar':'en'));
+ voice.lang=ar?'ar-EG':'en-US';voice.rate=1.08;voice.pitch=1.04;voice.volume=.88;
+ window.speechSynthesis.speak(voice);
 }
 function StageShare({item,ar,active}:{item:StageItem;ar:boolean;active:boolean}){
  const dialog=useRef<HTMLDialogElement>(null);
@@ -79,11 +86,12 @@ function StageShare({item,ar,active}:{item:StageItem;ar:boolean;active:boolean})
 }
 function StageSlide({item,active,near,offset,photos,onDemoBid,onDemoClaim,onDemoReset}:{item:StageItem;active:boolean;near:boolean;offset:number;photos:string[];
  onDemoBid:(id:string)=>void;onDemoClaim:(id:string)=>void;onDemoReset:(id:string)=>void}){
- const locale=useLocale(),ar=locale==='ar',open=useActionSheet(),{event,sequence}=useMascotMotion();
+ const locale=useLocale(),ar=locale==='ar',open=useActionSheet(),{event,sequence,sound}=useMascotMotion();
  const [now,setNow]=useState(0),[photoIndex,setPhotoIndex]=useState(0),[showArt,setShowArt]=useState(false);
  const [claimMessage,setClaimMessage]=useState('');
  const [lastChange,setLastChange]=useState<{price:number;overtime:boolean}|null>(null);
  const prior=useRef({price:item.price,end:item.end}),endedEvent=useRef(false);
+ const announcedCountdown=useRef(''),announcedEnd=useRef('');
  useEffect(()=>{
   if(!active)return;
   const tick=()=>setNow(Date.now());
@@ -103,6 +111,24 @@ function StageSlide({item,active,near,offset,photos,onDemoBid,onDemoClaim,onDemo
  const displayPrice=item.demo&&item.auctionType==='reverse'&&item.demoStartedAt!==undefined&&item.floor!==undefined&&item.dropPerSecond!==undefined
   ?Math.max(item.floor,item.demoStartPrice! - Math.floor(Math.max(0,(time-item.demoStartedAt)/1000))*item.dropPerSecond):item.price;
  const ended=secondsRemaining===0;
+ useEffect(()=>{
+  if(active||!('speechSynthesis' in window))return;
+  window.speechSynthesis.cancel();
+ },[active]);
+ useEffect(()=>{
+  if(!active||!sound||!now)return;
+  const round=item.id+':'+item.end;
+  if(secondsRemaining>0&&secondsRemaining<=10){
+   const tick=round+':'+secondsRemaining;
+   if(announcedCountdown.current===tick)return;
+   announcedCountdown.current=tick;
+   reactMascot('countdown');
+   speakFinalCountdown(secondsRemaining,ar);
+  }else if(ended&&announcedEnd.current!==round){
+   announcedEnd.current=round;
+   speakFinalCountdown(0,ar);
+  }
+ },[active,ar,ended,item.end,item.id,now,secondsRemaining,sound]);
  useEffect(()=>{
   if(!ended)endedEvent.current=false;
   if(active&&now&&ended&&!endedEvent.current){endedEvent.current=true;reactMascot(item.demoClaimed?'win':'end');}
@@ -137,9 +163,9 @@ function StageSlide({item,active,near,offset,photos,onDemoBid,onDemoClaim,onDemo
    {item.demo&&<button className="stage-demo-cta" type="button" onClick={()=>onDemoReset(item.id)}>{ar?'جرّب المزاد التفاعلي ⚡':'Try the interactive demo ⚡'}</button>}
    <span className={'stage-chip stage-timer'+(secondsRemaining<=15?' is-urgent':'')} dir="ltr">⚡ {now?countdown(item.end,time):'--:--'} <span dir={ar?'rtl':'ltr'}>· {modeLabel}</span></span>
   </div>
-  {active&&secondsRemaining<=10&&<div className="stage-final-countdown" role="status" aria-live="assertive" key={secondsRemaining}>
+  {active&&secondsRemaining<=10&&<div className={'stage-final-countdown'+(secondsRemaining<=3?' is-final-beat':'')} role="status" aria-live={sound?'off':'assertive'} key={item.id+':'+item.end+':'+secondsRemaining}>
    <strong>{new Intl.NumberFormat(ar?'ar-EG':'en-US',{useGrouping:false}).format(secondsRemaining)}</strong>
-   <span>{ended?(ar?'انتهى المزاد · جارٍ تحديث الحالة':'Auction ended · refreshing status'):(ar?'العد التنازلي للنهاية':'Final countdown')}</span>
+   <span>{ended?(item.demo?(ar?'انتهت الجولة التجريبية':'Demo round ended'):(ar?'انتهى المزاد · بانتظار تأكيد النتيجة':'Auction ended · result pending')):(ar?'العد التنازلي للنهاية':'Final countdown')}</span>
   </div>}
   {galleryCount>1&&<div className="stage-gallery" dir="ltr">
    <button type="button" onClick={()=>galleryStep(-1)} aria-label={ar?'الصورة السابقة':'Previous image'}><ChevronLeft size={18}/></button>
@@ -167,7 +193,7 @@ function StageSlide({item,active,near,offset,photos,onDemoBid,onDemoClaim,onDemo
    <MascotStage className="stage-victory-mascot" base="glass"/>
    <strong>{ar?'مبروك الفوز! 🎉':'You won! 🎉'}</strong>
   </div>}
-  {active&&event&&<div className="stage-reaction-burst" aria-hidden="true" key={'burst-'+sequence}>
+  {active&&event&&event!=='countdown'&&<div className="stage-reaction-burst" aria-hidden="true" key={'burst-'+sequence}>
    {['🔥','⚡','💸','👑','🔥','⚡'].map((emoji,i)=><i key={i} style={{'--i':i} as React.CSSProperties}>{emoji}</i>)}
   </div>}
   <div className="stage-details">

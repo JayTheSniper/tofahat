@@ -906,8 +906,14 @@ html[data-theme=light] .shell:has(.swipe-stage) > .header .brand-symbol { backgr
 .stage-demo-cta { display:inline-flex; align-items:center; min-height:34px; padding:6px 11px; border:1px solid #fff17a; border-radius:999px; background:var(--fomo-yellow); color:var(--fomo-obsidian); font-size:12px; font-weight:850; box-shadow:0 5px 18px #ffed0030; }
 .stage-timer { color:#fff36a; }
 .stage-timer.is-urgent { color:#fff; border-color:#ff3b30aa; background:#a51f1add; }
-.stage-final-countdown { border-color:#ffed0090; background:#0a0a0ded; }
+.stage-final-countdown { border-color:#ffed0090; background:#0a0a0ded; box-shadow:0 16px 52px #0009,0 0 32px #ffed0028; }
 .stage-final-countdown span { color:#fff2a1; }
+@media(prefers-reduced-motion:no-preference) {
+ .stage-final-countdown strong { animation:countdown-impact 520ms cubic-bezier(.16,1,.3,1) both; text-shadow:0 0 28px #ffed007a,0 5px 24px #0008; }
+ .stage-final-countdown.is-final-beat { border-color:#ff3b30; box-shadow:0 16px 52px #000b,0 0 38px #ff3b3066; }
+ .stage-final-countdown.is-final-beat strong { color:#ff6258; text-shadow:0 0 36px #ff3b30aa,0 5px 24px #0008; }
+ @keyframes countdown-impact { 0% {opacity:.25;filter:blur(7px);transform:scale(.38)} 62% {opacity:1;filter:blur(0);transform:scale(1.16)} 82% {transform:scale(.96)} 100% {transform:scale(1)} }
+}
 .stage-price { color:var(--fomo-yellow); }
 .stage-demo-note { margin:5px 0; color:#fff4a0; font-size:11px; text-shadow:0 1px 5px #000; }
 .stage-demo-count { margin:4px 0; color:#fff; font-size:12px; font-weight:750; }
