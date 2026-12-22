@@ -73,6 +73,12 @@ test('sell flow exposes camera appraisal before auth and hides unconfigured OAut
   assert.match(oauth, /if\(!available\.length\)return null/);
 });
 
+test('empty home stage exposes Fomo Shield and a direct photo-appraisal CTA', () => {
+  const stage = readFileSync(new URL('../components/swipe-stage.tsx', import.meta.url), 'utf8');
+  assert.match(stage, /stage-empty[\s\S]*?<FomoShieldBadge ar=\{ar\}\/>/);
+  assert.match(stage, /href="\/sell"[^>]*>\s*<Camera[\s\S]*?قدّر السعر بالصورة/);
+});
+
 test('shared menus, tabs, profiles, and agent have explicit high-contrast styles', () => {
   const css = readFileSync(new URL('../app/globals.css', import.meta.url), 'utf8');
   assert.match(css, /--fomo-yellow:#ffed00/);

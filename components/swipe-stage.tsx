@@ -310,7 +310,8 @@ export function SwipeStage(){
     <Sparkles size={30} aria-hidden="true"/>
     <h1>{ar?'المزاد القادم يبدأ هنا':'Your next live auction starts here'}</h1>
     <p>{ar?'لا توجد مزادات مباشرة في منطقتك الآن. أضف منتجًا موثقًا لبدء أول مزاد.':'There are no live auctions in your area right now. List a verified item to start the next one.'}</p>
-    <Link className="stage-bid" href="/sell">{ar?'اعرض منتجًا':'List an item'}</Link>
+    <FomoShieldBadge ar={ar}/>
+    <Link className="stage-bid" href="/sell"><Camera size={18} aria-hidden="true"/>{ar?'قدّر السعر بالصورة':'Estimate price from a photo'}</Link>
     <Link className="stage-secondary" href="/market">{ar?'استكشف السوق':'Explore the market'}</Link>
    </div>}
    {items.map((item,i)=><StageSlide key={item.id} item={item} active={i===index} near={Math.abs(i-index)<=1} offset={offset}
