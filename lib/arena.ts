@@ -40,7 +40,7 @@ export function scoutAuctions(rows:ArenaAuction[],query:string,now:number):Arena
 }
 export const demoLots = [
  ['iPhone 16 Pro Max · 256 GB','Cairo','phones',46500,19,5],
- ['Mercedes C180','Giza','cars',1450000,12,15],
+ ['Samsung Galaxy S24 Ultra','Giza','phones',52000,12,15],
  ['AirPods Pro 2','Alexandria','audio',8200,8,15],
  ['iPhone 15 Pro · 256 GB','Cairo','phones',38000,14,5],
  ['MacBook Pro M3','Riyadh','computers',78500,7,45],
