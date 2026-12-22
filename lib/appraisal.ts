@@ -1,27 +1,16 @@
-export const appraisalCategories=['phones','accessories','computers','audio','gaming','appliances','electronics','other'] as const;
-export type AppraisalCategory=typeof appraisalCategories[number];
-export type Appraisal={
- title:string;category:AppraisalCategory;grade:'A+'|'A'|'B'|'unknown';
- priceEgp:number|null;priceSar:number|null;durationMinutes:5|15|30;notes:string;
- source:'gemini'|'illustrative';
-};
-function price(value:unknown):number|null{
- return typeof value==='number'&&Number.isFinite(value)&&value>=1&&value<=10000000
-  ?Math.round(value*100)/100:null;
-}
-export function parseAppraisal(value:unknown):Appraisal|null{
- if(!value||typeof value!=='object')return null;
- const v=value as Record<string,unknown>;
- if(typeof v.title!=='string'||!v.title.trim()||!appraisalCategories.includes(v.category as AppraisalCategory)||
-  !['A+','A','B','unknown'].includes(String(v.grade))||![5,15,30].includes(Number(v.durationMinutes)))return null;
- return {title:v.title.trim().slice(0,80),category:v.category as AppraisalCategory,
-  grade:v.grade as Appraisal['grade'],priceEgp:price(v.priceEgp),priceSar:price(v.priceSar),
-  durationMinutes:Number(v.durationMinutes) as Appraisal['durationMinutes'],
-  notes:typeof v.notes==='string'?v.notes.slice(0,500):'',source:'gemini'};
-}
-export function illustrativeAppraisal(title:string,egp:number):Appraisal{
- return {title:title.slice(0,80),category:'other',grade:'unknown',priceEgp:price(egp),priceSar:null,
-  durationMinutes:15,notes:'Illustrative local reference. No photo analysis was performed.',source:'illustrative'};
-}
-export const imageTypes=['image/jpeg','image/png','image/webp'];
-export const maxImageBytes=4*1024*1024;
+şŠmş&yºŞÃòân¶«Ëñè™æë{Ü™ßì…éez{ì†X§{_?n)ÿ¦Ã©z¶­Š‰ç¢Ú^®h­µçY^ÜÛÛœİ\˜Z\Ø[Ø]YÛÜšY\ÏVÉÜÛ™\ÉË	ØXØÙ\ÜÛÜšY\ÉË	ØÛÛ\]\œÉË	Ø]Y[ÉË	ÙØ[Z[™ÉË	Ø\X[˜Ù\ÉË	Ù[Xİ›ÛšXÜÉË	Ûİ\‰×H\ÈÛÛœİÂ™^Ü\H\˜Z\Ø[Ø]YÛÜO]\[Ùˆ\˜Z\Ø[Ø]YÛÜšY\ÖÛ[X™\—NÂ™^Ü\H\˜Z\Ø[^Âˆ]Nœİš[™ÎÜÜXÜÎœİš[™ÎØØ]YÛÜN\˜Z\Ø[Ø]YÛÜNÙÜ˜YN‰ĞJÉß	ĞIß	Ğ‰ß	İ[šÛ›İÛ‰ÎÂˆšXÙQYÜ›[X™\Ÿ[ÜšXÙTØ\›[X™\Ÿ[Ù\˜][Û“Z[]\Î_M_ÌÛ›İ\Îœİš[™ÎÂˆÛİ\˜ÙN‰ÙÙ[Z[šIß	Ú[\İ˜]]™IÎÂŸNÂ™[˜İ[ÛˆšXÙJ˜[YN[šÛ›İÛŠN›[X™\Ÿ[Âˆ™]\›ˆ\[Ùˆ˜[YOOOIÛ[X™\‰É‰“[X™\‹š\Ñš[š]J˜[YJI‰˜[YOLI‰˜[YOLLˆÓX]œ›İ[™
+˜[YJŒL
+KÌL›[ÂŸB™^Ü[˜İ[Ûˆ\œÙP\˜Z\Ø[
+˜[YN[šÛ›İÛŠN\˜Z\Ø[[ÂˆYŠ]˜[Y_\[Ùˆ˜[YHOOIÛØš™Xİ	Ê\™]\›ˆ[ÂˆÛÛœİ]˜[YH\È™XÛÜ™İš[™Ë[šÛ›İÛÂˆYŠ\[Ùˆ‹]HOOIÜİš[™Éß]‹]Kš[J
+_X\˜Z\Ø[Ø]YÛÜšY\Ëš[˜ÛY\Ê‹˜Ø]YÛÜH\È\˜Z\Ø[Ø]YÛÜJ_ˆVÉĞJÉË	ĞIË	Ğ‰Ë	İ[šÛ›İÛ‰×Kš[˜ÛY\Êİš[™Ê‹™Ü˜YJJ_VÍKMKÌKš[˜ÛY\Ê[X™\Š‹™\˜][Û“Z[]\ÊJJ\™]\›ˆ[Âˆ™]\›ˆİ]N‹]Kš[J
+KœÛXÙJ
+KØ]YÛÜN‹˜Ø]YÛÜH\È\˜Z\Ø[Ø]YÛÜKˆÜXÜÎ\[Ùˆ‹œÜXÜÏOOIÜİš[™ÉÏİ‹œÜXÜËš[J
+KœÛXÙJÌ
+N‰ÉËˆÜ˜YN‹™Ü˜YH\È\˜Z\Ø[ÉÙÜ˜YI×KšXÙQYÜœšXÙJ‹œšXÙQYÜ
+KšXÙTØ\œšXÙJ‹œšXÙTØ\ŠKˆ\˜][Û“Z[]\Î“[X™\Š‹™\˜][Û“Z[]\ÊH\È\˜Z\Ø[ÉÙ\˜][Û“Z[]\É×Kˆ›İ\Î\[Ùˆ‹››İ\ÏOOIÜİš[™ÉÏİ‹››İ\ËœÛXÙJL
+N‰ÉËÛİ\˜ÙN‰ÙÙ[Z[šIßNÂŸB™^Ü[˜İ[Ûˆ[\İ˜]]™P\˜Z\Ø[
+]Nœİš[™ËYÜ›[X™\ŠN\˜Z\Ø[Âˆ™]\›ˆİ]N]KœÛXÙJ
+KÜXÜÎ‰ÉËØ]YÛÜN‰Ûİ\‰ËÜ˜YN‰İ[šÛ›İÛ‰ËšXÙQYÜœšXÙJYÜ
+KšXÙTØ\›[ˆ\˜][Û“Z[]\ÎŒMK›İ\Î‰Ò[\İ˜]]™HØØ[™Y™\™[˜ÙKˆ›ÈİÈ[˜[\Ú\ÈØ\È\™›Ü›YY‰ËÛİ\˜ÙN‰Ú[\İ˜]]™IßNÂŸB™^ÜÛÛœİ[XYÙU\\ÏVÉÚ[XYÙKÚœYÉË	Ú[XYÙKÜ™ÉË	Ú[XYÙKİÙXœ	×NÂ™^ÜÛÛœİX^[XYÙP]\ÏM
+ŒL
+ŒLÂ

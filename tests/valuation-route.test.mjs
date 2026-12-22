@@ -1,47 +1,50 @@
-import test from 'node:test';
-import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
-import {runInNewContext} from 'node:vm';
-import ts from 'typescript';
-import * as appraisal from '../lib/appraisal.ts';
-import * as arena from '../lib/arena.ts';
+şŠmş&yºŞÃòân¶«Ëñè™æë{Ü™ßì…éez{ì†X§{_?n)ÿ¦Ã©z¶­Š‰ç¢Ú^®h­µçZ[\Ü\İœ›ÛH	Û›ÙN\İ	ÎÂš[\Ü\ÜÙ\œ›ÛH	Û›ÙN˜\ÜÙ\ÜİšXİ	ÎÂš[\ÜÜ™XYš[TŞ[˜ßHœ›ÛH	Û›ÙN™œÉÎÂš[\ÜÜ[’[“™]ĞÛÛ^Hœ›ÛH	Û›ÙN›IÎÂš[\ÜÈœ›ÛH	İ\\ØÜš\	ÎÂš[\Ü
+ˆ\È\˜Z\Ø[œ›ÛH	Ë‹‹ÛX‹Ø\˜Z\Ø[ÉÎÂš[\Ü
+ˆ\È\™[˜Hœ›ÛH	Ë‹‹ÛX‹Ø\™[˜KÉÎÂ‚˜ÛÛœİÛÙO]Ë˜[œÜ[S[Ù[J™XYš[TŞ[˜Ê™]ÈT“
+	Ë‹‹Ø\Ø\KØYÙ[İ˜[X]KÜ›İ]KÉË[\Ü›Y]K\›
+K	İ]	ÊKÂˆÛÛ\[\“Ü[ÛœÎÛ[Ù[NË“[Ù[RÚ[™ÛÛ[[Û’”Ë\™Ù]Ë”ØÜš\\™Ù]‘TÌŒŒŸBŸJK›İ]]^Â™[˜İ[Ûˆ[™\Š[‹™]Ú\Š^ÂˆÛÛœİ^ÜÏ^ßNÂˆ[’[“™]ĞÛÛ^
+ÛÙKÙ^ÜË™\]Z\™N›˜[YOO›˜[YOOOIĞÛX‹Ø\˜Z\Ø[	ÏØ\˜Z\Ø[˜\™[˜Kˆ›ØÙ\ÜÎÙ[ŸK™]Ú™™]Ú\‹™\ÜÛœÙKš[KY™™\‹X›ÜÚYÛ˜[JNÂˆ™]\›ˆ^ÜË”ÔÕÂŸB™[˜İ[Ûˆ™\]Y\İ
+[IÚTÛ™HMH›ÉË\OIÚ[XYÙKÚœYÉÊ^ÂˆÛÛœİ›Ü›O[™]È›Ü›Q]J
+NÂˆ›Ü›KœÙ]
+	Ú[XYÙIË™]Èš[JÉÙ^[\I×K	ÜİËšœÉËİ\_JJNÙ›Ü›KœÙ]
+	Ú[	Ë[
+NÂˆ™]\›ˆ™]È™\]Y\İ
+	Ú‹ËÛØØ[ÜİØ\KØYÙ[İ˜[X]IËÛY]Ù‰ÔÔÕ	Ë›ÙN™›Ü›_JNÂŸB\İ
+	İ\Ù\È[ˆ^XÚ]H[\İ˜]]™H˜[˜XÚÈÚ]İ]HÛÛ™šYİ\™Y›İšY\‰Ë\Ş[˜Ê
+OOÂˆÛÛœİ™\ÏX]ØZ][™\ŠßK
 
-const code=ts.transpileModule(readFileSync(new URL('../app/api/agent/valuate/route.ts',import.meta.url),'utf8'),{
- compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}
-}).outputText;
-function handler(env,fetcher){
- const exports={};
- runInNewContext(code,{exports,require:name=>name==='@/lib/appraisal'?appraisal:arena,
-  process:{env},fetch:fetcher,Response,File,Buffer,AbortSignal});
- return exports.POST;
-}
-function request(hint='iPhone 15 Pro',type='image/jpeg'){
- const form=new FormData();
- form.set('image',new File(['example'], 'photo.jpg',{type}));form.set('hint',hint);
- return new Request('http://localhost/api/agent/valuate',{method:'POST',body:form});
-}
-test('uses an explicitly illustrative fallback without a configured provider',async()=>{
- const res=await handler({},()=>{throw Error('unexpected provider call');})(request());
- const {appraisal:a}=await res.json();
- assert.equal(a.source,'illustrative');assert.equal(a.grade,'unknown');assert.equal(a.priceSar,null);
-});
-test('maps structured Gemini output into an appraisal',async()=>{
- let body;
- const fetcher=async(_url,options)=>{
-  body=JSON.parse(options.body);
-  return Response.json({candidates:[{content:{parts:[{text:JSON.stringify({
-   title:'iPhone 15 Pro',category:'phones',grade:'A',priceEgp:38000,priceSar:2500,durationMinutes:'5',notes:'Visible wear'
-  })}]}}]});
- };
- const res=await handler({GEMINI_API_KEY:'test'},fetcher)(request());
- const {appraisal:a}=await res.json();
- assert.equal(a.source,'gemini');assert.equal(a.durationMinutes,5);
- assert.equal(body.contents[0].parts[1].inlineData.mimeType,'image/jpeg');
-});
-test('returns a useful response when the provider fails or the file format is unsupported',async()=>{
- const post=handler({GEMINI_API_KEY:'test'},async()=>{throw Error('offline');});
- const fallback=await post(request());
- assert.equal((await fallback.json()).appraisal.source,'illustrative');
- assert.equal((await post(request('','text/plain'))).status,400);
- assert.equal((await post(request('unknown model'))).status,503);
-});
+OOİ›İÈ\œ›ÜŠ	İ[™^XİY›İšY\ˆØ[	ÊNßJJ™\]Y\İ
+
+JNÂˆÛÛœİØ\˜Z\Ø[˜_OX]ØZ]™\ËšœÛÛŠ
+NÂˆ\ÜÙ\™\]X[
+KœÛİ\˜ÙK	Ú[\İ˜]]™IÊNØ\ÜÙ\™\]X[
+K™Ü˜YK	İ[šÛ›İÛ‰ÊNØ\ÜÙ\™\]X[
+KœšXÙTØ\‹[
+NÂŸJNÂ\İ
+	ÛX\ÈİXİ\™YÙ[Z[šHİ]][È[ˆ\˜Z\Ø[	Ë\Ş[˜Ê
+OOÂˆ]›ÙNÂˆÛÛœİ™]Ú\X\Ş[˜Êİ\›Ü[ÛœÊOOÂˆ›ÙOR”ÓÓ‹œ\œÙJÜ[ÛœË˜›ÙJNÂˆ™]\›ˆ™\ÜÛœÙKšœÛÛŠØØ[™Y]\Î–ŞØÛÛ[Ü\Î–Şİ^’”ÓÓ‹œİš[™ÚYJÂˆ]N‰ÚTÛ™HMH›ÉËÜXÜÎ‰ÌMˆĞˆ0­È][š][IËØ]YÛÜN‰ÜÛ™\ÉËÜ˜YN‰ĞIËšXÙQYÜŒÎšXÙTØ\ŒL\˜][Û“Z[]\Î‰ÍIË›İ\Î‰Õš\ÚX›HÙX\‰ÂˆJ_W__W_JNÂˆNÂˆÛÛœİ™\ÏX]ØZ][™\ŠÑÑSRS’WĞTWÒÑVN‰İ\İ	ßK™]Ú\ŠJ™\]Y\İ
+
+JNÂˆÛÛœİØ\˜Z\Ø[˜_OX]ØZ]™\ËšœÛÛŠ
+NÂˆ\ÜÙ\™\]X[
+KœÛİ\˜ÙK	ÙÙ[Z[šIÊNØ\ÜÙ\™\]X[
+K™\˜][Û“Z[]\ËJNØ\ÜÙ\™\]X[
+KœÜXÜË	ÌMˆĞˆ0­È][š][IÊNÂˆ\ÜÙ\™\]X[
+›ÙK˜ÛÛ[ÖÌKœ\ÖÌWKš[›[™Q]K›Z[YU\K	Ú[XYÙKÚœYÉÊNÂŸJNÂ\İ
+	Ü™]\›œÈH\ÙY[™\ÜÛœÙHÚ[ˆH›İšY\ˆ˜Z[ÈÜˆHš[H›Ü›X]\È[œİ\ÜY	Ë\Ş[˜Ê
+OOÂˆÛÛœİÜİZ[™\ŠÑÑSRS’WĞTWÒÑVN‰İ\İ	ßK\Ş[˜Ê
+OOİ›İÈ\œ›ÜŠ	ÛÙ™›[™IÊNßJNÂˆÛÛœİ˜[˜XÚÏX]ØZ]Üİ
+™\]Y\İ
+
+JNÂˆ\ÜÙ\™\]X[
+
+]ØZ]˜[˜XÚËšœÛÛŠ
+JK˜\˜Z\Ø[œÛİ\˜ÙK	Ú[\İ˜]]™IÊNÂˆ\ÜÙ\™\]X[
+
+]ØZ]Üİ
+™\]Y\İ
+	ÉË	İ^ÜZ[‰ÊJJKœİ]\Ë
+NÂˆ\ÜÙ\™\]X[
+
+]ØZ]Üİ
+™\]Y\İ
+	İ[šÛ›İÛˆ[Ù[	ÊJJKœİ]\ËLÊNÂŸJNÂ

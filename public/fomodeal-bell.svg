@@ -1,47 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 500" role="img" aria-labelledby="title desc">
-<title id="title">FOMODEAL mascot</title><desc id="desc">Charcoal ribbon character holding an emerald bell, with two sculpted ribbon legs and no shoes.</desc>
-<defs>
- <linearGradient id="body" x1="0" y1="0" x2="1" y2=".8" gradientUnits="objectBoundingBox"><stop stop-color="#555b5d"/><stop offset=".22" stop-color="#171b1d"/><stop offset=".47" stop-color="#41484a"/><stop offset=".66" stop-color="#080b0c"/><stop offset="1" stop-color="#272d2e"/></linearGradient>
- <linearGradient id="ribbon" x1="0" y1="0" x2=".85" y2="1"><stop stop-color="#73797a"/><stop offset=".26" stop-color="#303537"/><stop offset=".53" stop-color="#111516"/><stop offset=".7" stop-color="#515758"/><stop offset="1" stop-color="#15191a"/></linearGradient>
- <radialGradient id="rim" cx=".27" cy=".2" r=".9"><stop stop-color="#666d6e"/><stop offset=".35" stop-color="#303537"/><stop offset=".68" stop-color="#090c0d"/><stop offset="1" stop-color="#424849"/></radialGradient>
- <linearGradient id="green" x1="0" y1="0" x2="1" y2=".8"><stop stop-color="#b6ffd0"/><stop offset=".15" stop-color="#36ef83"/><stop offset=".37" stop-color="#00c853"/><stop offset=".56" stop-color="#008b3c"/><stop offset=".72" stop-color="#00e676"/><stop offset="1" stop-color="#006c32"/></linearGradient>
- <radialGradient id="shadow"><stop stop-color="#111" stop-opacity=".22"/><stop offset="1" stop-color="#111" stop-opacity="0"/></radialGradient>
- <style>
-  @keyframes ring{0%,85%,100%{transform:rotate(0)}89%{transform:rotate(-9deg)}94%{transform:rotate(7deg)}}
-  @keyframes wave{0%,100%{transform:rotate(0)}34%{transform:rotate(-5deg)}68%{transform:rotate(3deg)}}
-  @keyframes hold{0%,100%{transform:rotate(0)}48%{transform:rotate(-2deg)}}
-  @keyframes step-left{0%,100%{transform:rotate(0)}50%{transform:rotate(-1.7deg)}}
-  @keyframes step-right{0%,100%{transform:rotate(0)}50%{transform:rotate(1.7deg)}}
-  .bell{transform-origin:358px 126px;animation:ring 5s ease-in-out infinite}
-  .arm-free{transform-origin:195px 216px;animation:wave 4.8s ease-in-out infinite}
-  .arm-hold{transform-origin:255px 222px;animation:hold 4.8s ease-in-out infinite}
-  .leg-left{transform-origin:180px 387px;animation:step-left 4.8s ease-in-out infinite}
-  .leg-right{transform-origin:246px 397px;animation:step-right 4.8s ease-in-out infinite}
-  @media(prefers-reduced-motion:reduce){.bell,.arm-free,.arm-hold,.leg-left,.leg-right{animation:none}}
- </style>
-</defs>
-<g transform="translate(520 0) scale(-1 1)">
-<ellipse cx="245" cy="456" rx="174" ry="22" fill="url(#shadow)"/>
-<!-- Two soft sculptural ribbon legs -->
-<g class="leg-left"><path d="M215 282 C196 317 163 350 148 399 C138 430 151 448 172 447 C198 446 212 419 228 394 L261 326Z" fill="url(#body)" stroke="#15191a" stroke-width="2"/></g>
-<g class="leg-right"><path d="M246 299 C267 323 302 364 323 399 C339 425 333 445 312 449 C290 453 271 433 251 411 L211 361Z" fill="url(#ribbon)" stroke="#141819" stroke-width="2"/></g>
-<!-- Arms -->
-<g class="arm-free"><path d="M195 216 C165 218 135 238 121 260 C105 286 119 305 137 307 C155 308 163 292 175 278 L218 253Z" fill="url(#body)" stroke="#141819" stroke-width="2"/></g>
-<g class="arm-hold"><path d="M255 222 C288 216 308 199 323 173 C335 151 336 135 354 127 L373 147 C362 179 351 218 328 235 C305 249 278 255 245 260Z" fill="url(#body)" stroke="#141819" stroke-width="2"/></g>
-<!-- Continuous folded ribbon torso -->
-<path d="M160 148 C159 95 222 41 286 38 C343 36 374 68 368 111 C363 151 323 174 281 181 C253 186 237 193 239 209 C242 229 271 250 273 279 C277 317 246 343 218 369 C194 391 175 400 160 387 C141 370 160 328 188 299 L216 271 C185 239 161 193 160 148Z" fill="url(#ribbon)" stroke="#1b2021" stroke-width="2"/>
-<path d="M287 39 C333 39 367 65 369 104 C371 143 343 171 302 177 C264 182 231 160 229 125 C225 83 251 49 287 39Z" fill="url(#rim)"/>
-<path d="M293 74 C313 71 330 86 330 107 C330 128 314 144 294 145 C273 146 258 131 258 110 C258 93 272 77 293 74Z" fill="#fff" stroke="#121617" stroke-width="3"/>
-<path d="M176 114 C164 160 191 206 225 244 C248 268 258 286 249 310" fill="none" stroke="#a6adad" stroke-opacity=".33" stroke-width="2"/>
-<!-- Emerald bell and hand -->
-<g class="bell"><g transform="translate(0 -75) translate(358 201) scale(1.45) translate(-358 -201) rotate(-25 358 201)">
- <path d="M358 194 L358 219" stroke="#26332b" stroke-width="11" stroke-linecap="round"/>
- <path d="M344 219 Q345 208 358 208 Q372 208 374 220" fill="url(#green)" stroke="#008b3c" stroke-width="2"/>
- <path d="M331 240 C335 231 332 216 345 212 Q358 207 371 214 C384 222 379 234 387 243 L392 249 Q359 260 325 249Z" fill="url(#green)" stroke="#007a36" stroke-width="2"/>
- <ellipse cx="359" cy="249" rx="34" ry="8" fill="url(#green)" stroke="#007530" stroke-width="2"/>
- <circle cx="359" cy="258" r="7" fill="url(#green)" stroke="#007530"/>
- <path d="M398 222 Q409 227 413 237 M404 211 Q421 218 427 231" fill="none" stroke="#00c853" stroke-width="4" stroke-linecap="round"/>
-</g></g>
-<path transform="translate(0 -75)" d="M341 194 C347 185 360 186 367 192 C375 199 370 211 360 215 L348 222 C336 221 330 207 341 194Z" fill="url(#body)" stroke="#141819" stroke-width="2"/>
-</g>
-</svg>
+şŠmş&yºŞÃòân¶«Ëñè™æë{Ü™ßì…éez{ì†X§{_?n)ÿ¦Ã©z¶­Š‰ç¢Ú^®h­µçOİ™È[œÏHš‹ËİİİËÌË›Ü™ËÌŒÜİ™ÈˆšY]Ğ›ŞHŒLŒLˆ›ÛOHš[YÈˆ\šXK[X™[YOH]H\ØÈ‚]HYH]H‘“ÓSÑPSX\ØÛİİ]O\ØÈYH™\ØÈÚ\˜ÛØ[šX˜›ÛˆÚ\˜Xİ\ˆÚ]H›[šÚ[™È^YKØ]š[™È\›\Ë[İš[™ÈšX˜›ÛˆYÜË[™HİÚ[™Ú[™È[Y\˜[™[Ù\ØÏ‚YœÏ‚ˆ[™X\‘Ü˜YY[YH˜›ÙHˆOHŒˆLOHŒˆHŒHˆLH‹ˆÜ˜YY[[š]ÏH›Øš™Xİ›İ[™[™Ğ›ŞİÜİÜXÛÛÜHˆÍMMXY‹ÏİÜÙ™œÙ]H‹ŒŒˆˆİÜXÛÛÜHˆÌMÌXŒY‹ÏİÜÙ™œÙ]H‹ÈˆİÜXÛÛÜHˆÍMH‹ÏİÜÙ™œÙ]H‹ˆˆİÜXÛÛÜHˆÌŒÈ‹ÏİÜÙ™œÙ]HŒHˆİÜXÛÛÜHˆÌÌ™™H‹ÏÛ[™X\‘Ü˜YY[‚ˆ[™X\‘Ü˜YY[YHœšX˜›ÛˆˆOHŒˆLOHŒˆH‹HˆLHŒHİÜİÜXÛÛÜHˆÍÌÍÎMØH‹ÏİÜÙ™œÙ]H‹ŒˆˆİÜXÛÛÜHˆÌÌÍLÍÈ‹ÏİÜÙ™œÙ]H‹LÈˆİÜXÛÛÜHˆÌLLMLMˆ‹ÏİÜÙ™œÙ]H‹ÈˆİÜXÛÛÜHˆÍLMMÍN‹ÏİÜÙ™œÙ]HŒHˆİÜXÛÛÜHˆÌMLNLXH‹ÏÛ[™X\‘Ü˜YY[‚ˆ˜YX[Ü˜YY[YHœš[HˆŞH‹ŒÈˆŞOH‹ŒˆˆH‹HİÜİÜXÛÛÜHˆÍ™™H‹ÏİÜÙ™œÙ]H‹ŒÍHˆİÜXÛÛÜHˆÌÌÍLÍÈ‹ÏİÜÙ™œÙ]H‹ˆİÜXÛÛÜHˆÌLÌ‹ÏİÜÙ™œÙ]HŒHˆİÜXÛÛÜHˆÍH‹ÏÜ˜YX[Ü˜YY[‚ˆ[™X\‘Ü˜YY[YH™Ü™Y[ˆˆOHŒˆLOHŒˆHŒHˆLH‹İÜİÜXÛÛÜHˆØ™™™‹ÏİÜÙ™œÙ]H‹ŒMHˆİÜXÛÛÜHˆÌÍ™YÈ‹ÏİÜÙ™œÙ]H‹ŒÍÈˆİÜXÛÛÜHˆÌÎLÈ‹ÏİÜÙ™œÙ]H‹MˆˆİÜXÛÛÜHˆÌŒØÈ‹ÏİÜÙ™œÙ]H‹ÌˆˆİÜXÛÛÜHˆÌMÍˆ‹ÏİÜÙ™œÙ]HŒHˆİÜXÛÛÜHˆÌ˜ÌÌˆ‹ÏÛ[™X\‘Ü˜YY[‚ˆ˜YX[Ü˜YY[YHœÚYİÈİÜİÜXÛÛÜHˆÌLLHˆİÜ[ÜXÚ]OH‹ŒŒˆ‹ÏİÜÙ™œÙ]HŒHˆİÜXÛÛÜHˆÌLLHˆİÜ[ÜXÚ]OHŒ‹ÏÜ˜YX[Ü˜YY[‚ˆİ[O‚ˆÙ^Yœ˜[Y\Èš[™ŞÌ	KIKL	^İ˜[œÙ›Ü›Nœ›İ]J
+_NI^İ˜[œÙ›Ü›Nœ›İ]JNYYÊ_NM	^İ˜[œÙ›Ü›Nœ›İ]JÙYÊ__BˆÙ^Yœ˜[Y\ÈØ]™^Ì	KL	^İ˜[œÙ›Ü›Nœ›İ]J
+_LÍ	^İ˜[œÙ›Ü›Nœ›İ]JMYYÊ_M	^İ˜[œÙ›Ü›Nœ›İ]JÙYÊ__BˆÙ^Yœ˜[Y\ÈÛÌ	KL	^İ˜[œÙ›Ü›Nœ›İ]J
+_M	^İ˜[œÙ›Ü›Nœ›İ]JL™YÊ__BˆÙ^Yœ˜[Y\Èİ\[YÌ	KL	^İ˜[œÙ›Ü›Nœ›İ]J
+_ML	^İ˜[œÙ›Ü›Nœ›İ]JLKÙYÊ__BˆÙ^Yœ˜[Y\Èİ\\šYÚÌ	KL	^İ˜[œÙ›Ü›Nœ›İ]J
+_ML	^İ˜[œÙ›Ü›Nœ›İ]JKÙYÊ__BˆÙ^Yœ˜[Y\È›[šŞÌ	KLIKM	KL	^İ˜[œÙ›Ü›NœØØ[VJ
+_NL‹I^İ˜[œÙ›Ü›NœØØ[VJJ__Bˆ˜™[İ˜[œÙ›Ü›K[ÜšYÚ[ŒÍNLœØ[š[X][Ûœš[™È\ÈX\ÙKZ[‹[İ][™š[š]_Bˆ˜\›KYœ™Y^İ˜[œÙ›Ü›K[ÜšYÚ[ŒNM\ŒMœØ[š[X][ÛØ]™HÈX\ÙKZ[‹[İ][™š[š]_Bˆ˜\›KZÛİ˜[œÙ›Ü›K[ÜšYÚ[ŒM\ŒŒœØ[š[X][ÛšÛÈX\ÙKZ[‹[İ][™š[š]_Bˆ›YË[Yİ˜[œÙ›Ü›K[ÜšYÚ[ŒNÎÜØ[š[X][Ûœİ\[YÈX\ÙKZ[‹[İ][™š[š]_Bˆ›YË\šYÚİ˜[œÙ›Ü›K[ÜšYÚ[ŒœÎMÜØ[š[X][Ûœİ\\šYÚÈX\ÙKZ[‹[İ][™š[š]_Bˆ™^YK[Yİ˜[œÙ›Ü›KX›Ş™š[X›Şİ˜[œÙ›Ü›K[ÜšYÚ[˜Ù[\Ø[š[X][Û˜›[šÈ‹ŒœÈX\ÙKZ[‹[İ][™š[š]_BˆYYXJ™Y™\œË\™YXÙY[[İ[Ûœ™YXÙJ^Ë˜™[˜\›KYœ™YK˜\›KZÛ›YË[Y›YË\šYÚ™^YK[YØ[š[X][Û››Û™__BˆÜİ[O‚ÙYœÏ‚È˜[œÙ›Ü›OH˜[œÛ]JLŒ
+HØØ[JLHJH‚[\ÙHŞHŒHˆŞOHMˆˆHŒMÍˆOHŒŒˆˆš[H\›
+ÜÚYİÊH‹Ï‚KKHÛÈÛÙØİ[\˜[šX˜›ÛˆYÜÈKO‚ÈÛ\ÜÏH›YË[Y]H“LŒMHˆÌNMˆÌMÈMŒÈÍLMÎNHÌLÎÌMLHMÌˆÈÌNNˆŒLˆNHŒÎMŒHÌ–ˆˆš[H\›
+Ø›ÙJHˆİ›ÚÙOHˆÌMLNLXHˆİ›ÚÙK]ÚYHŒˆ‹ÏÙÏ‚ÈÛ\ÜÏH›YË\šYÚ]H“LˆNHÌÈÌŒÈÌˆÍÌŒÈÎNHÌÌÎHHÌÌÈHÌLˆHÌLLÈÌHÌÈLHLHŒLHÍŒVˆˆš[H\›
+ÜšX˜›ÛŠHˆİ›ÚÙOHˆÌMNNHˆİ›ÚÙK]ÚYHŒˆ‹ÏÙÏ‚KKH\›\ÈKO‚ÈÛ\ÜÏH˜\›KYœ™YH]H“LNMHŒMˆÌMHŒNLÍHŒÎLŒHŒÌLHˆLNHÌHLÍÈÌÈÌMMHÌMŒÈLˆMÍHÎŒNLÖˆˆš[H\›
+Ø›ÙJHˆİ›ÚÙOHˆÌMNNHˆİ›ÚÙK]ÚYHŒˆ‹ÏÙÏ‚ÈÛ\ÜÏH˜\›KZÛ]H“LMHŒŒˆÌŒMˆÌNNHÌŒÈMÌÈÌÌÍHMLHÌÍˆLÍHÍMLÈÍÌÈMÈÌÍŒˆMÎHÍLHŒNÌŒÍHÌÌHHÎMHHŒˆˆš[H\›
+Ø›ÙJHˆİ›ÚÙOHˆÌMNNHˆİ›ÚÙK]ÚYHŒˆ‹ÏÙÏ‚KKHÛÛ[[İ\È›ÛYšX˜›ÛˆÜœÛÈKO‚]H“LMŒMÌMNHMHŒŒˆHˆÎÌÍÈÍˆÍÍÍLLHÌÍŒÈMLHÌŒÈMÍHNHÌLÈNˆŒÍÈNLÈŒÎHŒHÌˆŒHÌHLÌÈÎHÌÍÈÌMÈˆÍÈŒNÍHÌNMÎLHMÍHMŒÎÈÌMHÍÌMŒÌNNHŒMˆÌHÌNHŒÎHMŒHNLÈMŒMˆˆš[H\›
+ÜšX˜›ÛŠHˆİ›ÚÙOHˆÌXŒŒŒHˆİ›ÚÙK]ÚYHŒˆ‹Ï‚]H“LÈÎHÌÌÌÈÎHÍÈHÍHLÌÍÌHMÈÍÈMÌHÌˆMÍÈÌNˆŒÌHMŒŒHLHÌŒHÈLHHÈÎVˆˆš[H\›
+Üš[JH‹Ï‚]H“LLÈÍÌÌLÈÌHÌÌˆÌÌLÈÌÌÌLÌMMMMHÌÌÈMˆNLÌHNLLÌNLÈÌˆÍÈLÈÍˆˆš[HˆÙ™™ˆˆİ›ÚÙOHˆÌLŒMŒMÈˆİ›ÚÙK]ÚYHŒÈ‹Ï‚Ú\˜ÛHŞHŒMˆˆŞOHŒLˆHŒLˆš[HˆÌLLH‹ÏÚ\˜ÛHŞHŒNHˆŞOHŒLˆHŒÈˆš[HˆÙ™™ˆ‹Ï‚]Û\ÜÏH™^YK[YˆH“LLÈÍÌÌLÈÌHÌÌˆÌÌLÈÌÌÌLÌMMMMHÌÌÈMˆNLÌHNLLÌNLÈÌˆÍÈLÈÍˆˆš[H\›
+Ø›ÙJHˆİ›ÚÙOHˆÌLŒMŒMÈˆİ›ÚÙK]ÚYHŒÈ‹Ï‚]H“LMÍˆLMÌMMŒNLHŒˆŒHÌNˆHÌLˆš[H››Û™Hˆİ›ÚÙOHˆØM˜YYˆİ›ÚÙK[ÜXÚ]OH‹ŒÌÈˆİ›ÚÙK]ÚYHŒˆ‹Ï‚KKH[Y\˜[™[[™[™KO‚ÈÛ\ÜÏH˜™[È˜[œÙ›Ü›OH˜[œÛ]JMÍJH˜[œÛ]JÍNŒJHØØ[JKJH˜[œÛ]JLÍNLŒJH›İ]JLHÍNŒJH‚ˆ]H“LÍNNMÍNŒNHˆİ›ÚÙOHˆÌŒÌÌ˜ˆˆİ›ÚÙK]ÚYHŒLHˆİ›ÚÙK[[™XØ\Hœ›İ[™‹Ï‚ˆ]H“LÍŒNHLÍHŒÍNŒLÍÌˆŒÍÍŒŒˆš[H\›
+ÙÜ™Y[ŠHˆİ›ÚÙOHˆÌŒØÈˆİ›ÚÙK]ÚYHŒˆ‹Ï‚ˆ]H“LÌÌHÌÌÍHŒÌHÌÌˆŒMˆÍHŒLˆLÍNŒÈÍÌHŒMÌÎŒŒˆÍÎHŒÍÎÈÈÎLˆHLÍNHŒÌHVˆˆš[H\›
+ÙÜ™Y[ŠHˆİ›ÚÙOHˆÌØLÍˆˆİ›ÚÙK]ÚYHŒˆ‹Ï‚ˆ[\ÙHŞHŒÍNHˆŞOHŒHˆHŒÍˆOHˆš[H\›
+ÙÜ™Y[ŠHˆİ›ÚÙOHˆÌÍLÌˆİ›ÚÙK]ÚYHŒˆ‹Ï‚ˆÚ\˜ÛHŞHŒÍNHˆŞOHŒNˆHÈˆš[H\›
+ÙÜ™Y[ŠHˆİ›ÚÙOHˆÌÍLÌ‹Ï‚ˆ]H“LÎNŒŒˆMHŒÈLÈŒÍÈMŒLHMŒHŒNÈŒÌHˆš[H››Û™Hˆİ›ÚÙOHˆÌÎLÈˆİ›ÚÙK]ÚYHˆİ›ÚÙK[[™XØ\Hœ›İ[™‹Ï‚ÙÏÙÏ‚]˜[œÙ›Ü›OH˜[œÛ]JMÍJHˆH“LÍHNMÌÍÈNHÍŒNˆÍÈNLˆÌÍÍHNNHÍÌŒLHÍŒŒMHÍŒŒˆÌÌÍˆŒŒHÌÌŒÈÍHNMˆˆš[H\›
+Ø›ÙJHˆİ›ÚÙOHˆÌMNNHˆİ›ÚÙK]ÚYHŒˆ‹Ï‚ÙÏ‚Üİ™Ï‚

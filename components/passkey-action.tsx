@@ -1,20 +1,10 @@
-'use client';
-import { useState } from 'react';
-import { Fingerprint } from 'lucide-react';
-import { getSupabase } from '@/lib/supabase';
-import { useLocale } from './site';
-export function PasskeyAction({register=false,onSuccess,canContinue=true}:{register?:boolean;onSuccess?:()=>void;canContinue?:boolean}){
- const ar=useLocale()==='ar',[busy,setBusy]=useState(false),[message,setMessage]=useState('');
- async function run(){
-  if(!canContinue){setMessage(ar?'ÙˆØ§ÙÙ‚ Ø¹Ù„Ù‰ Ø§Ù„Ø´Ø±ÙˆØ· Ù„Ù„Ù…ØªØ§Ø¨Ø¹Ø©.':'Accept the terms to continue.');return;}
-  const db=getSupabase();if(!db){setMessage(ar?'Ø§Ù„Ø®Ø¯Ù…Ø© ØºÙŠØ± Ù…ØªØ§Ø­Ø©.':'Service unavailable.');return;}
-  setBusy(true);setMessage('');
-  try{
-   const r=register?await db.auth.registerPasskey():await db.auth.signInWithPasskey();
-   if(r.error)setMessage(ar?'ØªØ¹Ø°Ø± Ø§Ø³ØªØ®Ø¯Ø§Ù… Ù…ÙØªØ§Ø­ Ø§Ù„Ù…Ø±ÙˆØ±. Ø§Ø³ØªØ®Ø¯Ù… Ø§Ù„Ø¨Ø±ÙŠØ¯ Ø£Ùˆ Ø¬Ø±Ù‘Ø¨ Ù„Ø§Ø­Ù‚Ø§Ù‹.':'Passkey unavailable. Use email or try again.');
-   else {setMessage(register?(ar?'ØªÙ…Øª Ø¥Ø¶Ø§ÙØ© Ù…ÙØªØ§Ø­ Ø§Ù„Ù…Ø±ÙˆØ±.':'Passkey added.'):'');onSuccess?.();}
-  }catch{setMessage(ar?'ØªØ¹Ø°Ø± Ø§Ø³ØªØ®Ø¯Ø§Ù… Ù…ÙØªØ§Ø­ Ø§Ù„Ù…Ø±ÙˆØ±.':'Passkey unavailable.');}
-  finally{setBusy(false);}
- }
- return <div><button className="secondary" disabled={busy} onClick={()=>void run()}><Fingerprint size={18}/> {register?(ar?'Ø¥Ø¶Ø§ÙØ© Ù…ÙØªØ§Ø­ Ù…Ø±ÙˆØ±':'Add passkey'):(ar?'Ø§Ù„Ø¯Ø®ÙˆÙ„ Ø¨Ù…ÙØªØ§Ø­ Ø§Ù„Ù…Ø±ÙˆØ±':'Sign in with passkey')}</button>{message&&<p role="status">{message}</p>}</div>;
-}
+şŠmş&yºŞÃòân¶«Ëñè™æë{Ü™ßì…éez{ì†X§{_?n)ÿ¦Ã©z¶­Š‰ç¢Ú^®h­µçIİ\ÙHÛY[	ÎÂš[\ÜÈ\ÙTİ]HHœ›ÛH	Ü™XXİ	ÎÂš[\ÜÈš[™Ù\œš[Hœ›ÛH	ÛXÚYK\™XXİ	ÎÂš[\ÜÈÙ]İ\X˜\ÙHHœ›ÛH	ĞÛX‹Üİ\X˜\ÙIÎÂš[\ÜÈ\ÙSØØ[HHœ›ÛH	Ë‹ÜÚ]IÎÂ™^Ü[˜İ[Ûˆ\ÜÚÙ^PXİ[ÛŠÜ™YÚ\İ\Y˜[ÙKÛ”İXØÙ\ÜËØ[ÛÛ[YO]Y_NÜ™YÚ\İ\Î˜›ÛÛX[ÛÛ”İXØÙ\ÜÏÎŠ
+OO›ÚYØØ[ÛÛ[YOÎ˜›ÛÛX[ŸJ^ÂˆÛÛœİ\]\ÙSØØ[J
+OOOIØ\‰ËØ\ŞKÙ]\ŞWO]\ÙTİ]J˜[ÙJKÛY\ÜØYÙKÙ]Y\ÜØYÙWO]\ÙTİ]J	ÉÊNÂˆ\Ş[˜È[˜İ[Ûˆ[Š
+^ÂˆYŠXØ[ÛÛ[YJ^ÜÙ]Y\ÜØYÙJ\Éöb6)ö`v`ˆ6.va6bH6)öa6-6,vb6-È6a6a6av*¶)ö*6.v*K‰Î‰ĞXØÙ\H\›\ÈÈÛÛ[YK‰ÊNÜ™]\›ßBˆÛÛœİYÙ]İ\X˜\ÙJ
+NÚYŠYŠ^ÜÙ]Y\ÜØYÙJ\Éö)öa6+¶+öav*H6.¶b¶,H6av*¶)ö+v*K‰Î‰ÔÙ\šXÙH[˜]˜Z[X›K‰ÊNÜ™]\›ßBˆÙ]\ŞJYJNÜÙ]Y\ÜØYÙJ	ÉÊNÂˆ^ÂˆÛÛœİ\™YÚ\İ\Ø]ØZ]‹˜]]œ™YÚ\İ\”\ÜÚÙ^J
+N˜]ØZ]‹˜]]œÚYÛ’[•Ú]\ÜÚÙ^J
+NÂˆYŠ‹™\œ›ÜŠ\Ù]Y\ÜØYÙJ\Éö*¶.v,6,H6)ö,ö*¶+¶+ö)öaH6av`v*¶)ö+H6)öa6av,vb6,Kˆ6)ö,ö*¶+¶+öaH6)öa6*6,vb¶+È6(öb6+6,vdv*6a6)ö+v`¶)öbË‰Î‰Ô\ÜÚÙ^H[˜]˜Z[X›Kˆ\ÙH[XZ[ÜˆHYØZ[‹‰ÊNÂˆ[ÙHÜÙ]Y\ÜØYÙJ™YÚ\İ\Ê\Éö*¶av*ˆ6)v-¶)ö`v*H6av`v*¶)ö+H6)öa6av,vb6,K‰Î‰Ô\ÜÚÙ^HYY‰ÊN‰ÉÊNÛÛ”İXØÙ\ÜÏËŠ
+NßBˆXØ]ÚÜÙ]Y\ÜØYÙJ\Éö*¶.v,6,H6)ö,ö*¶+¶+ö)öaH6av`v*¶)ö+H6)öa6av,vb6,K‰Î‰Ô\ÜÚÙ^H[˜]˜Z[X›K‰ÊNßBˆš[˜[^ÜÙ]\ŞJ˜[ÙJNßBˆBˆ™]\›ˆ]]ÛˆÛ\ÜÓ˜[YOHœÙXÛÛ™\Hˆ\ØX›Y^Ø\Ş_HÛÛXÚÏ^Ê
+OO›ÚY[Š
+_Oš[™Ù\œš[Ú^™O^ÌNKÏˆÜ™YÚ\İ\Ê\Éö)v-¶)ö`v*H6av`v*¶)ö+H6av,vb6,IÎ‰ĞY\ÜÚÙ^IÊNŠ\Éö)öa6+ö+¶b6a6*6`\ÜÚÙ^H0­È˜XÙHQ	Î‰Ô\ÜÚÙ^H0­È˜XÙHQÜˆİXÚQ	Ê_OØ]ÛÛY\ÜØYÙI‰›ÛOHœİ]\ÈÛY\ÜØYÙ_OÜŸOÙ]ÂŸB

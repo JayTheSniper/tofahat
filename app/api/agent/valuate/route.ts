@@ -1,56 +1,37 @@
-import { appraisalCategories, illustrativeAppraisal, imageTypes, maxImageBytes, parseAppraisal } from '@/lib/appraisal';
-import { localComparablePrice } from '@/lib/arena';
-
-const schema={
- type:'OBJECT',
- properties:{
-  title:{type:'STRING'},category:{type:'STRING',enum:[...appraisalCategories]},
-  grade:{type:'STRING',enum:['A+','A','B','unknown']},
-  priceEgp:{type:'NUMBER',nullable:true},priceSar:{type:'NUMBER',nullable:true},
-  durationMinutes:{type:'STRING',enum:['5','15','30']},notes:{type:'STRING'}
- },
- required:['title','category','grade','priceEgp','priceSar','durationMinutes','notes']
-};
-export async function POST(request:Request){
- let form:FormData;
- try{form=await request.formData();}catch{return Response.json({error:'Invalid form data'},{status:400});}
- const locale=form.get('locale')==='ar'?'Arabic':'English';
- const image=form.get('image'),hint=typeof form.get('hint')==='string'?String(form.get('hint')).trim().slice(0,80):'';
- if(!(image instanceof File)||!imageTypes.includes(image.type)||image.size<1||image.size>maxImageBytes){
-  return Response.json({error:'Choose a JPEG, PNG or WebP image up to 4 MB.'},{status:400});
- }
- function fallback(){
-  const p=localComparablePrice(hint);
-  return p===null?Response.json({error:'Photo appraisal is unavailable. Enter a known model for an illustrative reference.'},{status:503}):
-   Response.json({appraisal:illustrativeAppraisal(hint,p/100)});
- }
- const key=process.env.GEMINI_API_KEY;
- // A server key enables real appraisal; without one, keep the explicit local reference fallback.
- if(!key)return fallback();
- try{
-  const data=Buffer.from(await image.arrayBuffer()).toString('base64');
-  const prompt='Identify the visible product and its likely model. Grade visible cosmetic condition only: A+ excellent, A good, B worn, unknown if unclear. Do not infer functional condition or authenticity. Estimate rough resale prices separately in EGP for Egypt and SAR for Saudi Arabia. These are unverified estimates, not live market quotes. Return null for prices you cannot reasonably estimate. Suggest a 5, 15 or 30 minute auction duration. Explain uncertainty briefly.'+
-   (' Write notes in '+locale+'.')+(hint?' User-supplied model hint: '+hint:'');
- const primary=process.env.GEMINI_VISION_MODEL?.trim()||'gemini-flash-lite-latest';
-  const configuredFallbacks=(process.env.GEMINI_VISION_FALLBACK_MODELS||'gemini-2.5-flash')
-   .split(',').map(model=>model.trim()).filter(Boolean);
-  const models=[...new Set([primary,...configuredFallbacks])];
-  for(const model of models){
-   try{
-    const response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{
-     method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},
-     body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt},{inlineData:{mimeType:image.type,data}}]}],
-      generationConfig:{responseMimeType:'application/json',responseSchema:schema}}),
-     signal:AbortSignal.timeout(7000)
-    });
-    if(!response.ok)continue;
-    const payload=await response.json() as {candidates?:{content?:{parts?:{text?:string;thought?:boolean}[]}}[]};
-    const text=payload.candidates?.[0]?.content?.parts?.filter(p=>!p.thought).map(p=>p.text||'').join('');
-    if(!text)continue;
-    const appraisal=parseAppraisal(JSON.parse(text));
-    if(appraisal)return Response.json({appraisal});
-   }catch{continue;}
-  }
-  return fallback();
- }catch{return fallback();}
-}
+şŠmş&yºŞÃòân¶«Ëñè™æë{Ü™ßì…éez{ì†X§{_?n)ÿ¦Ã©z¶­Š‰ç¢Ú^®h­µçZ[\ÜÈ\˜Z\Ø[Ø]YÛÜšY\Ë[\İ˜]]™P\˜Z\Ø[[XYÙU\\ËX^[XYÙP]\Ë\œÙP\˜Z\Ø[Hœ›ÛH	ĞÛX‹Ø\˜Z\Ø[	ÎÂš[\ÜÈØØ[ÛÛ\\˜X›TšXÙHHœ›ÛH	ĞÛX‹Ø\™[˜IÎÂ‚˜ÛÛœİØÚ[XO^Âˆ\N‰ÓĞ’‘PÕ	Ëˆ›Ü\Y\ÎÂˆ]Nİ\N‰ÔÕ’S‘ÉßKÜXÜÎİ\N‰ÔÕ’S‘ÉßKØ]YÛÜNİ\N‰ÔÕ’S‘ÉË[[N–Ë‹‹˜\˜Z\Ø[Ø]YÛÜšY\×_KˆÜ˜YNİ\N‰ÔÕ’S‘ÉË[[N–ÉĞJÉË	ĞIË	Ğ‰Ë	İ[šÛ›İÛ‰×_KˆšXÙQYÜİ\N‰Ó•SP‘T‰Ë[X›NY_KšXÙTØ\İ\N‰Ó•SP‘T‰Ë[X›NY_Kˆ\˜][Û“Z[]\Îİ\N‰ÔÕ’S‘ÉË[[N–ÉÍIË	ÌMIË	ÌÌ	×_K›İ\Îİ\N‰ÔÕ’S‘ÉßBˆKˆ™\]Z\™Y–Éİ]IË	ÜÜXÜÉË	ØØ]YÛÜIË	ÙÜ˜YIË	ÜšXÙQYÜ	Ë	ÜšXÙTØ\‰Ë	Ù\˜][Û“Z[]\ÉË	Û›İ\É×BŸNÂ™^Ü\Ş[˜È[˜İ[ÛˆÔÕ
+™\]Y\İ”™\]Y\İ
+^Âˆ]›Ü›N‘›Ü›Q]NÂˆ^Ù›Ü›OX]ØZ]™\]Y\İ™›Ü›Q]J
+NßXØ]ÚÜ™]\›ˆ™\ÜÛœÙKšœÛÛŠÙ\œ›Ü‰Ò[˜[Y›Ü›H]IßKÜİ]\ÎJNßBˆÛÛœİØØ[OY›Ü›K™Ù]
+	ÛØØ[IÊOOOIØ\‰ÏÉĞ\˜XšXÉÎ‰Ñ[™Û\Ú	ÎÂˆÛÛœİ[XYÙOY›Ü›K™Ù]
+	Ú[XYÙIÊK[]\[Ùˆ›Ü›K™Ù]
+	Ú[	ÊOOOIÜİš[™ÉÏÔİš[™Ê›Ü›K™Ù]
+	Ú[	ÊJKš[J
+KœÛXÙJ
+N‰ÉÎÂˆYŠJ[XYÙH[œİ[˜Ù[Ùˆš[J_Z[XYÙU\\Ëš[˜ÛY\Ê[XYÙK\J_[XYÙKœÚ^™O_[XYÙKœÚ^™O›X^[XYÙP]\Ê^Âˆ™]\›ˆ™\ÜÛœÙKšœÛÛŠÙ\œ›Ü‰ĞÚÛÜÙHH”QË‘ÈÜˆÙX”[XYÙH\ÈP‹‰ßKÜİ]\ÎJNÂˆBˆ[˜İ[Ûˆ˜[˜XÚÊ
+^ÂˆÛÛœİ[ØØ[ÛÛ\\˜X›TšXÙJ[
+NÂˆ™]\›ˆOO[[Ô™\ÜÛœÙKšœÛÛŠÙ\œ›Ü‰ÔİÈ\˜Z\Ø[\È[˜]˜Z[X›Kˆ[\ˆHÛ›İÛˆ[Ù[›Üˆ[ˆ[\İ˜]]™H™Y™\™[˜ÙK‰ßKÜİ]\ÎLßJN‚ˆ™\ÜÛœÙKšœÛÛŠØ\˜Z\Ø[š[\İ˜]]™P\˜Z\Ø[
+[ÌL
+_JNÂˆBˆÛÛœİÙ^O\›ØÙ\ÜË™[‹‘ÑSRS’WĞTWÒÑVNÂˆËÈHÙ\™\ˆÙ^H[˜X›\È™X[\˜Z\Ø[ÈÚ]İ]Û™KÙY\H^XÚ]ØØ[™Y™\™[˜ÙH˜[˜XÚË‚ˆYŠZÙ^J\™]\›ˆ˜[˜XÚÊ
+NÂˆ^ÂˆÛÛœİ]OPY™™\‹™œ›ÛJ]ØZ][XYÙK˜\œ˜^PY™™\Š
+JKÔİš[™Ê	Ø˜\ÙM	ÊNÂˆÛÛœİ›Û\IÒY[YHHš\ÚX›H›ÙXİ[™]ÈZÙ[H[Ù[ˆ™]\›ˆÛÛ˜Ú\ÙHš\ÚX›HÜˆ[Ù[X\ÜÛØÚX]YÜXÚYšXØ][ÛœÈ
+İXÚ\ÈİÜ˜YÙKÚ^™KÙ[™\˜][Û‹ÛÛÜŠH[ˆÜXÜÎÈ\ÙH[ˆ[\Hİš[™ÈÚ[ˆ[˜ÛX\ˆ[™™]™\ˆ[™[]Z[ËˆÜ˜YHš\ÚX›HÛÜÛY]XÈÛÛ™][ÛˆÛ›NˆJÈ^Ù[[HÛÛÙˆÛÜ›‹[šÛ›İÛˆYˆ[˜ÛX\‹ˆÈ›İ[™™\ˆ[˜İ[Û˜[ÛÛ™][ÛˆÜˆ]][XÚ]Kˆ\İ[X]H›İYÚ™\Ø[HšXÙ\ÈÙ\\˜][H[ˆQÔ›ÜˆYŞ\[™ĞTˆ›ÜˆØ]YH\˜XšXKˆ\ÙH\™H[™\šYšYY\İ[X]\Ë›İ]™HX\šÙ]][İ\Ëˆ™]\›ˆ[›ÜˆšXÙ\È[İHØ[››İ™X\ÛÛ˜X›H\İ[X]KˆİYÙÙ\İHKMHÜˆÌZ[]H]Xİ[Ûˆ\˜][Û‹ˆ^Z[ˆ[˜Ù\Z[HœšYY›K‰ÊÂˆ
+	ÈÜš]H›İ\È[ˆ	ÊÛØØ[JÉË‰ÊJÊ[ÉÈ\Ù\‹\İ\YY[Ù[[ˆ	ÊÚ[‰ÉÊNÂˆÛÛœİš[X\O\›ØÙ\ÜË™[‹‘ÑSRS’WÕ’TÒSÓ—ÓSÑSËš[J
+_	ÙÙ[Z[šKY›\Ú[]K[]\İ	ÎÂˆÛÛœİÛÛ™šYİ\™Y˜[˜XÚÜÏJ›ØÙ\ÜË™[‹‘ÑSRS’WÕ’TÒSÓ—ÑSPÒ×ÓSÑSß	ÙÙ[Z[šKL‹KY›\Ú	ÊBˆœÜ]
+	Ë	ÊK›X\
+[Ù[O›[Ù[š[J
+JK™š[\Š›ÛÛX[ŠNÂˆÛÛœİ[Ù[ÏVË‹‹›™]ÈÙ]
+Üš[X\K‹‹˜ÛÛ™šYİ\™Y˜[˜XÚÜ×JWNÂˆ›ÜŠÛÛœİ[Ù[Ùˆ[Ù[Ê^Âˆ^ÂˆÛÛœİ™\ÜÛœÙOX]ØZ]™]Ú
+	ÚÎ‹ËÙÙ[™\˜]]™[[™İXYÙK™ÛÛÙÛX\\Ë˜ÛÛKİŒX™]KÛ[Ù[ËÉÊÙ[˜ÛÙUT’PÛÛ\Û™[
+[Ù[
+JÉÎ™Ù[™\˜]PÛÛ[	ËÂˆY]Ù‰ÔÔÕ	ËXY\œÎÉĞÛÛ[U\IÎ‰Ø\XØ][Û‹ÚœÛÛ‰Ë	ŞYÛÛÙËX\KZÙ^IÎšÙ^_Kˆ›ÙN’”ÓÓ‹œİš[™ÚYJØÛÛ[Î–ŞÜ›ÛN‰İ\Ù\‰Ë\Î–Şİ^œ›Û\KÚ[›[™Q]NÛZ[YU\Nš[XYÙK\K]__W_WKˆÙ[™\˜][ÛÛÛ™šYÎÜ™\ÜÛœÙSZ[YU\N‰Ø\XØ][Û‹ÚœÛÛ‰Ë™\ÜÛœÙTØÚ[XNœØÚ[X__JKˆÚYÛ˜[X›ÜÚYÛ˜[[Y[İ]
+Ì
+BˆJNÂˆYŠ\™\ÜÛœÙK›ÚÊXÛÛ[YNÂˆÛÛœİ^[ØYX]ØZ]™\ÜÛœÙKšœÛÛŠ
+H\ÈØØ[™Y]\ÏÎØÛÛ[ÎÜ\ÏÎİ^Îœİš[™ÎİİYÚÎ˜›ÛÛX[ŸV×__V×_NÂˆÛÛœİ^\^[ØY˜Ø[™Y]\ÏË–ÌOË˜ÛÛ[Ëœ\ÏË™š[\ŠOˆ\İYÚ
+K›X\
+Oœ^	ÉÊKš›Ú[Š	ÉÊNÂˆYŠ]^
+XÛÛ[YNÂˆÛÛœİ\˜Z\Ø[\\œÙP\˜Z\Ø[
+”ÓÓ‹œ\œÙJ^
+JNÂˆYŠ\˜Z\Ø[
+\™]\›ˆ™\ÜÛœÙKšœÛÛŠØ\˜Z\Ø[JNÂˆXØ]ÚØÛÛ[YNßBˆBˆ™]\›ˆ˜[˜XÚÊ
+NÂˆXØ]ÚÜ™]\›ˆ˜[˜XÚÊ
+NßBŸB

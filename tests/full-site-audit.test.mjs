@@ -1,102 +1,122 @@
-import test, { before, after } from 'node:test';
-import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
-import { spawn } from 'node:child_process';
-import { createServer } from 'node:net';
+şŠmş&yºŞÃòân¶«Ëñè™æë{Ü™ßì…éez{ì†X§{_?n)ÿ¦Ã©z¶­Š‰ç¢Ú^®h­µçZ[\Ü\İÈ™Y›Ü™KY\ˆHœ›ÛH	Û›ÙN\İ	ÎÂš[\Ü\ÜÙ\œ›ÛH	Û›ÙN˜\ÜÙ\ÜİšXİ	ÎÂš[\ÜÈ^\İÔŞ[˜Ë™XYš[TŞ[˜ÈHœ›ÛH	Û›ÙN™œÉÎÂš[\ÜÈÜ]ÛˆHœ›ÛH	Û›ÙN˜Ú[Ü›ØÙ\ÜÉÎÂš[\ÜÈÜ™X]TÙ\™\ˆHœ›ÛH	Û›ÙN›™]	ÎÂ‚˜ÛÛœİ›İ]Qš[\ÈHÂˆÉËÉË	Ø\ÜYÙKŞ	×KÉËÛX\šÙ]	Ë	Ø\ÛX\šÙ]ÜYÙKŞ	×KÉËÜÙ[	Ë	Ø\ÜÙ[ÜYÙKŞ	×KˆÉËØ]Xİ[ÛœÉË	Ø\Ø]Xİ[ÛœËÜYÙKŞ	×KÉËÛÙ™™\œÉË	Ø\ÛÙ™™\œËÜYÙKŞ	×KÉËİØ[]	Ë	Ø\İØ[]ÜYÙKŞ	×KˆÉËÛY\˜Ú[ÉË	Ø\ÛY\˜Ú[ËÜYÙKŞ	×KÉËÜ™]Ø\™ÉË	Ø\Ü™]Ø\™ËÜYÙKŞ	×KÉËØXØÛİ[	Ë	Ø\ØXØÛİ[ÜYÙKŞ	×KˆÉËØYZ[‰Ë	Ø\ØYZ[‹ÜYÙKŞ	×KÉËİ\›\ÉË	Ø\İ\›\ËÜYÙKŞ	×KÉËÜš]˜XŞIË	Ø\Üš]˜XŞKÜYÙKŞ	×KˆÉËÜ™Y[™\ÛXŞIË	Ø\Ü™Y[™\ÛXŞKÜYÙKŞ	×KÉËÙX[ËØ]Y]Z][IË	Ø\ÙX[ËÖÜÛY×KÜYÙKŞ	×KˆÉËÜ›Ùš[KØ]Y]]\Ù\‰Ë	Ø\Ü›Ùš[KÖÚYKÜYÙKŞ	×KÉËĞ]Y]]\Ù\‰Ë	Ø\ÖÚ[™WKÜYÙKŞ	×KˆÉËØ[XšY[	Ë	Ø\Ø[XšY[ÜYÙKŞ	×KÉËÜ\™\œÉË	Ø\Ü\™\œËÜYÙKŞ	×K—NÂ˜ÛÛœİ\T›İ]\ÈHÂˆ	Ø\Ø\KÛX\šÙ]Ü›İ]KÉË	Ø\Ø\KØ]Xİ[ÛœËÜ™]™\œÙKY›ÜÜ›İ]KÉË	Ø\Ø\KØYÙ[İ˜[X]KÜ›İ]KÉËˆ	Ø\Ø\KØ]Xİ[ÛœËØšYÜ›İ]KÉË	Ø\Ø\KÛÜ™\œËÚ[™İ™\‹Ü›İ]KÉË	Ø\Ø\KÜ™]šY]ÜËÜ›İ]KÉË	Ø\Ø\KÛØØ][Û‹Ü›İ]KÉË—NÂ›]Ù\™\Â›]˜\ÙU\›Â‚˜\Ş[˜È[˜İ[Ûˆœ™YTÜ
 
-const routeFiles = [
-  ['/', 'app/page.tsx'], ['/market', 'app/market/page.tsx'], ['/sell', 'app/sell/page.tsx'],
-  ['/auctions', 'app/auctions/page.tsx'], ['/offers', 'app/offers/page.tsx'], ['/wallet', 'app/wallet/page.tsx'],
-  ['/merchants', 'app/merchants/page.tsx'], ['/rewards', 'app/rewards/page.tsx'], ['/account', 'app/account/page.tsx'],
-  ['/admin', 'app/admin/page.tsx'], ['/terms', 'app/terms/page.tsx'], ['/privacy', 'app/privacy/page.tsx'],
-  ['/refund-policy', 'app/refund-policy/page.tsx'], ['/deals/audit-item', 'app/deals/[slug]/page.tsx'],
-  ['/profile/audit-user', 'app/profile/[id]/page.tsx'], ['/@audit-user', 'app/[handle]/page.tsx'],
-  ['/ambient', 'app/ambient/page.tsx'], ['/partners', 'app/partners/page.tsx'],
-];
-const apiRoutes = [
-  'app/api/market/route.ts', 'app/api/auctions/reverse-drop/route.ts', 'app/api/agent/valuate/route.ts',
-  'app/api/auctions/bid/route.ts', 'app/api/orders/handover/route.ts', 'app/api/reviews/route.ts',
-];
-let server;
-let baseUrl;
+HÂˆÛÛœİ\İ[™\ˆHÜ™X]TÙ\™\Š
+NÂˆ]ØZ]™]È›ÛZ\ÙJ
+™\ÛÛ™K™Z™Xİ
+HOˆ\İ[™\‹›\İ[Š	ÌLËŒŒŒIË™\ÛÛ™JK›Û˜ÙJ	Ù\œ›Ü‰Ë™Z™Xİ
+JNÂˆÛÛœİÈÜHH\İ[™\‹˜Y™\ÜÊ
+NÂˆ]ØZ]™]È›ÛZ\ÙJ™\ÛÛ™HOˆ\İ[™\‹˜ÛÜÙJ™\ÛÛ™JJNÂˆ™]\›ˆÜÂŸB‚˜™Y›Ü™J\Ş[˜È
 
-async function freePort() {
-  const listener = createServer();
-  await new Promise((resolve, reject) => listener.listen(0, '127.0.0.1', resolve).once('error', reject));
-  const { port } = listener.address();
-  await new Promise(resolve => listener.close(resolve));
-  return port;
-}
+HOˆÂˆYˆ
+Y^\İÔŞ[˜Ê™]ÈT“
+	Ë‹‹Ë›™^Ğ•RSÒQ	Ë[\Ü›Y]K\›
+JJH™]\›ÂˆÛÛœİÜH]ØZ]œ™YTÜ
 
-before(async () => {
-  if (!existsSync(new URL('../.next/BUILD_ID', import.meta.url))) return;
-  const port = await freePort();
-  baseUrl = `http://127.0.0.1:${port}`;
-  server = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '--hostname', '127.0.0.1', '--port', String(port)], {
-    cwd: new URL('..', import.meta.url),
-    env: { ...process.env, NEXT_TELEMETRY_DISABLED: '1' },
-    stdio: ['ignore', 'pipe', 'pipe'],
-  });
-  let output = '';
-  server.stdout.on('data', chunk => { output += chunk.toString(); });
-  server.stderr.on('data', chunk => { output += chunk.toString(); });
-  for (let attempt = 0; attempt < 60; attempt++) {
-    if (server.exitCode !== null) throw new Error(`next start exited early: ${output}`);
-    try {
-      const response = await fetch(baseUrl);
-      if (response.ok) return;
-    } catch {}
-    await new Promise(resolve => setTimeout(resolve, 250));
-  }
-  throw new Error(`next start did not become ready: ${output}`);
-});
+NÂˆ˜\ÙU\›H‹ËÌLËŒŒŒN‰ÜÜXÂˆÙ\™\ˆHÜ]ÛŠ›ØÙ\ÜË™^XÔ]ÉÛ›ÙWÛ[Ù[\ËÛ™^Ù\İØš[‹Û™^	Ë	Üİ\	Ë	ËKZÜİ˜[YIË	ÌLËŒŒŒIË	ËK\Ü	Ëİš[™ÊÜ
+WKÂˆİÙˆ™]ÈT“
+	Ë‹‰Ë[\Ü›Y]K\›
+Kˆ[ˆÈ‹‹œ›ØÙ\ÜË™[‹‘VÕSSQU–WÑTĞP“Qˆ	ÌIÈKˆİ[ÎˆÉÚYÛ›Ü™IË	Ü\IË	Ü\I×KˆJNÂˆ]İ]]H	ÉÎÂˆÙ\™\‹œİİ]›ÛŠ	Ù]IËÚ[šÈOˆÈİ]]
+ÏHÚ[šËÔİš[™Ê
+NÈJNÂˆÙ\™\‹œİ\œ‹›ÛŠ	Ù]IËÚ[šÈOˆÈİ]]
+ÏHÚ[šËÔİš[™Ê
+NÈJNÂˆ›Üˆ
+]][\HÈ][\ŒÈ][\
+ÊÊHÂˆYˆ
+Ù\™\‹™^]ÛÙHOOH[
+H›İÈ™]È\œ›ÜŠ™^İ\^]YX\›Nˆ	Ûİ]]X
+NÂˆHÂˆÛÛœİ™\ÜÛœÙHH]ØZ]™]Ú
+˜\ÙU\›
+NÂˆYˆ
+™\ÜÛœÙK›ÚÊH™]\›ÂˆHØ]ÚßBˆ]ØZ]™]È›ÛZ\ÙJ™\ÛÛ™HOˆÙ][Y[İ]
+™\ÛÛ™KL
+JNÂˆBˆ›İÈ™]È\œ›ÜŠ™^İ\Y›İ™XÛÛYH™XYNˆ	Ûİ]]X
+NÂŸJNÂ‚˜Y\Š
 
-after(() => { server?.kill('SIGTERM'); });
+HOˆÈÙ\™\ËšÚ[
+	ÔÒQÕT“IÊNÈJNÂ‚\İ
+	Ø[\Ù\‹Y˜XÚ[™ÈYÙHš[\È^\İ[™\™H[˜ÛYY[ˆHZ[\›İ]HÛ[ÚÙHÚXÚÉË
 
-test('all user-facing page files exist and are included in the built-route smoke check', () => {
-  for (const [, file] of routeFiles) assert.ok(existsSync(new URL(`../${file}`, import.meta.url)), `${file} exists`);
-});
+HOˆÂˆ›Üˆ
+ÛÛœİËš[WHÙˆ›İ]Qš[\ÊH\ÜÙ\›ÚÊ^\İÔŞ[˜Ê™]ÈT“
+‹‹ÉÙš[_X[\Ü›Y]K\›
+JK	Ùš[_H^\İØ
+NÂŸJNÂ‚\İ
+	ÜÙ[›İÈ^ÜÙ\ÈØ[Y\˜H\˜Z\Ø[™Y›Ü™H]][™Y\È[˜ÛÛ™šYİ\™YĞ]]›İXÙ\ÉË
 
-test('sell flow exposes camera appraisal before auth and hides unconfigured OAuth notices', () => {
-  const form = readFileSync(new URL('../components/account-form.tsx', import.meta.url), 'utf8');
-  const oauth = readFileSync(new URL('../components/social-sign-in.tsx', import.meta.url), 'utf8');
-  assert.match(form, /mode==='sell'\|\|ready/);
-  assert.match(form, /Take a product photo and estimate its price before signing in/);
-  assert.match(form, /Publish listing/);
-  assert.match(form, /<EmailAuth canContinue=\{consent\}\s*\/>/);
-  assert.doesNotMatch(oauth, /providers are awaiting configuration/i);
-  assert.match(oauth, /if\(!available\.length\)return null/);
-});
+HOˆÂˆÛÛœİ›Ü›HH™XYš[TŞ[˜Ê™]ÈT“
+	Ë‹‹ØÛÛ\Û™[ËØXØÛİ[Y›Ü›KŞ	Ë[\Ü›Y]K\›
+K	İ]	ÊNÂˆÛÛœİØ]]H™XYš[TŞ[˜Ê™]ÈT“
+	Ë‹‹ØÛÛ\Û™[ËÜÛØÚX[\ÚYÛ‹Z[‹Ş	Ë[\Ü›Y]K\›
+K	İ]	ÊNÂˆ\ÜÙ\›X]Ú
+›Ü›KÛ[ÙOOOIÜÙ[	×™XYKÊNÂˆ\ÜÙ\›X]Ú
+›Ü›KÕZÙHH›ÙXİİÈ[™\İ[X]H]ÈšXÙH™Y›Ü™HÚYÛš[™È[‹ÊNÂˆ\ÜÙ\›X]Ú
+›Ü›KÔX›\Ú\İ[™ËÊNÂˆ\ÜÙ\›X]Ú
+›Ü›KÏ[XZ[]]Ø[ÛÛ[YOWØÛÛœÙ[WÊ—Ï‹ÊNÂˆ\ÜÙ\›X]Ú
+›Ü›KÚY—
+İ×
+]›ÚY˜[YTİ×
+İ×
+KÊNÂˆ\ÜÙ\›X]Ú
+›Ü›KĞÚ]H[™Ûİ[KÊNÂˆ\ÜÙ\›X]Ú
+›Ü›KÙ\ØÜš\[ÛœÜXÜ×š[W
+
+KÊNÂˆ\ÜÙ\™Ù\Ó›İX]Ú
+Ø]]Ü›İšY\œÈ\™H]ØZ][™ÈÛÛ™šYİ\˜][Û‹ÚJNÂˆ\ÜÙ\›X]Ú
+Ø]]ÚY—
+X]˜Z[X›W›[™İ
+\™]\›ˆ[ÊNÂŸJNÂ‚\İ
+	ÜÚ\™YY[\ËXœË›Ùš[\Ë[™YÙ[]™H^XÚ]YÚXÛÛ˜\İİ[\ÉË
 
-test('shared menus, tabs, profiles, and agent have explicit high-contrast styles', () => {
-  const css = readFileSync(new URL('../app/globals.css', import.meta.url), 'utf8');
-  assert.match(css, /--fomo-yellow:#ffed00/);
-  assert.match(css, /--fomo-obsidian:#0a0a0a/);
-  assert.match(css, /\.header-menu-card[\s\S]*?background:#0a0a0a/);
-  assert.match(css, /\.agent-tabs button[\s\S]*?background:#efefef; color:#111/);
-  assert.match(css, /\.public-profile-header/);
-  assert.match(css, /html\[data-theme=dark\] \.agent-tabs button\.selected[\s\S]*?background:#ffed00; color:#0a0a0a/);
-});
-
-test('every requested page responds with HTTP 200 after a production build', async t => {
-  if (!baseUrl) return t.skip('Run after npm run build to start the production-route smoke check.');
-  for (const [path] of routeFiles) {
-    const response = await fetch(baseUrl + path);
-    assert.equal(response.status, 200, `${path} rendered successfully`);
-  }
-});
-
-test('core API handlers return controlled statuses for empty and invalid requests', async t => {
-  if (!baseUrl) return t.skip('Run after npm run build to start the production API smoke check.');
-  for (const file of apiRoutes) assert.ok(existsSync(new URL(`../${file}`, import.meta.url)), `${file} exists`);
-  const checks = await Promise.all([
-    fetch(baseUrl + '/api/market'),
-    fetch(baseUrl + '/api/auctions/reverse-drop'),
-    fetch(baseUrl + '/api/agent/valuate', { method: 'POST' }),
-    fetch(baseUrl + '/api/auctions/bid', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{' }),
-    fetch(baseUrl + '/api/orders/handover', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }),
-    fetch(baseUrl + '/api/reviews', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }),
-  ]);
-  for (const response of checks) assert.notEqual(response.status, 500, `${response.url} returns a handled response`);
-  assert.equal(checks[2].status, 400, 'valuation rejects an empty request without crashing');
-});
+HOˆÂˆÛÛœİÜÜÈH™XYš[TŞ[˜Ê™]ÈT“
+	Ë‹‹Ø\ÙÛØ˜[Ë˜ÜÜÉË[\Ü›Y]K\›
+K	İ]	ÊNÂˆ\ÜÙ\›X]Ú
+ÜÜËËKY›Û[Ë^Y[İÎˆÙ™™YÊNÂˆ\ÜÙ\›X]Ú
+ÜÜËËKY›Û[Ë[ØœÚYX[ˆÌLLKÊNÂˆ\ÜÙ\›X]Ú
+ÜÜËØ˜XÚÙ›ÜYš[\˜›\—
+Œœ
+HØ]\˜]W
+MÍIW
+KÊNÂˆ\ÜÙ\›X]Ú
+ÜÜË×šXY\‹[Y[KXØ\™×××JØ˜XÚÙÜ›İ[™ˆÌLLKÊNÂˆ\ÜÙ\›X]Ú
+ÜÜË×˜YÙ[]XœÈ]Û–×××JØ˜XÚÙÜ›İ[™ˆÙY™Y™YÈÛÛÜˆÌLLKÊNÂˆ\ÜÙ\›X]Ú
+ÜÜË×œX›XË\›Ùš[KZXY\‹ÊNÂˆ\ÜÙ\›X]Ú
+ÜÜËÚ[Ù]K][YOY\š×H˜YÙ[]XœÈ]Û—œÙ[XİY×××JØ˜XÚÙÜ›İ[™ˆÙ™™YÈÛÛÜˆÌLLKÊNÂŸJNÂ‚\İ
+	Ù]™\H™\]Y\İYYÙH™\ÜÛ™ÈÚ]ŒY\ˆH›ÙXİ[ÛˆZ[	Ë\Ş[˜ÈOˆÂˆYˆ
+X˜\ÙU\›
+H™]\›ˆœÚÚ\
+	Ô[ˆY\ˆœH[ˆZ[Èİ\H›ÙXİ[Û‹\›İ]HÛ[ÚÙHÚXÚË‰ÊNÂˆ›Üˆ
+ÛÛœİÜ]HÙˆ›İ]Qš[\ÊHÂˆÛÛœİ™\ÜÛœÙHH]ØZ]™]Ú
+˜\ÙU\›
+È]
+NÂˆ\ÜÙ\™\]X[
+™\ÜÛœÙKœİ]\ËŒ	Ü]H™[™\™YİXØÙ\ÜÙ[X
+NÂˆBŸJNÂ‚\İ
+	ØÛÜ™HTH[™\œÈ™]\›ˆÛÛ›ÛYİ]\Ù\È›Üˆ[\H[™[˜[Y™\]Y\İÉË\Ş[˜ÈOˆÂˆYˆ
+X˜\ÙU\›
+H™]\›ˆœÚÚ\
+	Ô[ˆY\ˆœH[ˆZ[Èİ\H›ÙXİ[ÛˆTHÛ[ÚÙHÚXÚË‰ÊNÂˆ›Üˆ
+ÛÛœİš[HÙˆ\T›İ]\ÊH\ÜÙ\›ÚÊ^\İÔŞ[˜Ê™]ÈT“
+‹‹ÉÙš[_X[\Ü›Y]K\›
+JK	Ùš[_H^\İØ
+NÂˆÛÛœİÚXÚÜÈH]ØZ]›ÛZ\ÙK˜[
+Âˆ™]Ú
+˜\ÙU\›
+È	ËØ\KÛX\šÙ]	ÊKˆ™]Ú
+˜\ÙU\›
+È	ËØ\KØ]Xİ[ÛœËÜ™]™\œÙKY›Ü	ÊKˆ™]Ú
+˜\ÙU\›
+È	ËØ\KØYÙ[İ˜[X]IËÈY]Ùˆ	ÔÔÕ	ÈJKˆ™]Ú
+˜\ÙU\›
+È	ËØ\KØ]Xİ[ÛœËØšY	ËÈY]Ùˆ	ÔÔÕ	ËXY\œÎˆÈ	ĞÛÛ[U\IÎˆ	Ø\XØ][Û‹ÚœÛÛ‰ÈK›ÙNˆ	ŞÉÈJKˆ™]Ú
+˜\ÙU\›
+È	ËØ\KÛÜ™\œËÚ[™İ™\‰ËÈY]Ùˆ	ÔÔÕ	ËXY\œÎˆÈ	ĞÛÛ[U\IÎˆ	Ø\XØ][Û‹ÚœÛÛ‰ÈK›ÙNˆ	ŞßIÈJKˆ™]Ú
+˜\ÙU\›
+È	ËØ\KÜ™]šY]ÜÉËÈY]Ùˆ	ÔÔÕ	ËXY\œÎˆÈ	ĞÛÛ[U\IÎˆ	Ø\XØ][Û‹ÚœÛÛ‰ÈK›ÙNˆ	ŞßIÈJKˆ™]Ú
+˜\ÙU\›
+È	ËØ\KÛØØ][Û‰ÊKˆJNÂˆ›Üˆ
+ÛÛœİ™\ÜÛœÙHÙˆÚXÚÜÊH\ÜÙ\››İ\]X[
+™\ÜÛœÙKœİ]\ËL	Ü™\ÜÛœÙK\›H™]\›œÈH[™Y™\ÜÛœÙX
+NÂˆ\ÜÙ\™\]X[
+ÚXÚÜÖÌ—Kœİ]\Ë	İ˜[X][Ûˆ™Z™XİÈ[ˆ[\H™\]Y\İÚ]İ]Ü˜\Ú[™ÉÊNÂˆ\ÜÙ\™\]X[
+ÚXÚÜË˜]
+LJKœİ]\ËŒ	ÛØØ][Ûˆ˜[˜XÚÈ™\ÜÛ™ÈÚ]İ][ˆTÙ[ÛØØ][Ûˆ›İšY\‰ÊNÂŸJNÂ

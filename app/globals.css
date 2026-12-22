@@ -1,1117 +1,517 @@
-@import "tailwindcss";
-:root { background: #f7f8f7; color: #101411; font-family: Arial, "Noto Sans Arabic", sans-serif; }
-* { box-sizing: border-box; }
-body { margin: 0; }
-button, a, input { -webkit-tap-highlight-color: transparent; }
-button, a { cursor: pointer; }
-button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid #00883d; outline-offset: 3px; }
-.shell { max-width: 1080px; margin: auto; padding: 20px 18px 110px; }
-.header { display:flex; justify-content:space-between; align-items:center; gap:12px; }
-.brand { font-size:26px; font-weight:900; letter-spacing:-1px; }
-.pill, .secondary { border:1px solid #dfe5e0; background:white; border-radius:999px; padding:10px 17px; font-weight:700; }
-.hero { margin:22px 0 16px; border:1px solid #d6ebdd; border-radius:30px; padding:30px; background:radial-gradient(ellipse at 12% 15%, #baf5d0, transparent 55%), linear-gradient(120deg,#fff,#e9f9ef); }
-.hero h1 { font-size:clamp(28px,5vw,48px); font-weight:900; line-height:1.3; margin:8px 0; }
-.hero p { color:#415149; line-height:1.7; margin:8px 0 18px; }
-.primary { display:inline-flex; justify-content:center; align-items:center; background:linear-gradient(#00e676,#00c853); color:#052712; border:0; border-radius:999px; padding:12px 21px; font-weight:800; box-shadow:0 4px 14px #00c85330; }
-.primary:disabled { opacity:.55; cursor:not-allowed; }
-.field { width:100%; border:1px solid #dce2dd; border-radius:18px; background:white; padding:13px 16px; color:#101411; }
-.filters { display:flex; gap:8px; overflow:auto; margin:14px 0 22px; }
-.selected { background:#111; color:white; }
-.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr)); gap:16px; }
-.card { border:1px solid #e0e5e1; background:white; border-radius:26px; overflow:hidden; box-shadow:0 5px 24px #17251b0a; }
-.product { height:155px; display:grid; place-items:center; background:linear-gradient(135deg,#f4f7f4,#e4eae5); }
-.product img { width:100%; height:155px; object-fit:contain; }
-.card-body { padding:18px; display:grid; gap:11px; }
-.muted { color:#526259; font-size:13px; line-height:1.6; }
-.price { font-size:23px; font-weight:900; }
-.actions { display:flex; gap:8px; flex-wrap:wrap; }
-.actions > * { flex:1; text-align:center; }
-.dock { position:fixed; z-index:5; bottom:max(12px,env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); width:min(440px,calc(100% - 24px)); display:flex; justify-content:space-around; gap:3px; padding:7px; border:1px solid #ffffffd9; border-radius:32px; background:#ffffffd9; backdrop-filter:blur(22px) saturate(160%); box-shadow:0 8px 32px #13251b26,inset 0 1px 0 white; }
-.dock a { flex:1; display:grid; justify-items:center; gap:3px; padding:9px 3px; border-radius:23px; font-size:11px; font-weight:700; color:#526259; text-align:center; }
-.dock a[aria-current=page] { background:#d8f2e1; color:#006b32; }
-.overlay { position:fixed; inset:0; z-index:10; background:#101a1466; display:flex; align-items:center; justify-content:center; padding:16px; backdrop-filter:blur(5px); }
-.dialog { width:min(440px,100%); border-radius:28px; background:white; padding:24px; box-shadow:0 16px 50px #0003; display:grid; gap:14px; }
-.panel { padding:24px; border:1px solid #dfe5e0; border-radius:24px; background:white; margin-top:20px; line-height:1.8; }
-h2,h3 { font-weight:800; }
-footer { display:flex; flex-wrap:wrap; gap:18px; margin-top:32px; font-size:13px; color:#526259; }
-@media(max-width:600px) { .shell { padding:14px 14px 100px; } .hero { padding:20px; } .grid { grid-template-columns:1fr; } .overlay { align-items:flex-end; padding:0; } .dialog { width:100%; border-radius:26px 26px 0 0; padding-bottom:24px; } }
-@media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important; animation-duration:.01ms!important; transition-duration:.01ms!important; }
-}
-
-/* Keep the production marketplace's compact layout and dark hero. */
-.shell { max-width:704px; }
-.header .brand { display:flex; align-items:center; gap:10px; letter-spacing:normal; }
-.brand-mark { display:grid; place-items:center; width:38px; height:38px; border-radius:15px; background:#0a0a0a; color:#00e676; font-size:21px; font-weight:900; }
-.brand strong { display:block; font-size:19px; line-height:1.2; }
-.brand small { display:block; font-size:11px; font-weight:500; color:#657168; }
-.marketplace .hero { background:linear-gradient(135deg,#171c18,#0a0a0a 65%); color:white; border-color:#171c18; border-radius:26px; padding:24px; box-shadow:0 8px 24px #0002; margin:18px 0; }
-.marketplace .hero h1 { font-size:clamp(24px,5vw,32px); }
-.marketplace .hero p { color:#d3dbd5; font-size:14px; }
-.hero-label { display:inline-block; border-radius:20px; padding:5px 11px; background:#00c85328; color:#8bf9ad; font-size:12px; font-weight:700; }
-.market-feed { grid-template-columns:1fr; gap:12px; }
-.market-feed .card { border-radius:24px; }
-.market-feed .product { display:grid; width:104px; height:108px; flex-shrink:0; border-radius:18px; overflow:hidden; }
-.market-feed .product img { height:108px; }
-.market-feed .card { display:flex; padding:12px; gap:10px; align-items:center; }
-.market-feed .card-body { flex:1; min-width:0; padding:4px; }
-.market-feed .product svg { width:46px; height:46px; }
-@media(min-width:650px) { .market-feed .product { width:132px; height:122px; } .market-feed .product img { height:122px; } }
-.market-feed .card-body { padding:16px; gap:9px; }
-.market-feed .price { font-size:20px; }
-.market-feed .actions > * { border-radius:16px; padding:10px; font-size:13px; }
-
-.header-brand-nav { display:flex; align-items:center; gap:10px; }
-.brand-menu-trigger { display:inline-flex; align-items:center; padding:0; border:0; background:transparent; color:inherit; cursor:pointer; }
-.header-search { display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:40px; padding:0 12px; border:1px solid #ffffff35; border-radius:999px; background:#ffffff10; color:inherit; text-decoration:none; backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); }
-.header-menu-dialog { position:fixed; inset-block-start:calc(10px + env(safe-area-inset-top,0px)); inset-inline-end:12px; margin:0; width:min(92vw,360px); max-width:none; max-height:calc(100dvh - 24px); padding:0; border:0; border-radius:24px; background:transparent; color:var(--ink,#101411); }
-.header-menu-dialog::backdrop { background:#050a0788; backdrop-filter:blur(5px); -webkit-backdrop-filter:blur(5px); }
-.header-menu-card { display:grid; gap:12px; max-height:calc(100dvh - 24px); overflow:auto; padding:16px; border:1px solid #92a89950; border-radius:24px; background:var(--surface,#fff); box-shadow:0 20px 60px #0003; }
-.header-menu-top { display:flex; align-items:center; justify-content:space-between; }
-.header-menu-close { display:grid; place-items:center; width:38px; height:38px; padding:0; }
-.header-menu-notifications { display:flex; justify-content:flex-end; }
-.header-menu-links { display:grid; gap:4px; }
-.header-menu-links a { display:flex; align-items:center; gap:12px; min-height:46px; padding:8px 10px; border-radius:14px; color:inherit; text-decoration:none; }
-.header-menu-links a:hover,.header-menu-links a:focus-visible { background:#7a9c8520; }
-.header-menu-legal { display:flex; flex-wrap:wrap; gap:8px 14px; padding-top:12px; border-top:1px solid #8a9b8f30; font-size:13px; }
-.header-menu-legal a { color:var(--muted,#617067); }
-.header-menu-language { display:flex; align-items:center; gap:9px; justify-content:center; min-height:42px; border:0; border-radius:14px; background:#7a9c8520; color:inherit; cursor:pointer; }
-.header-search { order:2; }
-.header-tools,.hero-actions,.social-options { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
-.header-tools .pill { padding:8px 12px; font-size:13px; }
-.control-menu,.share-control { position:relative; }
-.control-menu summary { list-style:none; cursor:pointer; display:grid; place-items:center; }
-.control-menu summary::-webkit-details-marker { display:none; }
-.menu-panel,.share-menu { position:absolute; z-index:20; min-width:150px; inset-inline-end:0; top:calc(100% + 8px); display:grid; gap:4px; padding:10px; border-radius:18px; border:1px solid #dfe5e0; background:var(--surface,#fff); color:var(--ink,#101411); box-shadow:0 12px 32px #0002; }
-.menu-panel button,.share-menu a,.share-menu button { text-align:start; padding:8px 10px; border-radius:10px; }
-.menu-panel button:hover,.share-menu a:hover,.share-menu button:hover { background:#00c85322; }
-.mascot-hero { display:flex; align-items:center; justify-content:space-between; gap:12px; overflow:visible; }
-.hero-content { min-width:0; flex:1; }
-.hero-actions { margin-top:12px; }
-.mascot-wrap { position:relative; flex-shrink:0; }
-.mascot-button { display:block; border:1px solid #ffffff66; border-radius:24px; overflow:hidden; background:#f7f8f7; box-shadow:0 5px 20px #00c85333; }
-.mascot-button img { width:100px; height:136px; object-fit:contain; }
-.mascot-button:hover { transform:translateY(-3px) rotate(-2deg); transition:transform .2s ease; }
-.mascot-tip { position:absolute; z-index:8; inset-inline-end:0; top:100%; width:180px; padding:10px; border-radius:14px; background:#fff; color:#101411!important; box-shadow:0 8px 20px #0003; }
-.hero .share-control > button { color:#fff; background:#ffffff17; border-color:#ffffff44; }
-.social-signin { display:grid; gap:8px; }
-.social-options .secondary { padding:8px 12px; font-size:13px; }
-html[data-theme=dark] { color-scheme:dark; --surface:#222724; --ink:#f1f5f2; background:#141815; color:#f1f5f2; }
-html[data-theme=dark] body { background:#141815; color:#f1f5f2; }
-html[data-theme=dark] .card,html[data-theme=dark] .panel,html[data-theme=dark] .dialog,html[data-theme=dark] .field,
-html[data-theme=dark] .pill,html[data-theme=dark] .secondary,html[data-theme=dark] .dock { background:#222724; color:#f1f5f2; border-color:#3b443e; }
-html[data-theme=dark] .muted,html[data-theme=dark] footer,html[data-theme=dark] .dock a { color:#b3c1b7; }
-html[data-theme=dark] .dock a[aria-current=page] { background:#164c2d; color:#99f6b8; }
-html[data-theme=dark] .product { background:#303a33; }
-html[data-theme=dark] .brand img { background:#fff; border-radius:12px; }
-html[data-theme=dark] .selected { background:#00c853; color:#092215; }
-@media(max-width:420px) { .mascot-hero { padding:16px!important; gap:8px; } .mascot-button img { width:72px; height:100px; } .header-tools .pill { padding:7px 9px; } .header .brand img { width:80px; height:auto; } }
-
-/* Character and auction stage */
-.mascot-guide { position:fixed; z-index:7; bottom:calc(92px + env(safe-area-inset-bottom,0px)); inset-inline-start:max(12px,calc((100vw - 740px)/2)); }
-.guide-toggle { display:grid; place-items:center; width:58px; height:58px; border-radius:50%; background:radial-gradient(circle,#e8ffed,#fff); border:1px solid #a9e9bd; box-shadow:0 5px 18px #102b1933; }
-.guide-toggle img { width:48px; height:48px; object-fit:contain; }
-.guide-toggle:hover img,.auction-mascot:hover { animation:mascot-wave .65s ease-in-out; }
-@keyframes mascot-wave { 0%,100% {transform:translateY(0) rotate(0)} 35% {transform:translateY(-5px) rotate(-5deg)} 70% {transform:translateY(-2px) rotate(4deg)} }
-.guide-panel { position:absolute; bottom:68px; inset-inline-start:0; width:min(310px,calc(100vw - 28px)); padding:16px; border:1px solid #99d9ae; border-radius:24px; background:var(--surface,#fff); color:var(--ink,#101411); box-shadow:0 12px 40px #0003; display:grid; gap:12px; }
-.guide-actions { display:flex; flex-wrap:wrap; gap:6px; }
-.guide-actions .pill,.guide-actions .primary { padding:8px 11px; font-size:12px; }
-.auction-intro { display:flex; align-items:center; gap:16px; background:radial-gradient(ellipse at 10% 20%,#c6f9d6,transparent 65%),var(--surface,#fff); }
-.auction-intro h1 { font-size:clamp(24px,5vw,36px); font-weight:900; }
-.auction-intro button { display:inline-flex; gap:5px; align-items:center; margin:5px 4px 0 0; }
-.auction-mascot { width:clamp(70px,23vw,130px); height:auto; object-fit:contain; }
-.auction-card { display:grid; gap:10px; }
-.auction-clock { font-variant-numeric:tabular-nums; padding:5px 12px; border-radius:16px; background:#daf7e3; color:#075a2a; font-weight:800; }
-.auction-events { display:grid; gap:5px; padding:12px; border-radius:16px; background:#00c85312; }
-.auction-events p,.auction-intro button { display:flex; gap:6px; align-items:center; }
-.hero-actions > .pill { color:white; background:#ffffff17; border-color:#ffffff44; }
-details > summary { cursor:pointer; font-weight:700; }
-.panel > .field { margin:8px 0; }
-@media(prefers-reduced-motion:reduce) { .guide-toggle img,.auction-mascot { animation:none!important; } }
-
-@media(prefers-reduced-motion:no-preference) {
- .guide-toggle img { animation:guide-idle 14s ease-in-out infinite; }
- @keyframes guide-idle { 0%,88%,100% {transform:translateY(0)} 91% {transform:translateY(-3px) rotate(-3deg)} 95% {transform:translateY(0) rotate(2deg)} }
-}
-.market-feed .product .device-illustration { width:100%; height:100%; max-width:150px; }
-.market-feed .product { background:radial-gradient(ellipse at 50% 30%,#fff,#e4ece7); }
-html[data-theme=dark] .market-feed .product { background:radial-gradient(ellipse at 50% 30%,#55635b,#303a33); }
-
-/* Transparent brand artwork follows the surface on which it appears. */
-.brand-art,.character-art { display:block; }
-
-/* Connected request, partner, ambient and merchant inventory surfaces. */
-.page-heading { display:flex; align-items:center; gap:12px; margin:24px 0 12px; }
-.page-heading h1 { margin:2px 0; font-size:clamp(26px,5vw,38px); line-height:1.2; }
-.eyebrow { margin:0; color:var(--muted,#617067); font-size:11px; font-weight:800; letter-spacing:.1em; }
-.buyer-request-compose { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; align-items:end; margin:16px 0; }
-.buyer-request-compose label,.partner-share label,.ambient-controls label,.merchant-pos-form label { display:grid; gap:6px; font-weight:700; }
-.buyer-request-card { display:grid; gap:12px; padding:16px 0; border-top:1px solid #8a9b8f30; }
-.buyer-request-card h3 { margin:0; }
-.buyer-video-offer { display:grid; gap:8px; max-width:420px; }
-.buyer-video-offer video { width:100%; max-height:440px; border-radius:18px; background:#111; }
-.budget-currency { display:grid; grid-template-columns:1fr 100px; gap:6px; }
-.partner-balance-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
-.partner-balance-grid article { display:grid; gap:8px; padding:14px; border:1px solid #8a9b8f30; border-radius:18px; }
-.partner-balance-grid article span { color:var(--muted,#617067); font-size:13px; }
-.partner-balance-grid article strong { font-size:clamp(19px,4vw,28px); overflow-wrap:anywhere; }
-.partner-share { display:grid; gap:14px; }
-.ambient-controls { display:flex; align-items:end; justify-content:space-between; gap:14px; }
-.ambient-controls > div { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
-.ambient-controls > div strong { padding:7px 10px; border-radius:12px; background:#00c85318; }
-.ambient-controls > div span { color:var(--muted,#617067); font-size:12px; }
-.ambient-qr h2,.section-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; }
-.ambient-qr h2 { justify-content:flex-start; }
-.ambient-list { margin-top:22px; }
-.ambient-venue { display:flex; align-items:center; justify-content:space-between; gap:12px; }
-.merchant-pos-form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; align-items:end; }
-.merchant-scan-preview { width:100%; max-height:260px; border-radius:18px; background:#111; }
-.merchant-scan-preview:not([hidden]) { display:block; }
-.merchant-inventory-list { display:grid; gap:8px; margin-top:16px; }
-.merchant-inventory-list article { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px; border:1px solid #8a9b8f30; border-radius:16px; }
-.merchant-inventory-list .price { margin:4px 0 0; }
-html[data-theme=dark] .partner-balance-grid article,html[data-theme=dark] .merchant-inventory-list article { border-color:#3b443e; }
-@media(max-width:600px) {
- .buyer-request-compose,.merchant-pos-form { grid-template-columns:1fr; }
- .partner-balance-grid { grid-template-columns:1fr; }
- .ambient-controls,.ambient-venue { align-items:stretch; flex-direction:column; }
- .ambient-controls > div { justify-content:space-between; }
- .section-heading { align-items:flex-start; }
-}
-.brand-art img { width:108px; height:auto; object-fit:contain; }
-.character-art img { width:100%; height:100%; object-fit:contain; }
-.art-dark { display:none; }
-html[data-theme=dark] .brand-art .art-light,
-html[data-theme=dark] .character-art .art-light,
-.mascot-hero .character-art .art-light { display:none; }
-html[data-theme=dark] .brand-art .art-dark,
-html[data-theme=dark] .character-art .art-dark,
-.mascot-hero .character-art .art-dark { display:block; }
-.mascot-button { width:112px; height:112px; padding:3px; background:transparent; border:0; border-radius:0; box-shadow:none; overflow:visible; }
-.mascot-button .character-art { width:100%; height:100%; }
-.mascot-button img { width:100%; height:100%; }
-.guide-toggle { background:#e6f9ec; }
-.guide-toggle .character-art { width:46px; height:46px; }
-html[data-theme=dark] .guide-toggle { background:#26352c; border-color:#506659; }
-html[data-theme=dark] .brand img { background:transparent; border-radius:0; }
-.auction-mascot { width:clamp(70px,23vw,130px); height:auto; flex-shrink:0; }
-@media(max-width:420px) { .mascot-button { width:76px; height:76px; } .brand-art img { width:82px; } }
-
-/* Layered reflections on dark glass surfaces. */
-.marketplace .hero {
- background:radial-gradient(ellipse at 12% -35%,#64746a88,transparent 49%),
- linear-gradient(145deg,#262d28 0%,#101411 42%,#080a09 72%,#1b211d 100%);
- border-color:#59655d;
- box-shadow:0 10px 28px #0003,inset 0 1px 0 #ffffff38,inset 0 -1px 0 #ffffff12;
-}
-.guide-toggle,.dock,.primary {
- box-shadow:0 5px 18px #102b1933,inset 0 1px 0 #ffffff66;
-}
-html[data-theme=dark] .panel,html[data-theme=dark] .card {
- box-shadow:0 8px 24px #0002,inset 0 1px 0 #ffffff0d;
-}
-@media(prefers-reduced-motion:no-preference) {
- .mascot-button:hover .character-art { filter:drop-shadow(0 0 12px #ffffff35); }
-}
-
-/* Product turntable */
-.device-dialog { position:fixed; inset:0; margin:auto; width:min(440px,calc(100% - 24px)); max-height:90vh; overflow:auto; border:1px solid #a2b2a7; border-radius:26px; padding:20px; background:var(--surface,#fff); color:var(--ink,#101411); box-shadow:0 20px 60px #0005; }
-.device-dialog::backdrop { background:#101a1480; backdrop-filter:blur(5px); }
-.device-stage { height:270px; display:grid; place-items:center; perspective:850px; border-radius:20px; margin:12px 0; background:radial-gradient(ellipse at 50% 85%,#6d958266,transparent 58%),linear-gradient(145deg,#1d2922,#0b100d); }
-.device-turntable { position:relative; height:218px; transform-style:preserve-3d; transition:transform .25s ease; }
-.device-turntable.playing { animation:device-rotate 5s linear infinite; }
-@keyframes device-rotate { from {transform:rotateY(0)} to {transform:rotateY(360deg)} }
-.device-face { position:absolute; inset:0; border:2px solid #85949f; border-radius:13px; backface-visibility:hidden; box-shadow:0 0 0 1px #39434b; }
-.device-front { transform:translateZ(calc(var(--depth)/2)); background:#111b23; padding:3px; }
-.device-screen { width:100%; height:100%; border-radius:9px; background:radial-gradient(ellipse at 90% 22%,#d6f4e8,transparent 34%),linear-gradient(150deg,#213b5e,#69b7ab 48%,#233e69 75%,#11213a); }
-.device-back { transform:rotateY(180deg) translateZ(calc(var(--depth)/2)); background:linear-gradient(140deg,#e4e9ed,#82919e 38%,#c4cdd3 62%,#697887); }
-.device-island,.device-notch { position:absolute; top:6px; left:34%; width:32%; height:5px; border-radius:8px; background:#111820; }
-.device-notch { top:3px; left:27%; width:46%; height:8px; border-radius:0 0 7px 7px; }
-.device-cameras { position:absolute; top:7px; left:7px; width:25px; height:35px; border-radius:7px; background:#8999a7; border:1px solid #c4cdd3; display:grid; grid-template-columns:1fr; padding:3px; gap:2px; }
-.device-cameras.pro { width:34px; grid-template-columns:1fr 1fr; }
-.device-cameras i { display:block; width:9px; height:9px; border-radius:50%; background:radial-gradient(circle at 35% 30%,#54829c,#102330 40%,#18232d 65%,#a5b4c0 80%); }
-.viewer-controls,.viewer-range { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:10px 0; }
-.viewer-range input { flex:1; }
-@media(prefers-reduced-motion:reduce) { .device-turntable.playing { animation:none!important; } }
-.mascot-button { width:120px; height:150px; }
-@media(max-width:420px) { .mascot-button { width:82px; height:106px; } }
-@media(prefers-reduced-motion:no-preference) {
- .mascot-button .character-art { animation:character-breathe 9s ease-in-out infinite; transform-origin:50% 95%; }
- @keyframes character-breathe { 0%,80%,100% {transform:translateY(0) rotate(0)} 88% {transform:translateY(-2px) rotate(-1deg)} 94% {transform:translateY(0) rotate(.6deg)} }
-}
-@media(prefers-reduced-motion:no-preference) {
- .character-point { animation:pose-in .36s ease-out; }
- @keyframes pose-in { from {opacity:.45; transform:translateY(2px)} to {opacity:1; transform:translateY(0)} }
-}
-
-/* Crisp system typography and translucent navigation */
-:root {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Arabic", sans-serif;
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
-}
-.dock {
-  background: linear-gradient(160deg, #ffffffed, #f1f6f2d9);
-  border: 1px solid #ffffffed;
-  box-shadow: 0 10px 32px #13251b26, inset 0 1px 0 #fff, inset 0 -1px 0 #b4c5bb70;
-  backdrop-filter: blur(28px) saturate(175%);
-  -webkit-backdrop-filter: blur(28px) saturate(175%);
-}
-.dock a {
-  transition: background-color .2s ease, color .2s ease, transform .2s ease;
-}
-.dock a[aria-current=page] {
-  background: linear-gradient(150deg, #e0f8e9, #cbeed9);
-  box-shadow: inset 0 1px 0 #ffffffb3;
-}
-html[data-theme=dark] .dock {
-  background: linear-gradient(160deg, #35423bee, #1c2520e8);
-  border-color: #697a708c;
-  box-shadow: 0 10px 32px #0005, inset 0 1px 0 #ffffff2b;
-}
-html[data-theme=dark] .dock a[aria-current=page] {
-  background: linear-gradient(150deg, #235d39, #17472b);
-  box-shadow: inset 0 1px 0 #ffffff20;
-}
-.market-feed .card { border-color: #dce5de; }
-.market-feed h3 { line-height: 1.35; }
-.field:focus-visible, .dock a:focus-visible { outline: 2px solid #00883d; outline-offset: 3px; }
-html[data-theme=dark] .market-feed .card { border-color: #3b443e; }
-@media(prefers-reduced-motion:reduce) { .dock a { transition:none; } }
-.quick-actions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; margin:16px 0; }
-.quick-actions a { display:grid; align-content:start; gap:4px; padding:13px 10px; border:1px solid #dce5de; border-radius:19px; background:var(--surface,#fff); }
-.quick-actions a span { color:#008c45; font-size:20px; line-height:1; }
-.quick-actions small { font-size:11px; opacity:.75; }
-.quick-actions strong { font-size:14px; }
-.entry-notice { position:fixed; inset:0; margin:auto; width:min(420px,calc(100% - 28px)); border:1px solid #8ba494; border-radius:26px; padding:22px; background:var(--surface,#fff); color:var(--ink,#101411); box-shadow:0 18px 60px #0004; }
-.entry-notice[open] { display:grid; gap:14px; }
-.entry-notice::backdrop { background:#101a1477; backdrop-filter:blur(7px); }
-.kit-feature { display:grid; gap:12px; background:radial-gradient(ellipse at top right,#00c85320,transparent 65%),var(--surface,#fff); }
-.kit-feature h1 { font-size:32px; font-weight:900; }
-html[data-theme=dark] .quick-actions a { border-color:#3b443e; }
-/* Glossy controls use layered highlights while keeping text and products crisp. */
-:root { --glass-edge:#ffffffb3; --glass-shine:inset 0 1px 0 #ffffffa6,inset 0 -1px 0 #657a6b30; }
-.pill,.secondary,.quick-actions a { background:linear-gradient(160deg,#fff,#f0f5f1); box-shadow:var(--glass-shine),0 3px 9px #1931220d; }
-.primary { background:linear-gradient(180deg,#66f9a0 0%,#12df70 22%,#00c65c 78%,#00ac4c 100%); border:1px solid #00ad55; box-shadow:inset 0 1px 0 #ffffff9c,0 5px 15px #00b85433; }
-.card,.panel { box-shadow:var(--glass-shine),0 7px 22px #1931220d; }
-.field { box-shadow:inset 0 1px 3px #1a2e2010; }
-html[data-theme=dark] .pill,html[data-theme=dark] .secondary,html[data-theme=dark] .quick-actions a {
- background:linear-gradient(155deg,#38443d,#202923); box-shadow:inset 0 1px 0 #ffffff29,0 4px 12px #0003;
-}
-html[data-theme=dark] .hero-actions .pill { background:#ffffff17; }
-.live-preview { display:grid; gap:10px; padding:16px; border:1px solid #bddbc7; border-radius:22px; background:linear-gradient(145deg,#e9fff1,#fff); box-shadow:var(--glass-shine),0 5px 18px #19312212; }
-.live-dot { display:inline-block; width:9px; height:9px; border-radius:50%; background:#00b856; box-shadow:0 0 0 4px #00c85324; }
-.live-preview-row { display:flex; justify-content:space-between; gap:8px; padding:9px 0; border-top:1px solid #a3c8af66; }
-html[data-theme=dark] .live-preview { background:linear-gradient(145deg,#263e2f,#1c2620); border-color:#425c49; }
-.pill.selected { background:linear-gradient(150deg,#26312a,#101411); color:#fff; border-color:#26312a; }
-html[data-theme=dark] .pill.selected { background:linear-gradient(150deg,#28e57a,#00bd57); color:#092215; }
-
-/* Tofaha's task panel */
-.guide-panel {
- width:min(350px,calc(100vw - 28px)); max-height:min(70dvh,580px); overflow:auto;
- background:var(--surface,#fff); border:1px solid #a5cdb2;
- box-shadow:0 18px 55px #0004,inset 0 1px 0 #ffffff55;
-}
-.guide-scene {
- display:flex; align-items:center; gap:12px; padding:10px;
- border-radius:18px; background:linear-gradient(145deg,#183b27,#102319);
- color:#fff; min-height:94px;
-}
-.guide-scene .character-art { width:70px; height:82px; flex:none; }
-.guide-scene .character-art .art-light {display:none}
-.guide-scene .character-art .art-dark {display:block}
-.guide-scene p {font-size:13px;line-height:1.55;margin:3px 0 0}
-.guide-task {display:flex;gap:6px;align-items:center}
-.guide-task input {
- min-width:0;flex:1;border:1px solid #8fa99a;border-radius:14px;
- background:transparent;color:inherit;padding:10px;font:inherit;
-}
-.guide-task button {padding:10px;border-radius:14px}
-.guide-suggestions {display:flex;gap:6px;flex-wrap:wrap}
-.guide-suggestions .pill,.guide-result {font-size:12px;padding:7px 10px}
-.guide-result {overflow-wrap:anywhere}
-.guide-toggle .character-art {width:48px;height:48px}
-@media(prefers-reduced-motion:no-preference) {
- .guide-scene .character-art {animation:scene-appear .35s ease-out}
- @keyframes scene-appear {from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
-}
-
-/* Live market */
-.market-home {display:grid;gap:18px;padding-bottom:24px}
-.market-discovery-head { position:sticky; top:calc(60px + env(safe-area-inset-top,0px)); z-index:8; display:grid; gap:10px; padding:8px 0; background:color-mix(in srgb,var(--bg,#f7faf8) 88%,transparent); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); }
-.market-search { display:flex; align-items:center; gap:10px; min-height:48px; padding:0 14px; border:1px solid #8aa39366; border-radius:16px; background:var(--surface,#fff); color:var(--muted,#64746a); box-shadow:0 5px 18px #0c201012; }
-.market-search input { flex:1; width:100%; min-width:0; border:0; outline:0; background:transparent; color:var(--ink,#101411); font:inherit; }
-.market-tabs { overflow-x:auto; flex-wrap:nowrap; scrollbar-width:none; }
-.market-tabs::-webkit-scrollbar { display:none; }
-.market-tabs [role=tab] { flex:none; }
-.market-video-tile { overflow:hidden; }
-.market-seller-video { width:100%; aspect-ratio:9/16; max-height:65vh; object-fit:cover; border-radius:17px; background:#111; }
-.seller-video-label { margin-inline-start:auto; padding:3px 8px; border-radius:999px; background:#819a8922; font-size:11px; }
-.optional-video-field > span { display:flex; align-items:center; gap:7px; }
-@media(max-width:600px) { .header-search { width:40px; padding:0; } .header-search span { display:none; } .market-discovery-head { top:calc(56px + env(safe-area-inset-top,0px)); } }
-.market-welcome {
- display:flex;align-items:center;justify-content:space-between;gap:16px;
- padding:clamp(18px,4vw,32px);border-radius:30px;overflow:hidden;
- background:radial-gradient(ellipse at 85% 15%,#336348 0%,transparent 52%),linear-gradient(135deg,#11271b,#0c1711);
- color:#fff;border:1px solid #ffffff30;box-shadow:inset 0 1px 0 #ffffff38,0 12px 30px #10241924
-}
-.market-welcome h1 {font-size:clamp(28px,6vw,44px);letter-spacing:-.035em;margin:8px 0}
-.market-welcome p {color:#d1e7d8;font-size:15px}
-.market-welcome-compact {min-height:0;padding:clamp(14px,2.5vw,24px);border-radius:24px}
-.market-welcome-compact h1 {font-size:clamp(20px,3vw,30px);margin:5px 0}
-.market-welcome-compact p {font-size:clamp(12px,1.5vw,14px);margin:0}
-.market-welcome-compact > .primary {flex:none;min-height:42px}
-.market-kicker,.tile-meta {font-size:13px;font-weight:600;display:flex;align-items:center;gap:7px}
-.market-character {border:0;background:transparent;width:clamp(78px,20vw,132px);height:clamp(100px,23vw,160px);flex:none}
-.market-character .character-art {height:100%;width:100%}
-.market-welcome .art-light {display:none}
-.market-welcome .art-dark {display:block}
-.market-setup,.market-empty,.market-tile {
- border:1px solid #94b5a34d;border-radius:24px;background:var(--surface,#fff);
- box-shadow:inset 0 1px 0 #ffffff60,0 6px 20px #152b1910;padding:18px
-}
-.market-setup,.market-tile {display:grid;gap:12px}
-.market-chips,.market-tabs {display:flex;gap:7px;flex-wrap:wrap;align-items:center}
-.market-tabs .pill,.market-chips .pill {display:inline-flex;gap:6px;align-items:center}
-.market-empty {display:flex;gap:15px;align-items:center}
-.market-empty .character-art {width:65px;height:95px;flex:none}
-.market-empty p {font-size:14px;margin:5px 0 10px}
-.market-cards {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:12px}
-.market-tile .tile-meta {color:var(--muted,#52685a)}
-.market-live-tile {min-width:0;padding:10px;gap:9px}
-.market-live-tile h2 {font-size:17px;line-height:1.35;margin:0}
-.market-live-tile h2 a {text-decoration:none;color:inherit}
-.market-live-media {position:relative;display:grid;place-items:center;aspect-ratio:4/3;overflow:hidden;border-radius:17px;background:radial-gradient(ellipse at 48% 25%,#fff,#e4f4e9 78%)}
-.market-live-media > img,.market-live-media > video {width:100%;height:100%;object-fit:cover}
-.auction-cadence {width:max-content;max-width:100%;margin:8px 0;padding:5px 11px;border:1px solid rgba(20,35,25,.14);border-radius:999px;background:rgba(255,255,255,.82);font-size:12px;font-weight:750;letter-spacing:.01em}
-.auction-cadence-once,.auction-cadence-twice {border-color:rgba(0,168,79,.34);color:#08763c;background:rgba(235,255,243,.94)}
-.auction-cadence-twice {animation:cadence-pulse .55s ease-in-out infinite alternate}
-.auction-cadence-ended {color:#5d625e;background:rgba(240,242,240,.92)}
-@keyframes cadence-pulse {from{transform:scale(1);box-shadow:0 0 0 rgba(0,168,79,0)}to{transform:scale(1.035);box-shadow:0 0 18px rgba(0,168,79,.22)}}
-@media (prefers-reduced-motion:reduce) {.auction-cadence-twice{animation:none}}
-.daily-gavel-streak {display:grid;gap:10px;margin-block:16px}
-.daily-gavel-streak>div {display:flex;align-items:center;gap:8px}
-.daily-gavel-streak h2 {margin:0;font-size:18px}
-.market-live-media > .character-art {position:absolute;inset:8% 16%;width:auto;height:auto}
-.market-live-media > .character-art img {width:100%;height:100%;object-fit:contain}
-.market-live-tag,.market-live-clock {position:absolute;top:9px;display:flex;align-items:center;gap:6px;padding:6px 9px;border-radius:999px;background:#fffffff0;color:#101411;font-size:11px;font-weight:800;box-shadow:0 3px 12px #0002}
-.market-live-tag {inset-inline-start:8px}
-.market-live-clock {inset-inline-end:8px;font-variant-numeric:tabular-nums}
-.market-live-tile .price {font-size:19px;font-weight:900}
-.market-live-tile .home-bid {grid-template-columns:minmax(0,1fr) auto;gap:6px}
-.market-live-tile .home-bid input {min-width:0;width:100%}
-.market-live-tile .home-bid p {grid-column:1/-1}
-@media(max-width:680px) {
- .market-welcome-compact {align-items:flex-start;gap:8px;flex-direction:column}
- .market-cards {grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
- .market-live-tile {padding:8px;gap:7px;border-radius:18px}
- .market-live-media {aspect-ratio:1/1;border-radius:14px}
- .market-live-tile h2 {font-size:14px}
- .market-live-tile .muted,.market-live-tile .tile-meta {font-size:11px}
- .market-live-tile .home-bid {grid-template-columns:1fr}
- .market-live-tile .home-bid .primary {width:100%}
-}
-@media(max-width:370px) { .market-cards {grid-template-columns:1fr} }
-@media(prefers-reduced-motion:no-preference) {
- .market-character .character-art {animation:market-character-idle 10s ease-in-out infinite;transform-origin:50% 95%}
- @keyframes market-character-idle {0%,78%,100%{transform:rotate(0)}84%{transform:translateY(-2px) rotate(-2deg)}92%{transform:rotate(1deg)}}
-}
-
-.share-menu.share-grid {
- display:grid;grid-template-columns:repeat(4,40px);gap:8px;min-width:0;
- padding:12px;border-radius:20px;z-index:30;
- background:var(--surface,#fff);box-shadow:0 12px 36px #0003;
-}
-.share-menu .share-icon {
- display:grid;place-items:center;width:40px;height:40px;padding:0;border-radius:13px;
- color:white;border:0;transition:transform .16s ease;box-shadow:inset 0 1px 0 #ffffff40;
-}
-.share-menu .share-icon:hover {transform:translateY(-2px)}
-.share-whatsapp {background:#128c54}
-.share-facebook {background:#1877f2}
-.share-telegram {background:#229ed9}
-.share-x {background:#151515}
-.share-linkedin {background:#0a66c2}
-.share-menu .share-neutral {background:#e6eee8;color:#193a27}
-.share-status {grid-column:1/-1;font-size:12px;max-width:168px}
-@media(prefers-reduced-motion:reduce){.share-menu .share-icon{transition:none}}
-.market-compact-tools {display:flex;align-items:center;justify-content:space-between;gap:12px}
-.market-compact-tools .market-character {width:54px;height:68px}
-.home-bid {display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.home-bid input {flex:1;min-width:90px;width:100px;background:var(--surface,#fff);color:inherit;border:1px solid #93a99b;border-radius:14px;padding:10px}
-.home-bid p {width:100%;font-size:13px}
-.seller-link {text-decoration:underline;text-underline-offset:3px}
-.community-badge {color:#16834b}
-.market-entry {max-width:400px;margin:8vh auto;display:grid;gap:16px;padding:24px;border-radius:28px;background:var(--surface,#fff);border:1px solid #9fb3a755}
-.market-entry form {display:grid;gap:10px}
-.entry-agreement {display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px}
-.entry-agreement a {text-decoration:underline}
-
-.account-services {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.account-services a {display:flex;align-items:center;gap:10px;padding:13px;border:1px solid #97b5a455;border-radius:16px;background:linear-gradient(145deg,#8bcaa51a,#8bcaa505)}
-.auction-preview-dialog {position:fixed;inset:0;margin:auto;width:min(420px,calc(100vw - 28px));padding:22px;border:1px solid #94b5a3;border-radius:26px;background:var(--surface,#fff);color:var(--ink,#101411);box-shadow:0 24px 70px #0005}
-.auction-preview-dialog::backdrop {background:#08130db3;backdrop-filter:blur(6px)}
-.preview-stage {display:flex;align-items:center;gap:18px;padding:16px;margin:12px 0;border-radius:20px;background:linear-gradient(145deg,#163c26,#0d2115);color:white}
-.preview-stage .character-art {width:90px;height:116px;flex:none}
-.preview-stage .art-light {display:none}
-.preview-stage .art-dark {display:block}
-.auction-preview-dialog .actions {margin-top:12px}
-.mascot-guide {bottom:calc(16px + env(safe-area-inset-bottom,0px))}
-@media(prefers-reduced-motion:no-preference) {
- .market-character:active .character-art {animation:tofa-nod .45s ease-in-out}
- @keyframes tofa-nod {0%,100%{transform:rotate(0)}35%{transform:translateY(-4px) rotate(-4deg)}70%{transform:rotate(3deg)}}
-}
-
-/* Responsive application layout */
-html {min-width:280px;scroll-padding-top:12px}
-body {min-height:100vh;min-height:100dvh}
-.shell {max-width:1200px;padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
-.header {min-height:52px;gap:8px}
-.header-tools {flex-wrap:nowrap;gap:6px}
-.header .brand img {width:clamp(80px,22vw,120px);height:auto}
-.header-tools .pill,.notification-trigger {min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center}
-.notification-trigger {position:relative;padding:8px}
-.notification-trigger span {position:absolute;top:0;inset-inline-end:0;background:#087b3b;color:white;border-radius:20px;padding:1px 5px;font-size:10px}
-.notification-panel {width:min(280px,calc(100vw - 32px));max-height:55dvh;overflow:auto}
-.notification-panel a {padding:8px;border-radius:10px}
-.phone-auth,.phone-auth form,.agreement-step,.account-section {display:grid;gap:12px}
-.auth-tabs {display:flex;gap:4px;padding:4px;border-radius:16px;background:#91ad9b25}
-.auth-tabs button {flex:1;padding:10px;border-radius:12px;min-height:44px}
-.auth-tabs .active {background:var(--surface,#fff);box-shadow:0 2px 8px #0002;font-weight:700}
-.phone-auth label {display:grid;gap:6px;font-size:14px}
-.phone-auth .primary {gap:8px}
-.market-entry {width:min(420px,100%);margin:clamp(20px,7vh,80px) auto}
-.agreement-step {max-width:620px;margin:24px auto}
-.agreement-scroll {max-height:45dvh;overflow:auto;overscroll-behavior:contain;padding:18px;border:1px solid #91ad9b66;border-radius:20px;line-height:1.8}
-.agreement-scroll h2 {margin:12px 0 5px}
-.account-title {font-size:clamp(24px,4vw,36px);margin:20px 0}
-.account-legal { display:flex; flex-wrap:wrap; gap:8px 16px; margin:18px 0 28px; padding-top:14px; border-top:1px solid color-mix(in srgb,var(--ink,#101411) 12%,transparent); font-size:13px; color:var(--muted,#65746a); }
-.account-legal a { color:inherit; text-underline-offset:3px; }
-.account-section {padding:18px;border:1px solid #91ad9b55;border-radius:20px;margin:12px 0}
-.market-home {padding-top:16px}
-.market-tile {min-width:0;overflow-wrap:anywhere}
-.market-cards {grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));align-items:start}
-.market-cards:empty {display:none}
-main,section,article,form {min-width:0}
-@media(min-width:768px) {
- .shell {padding-inline:32px}
- .market-cards {gap:16px}
- .account-services {grid-template-columns:repeat(4,minmax(0,1fr))}
- .market-entry {padding:28px}
-}
-@media(min-width:1024px) {
- .market-home {gap:22px}
- .market-cards {grid-template-columns:repeat(3,minmax(0,1fr))}
-}
-@media(max-width:480px) {
- .shell {padding-inline:max(12px,env(safe-area-inset-left,0px)) max(12px,env(safe-area-inset-right,0px))}
- .market-entry {padding:18px;margin:20px auto}
- .market-compact-tools {gap:6px;flex-wrap:wrap}
- .market-compact-tools .market-character {width:40px;height:52px}
- .market-compact-tools .pill,.market-compact-tools .primary {padding:9px 12px}
- .account-services a {padding:10px;gap:6px}
- .home-bid .primary {padding-inline:14px}
-}
-.wallet-status {max-width:640px;margin:20px auto;display:grid;gap:12px}
-.wallet-status h1 {font-size:clamp(24px,4vw,36px);font-weight:800}
-.form-page {max-width:640px;margin:20px auto;display:grid;gap:12px}
-.form-page h1 {font-size:clamp(24px,4vw,36px);font-weight:800}
-.form-page label {display:grid;gap:5px}
-.listing-photo-upload {display:grid;gap:10px}
-.listing-photo-label {font-size:14px;font-weight:650}
-.listing-photo-picker {position:relative;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;cursor:pointer}
-.listing-photo-picker input {position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
-.listing-photo-picker:focus-within {outline:2px solid #00c853;outline-offset:3px}
-.listing-photo-picker input:disabled {cursor:not-allowed}
-.listing-photo-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.listing-photo-thumb {position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden;background:#91ad9b20}
-.listing-photo-thumb img {width:100%;height:100%;object-fit:cover}
-.listing-photo-thumb .pill {position:absolute;inset-block-start:5px;inset-inline-end:5px;min-height:32px;min-width:32px;padding:5px;background:#0a0a0acc;color:white;border-color:#ffffff66}
-
-/* Fomodeal identity */
-.fomo-brand {display:inline-flex;align-items:center;gap:8px;direction:ltr;color:var(--ink,#101411);line-height:1;font-size:clamp(23px,5vw,30px);font-weight:800;letter-spacing:-.065em}
-.fomo-brand img {width:32px;height:40px;object-fit:contain;flex:none}
-html[data-theme=dark] .fomo-brand {color:#f5f7f5}
-.character-art.character-point {transform:rotate(-2deg) scale(1.015);transform-origin:50% 90%}
-@media(max-width:420px){.fomo-brand img{width:27px;height:34px}}
-
-/* FOMODEAL Arabic-first lockup */
-.fomo-brand .fomo-lockup { display: grid; line-height: 1.05; letter-spacing: 0; }
-.fomo-lockup b { font-weight: 900; }
-.fomo-lockup small { font-size: .42em; font-weight: 800; letter-spacing: -.02em; }
-
-/* Original FomoDeal artwork and wordmark */
-.header .fomo-brand .fomo-original-lockup {
-  width: clamp(132px, 19vw, 190px);
-  height: auto;
-  object-fit: contain;
-}
-html[data-theme=dark] .fomo-brand { background: #fff; border-radius: 12px; padding: 3px; }
-.character-art img { object-fit: contain; }
-@keyframes original-mascot-breathe {
-  0%, 100% { transform: translateY(0) rotate(-.4deg); }
-  50% { transform: translateY(-2px) rotate(.45deg); }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .character-art { transform-origin: 50% 95%; animation: original-mascot-breathe 4.8s ease-in-out infinite; }
-}
-
-/* White studio surfaces and responsive live arena */
-:root,body { background:#fff; color:#0a0a0a; }
-html:not([data-theme=dark]) body { background:#fff; color:#0a0a0a; }
-.arena-section { margin-top:clamp(26px,5vw,56px); scroll-margin-top:16px; }
-.arena-heading,.sheet-header { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
-.arena-heading h2 { margin:4px 0 18px; font-size:clamp(25px,4vw,42px); font-weight:900; letter-spacing:-.04em; }
-.arena-kicker,.arena-mode,.lot-mode,.lot-meta,.lot-link { display:inline-flex; align-items:center; gap:6px; }
-.arena-kicker,.lot-mode { color:#087238; font-weight:800; font-size:13px; }
-.arena-mode,.lot-status,.lot-clock { border-radius:999px; padding:7px 11px; font-size:12px; font-weight:800; }
-.arena-mode,.lot-status { background:#d9fbe5; color:#075b29; }
-.arena-notice { padding:12px 16px; border:1px solid #d8e9dd; border-radius:18px; background:#f5fff8; color:#31513a; font-size:14px; margin:0 0 18px; }
-.arena-notice button { margin-inline-start:12px; text-decoration:underline; font-weight:700; }
-.arena-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; }
-.arena-card { overflow:hidden; border:1px solid #0a0a0a12; border-radius:25px; background:#ffffffed;
- box-shadow:0 12px 40px #0000000d,inset 0 1px 0 #fff; backdrop-filter:blur(24px); display:flex; flex-direction:column; }
-.arena-art { position:relative; display:grid; place-items:center; height:clamp(140px,18vw,195px);
- background:radial-gradient(ellipse at 50% 25%,#fff 10%,#e9f9ef 70%,#dcefe3); overflow:hidden; }
-.arena-art .device-illustration,.arena-art .lot-illustration { width:75%; height:85%; max-width:200px; }
-.lot-status,.lot-clock { position:absolute; top:10px; }
-.lot-status { inset-inline-start:10px; }
-.lot-clock { inset-inline-end:10px; display:flex; align-items:center; gap:4px; background:#ffffffdf; color:#17261b; font-variant-numeric:tabular-nums; }
-.arena-card-body { display:grid; gap:9px; padding:16px; flex:1; align-content:start; }
-.arena-card-body h3 { font-size:clamp(17px,2vw,21px); font-weight:850; line-height:1.35; margin:0; }
-.lot-meta { color:#52645a; font-size:13px; flex-wrap:wrap; margin:0; }
-.lot-meta span { display:inline-flex; gap:3px; align-items:center; color:#087238; }
-.lot-price { font-size:clamp(19px,2.2vw,25px); font-weight:900; color:#0a0a0a; }
-.arena-card .primary,.arena-card .secondary { width:100%; }
-.lot-link { justify-content:center; color:#176b38; font-weight:700; font-size:13px; }
-.arena-card .share-control { justify-self:center; }
-.arena-bubble { position:absolute; inset-inline-start:4%; top:2%; padding:8px 12px; background:#fff; border:1px solid #d7efdf; border-radius:16px; font-size:13px; font-weight:700; box-shadow:0 8px 24px #17472b18; }
-.living-hero { filter:drop-shadow(0 12px 16px #173b2222); }
-.action-sheet { position:fixed; inset:0; margin:auto; width:min(470px,calc(100% - 24px)); max-height:min(88dvh,760px);
- border:1px solid #ffffff; border-radius:30px; padding:0; background:#ffffffed; color:#0a0a0a;
- box-shadow:0 20px 70px #0a0a0a33,inset 0 1px 0 #fff; backdrop-filter:blur(32px) saturate(160%); overflow:auto; }
-.action-sheet::backdrop { background:#0a0a0a55; backdrop-filter:blur(5px); }
-.sheet-inner { padding:22px; display:grid; gap:16px; }
-.sheet-header strong { font-size:20px; font-weight:900; }
-.action-sheet .market-entry,.action-sheet .agreement-step { margin:0; width:100%; }
-.fomo-agent { position:fixed; z-index:8; bottom:calc(18px + env(safe-area-inset-bottom,0px)); inset-inline-end:18px; }
-.agent-launch { position:relative; width:66px; height:66px; padding:5px; border-radius:50%; border:1px solid #b1e8c3;
- background:radial-gradient(circle at 30% 10%,#fff,#d3f9df); box-shadow:0 8px 24px #0a0a0a25,inset 0 1px 0 #fff; }
-.agent-launch .character-art,.agent-intro .character-art { width:100%; height:100%; }
-.agent-launch > span:last-child { position:absolute; bottom:0; inset-inline-end:0; background:#00c853; color:#082b15; border-radius:50%; padding:4px; }
-.agent-intro { display:flex; align-items:center; gap:12px; }
-.agent-intro .character-art { width:68px; height:68px; flex-shrink:0; }
-.agent-tabs { display:flex; gap:5px; flex-wrap:wrap; }
-.agent-tabs button { padding:8px 12px; border-radius:99px; border:1px solid #dce5df; background:white; font-weight:700; font-size:13px; }
-.agent-tabs .selected { background:#d6f9e1; color:#075b29; }
-.agent-form,.agent-form label,.agent-results { display:grid; gap:10px; }
-.agent-photo { width:100%; max-height:150px; object-fit:contain; border-radius:14px; }
-.agent-results a { padding:10px; border-radius:14px; background:#edfff2; color:#075b29; font-weight:700; }
-html[data-theme=dark] .arena-card,html[data-theme=dark] .action-sheet { background:#222724; color:#f1f5f2; }
-html[data-theme=dark] .lot-price { color:#f1f5f2; }
-@media (max-width:900px) { .arena-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
-@media (max-width:680px) { .arena-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
- .arena-card { border-radius:19px; } .arena-card-body { padding:11px; gap:7px; }
- .arena-card .primary,.arena-card .secondary { padding:9px 5px; font-size:13px; }
- .arena-art { height:130px; } .lot-clock,.lot-status { top:6px; padding:4px 6px; font-size:10px; }
- .lot-clock { inset-inline-end:5px; } .lot-status { inset-inline-start:5px; }
- .arena-bubble { position:static; }
- .action-sheet { inset:auto 0 0; margin:0 auto; width:100%; max-height:90dvh; border-radius:28px 28px 0 0; padding-bottom:env(safe-area-inset-bottom,0px); }
- .sheet-inner { padding:18px; } .fomo-agent { inset-inline-end:12px; bottom:calc(12px + env(safe-area-inset-bottom,0px)); }
-}
-@media (prefers-reduced-motion:no-preference) {
- .action-sheet[open] { animation:sheet-in .22s ease-out; }
- .agent-launch { transition:transform .2s ease,box-shadow .2s ease; }
- .agent-launch:hover { transform:translateY(-3px) rotate(-3deg); box-shadow:0 12px 30px #00c85335; }
- @keyframes sheet-in { from {opacity:0;transform:translateY(12px)} to {opacity:1;transform:translateY(0)} }
-}
-
-/* Compact share controls for auction cards and result sheets. */
-.viral-share { min-width:0; }
-.viral-trigger { display:inline-flex; align-items:center; gap:6px; }
-.viral-options,.viral-bar .viral-options { display:grid; gap:8px; }
-.viral-popover { width:min(270px,calc(100vw - 42px)); padding:12px; }
-.viral-icons { display:flex; flex-wrap:wrap; gap:5px; direction:ltr; }
-.viral-icons .share-icon { width:34px; height:34px; display:grid; place-items:center; border:1px solid #dce7df;
- border-radius:12px; color:#102219; background:#f5fff8; }
-.viral-icons .share-icon:hover { background:#d9fbe5; }
-.viral-options small { display:block; font-size:11px; line-height:1.45; color:var(--ink,#415149); }
-.viral-label { display:inline-flex; gap:5px; align-items:center; font-size:13px; font-weight:800; color:#087238; }
-.viral-bar { border-top:1px solid #0a0a0a10; padding-top:10px; text-align:start; }
-.share-celebration { border-color:#a9e9bd; background:radial-gradient(ellipse at top right,#d9fbe5,#fff 68%); }
-.viral-icons button:disabled { opacity:.5; cursor:wait; }
-html[data-theme=dark] .viral-icons .share-icon { color:#d9fbe5; background:#26352c; border-color:#526259; }
-
-.demo-toolbar { display:flex; justify-content:space-between; align-items:center; gap:12px; margin:12px 0 18px; }
-.demo-toolbar span,.demo-toolbar button,.demo-stars { display:inline-flex; align-items:center; gap:7px; }
-.demo-toolbar span { color:#087238; font-weight:800; }
-.demo-stars button { color:#b87800; padding:6px; }
-.demo-dialog .actions > * { min-width:130px; }
-
-/* The approved ribbon symbol is the sole header mark. */
-.header .fomo-brand { display:inline-flex; align-items:center; padding:0; background:transparent; background-color:transparent; border:0; border-radius:0; box-shadow:none; }
-html[data-theme=dark] .header .fomo-brand { padding:0; background:transparent; background-color:transparent; border:0; border-radius:0; box-shadow:none; }
-.brand-symbol { display:block; width:38px; height:46px; background:url('/images/fomodeal-ribbon-black.png') center/contain no-repeat; }
-html[data-theme=dark] .brand-symbol { background-image:url('/images/fomodeal-ribbon-white.png'); }
-.character-art img { display:block; width:100%; height:100%; object-fit:contain; }
-.mascot-stage { position:relative; display:block; isolation:isolate; }
-.mascot-stage .character-art { position:relative; z-index:1; width:100%; }
-.mascot-plinth { position:absolute; z-index:0; bottom:1%; left:15%; width:70%; height:14%;
- border:1px solid #ffffffdf; border-radius:20px;
- background:linear-gradient(155deg,#fff 4%,#e4f3e9 35%,#a1d5b5 72%,#e6fff0);
- transform:perspective(520px) rotateX(54deg) rotateZ(-7deg);
- box-shadow:0 12px 0 #a9cdb6,0 18px 0 #c1ddca,0 23px 30px #173b2233,inset 0 2px 4px #fff;
-}
-.mascot-base-round .mascot-plinth { border-radius:50%; }
-.mascot-base-glass .mascot-plinth { border-radius:14px; background:linear-gradient(140deg,#d7ffea,#00c85377,#eafff3); }
-.hero-character,.heroMascot { touch-action:manipulation; }
-.mascot-sound { display:inline-flex; align-items:center; gap:6px; font-size:12px; padding:7px 12px; }
-.mascot-caption { position:absolute; z-index:3; top:0; inset-inline-start:3%; border-radius:17px; padding:8px 12px;
- background:#fff; color:#075b29; border:1px solid #c9e8d2; box-shadow:0 8px 24px #123b2026; font-size:13px; font-weight:800; }
-.auction-mascot-stage { width:clamp(82px,23vw,145px); flex-shrink:0; }
-.agent-intro .mascot-stage { width:68px; flex-shrink:0; }
-@media (prefers-reduced-motion:no-preference) {
- .character-art { transform-origin:50% 88%; animation:mascot-host-idle 5.5s ease-in-out infinite; }
- .mascot-react-start,.mascot-react-win,.mascot-react-overtime { animation:mascot-host-celebrate .72s ease-in-out 3; }
- .mascot-react-bid,.mascot-react-ring { animation:mascot-host-ring .46s ease-in-out 2; }
- .mascot-react-end { animation:mascot-host-settle .7s ease-in-out 1; }
- .mascot-caption { animation:mascot-caption-in .2s ease-out; }
- @keyframes mascot-host-idle { 0%,100% {transform:translate3d(0,0,0) rotate(0)} 50% {transform:translate3d(0,-3px,0) rotate(.35deg)} }
- @keyframes mascot-host-celebrate { 0%,100% {transform:translate3d(0,0,0) rotate(0)} 42% {transform:translate3d(0,-11px,0) rotate(-2deg)} 76% {transform:translate3d(0,1px,0) rotate(1deg)} }
- @keyframes mascot-host-ring { 0%,100% {transform:rotate(0)} 35% {transform:rotate(-3deg)} 70% {transform:rotate(3deg)} }
- @keyframes mascot-host-settle { 0%,100% {transform:translateY(0)} 35% {transform:translateY(-3px)} }
- @keyframes mascot-caption-in { from {opacity:0;transform:translateY(5px)} to {opacity:1;transform:translateY(0)} }
-}
-
-.winner-card { position:relative; overflow:hidden; display:flex; align-items:center; gap:16px;
- padding:16px; border-radius:24px; border:1px solid #00c85344;
- background:linear-gradient(145deg,#fff,#e1ffed); color:#0a0a0a; }
-.winner-card h3 { margin:0 0 10px; }
-.winner-mascot { width:clamp(70px,20vw,120px); flex:none; }
-.winner-confetti { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
-.winner-confetti i { position:absolute; width:6px; height:10px; top:-12px;
- left:calc(5% + var(--i)*8%); border-radius:2px; background:#00c853; opacity:.65; }
-.winner-confetti i:nth-child(3n) { background:#b79b58; }
-@media (prefers-reduced-motion:no-preference) {
- .winner-confetti i { animation:winner-fall 1.7s ease-in calc(var(--i)*.045s) both; }
- @keyframes winner-fall { from {transform:translate3d(0,-12px,0) rotate(0)} to {transform:translate3d(12px,220px,0) rotate(420deg);opacity:0} }
-}
-@media (prefers-reduced-motion:reduce) { .winner-confetti { display:none; } }
-.region-trigger { display:inline-flex; align-items:center; gap:6px; }
-.region-sheet { max-width:min(480px,calc(100vw - 24px)); }
-.invite-alerts { margin-top:20px; padding:16px; border:1px solid var(--line,#dce5df); border-radius:18px; }
-@media(max-width:600px) {
- .region-trigger { font-size:12px; padding:7px 9px; }
- .header-tools { gap:5px; }
-}
-
-/* Full-viewport auction stage */
-.shell:has(.swipe-stage) { max-width:none; margin:0; padding:0; }
-.shell:has(.swipe-stage) > .header {
- position:fixed; z-index:30; inset:0 0 auto; min-height:60px;
- padding:calc(8px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));
- color:#fff; background:linear-gradient(180deg,#0a0e0cee,#0a0e0c70 70%,transparent);
- backdrop-filter:blur(24px) saturate(1.45); -webkit-backdrop-filter:blur(24px) saturate(1.45);
-}
-.shell:has(.swipe-stage) > .header .brand-symbol {
- display:block; position:relative; width:40px; height:46px; flex:none;
- background:url('/images/fomodeal-ribbon-white.png') center/contain no-repeat;
- background-color:transparent; filter:brightness(0) invert(1); animation:none;
- border:0; border-radius:0; box-shadow:none;
-}
-.header .brand-symbol { --brand-direction:1; transition:transform 180ms cubic-bezier(.2,.8,.2,1); }
-html[dir="rtl"] .header .brand-symbol { --brand-direction:1; transform:none; }
-@media (prefers-reduced-motion:no-preference) {
- .header .brand:hover .brand-symbol, .header .brand:focus-visible .brand-symbol { transform:scaleX(var(--brand-direction,1)) translateY(-1px) rotate(-1deg); }
- .header .brand:active .brand-symbol { transform:scaleX(var(--brand-direction,1)) scale(.97); }
-}
-@media (prefers-reduced-motion:reduce) { .header .brand-symbol { transition:none; } }
-.shell:has(.swipe-stage) > .header .fomo-brand {
- filter:none; padding:0; background:transparent; background-color:transparent;
- box-shadow:none; border:0; border-radius:0;
-}
-.shell:has(.swipe-stage) > .header .pill {
- background:#15231de8; border:1px solid #d9fce74d; color:#fff; box-shadow:inset 0 1px 0 #ffffff30;
-}
-.shell:has(.swipe-stage) > .header .notification-trigger { display:none; }
-.shell:has(.swipe-stage) > footer { display:none; }
-body:has(.swipe-stage) .fomo-agent .agent-launch { display:none; }
-.swipe-stage {
- height:100vh; height:100dvh; width:100%; overflow-y:auto; overflow-x:hidden;
- scroll-snap-type:y mandatory; overscroll-behavior-y:contain; scrollbar-width:none;
- background:#0a0a0a; color:#fff; outline-offset:-3px;
-}
-.swipe-stage::-webkit-scrollbar { display:none; }
-.stage-slide,.stage-placeholder {
- position:relative; isolation:isolate; height:100%; min-height:100%; width:100%; overflow:hidden;
- scroll-snap-align:start; scroll-snap-stop:always; background:#101b16; color:#fff;
-}
-.stage-placeholder {
- display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px;
- padding:90px 24px 30px; text-align:center; background:radial-gradient(ellipse at center,#17462b,#0a0a0a 70%);
-}
-.stage-loader { width:34px; height:34px; border:3px solid #ffffff35; border-top-color:#36ef83; border-radius:50%; }
-.stage-media,.stage-shade,.stage-photo-blur,.stage-photo-motion { position:absolute; inset:0; pointer-events:none; }
-.stage-media {
- background:radial-gradient(ellipse at 50% 40%,#4c7460 0%,#23432f 28%,#10231a 55%,#0a0a0a 90%);
-}
-.stage-photo-blur { background-position:center; background-size:cover; filter:blur(36px) brightness(.43); transform:scale(1.12); }
-.stage-photo-motion { inset:12% 7% 17%; }
-.stage-slide.is-active .stage-photo-motion { animation:stage-photo-reel 10s ease-in-out infinite alternate; will-change:transform; }
-@keyframes stage-photo-reel { from { transform:translate3d(0,3px,0) scale(.992); } to { transform:translate3d(0,-3px,0) scale(1.008); } }
-.stage-product-photo { object-fit:contain; filter:drop-shadow(0 14px 30px #0007); }
-.stage-illustration {
- position:absolute; inset:13% 9% 19%; display:grid; place-items:center;
-}
-.stage-illustration > svg { width:min(76vw,760px); height:100%; max-height:580px; overflow:visible; filter:drop-shadow(0 18px 22px #0005); }
-.stage-illustration .device-illustration { width:min(76vw,650px); }
-.stage-shade {
- background:linear-gradient(180deg,#080d0aa8 0%,#0a0a0a18 24%,transparent 43%,#080b09a8 75%,#080b09f2 100%);
-}
-.stage-final-countdown { position:absolute; z-index:4; inset-block-start:36%; inset-inline-start:50%; transform:translate(-50%,-50%); display:grid; justify-items:center; gap:4px; min-width:128px; padding:12px 18px; border:1px solid #ffffff42; border-radius:22px; background:#08110ddd; color:#fff; text-align:center; box-shadow:0 12px 42px #0005; backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); pointer-events:none; }
-.stage-final-countdown strong { font-size:clamp(56px,15vw,112px); line-height:.95; font-variant-numeric:tabular-nums; text-shadow:0 5px 24px #0008; }
-.stage-final-countdown span { font-size:12px; color:#e3f4e9; }
-@media(prefers-reduced-motion:no-preference) { .stage-final-countdown strong { animation:countdown-settle 240ms cubic-bezier(.2,.8,.2,1) both; } @keyframes countdown-settle { from {opacity:.72;transform:scale(.94)} to {opacity:1;transform:scale(1)} } }
-.stage-top-meta {
- position:absolute; z-index:2; top:calc(72px + env(safe-area-inset-top,0px)); inset-inline-start:clamp(14px,3vw,44px);
- display:flex; flex-wrap:wrap; gap:7px; max-width:calc(100% - 90px); align-items:center;
-}
-.stage-chip,.stage-rail-icon,.stage-pagination,.stage-gallery {
- border:1px solid #ffffff40; background:#101b16bb; color:#fff; backdrop-filter:blur(20px);
- box-shadow:inset 0 1px 0 #ffffff25,0 5px 20px #0003;
-}
-.stage-chip { display:inline-flex; align-items:center; gap:6px; border-radius:999px; padding:7px 11px; font-size:13px; font-weight:750; }
-.stage-live { background:#103f25d9; }
-.stage-live i { width:8px; height:8px; background:#36ef83; border-radius:50%; box-shadow:0 0 10px #36ef83; }
-.stage-timer { color:#b3ffd0; font-variant-numeric:tabular-nums; }
-.stage-timer.is-urgent { color:#ffe59b; border-color:#ffd56caa; background:#432616dd; }
-.stage-rail {
- position:absolute; z-index:3; right:max(12px,env(safe-area-inset-right,0px)); top:50%; transform:translateY(-50%);
- display:flex; flex-direction:column; align-items:center; gap:10px;
-}
-.stage-rail-button {
- display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
- width:55px; min-height:57px; padding:0; border:0; background:transparent; color:#fff; text-decoration:none;
-}
-.stage-rail-button small { color:#fff; font-size:11px; font-weight:750; text-shadow:0 1px 4px #000; }
-.stage-rail-icon {
- position:relative; width:44px; height:44px; display:grid; place-items:center; border-radius:50%;
-}
-.stage-rail-button:hover .stage-rail-icon,.stage-rail-button:focus-visible .stage-rail-icon { background:#174d2be8; }
-.stage-rail-muted { opacity:.68; }
-.stage-ripple { position:absolute; inset:-2px; border:2px solid #d9ff85; border-radius:50%; opacity:0; pointer-events:none; }
-.stage-gallery {
- position:absolute; z-index:3; top:calc(118px + env(safe-area-inset-top,0px)); inset-inline-start:clamp(14px,3vw,44px);
- display:flex; align-items:center; gap:5px; border-radius:999px; padding:2px 5px; font-size:12px;
-}
-.stage-gallery button,.stage-pagination button {
- display:grid; place-items:center; background:transparent; color:#fff; border:0; border-radius:50%;
- width:38px; height:38px; padding:0;
-}
-.stage-details {
- position:absolute; z-index:2; bottom:calc(20px + env(safe-area-inset-bottom,0px));
- left:clamp(16px,4vw,70px); right:clamp(76px,calc(9vw + 16px),112px); max-width:720px; color:#fff;
- text-shadow:0 2px 12px #0009;
-}
-.stage-details h1 { font-size:clamp(26px,5vw,54px); line-height:1.15; font-weight:850; margin:4px 0 8px; overflow-wrap:anywhere; }
-.stage-location,.stage-ticker { display:flex; align-items:center; gap:5px; margin:5px 0; color:#e0f4e6; font-size:clamp(12px,2vw,16px); }
-.stage-price { font-size:clamp(23px,4vw,38px); font-weight:850; margin:0 0 4px; color:#b7ffce; }
-.stage-ticker { min-height:22px; }
-.stage-bid-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
-.stage-bid,.stage-secondary {
- display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:46px;
- border-radius:999px; padding:10px 16px; font-weight:800; text-decoration:none; text-shadow:none;
-}
-.stage-bid { background:linear-gradient(180deg,#70ff9f,#00c853 55%,#00a943); color:#082411; border:1px solid #a5ffbe; box-shadow:inset 0 1px 0 #ffffff80,0 6px 22px #00c85344; }
-.stage-bid:disabled,.stage-pagination button:disabled { opacity:.45; }
-.stage-secondary { background:#122019dd; border:1px solid #ffffff50; color:#fff; }
-.stage-mascot-wrap {
- position:absolute; z-index:4; right:max(8px,env(safe-area-inset-right,0px));
- bottom:calc(78px + env(safe-area-inset-bottom,0px)); width:96px;
-}
-.stage-mascot-wrap::before { content:""; position:absolute; z-index:0; inset:7% -17% -4%; border-radius:50%; background:radial-gradient(ellipse,#37f29b6b 0%,#27cf8440 36%,#00b66c00 72%); filter:blur(8px); pointer-events:none; }
-@media (min-width:768px) { .stage-mascot-wrap { width:128px; bottom:calc(34px + env(safe-area-inset-bottom,0px)); } .stage-host-bells svg { width:27px; height:27px; } }
-.stage-mascot { position:relative; z-index:1; width:100%; padding:0; border:0; background:transparent; filter:drop-shadow(0 9px 16px #0008); }
-.stage-host-bells { position:absolute; z-index:2; top:19%; inset-inline:-10px; display:flex; justify-content:space-between; pointer-events:none; }
-.stage-host-bells svg { width:21px; height:21px; stroke-width:2.7; filter:drop-shadow(0 2px 5px #0009); }
-.stage-host-bells svg:first-child { color:#f5ca62; }
-.stage-host-bells svg:last-child { color:#48f0a1; }
-.stage-host-bells.is-ringing svg:first-child { animation:stage-bell-swing .7s ease-in-out 2; }
-.stage-host-bells.is-ringing svg:last-child { animation:stage-bell-swing .7s ease-in-out 2 reverse; }
-.stage-reaction-burst { position:absolute; z-index:2; inset:0; pointer-events:none; }
-.stage-reaction-burst i { position:absolute; bottom:17%; right:calc(10% + (var(--i) * 7%)); font-style:normal; font-size:22px; opacity:0; }
-.stage-reaction {
- position:absolute; bottom:100%; right:0; width:max-content; max-width:190px; padding:6px 9px;
- border-radius:14px; background:#eaffef; color:#124423; font-size:12px; font-weight:800; box-shadow:0 4px 16px #0004;
-}
-.stage-pagination {
- position:fixed; z-index:5; left:max(10px,env(safe-area-inset-left,0px)); top:46%;
- display:flex; flex-direction:column; align-items:center; border-radius:28px; font-size:11px; font-variant-numeric:tabular-nums;
-}
-.stage-feed-note {
- position:fixed; z-index:4; top:calc(118px + env(safe-area-inset-top,0px)); inset-inline-start:14px;
- border-radius:999px; padding:6px 10px; font-size:11px; background:#17271ce8; color:#c9ffda;
-}
-.stage-share-sheet,.action-sheet { color:var(--ink,#0a0a0a); }
-html[data-theme=dark] .action-sheet { color:#f5f8f5; background:#202923; }
-html[data-theme=dark] .action-sheet .primary { color:#082411; background:linear-gradient(#70ff9f,#00c853); }
-html[data-theme=dark] .action-sheet .secondary,html[data-theme=dark] .action-sheet .pill { color:#f5f8f5; background:#344239; }
-.stage-confetti { position:absolute; z-index:3; inset:0; overflow:hidden; pointer-events:none; }
-.stage-victory { position:absolute; z-index:6; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; padding:24px; color:#fff; pointer-events:none; text-align:center; background:radial-gradient(ellipse at 50% 56%,#06221344 0%,transparent 48%); text-shadow:0 3px 18px #000b; }
-.stage-victory strong { position:relative; z-index:3; font-size:clamp(24px,6vw,42px); font-weight:900; color:#fff; }
-.stage-victory-mascot { position:relative; z-index:2; width:min(46vw,190px); filter:drop-shadow(0 0 22px #43f39a88); }
-.stage-victory-bells { position:absolute; z-index:3; top:calc(50% - min(22vw,92px)); width:min(55vw,230px); display:flex; justify-content:space-between; }
-.stage-victory-bells svg { width:32px; height:32px; stroke-width:2.4; color:#f4ce67; fill:#dba93855; filter:drop-shadow(0 0 9px #f8d36a); }
-.stage-victory-bells svg:last-child { color:#55ef9f; fill:#19c66a55; filter:drop-shadow(0 0 9px #36f49a); }
-.stage-confetti i { position:absolute; top:-14px; left:calc(var(--i)*5.5%); width:7px; height:12px; background:#45f581; border-radius:2px; }
-.stage-confetti i:nth-child(3n) { background:#f5d26b; }
-@media (prefers-reduced-motion:no-preference) {
- .stage-loader { animation:stage-spin .8s linear infinite; }
- .is-active .stage-photo-motion,.is-active .stage-illustration > svg { animation:stage-product-float 8s ease-in-out infinite alternate; }
- .stage-rail-icon.is-ringing { animation:stage-bell-swing .7s ease-in-out 2; }
- .stage-timer.is-urgent { animation:stage-urgent-shake .38s ease-in-out infinite; }
- .stage-rail-icon.is-ringing .stage-ripple { animation:stage-ripple 1.2s ease-out 2; }
- .stage-confetti i { animation:stage-confetti-fall 2.2s ease-in calc(var(--i)*.035s) both; }
- .stage-victory-mascot { animation:stage-host-arrive .46s cubic-bezier(.2,.9,.2,1.3) both; }
- .stage-victory-bells svg:first-child { transform-origin:50% 10%; animation:stage-bell-swing .72s ease-in-out 5; }
- .stage-victory-bells svg:last-child { transform-origin:50% 10%; animation:stage-bell-swing .72s ease-in-out 5 reverse; }
- .stage-victory { animation:stage-victory-fade 3.2s ease-in-out both; }
- @keyframes stage-host-arrive { from { transform:translateY(28px) scale(.72) rotate(-4deg); opacity:0; } to { transform:translateY(0) scale(1) rotate(0); opacity:1; } }
- @keyframes stage-victory-fade { 0%,82% { opacity:1; } 100% { opacity:0; } }
- @keyframes stage-spin { to { transform:rotate(360deg); } }
- @keyframes stage-product-float { 0% { transform:translate3d(-.35%,.4%,0) scale(1) rotate(-.2deg); filter:drop-shadow(0 14px 30px #0007) brightness(.98); } 55% { filter:drop-shadow(0 18px 38px #0008) brightness(1.06); } 100% { transform:translate3d(.45%,-.6%,0) scale(1.045) rotate(.2deg); filter:drop-shadow(0 22px 42px #0009) brightness(1.08); } }
- .stage-reaction-burst i { animation:stage-emoji-rise 2.4s ease-out calc(var(--i)*.13s) both; }
- @keyframes stage-emoji-rise { 0% { opacity:0; transform:translate3d(0,0,0) scale(.6) rotate(-8deg); } 14% { opacity:1; } 100% { opacity:0; transform:translate3d(-10px,-180px,0) scale(1.2) rotate(12deg); } }
- @keyframes stage-bell-swing { 0%,100% {transform:rotate(0)} 25% {transform:rotate(-13deg)} 65% {transform:rotate(13deg)} }
- @keyframes stage-urgent-shake { 0%,100% {transform:translateX(0)} 25% {transform:translateX(-1px)} 75% {transform:translateX(1px)} }
- @keyframes stage-ripple { from {opacity:.8;transform:scale(.9)} to {opacity:0;transform:scale(1.75)} }
- @keyframes stage-confetti-fall { to {transform:translate3d(18px,105dvh,0) rotate(540deg);opacity:0} }
-}
-@media (max-width:600px) {
- .shell:has(.swipe-stage) > .header { padding-inline:10px; }
- .shell:has(.swipe-stage) > .header .header-tools { gap:4px; }
- .shell:has(.swipe-stage) > .header .pill { min-width:38px; min-height:40px; padding:6px 8px; font-size:12px; }
- .stage-top-meta { top:calc(64px + env(safe-area-inset-top,0px)); gap:4px; }
- .stage-chip { padding:5px 8px; font-size:11px; }
- .stage-rail { right:7px; top:46%; gap:5px; }
- .stage-rail-button { width:46px; min-height:49px; }
- .stage-rail-icon { width:38px; height:38px; }
- .stage-details { right:76px; left:12px; bottom:calc(12px + env(safe-area-inset-bottom,0px)); }
- .stage-bid,.stage-secondary { min-height:42px; padding:8px 11px; font-size:13px; }
- .stage-pagination { left:5px; top:35%; }
- .stage-pagination button { width:28px; height:30px; }
- .stage-illustration { inset:17% 11% 27%; }
- .stage-illustration > svg { width:100%; }
- .stage-photo-motion { inset:15% 3% 29%; }
- .stage-feed-note,.stage-gallery { top:calc(102px + env(safe-area-inset-top,0px)); }
-}
-@media (prefers-reduced-motion:reduce) { .stage-confetti,.stage-ripple { display:none; } .stage-photo-motion { animation:none; } .stage-victory { animation:none; } .stage-victory-mascot,.stage-victory-bells svg { animation:none; } }
-@media (max-height:560px) and (min-width:601px) {
- .stage-rail { gap:2px; top:47%; }
- .stage-rail-button { min-height:42px; }
- .stage-rail-icon { width:34px; height:34px; }
- .stage-mascot-wrap { width:82px; bottom:calc(56px + env(safe-area-inset-bottom,0px)); }
- .stage-details { bottom:8px; }
- .stage-details h1 { font-size:26px; margin:2px 0; }
- .stage-price { font-size:22px; }
- .stage-bid,.stage-secondary { min-height:38px; padding:6px 12px; }
- .stage-legal { margin-top:4px; }
-}
-
-/* FomoDeal's electric, high-contrast live-commerce palette. */
-:root { --fomo-yellow:#ffed00; --fomo-yellow-strong:#ffe600; --fomo-obsidian:#0a0a0a; --fomo-live:#ff3b30; }
-.primary { background:linear-gradient(180deg,#fff66b 0%,var(--fomo-yellow) 40%,var(--fomo-yellow-strong) 100%); color:var(--fomo-obsidian); border:1px solid #fff8a1; box-shadow:inset 0 1px 0 #ffffffb8,0 5px 16px #ffed0038; }
-.primary:focus-visible,.pill:focus-visible,.secondary:focus-visible { outline-color:var(--fomo-yellow); }
-.live-dot { background:var(--fomo-live); box-shadow:0 0 0 4px #ff3b3024; }
-.selected,html[data-theme=dark] .selected { background:var(--fomo-yellow); color:var(--fomo-obsidian); }
-.header-menu-links a:hover,.header-menu-links a:focus-visible,.header-menu-links button:hover,.header-menu-links button:focus-visible { background:#ffed0020; }
-.header-menu-links button { display:flex; align-items:center; gap:12px; min-height:46px; padding:8px 10px; border:0; border-radius:14px; background:transparent; color:inherit; text-align:start; font:inherit; }
-.menu-panel button:hover,.share-menu a:hover,.share-menu button:hover { background:#ffed002b; }
-.social-options .secondary,.email-auth-submit,.phone-auth .primary { background:var(--fomo-obsidian); color:#fff; border:1px solid #0a0a0a; box-shadow:inset 0 1px 0 #ffffff24; }
-.entry-auth-options { display:grid; gap:12px; }
-.market-entry-welcome { margin:-10px 0 0; color:var(--muted,#617067); line-height:1.55; }
-.entry-consent { display:flex; align-items:flex-start; gap:10px; padding:12px; border:1px solid #0a0a0a20; border-radius:16px; font-size:12px; line-height:1.55; }
-.entry-consent input { flex:none; width:18px; height:18px; margin:1px 0 0; accent-color:var(--fomo-yellow-strong); }
-.entry-consent > span,.entry-consent > span > span { display:grid; gap:4px; }
-.entry-consent a { color:inherit; font-weight:750; text-underline-offset:2px; }
-.email-auth { display:grid; gap:9px; }
-.email-auth label { display:grid; gap:5px; font-size:13px; }
-.email-auth-submit { display:flex; align-items:center; justify-content:center; gap:8px; min-height:44px; }
-.email-auth-change { justify-self:start; }
-html[data-theme=dark] .entry-consent { border-color:#ffffff32; }
-html[data-theme=dark] .market-entry-welcome { color:#c6cbc7; }
-.shell:has(.swipe-stage) > .header .pill { background:#101010e8; border-color:#ffffff45; color:#fff; }
-.shell:has(.swipe-stage) > .header .pill:hover,.shell:has(.swipe-stage) > .header .pill:focus-visible { border-color:var(--fomo-yellow); }
-.shell:has(.swipe-stage) > .header .brand-symbol { background-image:url('/images/fomodeal-ribbon-white.png'); }
-html[data-theme=light] .shell:has(.swipe-stage) > .header .brand-symbol { background-image:url('/images/fomodeal-ribbon-black.png'); filter:drop-shadow(0 0 2px #ffed00); }
-.stage-slide,.stage-placeholder { background:var(--fomo-obsidian); }
-.stage-placeholder { background:radial-gradient(ellipse at 50% 38%,#25250a 0%,#111 35%,#0a0a0a 75%); }
-.stage-loader { border-top-color:var(--fomo-yellow); }
-.stage-media { background:radial-gradient(ellipse at 50% 38%,#333016 0%,#18180f 28%,#101010 57%,#0a0a0a 90%); }
-.stage-live { background:#5a1715e8; border-color:#ff3b3070; }
-.stage-live i { background:var(--fomo-live); box-shadow:0 0 10px var(--fomo-live); }
-.stage-demo { background:#ffed00; color:#0a0a0a; border-color:#fff58a; }
-.stage-demo i { width:8px; height:8px; background:#0a0a0a; border-radius:50%; }
-.stage-demo-cta { display:inline-flex; align-items:center; min-height:34px; padding:6px 11px; border:1px solid #fff17a; border-radius:999px; background:var(--fomo-yellow); color:var(--fomo-obsidian); font-size:12px; font-weight:850; box-shadow:0 5px 18px #ffed0030; }
-.stage-timer { color:#fff36a; }
-.stage-timer.is-urgent { color:#fff; border-color:#ff3b30aa; background:#a51f1add; }
-.stage-final-countdown { border-color:#ffed0090; background:#0a0a0ded; box-shadow:0 16px 52px #0009,0 0 32px #ffed0028; }
-.stage-final-countdown span { color:#fff2a1; }
-@media(prefers-reduced-motion:no-preference) {
- .stage-final-countdown strong { animation:countdown-impact 520ms cubic-bezier(.16,1,.3,1) both; text-shadow:0 0 28px #ffed007a,0 5px 24px #0008; }
- .stage-final-countdown.is-final-beat { border-color:#ff3b30; box-shadow:0 16px 52px #000b,0 0 38px #ff3b3066; }
- .stage-final-countdown.is-final-beat strong { color:#ff6258; text-shadow:0 0 36px #ff3b30aa,0 5px 24px #0008; }
- @keyframes countdown-impact { 0% {opacity:.25;filter:blur(7px);transform:scale(.38)} 62% {opacity:1;filter:blur(0);transform:scale(1.16)} 82% {transform:scale(.96)} 100% {transform:scale(1)} }
-}
-.stage-price { color:var(--fomo-yellow); }
-.stage-demo-note { margin:5px 0; color:#fff4a0; font-size:11px; text-shadow:0 1px 5px #000; }
-.stage-demo-count { margin:4px 0; color:#fff; font-size:12px; font-weight:750; }
-.stage-bid { background:linear-gradient(180deg,#fff66b 0%,var(--fomo-yellow) 45%,var(--fomo-yellow-strong) 100%); color:var(--fomo-obsidian); border:1px solid #fffaa5; box-shadow:inset 0 1px 0 #ffffffc2,0 6px 24px #ffed0037; }
-.stage-bid:focus-visible { outline-color:var(--fomo-yellow); }
-.stage-secondary { background:#0a0a0ade; border-color:#ffffff65; }
-.stage-rail-icon:hover,.stage-rail-button:hover .stage-rail-icon,.stage-rail-button:focus-visible .stage-rail-icon { border-color:#ffed0090; background:#ffed0020; }
-.stage-ripple { border-color:var(--fomo-yellow); }
-.stage-host-bells svg:last-child,.stage-victory-bells svg:last-child { color:var(--fomo-yellow); }
-.stage-victory { background:radial-gradient(ellipse at 50% 56%,#ffed0026 0%,transparent 48%); }
-.stage-victory-mascot { filter:drop-shadow(0 0 22px #ffed0066); }
-.stage-confetti i { background:var(--fomo-yellow); }
-.stage-confetti i:nth-child(3n) { background:#fff; }
-.stage-stories-strip .story-bubble { background:#101010bb; }
-.seller-stories { display:flex; align-items:flex-start; gap:12px; max-width:100%; overflow-x:auto; padding:4px 2px 8px; scrollbar-width:none; }
-.seller-stories::-webkit-scrollbar { display:none; }
-.story-file-input { position:absolute!important; width:1px!important; height:1px!important; overflow:hidden!important; clip:rect(0,0,0,0)!important; white-space:nowrap!important; clip-path:inset(50%)!important; }
-.story-bubble { display:grid; justify-items:center; flex:none; gap:4px; width:64px; padding:0; border:0; background:transparent; color:#fff; font:inherit; text-align:center; }
-.story-bubble small { max-width:100%; overflow:hidden; color:#fff; font-size:10px; font-weight:700; text-overflow:ellipsis; white-space:nowrap; text-shadow:0 1px 5px #000; }
-.story-add-icon,.story-ring { display:grid; place-items:center; width:48px; height:48px; border:1px solid #ffed00b8; border-radius:50%; background:#101010d9; color:var(--fomo-yellow); box-shadow:inset 0 1px 0 #ffffff28,0 4px 16px #0005; }
-.story-add-icon { border-style:dashed; }
-.story-add:disabled { opacity:.5; }
-.story-status { margin:4px 12px; color:#fff; font-size:12px; text-shadow:0 1px 5px #000; }
-.action-sheet { border-color:#ffed0042; }
-.action-sheet .sheet-header .pill { color:inherit; }
-html[data-theme=dark] .action-sheet { background:#111; border-color:#ffffff2a; }
-html[data-theme=dark] .action-sheet .primary { color:#0a0a0a; background:linear-gradient(#fff66b,#ffed00); }
-html[data-theme=dark] .action-sheet .secondary { color:#fff; background:#0a0a0a; border-color:#ffffff40; }
-@media(max-width:600px) {
- .stage-demo-cta { min-height:29px; padding:5px 8px; font-size:10px; }
- .stage-top-meta { max-width:calc(100% - 76px); }
- .stage-chip { gap:5px; }
-}
-
-
-.profile-photo-editor,.public-profile-heading { display:flex; align-items:center; gap:14px; }
-.profile-avatar,.profile-avatar-empty { width:64px; height:64px; border-radius:50%; object-fit:cover; border:1px solid #ffffff70; background:linear-gradient(140deg,#d7ffea,#8eeab3); color:#116b37; }
-.profile-avatar-empty { display:grid; place-items:center; }
-.profile-photo-picker { position:relative; display:inline-flex; align-items:center; gap:7px; cursor:pointer; }
-.profile-photo-picker input { position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; }
-.profile-photo-picker:focus-within { outline:2px solid #00c853; outline-offset:3px; }
-.public-profile-card { display:grid; gap:12px; }
-.public-profile-heading .profile-avatar,.public-profile-heading .profile-avatar-empty { width:88px; height:88px; flex:none; }
-.public-profile-heading h1 { margin:0 0 6px; }
-html[data-theme=dark] .profile-avatar-empty { background:linear-gradient(140deg,#183b29,#102018); color:#83f1af; border-color:#70d39555; }
-
-.signup-consent { display:flex; align-items:flex-start; gap:10px; padding:12px; border:1px solid #8a9b8f40; border-radius:16px; font-size:13px; line-height:1.55; }
-.signup-consent input { flex:0 0 auto; width:18px; height:18px; margin-top:2px; accent-color:#00a94f; }
-.signup-consent span { display:grid; gap:4px; }
-.signup-consent a { text-decoration:underline; text-underline-offset:2px; }
-.signup-consent small { color:var(--muted,#617067); font-size:11px; }
-html[data-theme=dark] .signup-consent { border-color:#526258; }
-
-.stage-stories-strip{position:absolute;z-index:18;inset-block-start:calc(env(safe-area-inset-top,0px) + 68px);inset-inline:12px;display:grid;justify-items:center;gap:5px;pointer-events:auto}.stage-stories-strip .seller-stories{max-width:min(100%,460px);margin-inline:auto}.stage-stories-strip .story-bubble{background:rgba(12,17,15,.42);backdrop-filter:blur(16px)}
-.stage-market-shortcut{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border:1px solid #ffffff35;border-radius:999px;background:#1010108c;color:#fff;font-size:11px;font-weight:700;text-decoration:none;backdrop-filter:blur(12px)}
-.market-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-block:2px 6px}.market-chips::-webkit-scrollbar{display:none}.market-chips>.pill{flex:none;white-space:nowrap}
-.header-menu-engines{display:grid;gap:6px;margin:8px 0 12px;padding-bottom:12px;border-bottom:1px solid var(--line,#dce5df)}
-.header-menu-engine{display:grid;grid-template-columns:24px minmax(0,1fr) auto;align-items:center;gap:8px;padding:9px 10px;border:1px solid var(--line,#dce5df);border-radius:14px;color:inherit;text-decoration:none;background:var(--surface,#fff)}
-.header-menu-engine-icon{display:grid;place-items:center;color:#078840}.header-menu-engine-copy{display:grid;gap:2px;min-width:0}.header-menu-engine-copy strong{font-size:13px}.header-menu-engine-copy small{color:var(--muted,#637067);font-size:10px;line-height:1.35}.header-menu-engine-status{padding:4px 6px;border-radius:999px;background:#0a9e5018;color:#08783c;font-size:9px;font-weight:750;text-align:center}.header-menu-engine-status.is-unavailable{background:#77777718;color:var(--muted,#637067)}
-.header-menu-engine.is-unavailable{cursor:default;opacity:.82}.merchant-capability-note{padding:10px 12px;border:1px solid var(--line,#dce5df);border-radius:14px;color:var(--muted,#637067);font-size:13px;line-height:1.5}
-html[data-theme=dark] .header-menu-engine{background:#151916;border-color:#ffffff20}html[data-theme=dark] .header-menu-engine-icon{color:#ffed00}html[data-theme=dark] .header-menu-engine-status{color:#ffe87a;background:#ffed0026}html[data-theme=dark] .header-menu-engine-status.is-unavailable{color:#aeb9b1;background:#ffffff12}
-
-/* Predictable overlay stacking, form layout, and contrast across routes. */
-.header-menu-dialog {
- z-index:1000; inset-block-start:calc(12px + env(safe-area-inset-top,0px)); inset-inline-end:12px;
- width:min(92vw,380px); max-height:calc(100dvh - 24px); overflow:visible;
- background:var(--fomo-obsidian,#0a0a0a); color:#f5f5f5; border:1px solid #ffed0055;
-}
-.header-menu-dialog::backdrop { background:#050505b8; backdrop-filter:blur(7px); -webkit-backdrop-filter:blur(7px); }
-.header-menu-card { max-height:calc(100dvh - 24px); overflow:auto; overscroll-behavior:contain; background:#0a0a0a; color:#f5f5f5; border-color:#ffffff20; }
-.header-menu-card .header-menu-close,.header-menu-card .header-menu-language { background:#1a1a1a; color:#f5f5f5; border:1px solid #333; }
-.header-menu-dialog .notification-panel { position:static; z-index:auto; width:100%; min-width:0; max-height:min(36dvh,300px); color:#f5f5f5; border-color:#333; background:#151515; box-shadow:none; }
-.header-menu-dialog .notification-panel a { color:#f5f5f5; }
-.header-menu-engine { background:#151515; border-color:#333; }
-.header-menu-engine-copy small { color:#c2c2c2; }
-.header-menu-engine-status { background:#ffed001f; color:#fff09a; }
-.header-menu-engine-status.is-unavailable { background:#ffffff12; color:#c2c2c2; }
-.header-menu-links a:hover,.header-menu-links a:focus-visible,.header-menu-links button:hover,.header-menu-links button:focus-visible { background:#ffed001c; }
-.header-menu-dialog a { color:inherit; }
-.header-menu-legal a { color:#c2c2c2; }
-.header-menu-dialog[open] { display:block; }
-.action-sheet { z-index:1001; overscroll-behavior:contain; }
-.form-page { width:min(100%,720px); padding-inline:clamp(0px,2vw,16px); }
-.form-page h1 { line-height:1.2; }
-.sell-intro { margin:-4px 0 4px; max-width:62ch; }
-.sell-editor { gap:16px; }
-.sell-editor > label,.sell-editor .listing-photo-upload { min-width:0; }
-.sell-editor .field { min-height:46px; }
-.sell-editor .listing-photo-upload { padding:14px; border:1px solid #d9dfdb; border-radius:18px; background:#f8f9f8; }
-.sell-editor .listing-photo-picker { width:100%; border-color:#0a0a0a; background:#0a0a0a; color:#fff; }
-.sell-editor .listing-photo-picker input:focus-visible { outline:3px solid #ffed00; outline-offset:4px; }
-.sell-editor .optional-video-field { display:grid; gap:8px; }
-.sell-editor .listing-photo-label { display:flex; align-items:center; gap:7px; }
-.sell-publish { width:100%; min-height:48px; }
-.publish-auth-panel { display:grid; gap:14px; scroll-margin-top:16px; padding:16px; border:1px solid #ffed0055; border-radius:20px; background:#f7f8f7; }
-.publish-auth-panel h2 { margin:3px 0; font-size:20px; line-height:1.35; }
-.publish-auth-panel .eyebrow { margin:0; color:#5a5a5a; font-size:10px; font-weight:850; letter-spacing:.12em; }
-.publish-auth-panel .social-signin:empty { display:none; }
-.publish-auth-panel .phone-auth,.publish-auth-panel .email-auth { padding-top:12px; border-top:1px solid #dedede; }
-.public-profile { display:grid; gap:16px; }
-.public-profile-header { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:14px; padding:18px; border:1px solid #dfe4e0; border-radius:22px; background:var(--surface,#fff); }
-.public-profile-avatar { grid-row:span 2; width:76px!important; height:76px!important; }
-.public-profile-summary { min-width:0; }
-.public-profile-summary h1 { margin:0; font-size:clamp(22px,5vw,30px); line-height:1.25; overflow-wrap:anywhere; }
-.public-profile-summary p { margin:3px 0; }
-.profile-rating { display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:13px; }
-.profile-rating strong { color:#876500; font-size:16px; }
-.public-profile-numbers { display:flex; gap:18px; grid-column:2; flex-wrap:wrap; }
-.public-profile-numbers > div { display:grid; gap:2px; }
-.public-profile-numbers strong { font-size:16px; }
-.public-profile-numbers span { color:var(--muted,#617067); font-size:11px; }
-.community-badge { display:inline-flex; width:max-content; max-width:100%; padding:5px 9px; border:1px solid #ffed0080; border-radius:999px; background:#ffed0020; color:#735900; font-size:12px; }
-.profile-content-tabs { display:flex; gap:7px; overflow-x:auto; padding:2px 1px 6px; scrollbar-width:none; }
-.profile-content-tabs::-webkit-scrollbar { display:none; }
-.profile-content-tabs button { flex:none; min-height:42px; padding:9px 14px; border:1px solid #dedede; border-radius:999px; background:#efefef; color:#111; font:inherit; font-size:13px; font-weight:750; }
-.profile-content-tabs button.selected { border-color:#0a0a0a; background:#ffed00; color:#0a0a0a; }
-.profile-post-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr)); gap:10px; }
-.profile-post { min-width:0; overflow:hidden; border:1px solid #dedede; border-radius:17px; background:var(--surface,#fff); color:inherit; text-decoration:none; }
-.profile-post img,.profile-post video { display:block; width:100%; height:auto; aspect-ratio:4/5; object-fit:cover; background:#eee; }
-.profile-post-title { display:block; padding:9px 10px; font-size:13px; font-weight:700; line-height:1.4; }
-.profile-reviews { display:grid; gap:10px; }
-.profile-review { padding:14px; border:1px solid #dfe4e0; border-radius:18px; background:var(--surface,#fff); }
-.profile-review h2 { margin:5px 0; font-size:16px; }
-.profile-review p { line-height:1.65; overflow-wrap:anywhere; }
-.profile-review-stars { margin:0; color:#876500; letter-spacing:.08em; }
-.review-media-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(100px,1fr)); gap:8px; }
-.review-media-grid img,.review-media-grid video { width:100%; max-height:180px; object-fit:cover; border-radius:12px; }
-.agent-tabs button { border-color:#dedede; background:#efefef; color:#111; }
-.agent-tabs button.selected { border-color:#0a0a0a; background:#ffed00; color:#0a0a0a; }
-.agent-sheet .sheet-header .pill { background:#1a1a1a; border-color:#333; color:#f5f5f5; }
-.fomo-agent .agent-launch { border-color:#ffed00; background:radial-gradient(circle at 30% 10%,#fff9c7,#ffed00 90%); }
-.fomo-agent .agent-launch > span:last-child { background:#0a0a0a; color:#ffed00; }
-html[data-theme=dark] .sell-editor .listing-photo-upload { border-color:#333; background:#141414; }
-html[data-theme=dark] .sell-editor .listing-photo-picker { border-color:#555; background:#1a1a1a; color:#f5f5f5; }
-html[data-theme=dark] .publish-auth-panel { background:#111; border-color:#ffed0055; }
-html[data-theme=dark] .publish-auth-panel .eyebrow { color:#c8c8c8; }
-html[data-theme=dark] .publish-auth-panel .phone-auth,html[data-theme=dark] .publish-auth-panel .email-auth { border-color:#333; }
-html[data-theme=dark] .public-profile-header,html[data-theme=dark] .profile-post,html[data-theme=dark] .profile-review { background:#111; border-color:#333; }
-html[data-theme=dark] .community-badge { color:#ffed00; border-color:#ffed0060; background:#ffed0014; }
-html[data-theme=dark] .profile-content-tabs button { background:#1a1a1a; color:#f5f5f5; border-color:#333; }
-html[data-theme=dark] .profile-content-tabs button.selected { background:#ffed00; color:#0a0a0a; border-color:#ffed00; }
-html[data-theme=dark] .profile-review-stars,html[data-theme=dark] .profile-rating strong { color:#ffed00; }
-html[data-theme=dark] .agent-tabs button { border-color:#333; background:#1a1a1a; color:#f5f5f5; }
-html[data-theme=dark] .agent-tabs button.selected { border-color:#ffed00; background:#ffed00; color:#0a0a0a; }
-html[data-theme=dark] .header-menu-card { background:#0a0a0a; color:#f5f5f5; }
-@media(max-width:520px) {
- .form-page { padding-inline:0; }
- .form-page .account-section { padding:14px; }
- .public-profile-header { grid-template-columns:auto minmax(0,1fr); gap:10px; padding:14px; }
- .public-profile-avatar { width:62px!important; height:62px!important; }
- .public-profile-numbers { grid-column:1/-1; padding-top:10px; border-top:1px solid #dedede; }
- html[data-theme=dark] .public-profile-numbers { border-color:#333; }
-}
+þŠmþ&yºÞÃòân¶«Ëñè™æë{Ü™ßì…éez{ì†X§{_?n)ÿ¦Ã©z¶­Š‰ç¢Ú^®h­µçP[\ÜZ[Ú[™ÜÜÈŽÂŽœ›ÛÝÈ˜XÚÙÜ›Ý[™ˆÙÙŽÎÈÛÛÜŽˆÌLMLNÈ›ÛY˜[Z[Nˆ\šX[“›ÝÈØ[œÈ\˜XšXÈ‹Ø[œË\Ù\šYŽÈBŠˆÈ›Þ\Ú^š[™Îˆ›Ü™\‹X›ÞÈB˜›ÙHÈX\™Ú[ŽˆÈB˜]Û‹K[œ]È]ÙXšÚ]]\ZYÚYÚXÛÛÜŽˆ˜[œÜ\™[ÈB˜]Û‹HÈÝ\œÛÜŽˆÚ[\ŽÈB˜]ÛŽ™›ØÝ\Ë]š\ÚX›KN™›ØÝ\Ë]š\ÚX›K[œ]™›ØÝ\Ë]š\ÚX›HÈÝ][™NˆÜÛÛYÌÙÈÝ][™K[Ù™œÙ]ˆÜÈB‹œÚ[ÈX^]ÚYˆLÈX\™Ú[Žˆ]]ÎÈY[™ÎˆŒNLLÈB‹šXY\ˆÈ\Ü^N™›^È\ÝYžKXÛÛ[œÜXÙKX™]ÙY[ŽÈ[YÛ‹Z][\Î˜Ù[\ŽÈØ\ŒLœÈB‹˜œ˜[™È›Û\Ú^™NŒœÈ›Û]ÙZYÚŽLÈ]\‹\ÜXÚ[™Î‹L\ÈB‹œ[œÙXÛÛ™\žHÈ›Ü™\ŽŒ\ÛÛYÙ™MYLÈ˜XÚÙÜ›Ý[™Ú]NÈ›Ü™\‹\˜Y]\ÎŽNN\ÈY[™ÎŒLMÜÈ›Û]ÙZYÚÌÈB‹š\›ÈÈX\™Ú[ŽŒŒœMœÈ›Ü™\ŽŒ\ÛÛYÙ™X™È›Ü™\‹\˜Y]\ÎŒÌÈY[™ÎŒÌÈ˜XÚÙÜ›Ý[™œ˜YX[YÜ˜YY[
+[\ÙH]L‰HMIKØ˜YY˜[œÜ\™[MIJK[™X\‹YÜ˜YY[
+LŒYËÙ™™‹ÙNYŽYYŠNÈB‹š\›ÈHÈ›Û\Ú^™N˜Û[\
+Ž]Ë
+NÈ›Û]ÙZYÚŽLÈ[™KZZYÚŒKŒÎÈX\™Ú[ŽŽÈB‹š\›ÈÈÛÛÜŽˆÍMLMNÈ[™KZZYÚŒKÎÈX\™Ú[ŽŽNÈB‹œš[X\žHÈ\Ü^Nš[›[™KY›^È\ÝYžKXÛÛ[˜Ù[\ŽÈ[YÛ‹Z][\Î˜Ù[\ŽÈ˜XÚÙÜ›Ý[™›[™X\‹YÜ˜YY[
+ÌMÍ‹ÌÎLÊNÈÛÛÜŽˆÌLÌLŽÈ›Ü™\ŽŒÈ›Ü™\‹\˜Y]\ÎŽNN\ÈY[™ÎŒLœŒ\È›Û]ÙZYÚŽÈ›Þ\ÚYÝÎŒMÌÎLÌÌÈB‹œš[X\žN™\ØX›YÈÜXÚ]N‹MNÈÝ\œÛÜŽ››ÝX[ÝÙYÈB‹™šY[ÈÚYŒL	NÈ›Ü™\ŽŒ\ÛÛYÙÙL™È›Ü™\‹\˜Y]\ÎŒNÈ˜XÚÙÜ›Ý[™Ú]NÈY[™ÎŒLÜMœÈÛÛÜŽˆÌLMLNÈB‹™š[\œÈÈ\Ü^N™›^ÈØ\ŽÈÝ™\™›ÝÎ˜]]ÎÈX\™Ú[ŽŒMŒœÈB‹œÙ[XÝYÈ˜XÚÙÜ›Ý[™ˆÌLLNÈÛÛÜŽÚ]NÈB‹™ÜšYÈ\Ü^N™ÜšYÈÜšY][\]KXÛÛ[[œÎœ™\X]
+]]ËYš]Z[›X^
+Z[Š\L	JKYœŠJNÈØ\ŒMœÈB‹˜Ø\™È›Ü™\ŽŒ\ÛÛYÙLMYLNÈ˜XÚÙÜ›Ý[™Ú]NÈ›Ü™\‹\˜Y]\ÎŒœÈÝ™\™›ÝÎšY[ŽÈ›Þ\ÚYÝÎŒ\ÌMÌLXŒNÈB‹œ›ÙXÝÈZYÚŒMM\È\Ü^N™ÜšYÈXÙKZ][\Î˜Ù[\ŽÈ˜XÚÙÜ›Ý[™›[™X\‹YÜ˜YY[
+LÍYYËÙÙÙMXYMJNÈB‹œ›ÙXÝ[YÈÈÚYŒL	NÈZYÚŒMM\ÈØš™XÝYš]˜ÛÛZ[ŽÈB‹˜Ø\™X›ÙHÈY[™ÎŒNÈ\Ü^N™ÜšYÈØ\ŒL\ÈB‹›]]YÈÛÛÜŽˆÍLŒNNÈ›Û\Ú^™NŒLÜÈ[™KZZYÚŒKŽÈB‹œšXÙHÈ›Û\Ú^™NŒŒÜÈ›Û]ÙZYÚŽLÈB‹˜XÝ[ÛœÈÈ\Ü^N™›^ÈØ\ŽÈ›^]Ü˜\Ü˜\ÈB‹˜XÝ[ÛœÈˆ
+ˆÈ›^ŒNÈ^X[YÛŽ˜Ù[\ŽÈB‹™ØÚÈÈÜÚ][ÛŽ™š^YÈ‹Z[™^NÈ›ÝÛN›X^
+Lœ[ŠØY™KX\™XKZ[œÙ]X›ÝÛJJNÈYL	NÈ˜[œÙ›Ü›N˜[œÛ]V
+ML	JNÈÚY›Z[ŠØ[ÊL	HH
+JNÈ\Ü^N™›^È\ÝYžKXÛÛ[œÜXÙKX\›Ý[™ÈØ\ŒÜÈY[™ÎÜÈ›Ü™\ŽŒ\ÛÛYÙ™™™™™™NÈ›Ü™\‹\˜Y]\ÎŒÌœÈ˜XÚÙÜ›Ý[™ˆÙ™™™™™™NÈ˜XÚÙ›ÜYš[\Ž˜›\ŠŒœ
+HØ]\˜]JMŒ	JNÈ›Þ\ÚYÝÎŒÌœÌLÌLXŒ‹[œÙ]\Ú]NÈB‹™ØÚÈHÈ›^ŒNÈ\Ü^N™ÜšYÈ\ÝYžKZ][\Î˜Ù[\ŽÈØ\ŒÜÈY[™ÎŽ\ÜÈ›Ü™\‹\˜Y]\ÎŒŒÜÈ›Û\Ú^™NŒL\È›Û]ÙZYÚÌÈÛÛÜŽˆÍLŒNNÈ^X[YÛŽ˜Ù[\ŽÈB‹™ØÚÈVØ\šXKXÝ\œ™[\YÙWHÈ˜XÚÙÜ›Ý[™ˆÙŒ™LNÈÛÛÜŽˆÌ˜ŒÌŽÈB‹›Ý™\›^HÈÜÚ][ÛŽ™š^YÈ[œÙ]ŒÈ‹Z[™^ŒLÈ˜XÚÙÜ›Ý[™ˆÌLXLMŽÈ\Ü^N™›^È[YÛ‹Z][\Î˜Ù[\ŽÈ\ÝYžKXÛÛ[˜Ù[\ŽÈY[™ÎŒMœÈ˜XÚÙ›ÜYš[\Ž˜›\Š\
+NÈB‹™X[ÙÈÈÚY›Z[ŠL	JNÈ›Ü™\‹\˜Y]\ÎŒŽÈ˜XÚÙÜ›Ý[™Ú]NÈY[™ÎŒÈ›Þ\ÚYÝÎŒMœLÌÎÈ\Ü^N™ÜšYÈØ\ŒMÈB‹œ[™[ÈY[™ÎŒÈ›Ü™\ŽŒ\ÛÛYÙ™MYLÈ›Ü™\‹\˜Y]\ÎŒÈ˜XÚÙÜ›Ý[™Ú]NÈX\™Ú[‹]ÜŒŒÈ[™KZZYÚŒKŽÈBš‹ÈÈ›Û]ÙZYÚŽÈB™›ÛÝ\ˆÈ\Ü^N™›^È›^]Ü˜\Ü˜\ÈØ\ŒNÈX\™Ú[‹]ÜŒÌœÈ›Û\Ú^™NŒLÜÈÛÛÜŽˆÍLŒNNÈBYYXJX^]ÚYŒ
+HÈœÚ[ÈY[™ÎŒMMLÈHš\›ÈÈY[™ÎŒŒÈH™ÜšYÈÜšY][\]KXÛÛ[[œÎŒYœŽÈH›Ý™\›^HÈ[YÛ‹Z][\Î™›^Y[™ÈY[™ÎŒÈH™X[ÙÈÈÚYŒL	NÈ›Ü™\‹\˜Y]\ÎŒœœÈY[™ËX›ÝÛNŒÈHBYYXJ™Y™\œË\™YXÙY[[Ý[ÛŽœ™YXÙJHÈ
+‹
+ŽŽ˜™Y›Ü™K
+ŽŽ˜Y\ˆÈØÜ›ÛX™Z]š[ÜŽ˜]]ÈZ[\Ü[È[š[X][Û‹Y\˜][ÛŽ‹Œ[\ÈZ[\Ü[È˜[œÚ][Û‹Y\˜][ÛŽ‹Œ[\ÈZ[\Ü[ÈBŸB‚‹ÊˆÙY\H›ÙXÝ[ÛˆX\šÙ]XÙIÜÈÛÛ\XÝ^[Ý][™\šÈ\›Ëˆ
+‹Â‹œÚ[ÈX^]ÚYÌÈB‹šXY\ˆ˜œ˜[™È\Ü^N™›^È[YÛ‹Z][\Î˜Ù[\ŽÈØ\ŒLÈ]\‹\ÜXÚ[™Î››Ü›X[ÈB‹˜œ˜[™[X\šÈÈ\Ü^N™ÜšYÈXÙKZ][\Î˜Ù[\ŽÈÚYŒÎÈZYÚŒÎÈ›Ü™\‹\˜Y]\ÎŒM\È˜XÚÙÜ›Ý[™ˆÌLLNÈÛÛÜŽˆÌMÍŽÈ›Û\Ú^™NŒŒ\È›Û]ÙZYÚŽLÈB‹˜œ˜[™Ý›Û™ÈÈ\Ü^N˜›ØÚÎÈ›Û\Ú^™NŒN\È[™KZZYÚŒKŒŽÈB‹˜œ˜[™ÛX[È\Ü^N˜›ØÚÎÈ›Û\Ú^™NŒL\È›Û]ÙZYÚLÈÛÛÜŽˆÍMÌMŽÈB‹›X\šÙ]XÙHš\›ÈÈ˜XÚÙÜ›Ý[™›[™X\‹YÜ˜YY[
+LÍYYËÌMÌXÌNÌLLHIJNÈÛÛÜŽÚ]NÈ›Ü™\‹XÛÛÜŽˆÌMÌXÌNÈ›Ü™\‹\˜Y]\ÎŒœÈY[™ÎŒÈ›Þ\ÚYÝÎŒÌŽÈX\™Ú[ŽŒNÈB‹›X\šÙ]XÙHš\›ÈHÈ›Û\Ú^™N˜Û[\
+]ËÌœ
+NÈB‹›X\šÙ]XÙHš\›ÈÈÛÛÜŽˆÙÙ™NÈ›Û\Ú^™NŒMÈB‹š\›Ë[X™[È\Ü^Nš[›[™KX›ØÚÎÈ›Ü™\‹\˜Y]\ÎŒŒÈY[™Î\L\È˜XÚÙÜ›Ý[™ˆÌÎLÌŽÈÛÛÜŽˆÎ™ŽXYÈ›Û\Ú^™NŒLœÈ›Û]ÙZYÚÌÈB‹›X\šÙ]Y™YYÈÜšY][\]KXÛÛ[[œÎŒYœŽÈØ\ŒLœÈB‹›X\šÙ]Y™YY˜Ø\™È›Ü™\‹\˜Y]\ÎŒÈB‹›X\šÙ]Y™YYœ›ÙXÝÈ\Ü^N™ÜšYÈÚYŒLÈZYÚŒLÈ›^\Úš[šÎŒÈ›Ü™\‹\˜Y]\ÎŒNÈÝ™\™›ÝÎšY[ŽÈB‹›X\šÙ]Y™YYœ›ÙXÝ[YÈÈZYÚŒLÈB‹›X\šÙ]Y™YY˜Ø\™È\Ü^N™›^ÈY[™ÎŒLœÈØ\ŒLÈ[YÛ‹Z][\Î˜Ù[\ŽÈB‹›X\šÙ]Y™YY˜Ø\™X›ÙHÈ›^ŒNÈZ[‹]ÚYŒÈY[™ÎÈB‹›X\šÙ]Y™YYœ›ÙXÝÝ™ÈÈÚYœÈZYÚœÈBYYXJZ[‹]ÚYL
+HÈ›X\šÙ]Y™YYœ›ÙXÝÈÚYŒLÌœÈZYÚŒLŒœÈH›X\šÙ]Y™YYœ›ÙXÝ[YÈÈZYÚŒLŒœÈHB‹›X\šÙ]Y™YY˜Ø\™X›ÙHÈY[™ÎŒMœÈØ\Ž\ÈB‹›X\šÙ]Y™YYœšXÙHÈ›Û\Ú^™NŒŒÈB‹›X\šÙ]Y™YY˜XÝ[ÛœÈˆ
+ˆÈ›Ü™\‹\˜Y]\ÎŒMœÈY[™ÎŒLÈ›Û\Ú^™NŒLÜÈB‚‹šXY\‹Xœ˜[™[˜]ˆÈ\Ü^N™›^È[YÛ‹Z][\Î˜Ù[\ŽÈØ\ŒLÈB‹˜œ˜[™[Y[K]šYÙÙ\ˆÈ\Ü^Nš[›[™KY›^È[YÛ‹Z][\Î˜Ù[\ŽÈY[™ÎŒÈ›Ü™\ŽŒÈ˜XÚÙÜ›Ý[™˜[œÜ\™[ÈÛÛÜŽš[š\š]ÈÝ\œÛÜŽœÚ[\ŽÈB‹šXY\‹\ÙX\˜ÚÈ\Ü^Nš[›[™KY›^È[YÛ‹Z][\Î˜Ù[\ŽÈ\ÝYžKXÛÛ[˜Ù[\ŽÈØ\ÜÈZ[‹ZZYÚÈY[™ÎŒLœÈ›Ü™\ŽŒ\ÛÛYÙ™™™™™ŒÍNÈ›Ü™\‹\˜Y]\ÎŽNN\È˜XÚÙÜ›Ý[™ˆÙ™™™™™ŒLÈÛÛÜŽš[š\š]È^YXÛÜ˜][ÛŽ››Û™NÈ˜XÚÙ›ÜYš[\Ž˜›\ŠN
+NÈ]ÙXšÚ]X˜XÚÙ›ÜYš[\Ž˜›\ŠN
+NÈB‹šXY\‹[Y[KYX[ÙÈÈÜÚ][ÛŽ™š^YÈ[œÙ]X›ØÚË\Ý\˜Ø[ÊL
+È[ŠØY™KX\™XKZ[œÙ]]Ü
+JNÈ[œÙ]Z[›[™KY[™ŒLœÈX\™Ú[ŽŒÈÚY›Z[ŠLËÍŒ
+NÈX^]ÚY››Û™NÈX^ZZYÚ˜Ø[ÊLšH
+NÈY[™ÎŒÈ›Ü™\ŽŒÈ›Ü™\‹\˜Y]\ÎŒÈ˜XÚÙÜ›Ý[™˜[œÜ\™[ÈÛÛÜŽ˜\ŠKZ[šËÌLMLJNÈB‹šXY\‹[Y[KYX[ÙÎŽ˜˜XÚÙ›ÜÈ˜XÚÙÜ›Ý[™ˆÌLLÎÈ˜XÚÙ›ÜYš[\Ž˜›\Š\
+NÈ]ÙXšÚ]X˜XÚÙ›ÜYš[\Ž˜›\Š\
+NÈB‹šXY\‹[Y[KXØ\™È\Ü^N™ÜšYÈØ\ŒLœÈX^ZZYÚ˜Ø[ÊLšH
+NÈÝ™\™›ÝÎ˜]]ÎÈY[™ÎŒMœÈ›Ü™\ŽŒ\ÛÛYÎL˜NNMLÈ›Ü™\‹\˜Y]\ÎŒÈ˜XÚÙÜ›Ý[™˜\ŠK\Ý\™˜XÙKÙ™™ŠNÈ›Þ\ÚYÝÎŒŒŒÌÎÈB‹šXY\‹[Y[K]ÜÈ\Ü^N™›^È[YÛ‹Z][\Î˜Ù[\ŽÈ\ÝYžKXÛÛ[œÜXÙKX™]ÙY[ŽÈB‹šXY\‹[Y[KXÛÜÙHÈ\Ü^N™ÜšYÈXÙKZ][\Î˜Ù[\ŽÈÚYŒÎÈZYÚŒÎÈY[™ÎŒÈB‹šXY\‹[Y[K[›ÝYšXØ][ÛœÈÈ\Ü^N™›^È\ÝYžKXÛÛ[™›^Y[™ÈB‹šXY\‹[Y[K[[šÜÈÈ\Ü^N™ÜšYÈØ\ÈB‹šXY\‹[Y[K[[šÜÈHÈ\Ü^N™›^È[YÛ‹Z][\Î˜Ù[\ŽÈØ\ŒLœÈZ[‹ZZYÚœÈY[™ÎŽLÈ›Ü™\‹\˜Y]\ÎŒMÈÛÛÜŽš[š\š]È^YXÛÜ˜][ÛŽ››Û™NÈB‹šXY\‹[Y[K[[šÜÈNšÝ™\‹šXY\‹[Y[K[[šÜÈN™›ØÝ\Ë]š\ÚX›HÈ˜XÚÙÜ›Ý[™ˆÍØNXÎLŒÈB‹šXY\‹[Y[K[YØ[È\Ü^N™›^È›^]Ü˜\Ü˜\ÈØ\ŽMÈY[™Ë]ÜŒLœÈ›Ü™\‹]ÜŒ\ÛÛYÎNXŽŒÌÈ›Û\Ú^™NŒLÜÈB‹šXY\‹[Y[K[YØ[HÈÛÛÜŽ˜\ŠK[]]YÍŒMÌÊNÈB‹šXY\‹[Y[K[[™ÝXYÙHÈ\Ü^N™›^È[YÛ‹Z][\Î˜Ù[\ŽÈØ\Ž\È\ÝYžKXÛÛ[˜Ù[\ŽÈZ[‹ZZYÚœÈ›Ü™\ŽŒÈ›Ü™\‹\˜Y]\ÎŒMÈ˜XÚÙÜ›Ý[™ˆÍØNXÎLŒÈÛÛÜŽš[š\š]ÈÝ\œÛÜŽœÚ[\ŽÈB‹šXY\‹\ÙX\˜ÚÈÜ™\ŽŒŽÈB‹šXY\‹]ÛÛËš\›ËXXÝ[ÛœËœÛØÚX[[Ü[ÛœÈÈ\Ü^N™›^È[YÛ‹Z][\Î˜Ù[\ŽÈØ\ŽÈ›^]Ü˜\Ü˜\ÈB‹šXY\‹]ÛÛÈœ[ÈY[™ÎŽLœÈ›Û\Ú^™NŒLÜÈB‹˜ÛÛ›Û[Y[KœÚ\™KXÛÛ›ÛÈÜÚ][ÛŽœ™[]]™NÈB‹˜ÛÛ›Û[Y[HÝ[[X\žHÈ\Ý\Ý[N››Û™NÈÝ\œÛÜŽœÚ[\ŽÈ\Ü^N™ÜšYÈXÙKZ][\Î˜Ù[\ŽÈB‹˜ÛÛ›Û[Y[HÝ[[X\žNŽ‹]ÙXšÚ]Y]Z[Ë[X\šÙ\ˆÈ\Ü^N››Û™NÈB‹›Y[K\[™[œÚ\™K[Y[HÈÜÚ][ÛŽ˜XœÛÛ]NÈ‹Z[™^ŒŒÈZ[‹]ÚYŒMLÈ[œÙ]Z[›[™KY[™ŒÈÜ˜Ø[ÊL	H
+È
+NÈ\Ü^N™ÜšYÈØ\ÈY[™ÎŒLÈ›Ü™\‹\˜Y]\ÎŒNÈ›Ü™\ŽŒ\ÛÛYÙ™MYLÈ˜XÚÙÜ›Ý[™˜\ŠK\Ý\™˜XÙKÙ™™ŠNÈÛÛÜŽ˜\ŠKZ[šËÌLMLJNÈ›Þ\ÚYÝÎŒLœÌœÌŽÈB‹›Y[K\[™[]Û‹œÚ\™K[Y[HKœÚ\™K[Y[H]ÛˆÈ^X[YÛŽœÝ\ÈY[™ÎŽLÈ›Ü™\‹\˜Y]\ÎŒLÈB‹›Y[K\[™[]ÛŽšÝ™\‹œÚ\™K[Y[HNšÝ™\‹œÚ\™K[Y[H]ÛŽšÝ™\ˆÈ˜XÚÙÜ›Ý[™ˆÌÎLÌŒŽÈB‹›X\ØÛÝZ\›ÈÈ\Ü^N™›^È[YÛ‹Z][\Î˜Ù[\ŽÈ\ÝYžKXÛÛ[œÜXÙKX™]ÙY[ŽÈØ\ŒLœÈÝ™\™›ÝÎš\ÚX›NÈB‹š\›ËXÛÛ[ÈZ[‹]ÚYŒÈ›^ŒNÈB‹š\›ËXXÝ[ÛœÈÈX\™Ú[‹]ÜŒLœÈB‹›X\ØÛÝ]Ü˜\ÈÜÚ][ÛŽœ™[]]™NÈ›^\Úš[šÎŒÈB‹›X\ØÛÝX]ÛˆÈ\Ü^N˜›ØÚÎÈ›Ü™\ŽŒ\ÛÛYÙ™™™™™ŽÈ›Ü™\‹\˜Y]\ÎŒÈÝ™\™›ÝÎšY[ŽÈ˜XÚÙÜ›Ý[™ˆÙÙŽÎÈ›Þ\ÚYÝÎŒ\ŒÌÎLÌÌÎÈB‹›X\ØÛÝX]Ûˆ[YÈÈÚYŒLÈZYÚŒLÍœÈØš™XÝYš]˜ÛÛZ[ŽÈB‹›X\ØÛÝX]ÛŽšÝ™\ˆÈ˜[œÙ›Ü›N˜[œÛ]VJLÜ
+H›Ý]JL™YÊNÈ˜[œÚ][ÛŽ˜[œÙ›Ü›HŒœÈX\ÙNÈB‹›X\ØÛÝ]\ÈÜÚ][ÛŽ˜XœÛÛ]NÈ‹Z[™^ŽÈ[œÙ]Z[›[™KY[™ŒÈÜŒL	NÈÚYŒNÈY[™ÎŒLÈ›Ü™\‹\˜Y]\ÎŒMÈ˜XÚÙÜ›Ý[™ˆÙ™™ŽÈÛÛÜŽˆÌLMLHZ[\Ü[È›Þ\ÚYÝÎŒŒÌÎÈB‹š\›ÈœÚ\™KXÛÛ›Ûˆ]ÛˆÈÛÛÜŽˆÙ™™ŽÈ˜XÚÙÜ›Ý[™ˆÙ™™™™™ŒMÎÈ›Ü™\‹XÛÛÜŽˆÙ™™™™™ÈB‹œÛØÚX[\ÚYÛš[ˆÈ\Ü^N™ÜšYÈØ\ŽÈB‹œÛØÚX[[Ü[ÛœÈœÙXÛÛ™\žHÈY[™ÎŽLœÈ›Û\Ú^™NŒLÜÈBš[Ù]K][YOY\š×HÈÛÛÜ‹\ØÚ[YN™\šÎÈK\Ý\™˜XÙNˆÌŒŒÌÈKZ[šÎˆÙŒYYŒŽÈ˜XÚÙÜ›Ý[™ˆÌMNMNÈÛÛÜŽˆÙŒYYŒŽÈBš[Ù]K][YOY\š×H›ÙHÈ˜XÚÙÜ›Ý[™ˆÌMNMNÈÛÛÜŽˆÙŒYYŒŽÈBš[Ù]K][YOY\š×H˜Ø\™[Ù]K][YOY\š×Hœ[™[[Ù]K][YOY\š×H™X[ÙË[Ù]K][YOY\š×H™šY[š[Ù]K][YOY\š×Hœ[[Ù]K][YOY\š×HœÙXÛÛ™\žK[Ù]K][YOY\š×H™ØÚÈÈ˜XÚÙÜ›Ý[™ˆÌŒŒÌÈÛÛÜŽˆÙŒYYŒŽÈ›Ü™\‹XÛÛÜŽˆÌØÙNÈBš[Ù]K][YOY\š×H›]]Y[Ù]K][YOY\š×H›ÛÝ\‹[Ù]K][YOY\š×H™ØÚÈHÈÛÛÜŽˆØŒØÌXÎÈBš[Ù]K][YOY\š×H™ØÚÈVØ\šXKXÝ\œ™[\YÙWHÈ˜XÚÙÜ›Ý[™ˆÌMÌ™ÈÛÛÜŽˆÎNY˜ŽÈBš[Ù]K][YOY\š×Hœ›ÙXÝÈ˜XÚÙÜ›Ý[™ˆÌÌØLÌÎÈBš[Ù]K][YOY\š×H˜œ˜[™[YÈÈ˜XÚÙÜ›Ý[™ˆÙ™™ŽÈ›Ü™\‹\˜Y]\ÎŒLœÈBš[Ù]K][YOY\š×HœÙ[XÝYÈ˜XÚÙÜ›Ý[™ˆÌÎLÎÈÛÛÜŽˆÌLŒŒMNÈBYYXJX^]ÚYŒ
+HÈ›X\ØÛÝZ\›ÈÈY[™ÎŒMœZ[\Ü[ÈØ\ŽÈH›X\ØÛÝX]Ûˆ[YÈÈÚYÌœÈZYÚŒLÈHšXY\‹]ÛÛÈœ[ÈY[™ÎÜ\ÈHšXY\ˆ˜œ˜[™[YÈÈÚYŽÈZYÚ˜]]ÎÈHB‚‹ÊˆÚ\˜XÝ\ˆ[™]XÝ[ÛˆÝYÙH
+‹Â‹›X\ØÛÝYÝZYHÈÜÚ][ÛŽ™š^YÈ‹Z[™^ÎÈ›ÝÛN˜Ø[ÊLœ
+È[ŠØY™KX\™XKZ[œÙ]X›ÝÛK
+JNÈ[œÙ]Z[›[™K\Ý\›X^
+LœØ[Ê
+LÈHÍ
+KÌŠJNÈB‹™ÝZYK]ÙÙÛHÈ\Ü^N™ÜšYÈXÙKZ][\Î˜Ù[\ŽÈÚYNÈZYÚNÈ›Ü™\‹\˜Y]\ÎL	NÈ˜XÚÙÜ›Ý[™œ˜YX[YÜ˜YY[
+Ú\˜ÛKÙN™™YÙ™™ŠNÈ›Ü™\ŽŒ\ÛÛYØNYNX™È›Þ\ÚYÝÎŒ\NÌL˜ŒNLÌÎÈB‹™ÝZYK]ÙÙÛH[YÈÈÚYÈZYÚÈØš™XÝYš]˜ÛÛZ[ŽÈB‹™ÝZYK]ÙÙÛNšÝ™\ˆ[YË˜]XÝ[Û‹[X\ØÛÝšÝ™\ˆÈ[š[X][ÛŽ›X\ØÛÝ]Ø]™H\ÈX\ÙKZ[‹[Ý]ÈBÙ^Yœ˜[Y\ÈX\ØÛÝ]Ø]™HÈ	KL	HÝ˜[œÙ›Ü›N˜[œÛ]VJ
+H›Ý]J
+_HÍIHÝ˜[œÙ›Ü›N˜[œÛ]VJM\
+H›Ý]JMYYÊ_HÌ	HÝ˜[œÙ›Ü›N˜[œÛ]VJLœ
+H›Ý]JYÊ_HB‹™ÝZYK\[™[ÈÜÚ][ÛŽ˜XœÛÛ]NÈ›ÝÛNŽÈ[œÙ]Z[›[™K\Ý\ŒÈÚY›Z[ŠÌLØ[ÊLÈHŽ
+JNÈY[™ÎŒMœÈ›Ü™\ŽŒ\ÛÛYÎNYXYNÈ›Ü™\‹\˜Y]\ÎŒÈ˜XÚÙÜ›Ý[™˜\ŠK\Ý\™˜XÙKÙ™™ŠNÈÛÛÜŽ˜\ŠKZ[šËÌLMLJNÈ›Þ\ÚYÝÎŒLœÌÎÈ\Ü^N™ÜšYÈØ\ŒLœÈB‹™ÝZYKXXÝ[ÛœÈÈ\Ü^N™›^È›^]Ü˜\Ü˜\ÈØ\œÈB‹™ÝZYKXXÝ[ÛœÈœ[™ÝZYKXXÝ[ÛœÈœš[X\žHÈY[™ÎŽL\È›Û\Ú^™NŒLœÈB‹˜]XÝ[Û‹Z[›ÈÈ\Ü^N™›^È[YÛ‹Z][\Î˜Ù[\ŽÈØ\ŒMœÈ˜XÚÙÜ›Ý[™œ˜YX[YÜ˜YY[
+[\ÙH]L	HŒ	KØÍ™ŽY‹˜[œÜ\™[IJK˜\ŠK\Ý\™˜XÙKÙ™™ŠNÈB‹˜]XÝ[Û‹Z[›ÈHÈ›Û\Ú^™N˜Û[\
+]ËÍœ
+NÈ›Û]ÙZYÚŽLÈB‹˜]XÝ[Û‹Z[›È]ÛˆÈ\Ü^Nš[›[™KY›^ÈØ\\È[YÛ‹Z][\Î˜Ù[\ŽÈX\™Ú[Ž\ÈB‹˜]XÝ[Û‹[X\ØÛÝÈÚY˜Û[\
+ÌŒÝËLÌ
+NÈZYÚ˜]]ÎÈØš™XÝYš]˜ÛÛZ[ŽÈB‹˜]XÝ[Û‹XØ\™È\Ü^N™ÜšYÈØ\ŒLÈB‹˜]XÝ[Û‹XÛØÚÈÈ›Û]˜\šX[[[Y\šXÎX[\‹[[\ÎÈY[™Î\LœÈ›Ü™\‹\˜Y]\ÎŒMœÈ˜XÚÙÜ›Ý[™ˆÙYÙLÎÈÛÛÜŽˆÌÍXL˜NÈ›Û]ÙZYÚŽÈB‹˜]XÝ[Û‹Y]™[ÈÈ\Ü^N™ÜšYÈØ\\ÈY[™ÎŒLœÈ›Ü™\‹\˜Y]\ÎŒMœÈ˜XÚÙÜ›Ý[™ˆÌÎLÌLŽÈB‹˜]XÝ[Û‹Y]™[È˜]XÝ[Û‹Z[›È]ÛˆÈ\Ü^N™›^ÈØ\œÈ[YÛ‹Z][\Î˜Ù[\ŽÈB‹š\›ËXXÝ[ÛœÈˆœ[ÈÛÛÜŽÚ]NÈ˜XÚÙÜ›Ý[™ˆÙ™™™™™ŒMÎÈ›Ü™\‹XÛÛÜŽˆÙ™™™™™ÈB™]Z[ÈˆÝ[[X\žHÈÝ\œÛÜŽœÚ[\ŽÈ›Û]ÙZYÚÌÈB‹œ[™[ˆ™šY[ÈX\™Ú[ŽŽÈBYYXJ™Y™\œË\™YXÙY[[Ý[ÛŽœ™YXÙJHÈ™ÝZYK]ÙÙÛH[YË˜]XÝ[Û‹[X\ØÛÝÈ[š[X][ÛŽ››Û™HZ[\Ü[ÈHB‚YYXJ™Y™\œË\™YXÙY[[Ý[ÛŽ››Ë\™Y™\™[˜ÙJHÂˆ™ÝZYK]ÙÙÛH[YÈÈ[š[X][ÛŽ™ÝZYKZYHMÈX\ÙKZ[‹[Ý][™š[š]NÈBˆÙ^Yœ˜[Y\ÈÝZYKZYHÈ	K	KL	HÝ˜[œÙ›Ü›N˜[œÛ]VJ
+_HLIHÝ˜[œÙ›Ü›N˜[œÛ]VJLÜ
+H›Ý]JLÙYÊ_HMIHÝ˜[œÙ›Ü›N˜[œÛ]VJ
+H›Ý]J™YÊ_HBŸB‹›X\šÙ]Y™YYœ›ÙXÝ™]šXÙKZ[\Ý˜][ÛˆÈÚYŒL	NÈZYÚŒL	NÈX^]ÚYŒMLÈB‹›X\šÙ]Y™YYœ›ÙXÝÈ˜XÚÙÜ›Ý[™œ˜YX[YÜ˜YY[
+[\ÙH]L	HÌ	KÙ™™‹ÙMXÙMÊNÈBš[Ù]K][YOY\š×H›X\šÙ]Y™YYœ›ÙXÝÈ˜XÚÙÜ›Ý[™œ˜YX[YÜ˜YY[
+[\ÙH]L	HÌ	KÍMMŒÍX‹ÌÌØLÌÊNÈB‚‹Êˆ˜[œÜ\™[œ˜[™\ÛÜšÈ›ÛÝÜÈHÝ\™˜XÙHÛˆÚXÚ]\X\œËˆ
+‹Â‹˜œ˜[™X\˜Ú\˜XÝ\‹X\È\Ü^N˜›ØÚÎÈB‚‹ÊˆÛÛ›™XÝY™\]Y\Ý\™\‹[XšY[[™Y\˜Ú[[™[ÜžHÝ\™˜XÙ\Ëˆ
+‹Â‹œYÙKZXY[™ÈÈ\Ü^N™›^È[YÛ‹Z][\Î˜Ù[\ŽÈØ\ŒLœÈX\™Ú[ŽŒLœÈB‹œYÙKZXY[™ÈHÈX\™Ú[ŽŒœÈ›Û\Ú^™N˜Û[\
+œ]ËÎ
+NÈ[™KZZYÚŒKŒŽÈB‹™^YXœ›ÝÈÈX\™Ú[ŽŒÈÛÛÜŽ˜\ŠK[]]YÍŒMÌÊNÈ›Û\Ú^™NŒL\È›Û]ÙZYÚŽÈ]\‹\ÜXÚ[™Î‹ŒY[NÈB‹˜^Y\‹\™\]Y\ÝXÛÛ\ÜÙHÈ\Ü^N™ÜšYÈÜšY][\]KXÛÛ[[œÎœ™\X]
+‹Z[›X^
+YœŠJNÈØ\ŒLœÈ[YÛ‹Z][\Î™[™ÈX\™Ú[ŽŒMœÈB‹˜^Y\‹\™\]Y\ÝXÛÛ\ÜÙHX™[œ\™\‹\Ú\™HX™[˜[XšY[XÛÛ›ÛÈX™[›Y\˜Ú[\ÜËY›Ü›HX™[È\Ü^N™ÜšYÈØ\œÈ›Û]ÙZYÚÌÈB‹˜^Y\‹\™\]Y\ÝXØ\™È\Ü^N™ÜšYÈØ\ŒLœÈY[™ÎŒMœÈ›Ü™\‹]ÜŒ\ÛÛYÎNXŽŒÌÈB‹˜^Y\‹\™\]Y\ÝXØ\™ÈÈX\™Ú[ŽŒÈB‹˜^Y\‹]šY[Ë[Ù™™\ˆÈ\Ü^N™ÜšYÈØ\ŽÈX^]ÚYŒÈB‹˜^Y\‹]šY[Ë[Ù™™\ˆšY[ÈÈÚYŒL	NÈX^ZZYÚÈ›Ü™\‹\˜Y]\ÎŒNÈ˜XÚÙÜ›Ý[™ˆÌLLNÈB‹˜YÙ]XÝ\œ™[˜ÞHÈ\Ü^N™ÜšYÈÜšY][\]KXÛÛ[[œÎŒYœˆLÈØ\œÈB‹œ\™\‹X˜[[˜ÙKYÜšYÈ\Ü^N™ÜšYÈÜšY][\]KXÛÛ[[œÎœ™\X]
+ËZ[›X^
+YœŠJNÈØ\ŒLÈB‹œ\™\‹X˜[[˜ÙKYÜšY\XÛHÈ\Ü^N™ÜšYÈØ\ŽÈY[™ÎŒMÈ›Ü™\ŽŒ\ÛÛYÎNXŽŒÌÈ›Ü™\‹\˜Y]\ÎŒNÈB‹œ\™\‹X˜[[˜ÙKYÜšY\XÛHÜ[ˆÈÛÛÜŽ˜\ŠK[]]YÍŒMÌÊNÈ›Û\Ú^™NŒLÜÈB‹œ\™\‹X˜[[˜ÙKYÜšY\XÛHÝ›Û™ÈÈ›Û\Ú^™N˜Û[\
+N\ËŽ
+NÈÝ™\™›ÝË]Ü˜\˜[ž]Ú\™NÈB‹œ\™\‹\Ú\™HÈ\Ü^N™ÜšYÈØ\ŒMÈB‹˜[XšY[XÛÛ›ÛÈÈ\Ü^N™›^È[YÛ‹Z][\Î™[™È\ÝYžKXÛÛ[œÜXÙKX™]ÙY[ŽÈØ\ŒMÈB‹˜[XšY[XÛÛ›ÛÈˆ]ˆÈ\Ü^N™›^È[YÛ‹Z][\Î˜Ù[\ŽÈØ\ŽÈ›^]Ü˜\Ü˜\ÈB‹˜[XšY[XÛÛ›ÛÈˆ]ˆÝ›Û™ÈÈY[™ÎÜLÈ›Ü™\‹\˜Y]\ÎŒLœÈ˜XÚÙÜ›Ý[™ˆÌÎLÌNÈB‹˜[XšY[XÛÛ›ÛÈˆ]ˆÜ[ˆÈÛÛÜŽ˜\ŠK[]]YÍŒMÌÊNÈ›Û\Ú^™NŒLœÈB‹˜[XšY[\\ˆ‹œÙXÝ[Û‹ZXY[™ÈÈ\Ü^N™›^È[YÛ‹Z][\Î˜Ù[\ŽÈ\ÝYžKXÛÛ[œÜXÙKX™]ÙY[ŽÈØ\ŽÈB‹˜[XšY[\\ˆˆÈ\ÝYžKXÛÛ[™›^\Ý\ÈB‹˜[XšY[[\ÝÈX\™Ú[‹]ÜŒŒœÈB‹˜[XšY[]™[YHÈ\Ü^N™›^È[YÛ‹Z][\Î˜Ù[\ŽÈ\ÝYžKXÛÛ[œÜXÙKX™]ÙY[ŽÈØ\ŒLœÈB‹›Y\˜Ú[\ÜËY›Ü›HÈ\Ü^N™ÜšYÈÜšY][\]KXÛÛ[[œÎœ™\X]
+‹Z[›X^
+YœŠJNÈØ\ŒLÈ[YÛ‹Z][\Î™[™ÈB‹›Y\˜Ú[\ØØ[‹\™]šY]ÈÈÚYŒL	NÈX^ZZYÚŒŒÈ›Ü™\‹\˜Y]\ÎŒNÈ˜XÚÙÜ›Ý[™ˆÌLLNÈB‹›Y\˜Ú[\ØØ[‹\™]šY]Î››Ý
+ÚY[—JHÈ\Ü^N˜›ØÚÎÈB‹›Y\˜Ú[Z[™[ÜžK[\ÝÈ\Ü^N™ÜšYÈØ\ŽÈX\™Ú[‹]ÜŒMœÈB‹›Y\˜Ú[Z[™[ÜžK[\Ý\XÛHÈ\Ü^N™›^È\ÝYžKXÛÛ[œÜXÙKX™]ÙY[ŽÈ[YÛ‹Z][\Î˜Ù[\ŽÈØ\ŒLœÈY[™ÎŒLœÈ›Ü™\ŽŒ\ÛÛYÎNXŽŒÌÈ›Ü™\‹\˜Y]\ÎŒMœÈB‹›Y\˜Ú[Z[™[ÜžK[\ÝœšXÙHÈX\™Ú[ŽÈBš[Ù]K][YOY\š×Hœ\™\‹X˜[[˜ÙKYÜšY\XÛK[Ù]K][YOY\š×H›Y\˜Ú[Z[™[ÜžK[\Ý\XÛHÈ›Ü™\‹XÛÛÜŽˆÌØÙNÈBYYXJX^]ÚYŒ
+HÂˆ˜^Y\‹\™\]Y\ÝXÛÛ\ÜÙK›Y\˜Ú[\ÜËY›Ü›HÈÜšY][\]KXÛÛ[[œÎŒYœŽÈBˆœ\™\‹X˜[[˜ÙKYÜšYÈÜšY][\]KXÛÛ[[œÎŒYœŽÈBˆ˜[XšY[XÛÛ›ÛË˜[XšY[]™[YHÈ[YÛ‹Z][\ÎœÝ™]ÚÈ›^Y\™XÝ[ÛŽ˜ÛÛ[[ŽÈBˆ˜[XšY[XÛÛ›ÛÈˆ]ˆÈ\ÝYžKXÛÛ[œÜXÙKX™]ÙY[ŽÈBˆœÙXÝ[Û‹ZXY[™ÈÈ[YÛ‹Z][\Î™›^\Ý\ÈBŸB‹˜œ˜[™X\[YÈÈÚYŒLÈZYÚ˜]]ÎÈØš™XÝYš]˜ÛÛZ[ŽÈB‹˜Ú\˜XÝ\‹X\[YÈÈÚYŒL	NÈZYÚŒL	NÈØš™XÝYš]˜ÛÛZ[ŽÈB‹˜\Y\šÈÈ\Ü^N››Û™NÈBš[Ù]K][YOY\š×H˜œ˜[™X\˜\[YÚš[Ù]K][YOY\š×H˜Ú\˜XÝ\‹X\˜\[YÚ‹›X\ØÛÝZ\›È˜Ú\˜XÝ\‹X\˜\[YÚÈ\Ü^N››Û™NÈBš[Ù]K][YOY\š×H˜œ˜[™X\˜\Y\šËš[Ù]K][YOY\š×H˜Ú\˜XÝ\‹X\˜\Y\šË‹›X\ØÛÝZ\›È˜Ú\˜XÝ\‹X\˜\Y\šÈÈ\Ü^N˜›ØÚÎÈB‹›X\ØÛÝX]ÛˆÈÚYŒLLœÈZYÚŒLLœÈY[™ÎŒÜÈ˜XÚÙÜ›Ý[™˜[œÜ\™[È›Ü™\ŽŒÈ›Ü™\‹\˜Y]\ÎŒÈ›Þ\ÚYÝÎ››Û™NÈÝ™\™›ÝÎš\ÚX›NÈB‹›X\ØÛÝX]Ûˆ˜Ú\˜XÝ\‹X\ÈÚYŒL	NÈZYÚŒL	NÈB‹›X\ØÛÝX]Ûˆ[YÈÈÚYŒL	NÈZYÚŒL	NÈB‹™ÝZYK]ÙÙÛHÈ˜XÚÙÜ›Ý[™ˆÙM™ŽYXÎÈB‹™ÝZYK]ÙÙÛH˜Ú\˜XÝ\‹X\ÈÚYœÈZYÚœÈBš[Ù]K][YOY\š×H™ÝZYK]ÙÙÛHÈ˜XÚÙÜ›Ý[™ˆÌŒÍL˜ÎÈ›Ü™\‹XÛÛÜŽˆÍLNNÈBš[Ù]K][YOY\š×H˜œ˜[™[YÈÈ˜XÚÙÜ›Ý[™˜[œÜ\™[È›Ü™\‹\˜Y]\ÎŒÈB‹˜]XÝ[Û‹[X\ØÛÝÈÚY˜Û[\
+ÌŒÝËLÌ
+NÈZYÚ˜]]ÎÈ›^\Úš[šÎŒÈBYYXJX^]ÚYŒ
+HÈ›X\ØÛÝX]ÛˆÈÚYÍœÈZYÚÍœÈH˜œ˜[™X\[YÈÈÚYŽœÈHB‚‹Êˆ^Y\™Y™Y›XÝ[ÛœÈÛˆ\šÈÛ\ÜÈÝ\™˜XÙ\Ëˆ
+‹Â‹›X\šÙ]XÙHš\›ÈÂˆ˜XÚÙÜ›Ý[™œ˜YX[YÜ˜YY[
+[\ÙH]L‰HLÍIKÍÍ˜N˜[œÜ\™[IJKˆ[™X\‹YÜ˜YY[
+MYYËÌŒ™Ž	KÌLMLH‰KÌLHÌ‰KÌXŒŒLYL	JNÂˆ›Ü™\‹XÛÛÜŽˆÍNMMYÂˆ›Þ\ÚYÝÎŒLŽÌË[œÙ]\Ù™™™™™ŒÎ[œÙ]L\Ù™™™™™ŒLŽÂŸB‹™ÝZYK]ÙÙÛK™ØÚËœš[X\žHÂˆ›Þ\ÚYÝÎŒ\NÌL˜ŒNLÌË[œÙ]\Ù™™™™™ŽÂŸBš[Ù]K][YOY\š×Hœ[™[[Ù]K][YOY\š×H˜Ø\™Âˆ›Þ\ÚYÝÎŒÌ‹[œÙ]\Ù™™™™™ŒÂŸBYYXJ™Y™\œË\™YXÙY[[Ý[ÛŽ››Ë\™Y™\™[˜ÙJHÂˆ›X\ØÛÝX]ÛŽšÝ™\ˆ˜Ú\˜XÝ\‹X\Èš[\Ž™›Ü\ÚYÝÊLœÙ™™™™™ŒÍJNÈBŸB‚‹Êˆ›ÙXÝ\›X›H
+‹Â‹™]šXÙKYX[ÙÈÈÜÚ][ÛŽ™š^YÈ[œÙ]ŒÈX\™Ú[Ž˜]]ÎÈÚY›Z[ŠØ[ÊL	HH
+JNÈX^ZZYÚŽLšÈÝ™\™›ÝÎ˜]]ÎÈ›Ü™\ŽŒ\ÛÛYØL˜Œ˜MÎÈ›Ü™\‹\˜Y]\ÎŒœÈY[™ÎŒŒÈ˜XÚÙÜ›Ý[™˜\ŠK\Ý\™˜XÙKÙ™™ŠNÈÛÛÜŽ˜\ŠKZ[šËÌLMLJNÈ›Þ\ÚYÝÎŒŒŒÌNÈB‹™]šXÙKYX[ÙÎŽ˜˜XÚÙ›ÜÈ˜XÚÙÜ›Ý[™ˆÌLXLMÈ˜XÚÙ›ÜYš[\Ž˜›\Š\
+NÈB‹™]šXÙK\ÝYÙHÈZYÚŒÌÈ\Ü^N™ÜšYÈXÙKZ][\Î˜Ù[\ŽÈ\œÜXÝ]™NŽLÈ›Ü™\‹\˜Y]\ÎŒŒÈX\™Ú[ŽŒLœÈ˜XÚÙÜ›Ý[™œ˜YX[YÜ˜YY[
+[\ÙH]L	HIKÍ™MN‹˜[œÜ\™[N	JK[™X\‹YÜ˜YY[
+MYYËÌYŽLŒ‹ÌŒL
+NÈB‹™]šXÙK]\›X›HÈÜÚ][ÛŽœ™[]]™NÈZYÚŒŒNÈ˜[œÙ›Ü›K\Ý[Nœ™\Ù\™KLÙÈ˜[œÚ][ÛŽ˜[œÙ›Ü›HŒ\ÈX\ÙNÈB‹™]šXÙK]\›X›Kœ^Z[™ÈÈ[š[X][ÛŽ™]šXÙK\›Ý]H\È[™X\ˆ[™š[š]NÈBÙ^Yœ˜[Y\È]šXÙK\›Ý]HÈœ›ÛHÝ˜[œÙ›Ü›Nœ›Ý]VJ
+_HÈÝ˜[œÙ›Ü›Nœ›Ý]VJÍŒYÊ_HB‹™]šXÙKY˜XÙHÈÜÚ][ÛŽ˜XœÛÛ]NÈ[œÙ]ŒÈ›Ü™\ŽŒœÛÛYÎNMYŽÈ›Ü™\‹\˜Y]\ÎŒLÜÈ˜XÚÙ˜XÙK]š\ÚXš[]NšY[ŽÈ›Þ\ÚYÝÎŒ\ÌÎMÍŽÈB‹™]šXÙKYœ›ÛÈ˜[œÙ›Ü›N˜[œÛ]VŠØ[Ê˜\ŠKY\
+KÌŠJNÈ˜XÚÙÜ›Ý[™ˆÌLLXŒŒÎÈY[™ÎŒÜÈB‹™]šXÙK\ØÜ™Y[ˆÈÚYŒL	NÈZYÚŒL	NÈ›Ü™\‹\˜Y]\ÎŽ\È˜XÚÙÜ›Ý[™œ˜YX[YÜ˜YY[
+[\ÙH]L	HŒ‰KÙ™N˜[œÜ\™[Í	JK[™X\‹YÜ˜YY[
+MLYËÌŒLØYKÍŽXØXˆ	KÌŒÌÙMŽHÍIKÌLLŒLØJNÈB‹™]šXÙKX˜XÚÈÈ˜[œÙ›Ü›Nœ›Ý]VJNYÊH˜[œÛ]VŠØ[Ê˜\ŠKY\
+KÌŠJNÈ˜XÚÙÜ›Ý[™›[™X\‹YÜ˜YY[
+MYËÙMNYYÎŽLNYHÎ	KØÍÙÈŒ‰KÍŽMÎÊNÈB‹™]šXÙKZ\Û[™™]šXÙK[›ÝÚÈÜÚ][ÛŽ˜XœÛÛ]NÈÜœÈYŒÍ	NÈÚYŒÌ‰NÈZYÚ\È›Ü™\‹\˜Y]\ÎŽÈ˜XÚÙÜ›Ý[™ˆÌLLNŒÈB‹™]šXÙK[›ÝÚÈÜŒÜÈYŒÉNÈÚY‰NÈZYÚŽÈ›Ü™\‹\˜Y]\ÎŒÜÜÈB‹™]šXÙKXØ[Y\˜\ÈÈÜÚ][ÛŽ˜XœÛÛ]NÈÜÜÈYÜÈÚYŒ\ÈZYÚŒÍ\È›Ü™\‹\˜Y]\ÎÜÈ˜XÚÙÜ›Ý[™ˆÎNNXMÎÈ›Ü™\ŽŒ\ÛÛYØÍÙÎÈ\Ü^N™ÜšYÈÜšY][\]KXÛÛ[[œÎŒYœŽÈY[™ÎŒÜÈØ\ŒœÈB‹™]šXÙKXØ[Y\˜\Ëœ›ÈÈÚYŒÍÈÜšY][\]KXÛÛ[[œÎŒYœˆYœŽÈB‹™]šXÙKXØ[Y\˜\ÈHÈ\Ü^N˜›ØÚÎÈÚYŽ\ÈZYÚŽ\È›Ü™\‹\˜Y]\ÎL	NÈ˜XÚÙÜ›Ý[™œ˜YX[YÜ˜YY[
+Ú\˜ÛH]ÍIHÌ	KÍMŽXËÌLŒÌÌ	KÌNŒÌ™IKØMXÌ	JNÈB‹šY]Ù\‹XÛÛ›ÛËšY]Ù\‹\˜[™ÙHÈ\Ü^N™›^È[YÛ‹Z][\Î˜Ù[\ŽÈØ\ŽÈ›^]Ü˜\Ü˜\ÈX\™Ú[ŽŒLÈB‹šY]Ù\‹\˜[™ÙH[œ]È›^ŒNÈBYYXJ™Y™\œË\™YXÙY[[Ý[ÛŽœ™YXÙJHÈ™]šXÙK]\›X›Kœ^Z[™ÈÈ[š[X][ÛŽ››Û™HZ[\Ü[ÈHB‹›X\ØÛÝX]ÛˆÈÚYŒLŒÈZYÚŒMLÈBYYXJX^]ÚYŒ
+HÈ›X\ØÛÝX]ÛˆÈÚYŽœÈZYÚŒLœÈHBYYXJ™Y™\œË\™YXÙY[[Ý[ÛŽ››Ë\™Y™\™[˜ÙJHÂˆ›X\ØÛÝX]Ûˆ˜Ú\˜XÝ\‹X\È[š[X][ÛŽ˜Ú\˜XÝ\‹Xœ™X]H\ÈX\ÙKZ[‹[Ý][™š[š]NÈ˜[œÙ›Ü›K[ÜšYÚ[ŽL	HMINÈBˆÙ^Yœ˜[Y\ÈÚ\˜XÝ\‹Xœ™X]HÈ	K	KL	HÝ˜[œÙ›Ü›N˜[œÛ]VJ
+H›Ý]J
+_H	HÝ˜[œÙ›Ü›N˜[œÛ]VJLœ
+H›Ý]JLYYÊ_HM	HÝ˜[œÙ›Ü›N˜[œÛ]VJ
+H›Ý]J™YÊ_HBŸBYYXJ™Y™\œË\™YXÙY[[Ý[ÛŽ››Ë\™Y™\™[˜ÙJHÂˆ˜Ú\˜XÝ\‹\Ú[È[š[X][ÛŽœÜÙKZ[ˆŒÍœÈX\ÙK[Ý]ÈBˆÙ^Yœ˜[Y\ÈÜÙKZ[ˆÈœ›ÛHÛÜXÚ]N‹NÈ˜[œÙ›Ü›N˜[œÛ]VJœ
+_HÈÛÜXÚ]NŒNÈ˜[œÙ›Ü›N˜[œÛ]VJ
+_HBŸB‚‹ÊˆÜš\ÜÞ\Ý[H\ÙÜ˜\H[™˜[œÛXÙ[˜]šYØ][Ûˆ
+‹ÂŽœ›ÛÝÂˆ›ÛY˜[Z[NˆX\K\Þ\Ý[K›[šÓXXÔÞ\Ý[Q›Û”ÙYÛÙHRH‹“›ÝÈØ[œÈ\˜XšXÈ‹Ø[œË\Ù\šYŽÂˆ]ÙXšÚ]Y›Û\Û[ÛÝ[™Îˆ[X[X\ÙYÂˆ^\™[™\š[™ÎˆÜ[Z^™SYÚXš[]NÂŸB‹™ØÚÈÂˆ˜XÚÙÜ›Ý[™ˆ[™X\‹YÜ˜YY[
+MŒYËÙ™™™™™™YÙŒY™Œ™JNÂˆ›Ü™\Žˆ\ÛÛYÙ™™™™™™YÂˆ›Þ\ÚYÝÎˆLÌœÌLÌLXŒ‹[œÙ]\Ù™™‹[œÙ]L\ØÍX˜ÌÂˆ˜XÚÙ›ÜYš[\Žˆ›\ŠŽ
+HØ]\˜]JMÍIJNÂˆ]ÙXšÚ]X˜XÚÙ›ÜYš[\Žˆ›\ŠŽ
+HØ]\˜]JMÍIJNÂŸB‹™ØÚÈHÂˆ˜[œÚ][ÛŽˆ˜XÚÙÜ›Ý[™XÛÛÜˆŒœÈX\ÙKÛÛÜˆŒœÈX\ÙK˜[œÙ›Ü›HŒœÈX\ÙNÂŸB‹™ØÚÈVØ\šXKXÝ\œ™[\YÙWHÂˆ˜XÚÙÜ›Ý[™ˆ[™X\‹YÜ˜YY[
+MLYËÙLŽNKØØ™YYJNÂˆ›Þ\ÚYÝÎˆ[œÙ]\Ù™™™™™˜ŒÎÂŸBš[Ù]K][YOY\š×H™ØÚÈÂˆ˜XÚÙÜ›Ý[™ˆ[™X\‹YÜ˜YY[
+MŒYËÌÍMŒØ™YKÌXÌLŒN
+NÂˆ›Ü™\‹XÛÛÜŽˆÍŽMØMÌÎÂˆ›Þ\ÚYÝÎˆLÌœÌK[œÙ]\Ù™™™™™Œ˜ŽÂŸBš[Ù]K][YOY\š×H™ØÚÈVØ\šXKXÝ\œ™[\YÙWHÂˆ˜XÚÙÜ›Ý[™ˆ[™X\‹YÜ˜YY[
+MLYËÌŒÍYÎKÌMÍÌ˜ŠNÂˆ›Þ\ÚYÝÎˆ[œÙ]\Ù™™™™™ŒŒÂŸB‹›X\šÙ]Y™YY˜Ø\™È›Ü™\‹XÛÛÜŽˆÙÙMYNÈB‹›X\šÙ]Y™YYÈÈ[™KZZYÚˆKŒÍNÈB‹™šY[™›ØÝ\Ë]š\ÚX›K™ØÚÈN™›ØÝ\Ë]š\ÚX›HÈÝ][™NˆœÛÛYÌÙÈÝ][™K[Ù™œÙ]ˆÜÈBš[Ù]K][YOY\š×H›X\šÙ]Y™YY˜Ø\™È›Ü™\‹XÛÛÜŽˆÌØÙNÈBYYXJ™Y™\œË\™YXÙY[[Ý[ÛŽœ™YXÙJHÈ™ØÚÈHÈ˜[œÚ][ÛŽ››Û™NÈHB‹œ]ZXÚËXXÝ[ÛœÈÈ\Ü^N™ÜšYÈÜšY][\]KXÛÛ[[œÎœ™\X]
+ËZ[›X^
+YœŠJNÈØ\Ž\ÈX\™Ú[ŽŒMœÈB‹œ]ZXÚËXXÝ[ÛœÈHÈ\Ü^N™ÜšYÈ[YÛ‹XÛÛ[œÝ\ÈØ\ÈY[™ÎŒLÜLÈ›Ü™\ŽŒ\ÛÛYÙÙMYNÈ›Ü™\‹\˜Y]\ÎŒN\È˜XÚÙÜ›Ý[™˜\ŠK\Ý\™˜XÙKÙ™™ŠNÈB‹œ]ZXÚËXXÝ[ÛœÈHÜ[ˆÈÛÛÜŽˆÌÍNÈ›Û\Ú^™NŒŒÈ[™KZZYÚŒNÈB‹œ]ZXÚËXXÝ[ÛœÈÛX[È›Û\Ú^™NŒL\ÈÜXÚ]N‹ÍNÈB‹œ]ZXÚËXXÝ[ÛœÈÝ›Û™ÈÈ›Û\Ú^™NŒMÈB‹™[žK[›ÝXÙHÈÜÚ][ÛŽ™š^YÈ[œÙ]ŒÈX\™Ú[Ž˜]]ÎÈÚY›Z[ŠŒØ[ÊL	HHŽ
+JNÈ›Ü™\ŽŒ\ÛÛYÎ˜MMÈ›Ü™\‹\˜Y]\ÎŒœÈY[™ÎŒŒœÈ˜XÚÙÜ›Ý[™˜\ŠK\Ý\™˜XÙKÙ™™ŠNÈÛÛÜŽ˜\ŠKZ[šËÌLMLJNÈ›Þ\ÚYÝÎŒNŒÌÈB‹™[žK[›ÝXÙVÛÜ[—HÈ\Ü^N™ÜšYÈØ\ŒMÈB‹™[žK[›ÝXÙNŽ˜˜XÚÙ›ÜÈ˜XÚÙÜ›Ý[™ˆÌLXLMÍÎÈ˜XÚÙ›ÜYš[\Ž˜›\ŠÜ
+NÈB‹šÚ]Y™X]\™HÈ\Ü^N™ÜšYÈØ\ŒLœÈ˜XÚÙÜ›Ý[™œ˜YX[YÜ˜YY[
+[\ÙH]ÜšYÚÌÎLÌŒ˜[œÜ\™[IJK˜\ŠK\Ý\™˜XÙKÙ™™ŠNÈB‹šÚ]Y™X]\™HHÈ›Û\Ú^™NŒÌœÈ›Û]ÙZYÚŽLÈBš[Ù]K][YOY\š×Hœ]ZXÚËXXÝ[ÛœÈHÈ›Ü™\‹XÛÛÜŽˆÌØÙNÈB‹ÊˆÛÜÜÞHÛÛ›ÛÈ\ÙH^Y\™YYÚYÚÈÚ[HÙY\[™È^[™›ÙXÝÈÜš\Üˆ
+‹ÂŽœ›ÛÝÈKYÛ\ÜËYYÙNˆÙ™™™™™˜ŒÎÈKYÛ\ÜË\Ú[™Nš[œÙ]\Ù™™™™™˜M‹[œÙ]L\ÍMØM˜ŒÌÈB‹œ[œÙXÛÛ™\žKœ]ZXÚËXXÝ[ÛœÈHÈ˜XÚÙÜ›Ý[™›[™X\‹YÜ˜YY[
+MŒYËÙ™™‹ÙŒYŒJNÈ›Þ\ÚYÝÎ˜\ŠKYÛ\ÜË\Ú[™JKÜ\ÌNLÌLŒŒÈB‹œš[X\žHÈ˜XÚÙÜ›Ý[™›[™X\‹YÜ˜YY[
+NYËÍ™ŽXL	KÌL™ÌŒ‰KÌÍXÈÎ	KÌXÍÈL	JNÈ›Ü™\ŽŒ\ÛÛYÌYMNÈ›Þ\ÚYÝÎš[œÙ]\Ù™™™™™ŽXË\M\ÌŽMÌÎÈB‹˜Ø\™œ[™[È›Þ\ÚYÝÎ˜\ŠKYÛ\ÜË\Ú[™JKÜŒœÌNLÌLŒŒÈB‹™šY[È›Þ\ÚYÝÎš[œÙ]\ÜÌXL™LŒLÈBš[Ù]K][YOY\š×Hœ[[Ù]K][YOY\š×HœÙXÛÛ™\žK[Ù]K][YOY\š×Hœ]ZXÚËXXÝ[ÛœÈHÂˆ˜XÚÙÜ›Ý[™›[™X\‹YÜ˜YY[
+MMYYËÌÎÙÌŒŽLŒÊNÈ›Þ\ÚYÝÎš[œÙ]\Ù™™™™™ŒŽKLœÌÎÂŸBš[Ù]K][YOY\š×Hš\›ËXXÝ[ÛœÈœ[È˜XÚÙÜ›Ý[™ˆÙ™™™™™ŒMÎÈB‹›]™K\™]šY]ÈÈ\Ü^N™ÜšYÈØ\ŒLÈY[™ÎŒMœÈ›Ü™\ŽŒ\ÛÛYØ™˜ÍÎÈ›Ü™\‹\˜Y]\ÎŒŒœÈ˜XÚÙÜ›Ý[™›[™X\‹YÜ˜YY[
+MYYËÙNY™™ŒKÙ™™ŠNÈ›Þ\ÚYÝÎ˜\ŠKYÛ\ÜË\Ú[™JK\NÌNLÌLŒŒLŽÈB‹›]™KYÝÈ\Ü^Nš[›[™KX›ØÚÎÈÚYŽ\ÈZYÚŽ\È›Ü™\‹\˜Y]\ÎL	NÈ˜XÚÙÜ›Ý[™ˆÌŽMŽÈ›Þ\ÚYÝÎŒÌÎLÌÈB‹›]™K\™]šY]Ë\›ÝÈÈ\Ü^N™›^È\ÝYžKXÛÛ[œÜXÙKX™]ÙY[ŽÈØ\ŽÈY[™ÎŽ\È›Ü™\‹]ÜŒ\ÛÛYØLØÎYŽÈBš[Ù]K][YOY\š×H›]™K\™]šY]ÈÈ˜XÚÙÜ›Ý[™›[™X\‹YÜ˜YY[
+MYYËÌŒÙL™‹ÌXÌŒŒ
+NÈ›Ü™\‹XÛÛÜŽˆÍXÍNÈB‹œ[œÙ[XÝYÈ˜XÚÙÜ›Ý[™›[™X\‹YÜ˜YY[
+MLYËÌŒÌL˜KÌLMLJNÈÛÛÜŽˆÙ™™ŽÈ›Ü™\‹XÛÛÜŽˆÌŒÌL˜NÈBš[Ù]K][YOY\š×Hœ[œÙ[XÝYÈ˜XÚÙÜ›Ý[™›[™X\‹YÜ˜YY[
+MLYËÌŽMMØKÌ™MÊNÈÛÛÜŽˆÌLŒŒMNÈB‚‹ÊˆÙ˜ZIÜÈ\ÚÈ[™[
+‹Â‹™ÝZYK\[™[ÂˆÚY›Z[ŠÍLØ[ÊLÈHŽ
+JNÈX^ZZYÚ›Z[ŠÌšN
+NÈÝ™\™›ÝÎ˜]]ÎÂˆ˜XÚÙÜ›Ý[™˜\ŠK\Ý\™˜XÙKÙ™™ŠNÈ›Ü™\ŽŒ\ÛÛYØMXÙŒŽÂˆ›Þ\ÚYÝÎŒNM\Ì[œÙ]\Ù™™™™™MNÂŸB‹™ÝZYK\ØÙ[™HÂˆ\Ü^N™›^È[YÛ‹Z][\Î˜Ù[\ŽÈØ\ŒLœÈY[™ÎŒLÂˆ›Ü™\‹\˜Y]\ÎŒNÈ˜XÚÙÜ›Ý[™›[™X\‹YÜ˜YY[
+MYYËÌNØŒËÌLŒÌNJNÂˆÛÛÜŽˆÙ™™ŽÈZ[‹ZZYÚŽMÂŸB‹™ÝZYK\ØÙ[™H˜Ú\˜XÝ\‹X\ÈÚYÌÈZYÚŽœÈ›^››Û™NÈB‹™ÝZYK\ØÙ[™H˜Ú\˜XÝ\‹X\˜\[YÚÙ\Ü^N››Û™_B‹™ÝZYK\ØÙ[™H˜Ú\˜XÝ\‹X\˜\Y\šÈÙ\Ü^N˜›ØÚßB‹™ÝZYK\ØÙ[™HÙ›Û\Ú^™NŒLÜÛ[™KZZYÚŒKMNÛX\™Ú[ŽŒÜB‹™ÝZYK]\ÚÈÙ\Ü^N™›^ÙØ\œØ[YÛ‹Z][\Î˜Ù[\ŸB‹™ÝZYK]\ÚÈ[œ]ÂˆZ[‹]ÚYŒÙ›^ŒNØ›Ü™\ŽŒ\ÛÛYÎ˜NNXNØ›Ü™\‹\˜Y]\ÎŒMÂˆ˜XÚÙÜ›Ý[™˜[œÜ\™[ØÛÛÜŽš[š\š]ÜY[™ÎŒLÙ›Ûš[š\š]ÂŸB‹™ÝZYK]\ÚÈ]ÛˆÜY[™ÎŒLØ›Ü™\‹\˜Y]\ÎŒMB‹™ÝZYK\ÝYÙÙ\Ý[ÛœÈÙ\Ü^N™›^ÙØ\œÙ›^]Ü˜\Ü˜\B‹™ÝZYK\ÝYÙÙ\Ý[ÛœÈœ[™ÝZYK\™\Ý[Ù›Û\Ú^™NŒLœÜY[™ÎÜLB‹™ÝZYK\™\Ý[ÛÝ™\™›ÝË]Ü˜\˜[ž]Ú\™_B‹™ÝZYK]ÙÙÛH˜Ú\˜XÝ\‹X\ÝÚYÚZYÚBYYXJ™Y™\œË\™YXÙY[[Ý[ÛŽ››Ë\™Y™\™[˜ÙJHÂˆ™ÝZYK\ØÙ[™H˜Ú\˜XÝ\‹X\Ø[š[X][ÛŽœØÙ[™KX\X\ˆŒÍ\ÈX\ÙK[Ý]BˆÙ^Yœ˜[Y\ÈØÙ[™KX\X\ˆÙœ›Û^ÛÜXÚ]N‹Ý˜[œÙ›Ü›N˜[œÛ]VJ
+_]ÞÛÜXÚ]NŒNÝ˜[œÙ›Ü›N˜[œÛ]VJ
+__BŸB‚‹Êˆ]™HX\šÙ]
+‹Â‹›X\šÙ]ZÛYHÙ\Ü^N™ÜšYÙØ\ŒNÜY[™ËX›ÝÛNŒB‹›X\šÙ]Y\ØÛÝ™\žKZXYÈÜÚ][ÛŽœÝXÚÞNÈÜ˜Ø[ÊŒ
+È[ŠØY™KX\™XKZ[œÙ]]Ü
+JNÈ‹Z[™^ŽÈ\Ü^N™ÜšYÈØ\ŒLÈY[™ÎŽÈ˜XÚÙÜ›Ý[™˜ÛÛÜ‹[Z^
+[ˆÜ™Ø‹˜\ŠKX™ËÙÙ˜YŽ
+H	K˜[œÜ\™[
+NÈ˜XÚÙ›ÜYš[\Ž˜›\ŠN
+NÈ]ÙXšÚ]X˜XÚÙ›ÜYš[\Ž˜›\ŠN
+NÈB‹›X\šÙ]\ÙX\˜ÚÈ\Ü^N™›^È[YÛ‹Z][\Î˜Ù[\ŽÈØ\ŒLÈZ[‹ZZYÚÈY[™ÎŒMÈ›Ü™\ŽŒ\ÛÛYÎXLÎLÍŽÈ›Ü™\‹\˜Y]\ÎŒMœÈ˜XÚÙÜ›Ý[™˜\ŠK\Ý\™˜XÙKÙ™™ŠNÈÛÛÜŽ˜\ŠK[]]YÍÍ˜JNÈ›Þ\ÚYÝÎŒ\NÌÌŒLLŽÈB‹›X\šÙ]\ÙX\˜Ú[œ]È›^ŒNÈÚYŒL	NÈZ[‹]ÚYŒÈ›Ü™\ŽŒÈÝ][™NŒÈ˜XÚÙÜ›Ý[™˜[œÜ\™[ÈÛÛÜŽ˜\ŠKZ[šËÌLMLJNÈ›Ûš[š\š]ÈB‹›X\šÙ]]XœÈÈÝ™\™›ÝË^˜]]ÎÈ›^]Ü˜\››ÝÜ˜\ÈØÜ›Û˜\‹]ÚY››Û™NÈB‹›X\šÙ]]XœÎŽ‹]ÙXšÚ]\ØÜ›Û˜\ˆÈ\Ü^N››Û™NÈB‹›X\šÙ]]XœÈÜ›ÛO]X—HÈ›^››Û™NÈB‹›X\šÙ]]šY[Ë][HÈÝ™\™›ÝÎšY[ŽÈB‹›X\šÙ]\Ù[\‹]šY[ÈÈÚYŒL	NÈ\ÜXÝ\˜][ÎŽKÌMŽÈX^ZZYÚ]šÈØš™XÝYš]˜ÛÝ™\ŽÈ›Ü™\‹\˜Y]\ÎŒMÜÈ˜XÚÙÜ›Ý[™ˆÌLLNÈB‹œÙ[\‹]šY[Ë[X™[ÈX\™Ú[‹Z[›[™K\Ý\˜]]ÎÈY[™ÎŒÜÈ›Ü™\‹\˜Y]\ÎŽNN\È˜XÚÙÜ›Ý[™ˆÎNXNLŒŽÈ›Û\Ú^™NŒL\ÈB‹›Ü[Û˜[]šY[ËYšY[ˆÜ[ˆÈ\Ü^N™›^È[YÛ‹Z][\Î˜Ù[\ŽÈØ\ÜÈBYYXJX^]ÚYŒ
+HÈšXY\‹\ÙX\˜ÚÈÚYÈY[™ÎŒÈHšXY\‹\ÙX\˜ÚÜ[ˆÈ\Ü^N››Û™NÈH›X\šÙ]Y\ØÛÝ™\žKZXYÈÜ˜Ø[ÊMœ
+È[ŠØY™KX\™XKZ[œÙ]]Ü
+JNÈHB‹›X\šÙ]]Ù[ÛÛYHÂˆ\Ü^N™›^Ø[YÛ‹Z][\Î˜Ù[\ŽÚ\ÝYžKXÛÛ[œÜXÙKX™]ÙY[ŽÙØ\ŒMœÂˆY[™Î˜Û[\
+NËÌœ
+NØ›Ü™\‹\˜Y]\ÎŒÌÛÝ™\™›ÝÎšY[ŽÂˆ˜XÚÙÜ›Ý[™œ˜YX[YÜ˜YY[
+[\ÙH]IHMIKÌÌÍŒÍ	K˜[œÜ\™[L‰JK[™X\‹YÜ˜YY[
+LÍYYËÌLLÌX‹ÌÌMÌLJNÂˆÛÛÜŽˆÙ™™ŽØ›Ü™\ŽŒ\ÛÛYÙ™™™™™ŒÌØ›Þ\ÚYÝÎš[œÙ]\Ù™™™™™ŒÎLœÌÌLNLŸB‹›X\šÙ]]Ù[ÛÛYHHÙ›Û\Ú^™N˜Û[\
+ŽË
+NÛ]\‹\ÜXÚ[™Î‹KŒÍY[NÛX\™Ú[ŽŽB‹›X\šÙ]]Ù[ÛÛYHØÛÛÜŽˆÙYMÙÙ›Û\Ú^™NŒM\B‹›X\šÙ]]Ù[ÛÛYKXÛÛ\XÝÛZ[‹ZZYÚŒÜY[™Î˜Û[\
+M‹]Ë
+NØ›Ü™\‹\˜Y]\ÎŒB‹›X\šÙ]]Ù[ÛÛYKXÛÛ\XÝHÙ›Û\Ú^™N˜Û[\
+ŒÝËÌ
+NÛX\™Ú[Ž\B‹›X\šÙ]]Ù[ÛÛYKXÛÛ\XÝÙ›Û\Ú^™N˜Û[\
+LœK]ËM
+NÛX\™Ú[ŽŒB‹›X\šÙ]]Ù[ÛÛYKXÛÛ\XÝˆœš[X\žHÙ›^››Û™NÛZ[‹ZZYÚœB‹›X\šÙ]ZÚXÚÙ\‹[K[Y]HÙ›Û\Ú^™NŒLÜÙ›Û]ÙZYÚŒÙ\Ü^N™›^Ø[YÛ‹Z][\Î˜Ù[\ŽÙØ\ÜB‹›X\šÙ]XÚ\˜XÝ\ˆØ›Ü™\ŽŒØ˜XÚÙÜ›Ý[™˜[œÜ\™[ÝÚY˜Û[\
+ÎŒËLÌœ
+NÚZYÚ˜Û[\
+LŒÝËMŒ
+NÙ›^››Û™_B‹›X\šÙ]XÚ\˜XÝ\ˆ˜Ú\˜XÝ\‹X\ÚZYÚŒL	NÝÚYŒL	_B‹›X\šÙ]]Ù[ÛÛYH˜\[YÚÙ\Ü^N››Û™_B‹›X\šÙ]]Ù[ÛÛYH˜\Y\šÈÙ\Ü^N˜›ØÚßB‹›X\šÙ]\Ù]\›X\šÙ]Y[\K›X\šÙ]][HÂˆ›Ü™\ŽŒ\ÛÛYÎMXLÍØ›Ü™\‹\˜Y]\ÎŒØ˜XÚÙÜ›Ý[™˜\ŠK\Ý\™˜XÙKÙ™™ŠNÂˆ›Þ\ÚYÝÎš[œÙ]\Ù™™™™™ŒœŒÌML˜ŒNLLÜY[™ÎŒNŸB‹›X\šÙ]\Ù]\›X\šÙ]][HÙ\Ü^N™ÜšYÙØ\ŒLœB‹›X\šÙ]XÚ\Ë›X\šÙ]]XœÈÙ\Ü^N™›^ÙØ\ÜÙ›^]Ü˜\Ü˜\Ø[YÛ‹Z][\Î˜Ù[\ŸB‹›X\šÙ]]XœÈœ[›X\šÙ]XÚ\Èœ[Ù\Ü^Nš[›[™KY›^ÙØ\œØ[YÛ‹Z][\Î˜Ù[\ŸB‹›X\šÙ]Y[\HÙ\Ü^N™›^ÙØ\ŒM\Ø[YÛ‹Z][\Î˜Ù[\ŸB‹›X\šÙ]Y[\H˜Ú\˜XÝ\‹X\ÝÚY\ÚZYÚŽM\Ù›^››Û™_B‹›X\šÙ]Y[\HÙ›Û\Ú^™NŒMÛX\™Ú[Ž\LB‹›X\šÙ]XØ\™ÈÙ\Ü^N™ÜšYÙÜšY][\]KXÛÛ[[œÎœ™\X]
+]]ËYš]Z[›X^
+Z[ŠL	JKYœŠJNÙØ\ŒLœB‹›X\šÙ]][H[K[Y]HØÛÛÜŽ˜\ŠK[]]YÍLŽXJ_B‹›X\šÙ][]™K][HÛZ[‹]ÚYŒÜY[™ÎŒLÙØ\Ž\B‹›X\šÙ][]™K][HˆÙ›Û\Ú^™NŒMÜÛ[™KZZYÚŒKŒÍNÛX\™Ú[ŽŒB‹›X\šÙ][]™K][HˆHÝ^YXÛÜ˜][ÛŽ››Û™NØÛÛÜŽš[š\š]B‹›X\šÙ][]™K[YYXHÜÜÚ][ÛŽœ™[]]™NÙ\Ü^N™ÜšYÜXÙKZ][\Î˜Ù[\ŽØ\ÜXÝ\˜][ÎÌÎÛÝ™\™›ÝÎšY[ŽØ›Ü™\‹\˜Y]\ÎŒMÜØ˜XÚÙÜ›Ý[™œ˜YX[YÜ˜YY[
+[\ÙH]	HIKÙ™™‹ÙMNHÎ	J_B‹›X\šÙ][]™K[YYXHˆ[YË›X\šÙ][]™K[YYXHˆšY[ÈÝÚYŒL	NÚZYÚŒL	NÛØš™XÝYš]˜ÛÝ™\ŸB‹˜]XÝ[Û‹XØY[˜ÙHÝÚY›X^XÛÛ[ÛX^]ÚYŒL	NÛX\™Ú[ŽŽÜY[™Î\L\Ø›Ü™\ŽŒ\ÛÛY™Ø˜JŒÍKKŒM
+NØ›Ü™\‹\˜Y]\ÎŽNN\Ø˜XÚÙÜ›Ý[™œ™Ø˜JMKMKMKŽŠNÙ›Û\Ú^™NŒLœÙ›Û]ÙZYÚÍLÛ]\‹\ÜXÚ[™Î‹ŒY[_B‹˜]XÝ[Û‹XØY[˜ÙK[Û˜ÙK˜]XÝ[Û‹XØY[˜ÙK]ÚXÙHØ›Ü™\‹XÛÛÜŽœ™Ø˜JMŽÎKŒÍ
+NØÛÛÜŽˆÌÍŒØÎØ˜XÚÙÜ›Ý[™œ™Ø˜JŒÍKMKËŽM
+_B‹˜]XÝ[Û‹XØY[˜ÙK]ÚXÙHØ[š[X][ÛŽ˜ØY[˜ÙK\[ÙHM\ÈX\ÙKZ[‹[Ý][™š[š]H[\›˜]_B‹˜]XÝ[Û‹XØY[˜ÙKY[™YØÛÛÜŽˆÍYŒYNØ˜XÚÙÜ›Ý[™œ™Ø˜J‹ŽLŠ_BÙ^Yœ˜[Y\ÈØY[˜ÙK\[ÙHÙœ›Û^Ý˜[œÙ›Ü›NœØØ[JJNØ›Þ\ÚYÝÎŒ™Ø˜JMŽÎK
+_]ÞÝ˜[œÙ›Ü›NœØØ[JKŒÍJNØ›Þ\ÚYÝÎŒN™Ø˜JMŽÎKŒŒŠ__BYYXH
+™Y™\œË\™YXÙY[[Ý[ÛŽœ™YXÙJHË˜]XÝ[Û‹XØY[˜ÙK]ÚXÙ^Ø[š[X][ÛŽ››Û™__B‹™Z[KYØ]™[\Ý™XZÈÙ\Ü^N™ÜšYÙØ\ŒLÛX\™Ú[‹X›ØÚÎŒMœB‹™Z[KYØ]™[\Ý™XZÏ™]ˆÙ\Ü^N™›^Ø[YÛ‹Z][\Î˜Ù[\ŽÙØ\ŽB‹™Z[KYØ]™[\Ý™XZÈˆÛX\™Ú[ŽŒÙ›Û\Ú^™NŒNB‹›X\šÙ][]™K[YYXHˆ˜Ú\˜XÝ\‹X\ÜÜÚ][ÛŽ˜XœÛÛ]NÚ[œÙ]Ž	HM‰NÝÚY˜]]ÎÚZYÚ˜]]ßB‹›X\šÙ][]™K[YYXHˆ˜Ú\˜XÝ\‹X\[YÈÝÚYŒL	NÚZYÚŒL	NÛØš™XÝYš]˜ÛÛZ[ŸB‹›X\šÙ][]™K]YË›X\šÙ][]™KXÛØÚÈÜÜÚ][ÛŽ˜XœÛÛ]NÝÜŽ\Ù\Ü^N™›^Ø[YÛ‹Z][\Î˜Ù[\ŽÙØ\œÜY[™Îœ\Ø›Ü™\‹\˜Y]\ÎŽNN\Ø˜XÚÙÜ›Ý[™ˆÙ™™™™™™ŒØÛÛÜŽˆÌLMLNÙ›Û\Ú^™NŒL\Ù›Û]ÙZYÚŽØ›Þ\ÚYÝÎŒÜLœÌŸB‹›X\šÙ][]™K]YÈÚ[œÙ]Z[›[™K\Ý\ŽB‹›X\šÙ][]™KXÛØÚÈÚ[œÙ]Z[›[™KY[™ŽÙ›Û]˜\šX[[[Y\šXÎX[\‹[[\ßB‹›X\šÙ][]™K][HœšXÙHÙ›Û\Ú^™NŒN\Ù›Û]ÙZYÚŽLB‹›X\šÙ][]™K][HšÛYKXšYÙÜšY][\]KXÛÛ[[œÎ›Z[›X^
+YœŠH]]ÎÙØ\œB‹›X\šÙ][]™K][HšÛYKXšY[œ]ÛZ[‹]ÚYŒÝÚYŒL	_B‹›X\šÙ][]™K][HšÛYKXšYÙÜšYXÛÛ[[ŽŒKËL_BYYXJX^]ÚYŽ
+HÂˆ›X\šÙ]]Ù[ÛÛYKXÛÛ\XÝØ[YÛ‹Z][\Î™›^\Ý\ÙØ\ŽÙ›^Y\™XÝ[ÛŽ˜ÛÛ[[ŸBˆ›X\šÙ]XØ\™ÈÙÜšY][\]KXÛÛ[[œÎœ™\X]
+‹Z[›X^
+YœŠJNÙØ\Ž\Bˆ›X\šÙ][]™K][HÜY[™ÎŽÙØ\ÜØ›Ü™\‹\˜Y]\ÎŒNBˆ›X\šÙ][]™K[YYXHØ\ÜXÝ\˜][ÎŒKÌNØ›Ü™\‹\˜Y]\ÎŒMBˆ›X\šÙ][]™K][HˆÙ›Û\Ú^™NŒMBˆ›X\šÙ][]™K][H›]]Y›X\šÙ][]™K][H[K[Y]HÙ›Û\Ú^™NŒL\Bˆ›X\šÙ][]™K][HšÛYKXšYÙÜšY][\]KXÛÛ[[œÎŒYœŸBˆ›X\šÙ][]™K][HšÛYKXšYœš[X\žHÝÚYŒL	_BŸBYYXJX^]ÚYŒÍÌ
+HÈ›X\šÙ]XØ\™ÈÙÜšY][\]KXÛÛ[[œÎŒYœŸHBYYXJ™Y™\œË\™YXÙY[[Ý[ÛŽ››Ë\™Y™\™[˜ÙJHÂˆ›X\šÙ]XÚ\˜XÝ\ˆ˜Ú\˜XÝ\‹X\Ø[š[X][ÛŽ›X\šÙ]XÚ\˜XÝ\‹ZYHLÈX\ÙKZ[‹[Ý][™š[š]NÝ˜[œÙ›Ü›K[ÜšYÚ[ŽL	HMI_BˆÙ^Yœ˜[Y\ÈX\šÙ]XÚ\˜XÝ\‹ZYHÌ	KÎ	KL	^Ý˜[œÙ›Ü›Nœ›Ý]J
+_N	^Ý˜[œÙ›Ü›N˜[œÛ]VJLœ
+H›Ý]JL™YÊ_NL‰^Ý˜[œÙ›Ü›Nœ›Ý]JYYÊ__BŸB‚‹œÚ\™K[Y[KœÚ\™KYÜšYÂˆ\Ü^N™ÜšYÙÜšY][\]KXÛÛ[[œÎœ™\X]
+
+NÙØ\ŽÛZ[‹]ÚYŒÂˆY[™ÎŒLœØ›Ü™\‹\˜Y]\ÎŒŒÞ‹Z[™^ŒÌÂˆ˜XÚÙÜ›Ý[™˜\ŠK\Ý\™˜XÙKÙ™™ŠNØ›Þ\ÚYÝÎŒLœÍœÌÎÂŸB‹œÚ\™K[Y[HœÚ\™KZXÛÛˆÂˆ\Ü^N™ÜšYÜXÙKZ][\Î˜Ù[\ŽÝÚYÚZYÚÜY[™ÎŒØ›Ü™\‹\˜Y]\ÎŒLÜÂˆÛÛÜŽÚ]NØ›Ü™\ŽŒÝ˜[œÚ][ÛŽ˜[œÙ›Ü›HŒMœÈX\ÙNØ›Þ\ÚYÝÎš[œÙ]\Ù™™™™™ÂŸB‹œÚ\™K[Y[HœÚ\™KZXÛÛŽšÝ™\ˆÝ˜[œÙ›Ü›N˜[œÛ]VJLœ
+_B‹œÚ\™K]Ú]Ø\Ø˜XÚÙÜ›Ý[™ˆÌLŽÍMB‹œÚ\™KY˜XÙX›ÛÚÈØ˜XÚÙÜ›Ý[™ˆÌNÍÙŒŸB‹œÚ\™K][YÜ˜[HØ˜XÚÙÜ›Ý[™ˆÌŒŽYY_B‹œÚ\™K^Ø˜XÚÙÜ›Ý[™ˆÌMLMLM_B‹œÚ\™K[[šÙY[ˆØ˜XÚÙÜ›Ý[™ˆÌM˜ÌŸB‹œÚ\™K[Y[HœÚ\™K[™]]˜[Ø˜XÚÙÜ›Ý[™ˆÙM™YYNØÛÛÜŽˆÌNLØLßB‹œÚ\™K\Ý]\ÈÙÜšYXÛÛ[[ŽŒKËLNÙ›Û\Ú^™NŒLœÛX^]ÚYŒMŽBYYXJ™Y™\œË\™YXÙY[[Ý[ÛŽœ™YXÙJ^ËœÚ\™K[Y[HœÚ\™KZXÛÛžÝ˜[œÚ][ÛŽ››Û™__B‹›X\šÙ]XÛÛ\XÝ]ÛÛÈÙ\Ü^N™›^Ø[YÛ‹Z][\Î˜Ù[\ŽÚ\ÝYžKXÛÛ[œÜXÙKX™]ÙY[ŽÙØ\ŒLœB‹›X\šÙ]XÛÛ\XÝ]ÛÛÈ›X\šÙ]XÚ\˜XÝ\ˆÝÚYMÚZYÚŽB‹šÛYKXšYÙ\Ü^N™›^ÙØ\ŽÙ›^]Ü˜\Ü˜\Ø[YÛ‹Z][\Î˜Ù[\ŸB‹šÛYKXšY[œ]Ù›^ŒNÛZ[‹]ÚYŽLÝÚYŒLØ˜XÚÙÜ›Ý[™˜\ŠK\Ý\™˜XÙKÙ™™ŠNØÛÛÜŽš[š\š]Ø›Ü™\ŽŒ\ÛÛYÎLØNNXŽØ›Ü™\‹\˜Y]\ÎŒMÜY[™ÎŒLB‹šÛYKXšYÝÚYŒL	NÙ›Û\Ú^™NŒLÜB‹œÙ[\‹[[šÈÝ^YXÛÜ˜][ÛŽ[™\›[™NÝ^][™\›[™K[Ù™œÙ]ŒÜB‹˜ÛÛ[][š]KX˜YÙHØÛÛÜŽˆÌMŽÍŸB‹›X\šÙ]Y[žHÛX^]ÚYÛX\™Ú[ŽŽš]]ÎÙ\Ü^N™ÜšYÙØ\ŒMœÜY[™ÎŒØ›Ü™\‹\˜Y]\ÎŒŽØ˜XÚÙÜ›Ý[™˜\ŠK\Ý\™˜XÙKÙ™™ŠNØ›Ü™\ŽŒ\ÛÛYÎY˜ŒØMÍM_B‹›X\šÙ]Y[žH›Ü›HÙ\Ü^N™ÜšYÙØ\ŒLB‹™[žKXYÜ™Y[Y[Ù\Ü^N™›^Ø[YÛ‹Z][\Î˜Ù[\ŽÙØ\ŽÙ›^]Ü˜\Ü˜\Ù›Û\Ú^™NŒLœB‹™[žKXYÜ™Y[Y[HÝ^YXÛÜ˜][ÛŽ[™\›[™_B‚‹˜XØÛÝ[\Ù\šXÙ\ÈÙ\Ü^N™ÜšYÙÜšY][\]KXÛÛ[[œÎœ™\X]
+‹Z[›X^
+YœŠJNÙØ\Ž\B‹˜XØÛÝ[\Ù\šXÙ\ÈHÙ\Ü^N™›^Ø[YÛ‹Z][\Î˜Ù[\ŽÙØ\ŒLÜY[™ÎŒLÜØ›Ü™\ŽŒ\ÛÛYÎMØXMMNØ›Ü™\‹\˜Y]\ÎŒMœØ˜XÚÙÜ›Ý[™›[™X\‹YÜ˜YY[
+MYYËÎ˜ØXMLXKÎ˜ØXMLJ_B‹˜]XÝ[Û‹\™]šY]ËYX[ÙÈÜÜÚ][ÛŽ™š^YÚ[œÙ]ŒÛX\™Ú[Ž˜]]ÎÝÚY›Z[ŠŒØ[ÊLÈHŽ
+JNÜY[™ÎŒŒœØ›Ü™\ŽŒ\ÛÛYÎMXLÎØ›Ü™\‹\˜Y]\ÎŒœØ˜XÚÙÜ›Ý[™˜\ŠK\Ý\™˜XÙKÙ™™ŠNØÛÛÜŽ˜\ŠKZ[šËÌLMLJNØ›Þ\ÚYÝÎŒÌÌ_B‹˜]XÝ[Û‹\™]šY]ËYX[ÙÎŽ˜˜XÚÙ›ÜØ˜XÚÙÜ›Ý[™ˆÌLÌŒÎØ˜XÚÙ›ÜYš[\Ž˜›\Šœ
+_B‹œ™]šY]Ë\ÝYÙHÙ\Ü^N™›^Ø[YÛ‹Z][\Î˜Ù[\ŽÙØ\ŒNÜY[™ÎŒMœÛX\™Ú[ŽŒLœØ›Ü™\‹\˜Y]\ÎŒŒØ˜XÚÙÜ›Ý[™›[™X\‹YÜ˜YY[
+MYYËÌMŒØÌ‹ÌŒLMJNØÛÛÜŽÚ]_B‹œ™]šY]Ë\ÝYÙH˜Ú\˜XÝ\‹X\ÝÚYŽLÚZYÚŒLMœÙ›^››Û™_B‹œ™]šY]Ë\ÝYÙH˜\[YÚÙ\Ü^N››Û™_B‹œ™]šY]Ë\ÝYÙH˜\Y\šÈÙ\Ü^N˜›ØÚßB‹˜]XÝ[Û‹\™]šY]ËYX[ÙÈ˜XÝ[ÛœÈÛX\™Ú[‹]ÜŒLœB‹›X\ØÛÝYÝZYHØ›ÝÛN˜Ø[ÊMœ
+È[ŠØY™KX\™XKZ[œÙ]X›ÝÛK
+J_BYYXJ™Y™\œË\™YXÙY[[Ý[ÛŽ››Ë\™Y™\™[˜ÙJHÂˆ›X\šÙ]XÚ\˜XÝ\Ž˜XÝ]™H˜Ú\˜XÝ\‹X\Ø[š[X][ÛŽÙ˜K[›Ù\ÈX\ÙKZ[‹[Ý]BˆÙ^Yœ˜[Y\ÈÙ˜K[›ÙÌ	KL	^Ý˜[œÙ›Ü›Nœ›Ý]J
+_LÍI^Ý˜[œÙ›Ü›N˜[œÛ]VJM
+H›Ý]JMYÊ_MÌ	^Ý˜[œÙ›Ü›Nœ›Ý]JÙYÊ__BŸB‚‹Êˆ™\ÜÛœÚ]™H\XØ][Ûˆ^[Ý]
+‹Âš[ÛZ[‹]ÚYŒŽÜØÜ›Û\Y[™Ë]ÜŒLœB˜›ÙHÛZ[‹ZZYÚŒLšÛZ[‹ZZYÚŒLšB‹œÚ[ÛX^]ÚYŒLŒÜY[™Î˜Ø[ÊMœ
+È[ŠØY™KX\™XKZ[œÙ]]Ü
+JHX^
+Mœ[ŠØY™KX\™XKZ[œÙ]\šYÚ
+JHØ[Ê
+È[ŠØY™KX\™XKZ[œÙ]X›ÝÛK
+JHX^
+Mœ[ŠØY™KX\™XKZ[œÙ][Y
+J_B‹šXY\ˆÛZ[‹ZZYÚLœÙØ\ŽB‹šXY\‹]ÛÛÈÙ›^]Ü˜\››ÝÜ˜\ÙØ\œB‹šXY\ˆ˜œ˜[™[YÈÝÚY˜Û[\
+ŒËLŒ
+NÚZYÚ˜]]ßB‹šXY\‹]ÛÛÈœ[››ÝYšXØ][Û‹]šYÙÙ\ˆÛZ[‹ZZYÚÛZ[‹]ÚYÙ\Ü^Nš[›[™KY›^Ø[YÛ‹Z][\Î˜Ù[\ŽÚ\ÝYžKXÛÛ[˜Ù[\ŸB‹››ÝYšXØ][Û‹]šYÙÙ\ˆÜÜÚ][ÛŽœ™[]]™NÜY[™ÎŽB‹››ÝYšXØ][Û‹]šYÙÙ\ˆÜ[ˆÜÜÚ][ÛŽ˜XœÛÛ]NÝÜŒÚ[œÙ]Z[›[™KY[™ŒØ˜XÚÙÜ›Ý[™ˆÌØŒØŽØÛÛÜŽÚ]NØ›Ü™\‹\˜Y]\ÎŒŒÜY[™ÎŒ\\Ù›Û\Ú^™NŒLB‹››ÝYšXØ][Û‹\[™[ÝÚY›Z[ŠŽØ[ÊLÈHÌœ
+JNÛX^ZZYÚMYšÛÝ™\™›ÝÎ˜]]ßB‹››ÝYšXØ][Û‹\[™[HÜY[™ÎŽØ›Ü™\‹\˜Y]\ÎŒLB‹œÛ™KX]]œÛ™KX]]›Ü›K˜YÜ™Y[Y[\Ý\˜XØÛÝ[\ÙXÝ[ÛˆÙ\Ü^N™ÜšYÙØ\ŒLœB‹˜]]]XœÈÙ\Ü^N™›^ÙØ\ÜY[™ÎØ›Ü™\‹\˜Y]\ÎŒMœØ˜XÚÙÜ›Ý[™ˆÎLXYXŒ_B‹˜]]]XœÈ]ÛˆÙ›^ŒNÜY[™ÎŒLØ›Ü™\‹\˜Y]\ÎŒLœÛZ[‹ZZYÚB‹˜]]]XœÈ˜XÝ]™HØ˜XÚÙÜ›Ý[™˜\ŠK\Ý\™˜XÙKÙ™™ŠNØ›Þ\ÚYÝÎŒœÌŽÙ›Û]ÙZYÚÌB‹œÛ™KX]]X™[Ù\Ü^N™ÜšYÙØ\œÙ›Û\Ú^™NŒMB‹œÛ™KX]]œš[X\žHÙØ\ŽB‹›X\šÙ]Y[žHÝÚY›Z[ŠŒL	JNÛX\™Ú[Ž˜Û[\
+ŒÝš
+H]]ßB‹˜YÜ™Y[Y[\Ý\ÛX^]ÚYŒŒÛX\™Ú[ŽŒ]]ßB‹˜YÜ™Y[Y[\ØÜ›ÛÛX^ZZYÚYšÛÝ™\™›ÝÎ˜]]ÎÛÝ™\œØÜ›ÛX™Z]š[ÜŽ˜ÛÛZ[ŽÜY[™ÎŒNØ›Ü™\ŽŒ\ÛÛYÎLXYXŽØ›Ü™\‹\˜Y]\ÎŒŒÛ[™KZZYÚŒKŽB‹˜YÜ™Y[Y[\ØÜ›ÛˆÛX\™Ú[ŽŒLœ\B‹˜XØÛÝ[]]HÙ›Û\Ú^™N˜Û[\
+ËÍœ
+NÛX\™Ú[ŽŒŒB‹˜XØÛÝ[[YØ[È\Ü^N™›^È›^]Ü˜\Ü˜\ÈØ\ŽMœÈX\™Ú[ŽŒNŽÈY[™Ë]ÜŒMÈ›Ü™\‹]ÜŒ\ÛÛYÛÛÜ‹[Z^
+[ˆÜ™Ø‹˜\ŠKZ[šËÌLMLJHL‰K˜[œÜ\™[
+NÈ›Û\Ú^™NŒLÜÈÛÛÜŽ˜\ŠK[]]YÍMÍ˜JNÈB‹˜XØÛÝ[[YØ[HÈÛÛÜŽš[š\š]È^][™\›[™K[Ù™œÙ]ŒÜÈB‹˜XØÛÝ[\ÙXÝ[ÛˆÜY[™ÎŒNØ›Ü™\ŽŒ\ÛÛYÎLXYXMNØ›Ü™\‹\˜Y]\ÎŒŒÛX\™Ú[ŽŒLœB‹›X\šÙ]ZÛYHÜY[™Ë]ÜŒMœB‹›X\šÙ]][HÛZ[‹]ÚYŒÛÝ™\™›ÝË]Ü˜\˜[ž]Ú\™_B‹›X\šÙ]XØ\™ÈÙÜšY][\]KXÛÛ[[œÎœ™\X]
+]]ËYš]Z[›X^
+Z[ŠL	KŽL
+KYœŠJNØ[YÛ‹Z][\ÎœÝ\B‹›X\šÙ]XØ\™Î™[\HÙ\Ü^N››Û™_B›XZ[‹ÙXÝ[Û‹\XÛK›Ü›HÛZ[‹]ÚYŒBYYXJZ[‹]ÚYÍŽ
+HÂˆœÚ[ÜY[™ËZ[›[™NŒÌœBˆ›X\šÙ]XØ\™ÈÙØ\ŒMœBˆ˜XØÛÝ[\Ù\šXÙ\ÈÙÜšY][\]KXÛÛ[[œÎœ™\X]
+Z[›X^
+YœŠJ_Bˆ›X\šÙ]Y[žHÜY[™ÎŒŽBŸBYYXJZ[‹]ÚYŒL
+HÂˆ›X\šÙ]ZÛYHÙØ\ŒŒœBˆ›X\šÙ]XØ\™ÈÙÜšY][\]KXÛÛ[[œÎœ™\X]
+ËZ[›X^
+YœŠJ_BŸBYYXJX^]ÚY
+HÂˆœÚ[ÜY[™ËZ[›[™N›X^
+Lœ[ŠØY™KX\™XKZ[œÙ][Y
+JHX^
+Lœ[ŠØY™KX\™XKZ[œÙ]\šYÚ
+J_Bˆ›X\šÙ]Y[žHÜY[™ÎŒNÛX\™Ú[ŽŒŒ]]ßBˆ›X\šÙ]XÛÛ\XÝ]ÛÛÈÙØ\œÙ›^]Ü˜\Ü˜\Bˆ›X\šÙ]XÛÛ\XÝ]ÛÛÈ›X\šÙ]XÚ\˜XÝ\ˆÝÚYÚZYÚLœBˆ›X\šÙ]XÛÛ\XÝ]ÛÛÈœ[›X\šÙ]XÛÛ\XÝ]ÛÛÈœš[X\žHÜY[™ÎŽ\LœBˆ˜XØÛÝ[\Ù\šXÙ\ÈHÜY[™ÎŒLÙØ\œBˆšÛYKXšYœš[X\žHÜY[™ËZ[›[™NŒMBŸB‹Ø[]\Ý]\ÈÛX^]ÚYÛX\™Ú[ŽŒŒ]]ÎÙ\Ü^N™ÜšYÙØ\ŒLœB‹Ø[]\Ý]\ÈHÙ›Û\Ú^™N˜Û[\
+ËÍœ
+NÙ›Û]ÙZYÚŽB‹™›Ü›K\YÙHÛX^]ÚYÛX\™Ú[ŽŒŒ]]ÎÙ\Ü^N™ÜšYÙØ\ŒLœB‹™›Ü›K\YÙHHÙ›Û\Ú^™N˜Û[\
+ËÍœ
+NÙ›Û]ÙZYÚŽB‹™›Ü›K\YÙHX™[Ù\Ü^N™ÜšYÙØ\\B‹›\Ý[™Ë\ÝË]\ØYÙ\Ü^N™ÜšYÙØ\ŒLB‹›\Ý[™Ë\ÝË[X™[Ù›Û\Ú^™NŒMÙ›Û]ÙZYÚLB‹›\Ý[™Ë\ÝË\XÚÙ\ˆÜÜÚ][ÛŽœ™[]]™NÙ\Ü^Nš[›[™KY›^Ø[YÛ‹Z][\Î˜Ù[\ŽÚ\ÝYžKXÛÛ[˜Ù[\ŽÙØ\ÜÛZ[‹ZZYÚØÝ\œÛÜŽœÚ[\ŸB‹›\Ý[™Ë\ÝË\XÚÙ\ˆ[œ]ÜÜÚ][ÛŽ˜XœÛÛ]NÚ[œÙ]ŒÝÚYŒL	NÚZYÚŒL	NÛÜXÚ]NŒØÝ\œÛÜŽœÚ[\ŸB‹›\Ý[™Ë\ÝË\XÚÙ\Ž™›ØÝ\Ë]Ú][ˆÛÝ][™NŒœÛÛYÌÎLÎÛÝ][™K[Ù™œÙ]ŒÜB‹›\Ý[™Ë\ÝË\XÚÙ\ˆ[œ]™\ØX›YØÝ\œÛÜŽ››ÝX[ÝÙYB‹›\Ý[™Ë\ÝËYÜšYÙ\Ü^N™ÜšYÙÜšY][\]KXÛÛ[[œÎœ™\X]
+ËZ[›X^
+YœŠJNÙØ\ŽB‹›\Ý[™Ë\ÝË][XˆÜÜÚ][ÛŽœ™[]]™NØ\ÜXÝ\˜][ÎŒNØ›Ü™\‹\˜Y]\ÎŒMÛÝ™\™›ÝÎšY[ŽØ˜XÚÙÜ›Ý[™ˆÎLXYXŒŒB‹›\Ý[™Ë\ÝË][Xˆ[YÈÝÚYŒL	NÚZYÚŒL	NÛØš™XÝYš]˜ÛÝ™\ŸB‹›\Ý[™Ë\ÝË][Xˆœ[ÜÜÚ][ÛŽ˜XœÛÛ]NÚ[œÙ]X›ØÚË\Ý\\Ú[œÙ]Z[›[™KY[™\ÛZ[‹ZZYÚŒÌœÛZ[‹]ÚYŒÌœÜY[™Î\Ø˜XÚÙÜ›Ý[™ˆÌLLXØÎØÛÛÜŽÚ]NØ›Ü™\‹XÛÛÜŽˆÙ™™™™™ŸB‚‹Êˆ›Û[ÙX[Y[]H
+‹Â‹™›Û[ËXœ˜[™Ù\Ü^Nš[›[™KY›^Ø[YÛ‹Z][\Î˜Ù[\ŽÙØ\ŽÙ\™XÝ[ÛŽ›ŽØÛÛÜŽ˜\ŠKZ[šËÌLMLJNÛ[™KZZYÚŒNÙ›Û\Ú^™N˜Û[\
+ŒÜ]ËÌ
+NÙ›Û]ÙZYÚŽÛ]\‹\ÜXÚ[™Î‹KŒY[_B‹™›Û[ËXœ˜[™[YÈÝÚYŒÌœÚZYÚÛØš™XÝYš]˜ÛÛZ[ŽÙ›^››Û™_Bš[Ù]K][YOY\š×H™›Û[ËXœ˜[™ØÛÛÜŽˆÙYÙ_B‹˜Ú\˜XÝ\‹X\˜Ú\˜XÝ\‹\Ú[Ý˜[œÙ›Ü›Nœ›Ý]JL™YÊHØØ[JKŒMJNÝ˜[œÙ›Ü›K[ÜšYÚ[ŽL	HL	_BYYXJX^]ÚYŒ
+^Ë™›Û[ËXœ˜[™[YÞÝÚYŒÜÚZYÚŒÍ_B‚‹Êˆ“ÓSÑPS\˜XšXËYš\œÝØÚÝ\
+‹Â‹™›Û[ËXœ˜[™™›Û[Ë[ØÚÝ\È\Ü^NˆÜšYÈ[™KZZYÚˆKŒNÈ]\‹\ÜXÚ[™ÎˆÈB‹™›Û[Ë[ØÚÝ\ˆÈ›Û]ÙZYÚˆLÈB‹™›Û[Ë[ØÚÝ\ÛX[È›Û\Ú^™Nˆ™[NÈ›Û]ÙZYÚˆÈ]\‹\ÜXÚ[™ÎˆKŒ™[NÈB‚‹ÊˆÜšYÚ[˜[›Û[ÑX[\ÛÜšÈ[™ÛÜ™X\šÈ
+‹Â‹šXY\ˆ™›Û[ËXœ˜[™™›Û[Ë[ÜšYÚ[˜[[ØÚÝ\ÂˆÚYˆÛ[\
+LÌœN]ËNL
+NÂˆZYÚˆ]]ÎÂˆØš™XÝYš]ˆÛÛZ[ŽÂŸBš[Ù]K][YOY\š×H™›Û[ËXœ˜[™È˜XÚÙÜ›Ý[™ˆÙ™™ŽÈ›Ü™\‹\˜Y]\ÎˆLœÈY[™ÎˆÜÈB‹˜Ú\˜XÝ\‹X\[YÈÈØš™XÝYš]ˆÛÛZ[ŽÈBÙ^Yœ˜[Y\ÈÜšYÚ[˜[[X\ØÛÝXœ™X]HÂˆ	KL	HÈ˜[œÙ›Ü›Nˆ˜[œÛ]VJ
+H›Ý]JKYÊNÈBˆL	HÈ˜[œÙ›Ü›Nˆ˜[œÛ]VJLœ
+H›Ý]JYYÊNÈBŸBYYXH
+™Y™\œË\™YXÙY[[Ý[ÛŽˆ›Ë\™Y™\™[˜ÙJHÂˆ˜Ú\˜XÝ\‹X\È˜[œÙ›Ü›K[ÜšYÚ[ŽˆL	HMINÈ[š[X][ÛŽˆÜšYÚ[˜[[X\ØÛÝXœ™X]HŽÈX\ÙKZ[‹[Ý][™š[š]NÈBŸB‚‹ÊˆÚ]HÝY[ÈÝ\™˜XÙ\È[™™\ÜÛœÚ]™H]™H\™[˜H
+‹ÂŽœ›ÛÝ›ÙHÈ˜XÚÙÜ›Ý[™ˆÙ™™ŽÈÛÛÜŽˆÌLLNÈBš[››Ý
+Ù]K][YOY\š×JH›ÙHÈ˜XÚÙÜ›Ý[™ˆÙ™™ŽÈÛÛÜŽˆÌLLNÈB‹˜\™[˜K\ÙXÝ[ÛˆÈX\™Ú[‹]Ü˜Û[\
+œ]ËMœ
+NÈØÜ›Û[X\™Ú[‹]ÜŒMœÈB‹˜\™[˜KZXY[™ËœÚY]ZXY\ˆÈ\Ü^N™›^È[YÛ‹Z][\Î˜Ù[\ŽÈ\ÝYžKXÛÛ[œÜXÙKX™]ÙY[ŽÈØ\ŒLœÈ›^]Ü˜\Ü˜\ÈB‹˜\™[˜KZXY[™ÈˆÈX\™Ú[ŽNÈ›Û\Ú^™N˜Û[\
+\Ëœ
+NÈ›Û]ÙZYÚŽLÈ]\‹\ÜXÚ[™Î‹KŒ[NÈB‹˜\™[˜KZÚXÚÙ\‹˜\™[˜K[[ÙK›Ý[[ÙK›Ý[Y]K›Ý[[šÈÈ\Ü^Nš[›[™KY›^È[YÛ‹Z][\Î˜Ù[\ŽÈØ\œÈB‹˜\™[˜KZÚXÚÙ\‹›Ý[[ÙHÈÛÛÜŽˆÌÌŒÎÈ›Û]ÙZYÚŽÈ›Û\Ú^™NŒLÜÈB‹˜\™[˜K[[ÙK›Ý\Ý]\Ë›ÝXÛØÚÈÈ›Ü™\‹\˜Y]\ÎŽNN\ÈY[™ÎÜL\È›Û\Ú^™NŒLœÈ›Û]ÙZYÚŽÈB‹˜\™[˜K[[ÙK›Ý\Ý]\ÈÈ˜XÚÙÜ›Ý[™ˆÙY˜™MNÈÛÛÜŽˆÌÍXŒŽNÈB‹˜\™[˜K[›ÝXÙHÈY[™ÎŒLœMœÈ›Ü™\ŽŒ\ÛÛYÙNYÈ›Ü™\‹\˜Y]\ÎŒNÈ˜XÚÙÜ›Ý[™ˆÙY™™ŽÈÛÛÜŽˆÌÌMLLØNÈ›Û\Ú^™NŒMÈX\™Ú[ŽŒNÈB‹˜\™[˜K[›ÝXÙH]ÛˆÈX\™Ú[‹Z[›[™K\Ý\ŒLœÈ^YXÛÜ˜][ÛŽ[™\›[™NÈ›Û]ÙZYÚÌÈB‹˜\™[˜KYÜšYÈ\Ü^N™ÜšYÈÜšY][\]KXÛÛ[[œÎœ™\X]
+Z[›X^
+YœŠJNÈØ\ŒMœÈB‹˜\™[˜KXØ\™ÈÝ™\™›ÝÎšY[ŽÈ›Ü™\ŽŒ\ÛÛYÌLLLLŽÈ›Ü™\‹\˜Y]\ÎŒ\È˜XÚÙÜ›Ý[™ˆÙ™™™™™™YÂˆ›Þ\ÚYÝÎŒLœÌ[œÙ]\Ù™™ŽÈ˜XÚÙ›ÜYš[\Ž˜›\Š
+NÈ\Ü^N™›^È›^Y\™XÝ[ÛŽ˜ÛÛ[[ŽÈB‹˜\™[˜KX\ÈÜÚ][ÛŽœ™[]]™NÈ\Ü^N™ÜšYÈXÙKZ][\Î˜Ù[\ŽÈZYÚ˜Û[\
+MNËNM\
+NÂˆ˜XÚÙÜ›Ý[™œ˜YX[YÜ˜YY[
+[\ÙH]L	HIKÙ™™ˆL	KÙNYŽYYˆÌ	KÙÙY™LÊNÈÝ™\™›ÝÎšY[ŽÈB‹˜\™[˜KX\™]šXÙKZ[\Ý˜][Û‹˜\™[˜KX\›ÝZ[\Ý˜][ÛˆÈÚYÍINÈZYÚŽINÈX^]ÚYŒŒÈB‹›Ý\Ý]\Ë›ÝXÛØÚÈÈÜÚ][ÛŽ˜XœÛÛ]NÈÜŒLÈB‹›Ý\Ý]\ÈÈ[œÙ]Z[›[™K\Ý\ŒLÈB‹›ÝXÛØÚÈÈ[œÙ]Z[›[™KY[™ŒLÈ\Ü^N™›^È[YÛ‹Z][\Î˜Ù[\ŽÈØ\È˜XÚÙÜ›Ý[™ˆÙ™™™™™™ŽÈÛÛÜŽˆÌMÌŒXŽÈ›Û]˜\šX[[[Y\šXÎX[\‹[[\ÎÈB‹˜\™[˜KXØ\™X›ÙHÈ\Ü^N™ÜšYÈØ\Ž\ÈY[™ÎŒMœÈ›^ŒNÈ[YÛ‹XÛÛ[œÝ\ÈB‹˜\™[˜KXØ\™X›ÙHÈÈ›Û\Ú^™N˜Û[\
+MÜËŒ\
+NÈ›Û]ÙZYÚŽLÈ[™KZZYÚŒKŒÍNÈX\™Ú[ŽŒÈB‹›Ý[Y]HÈÛÛÜŽˆÍLXNÈ›Û\Ú^™NŒLÜÈ›^]Ü˜\Ü˜\ÈX\™Ú[ŽŒÈB‹›Ý[Y]HÜ[ˆÈ\Ü^Nš[›[™KY›^ÈØ\ŒÜÈ[YÛ‹Z][\Î˜Ù[\ŽÈÛÛÜŽˆÌÌŒÎÈB‹›Ý\šXÙHÈ›Û\Ú^™N˜Û[\
+N\‹ŒË\
+NÈ›Û]ÙZYÚŽLÈÛÛÜŽˆÌLLNÈB‹˜\™[˜KXØ\™œš[X\žK˜\™[˜KXØ\™œÙXÛÛ™\žHÈÚYŒL	NÈB‹›Ý[[šÈÈ\ÝYžKXÛÛ[˜Ù[\ŽÈÛÛÜŽˆÌMÍ˜ŒÎÈ›Û]ÙZYÚÌÈ›Û\Ú^™NŒLÜÈB‹˜\™[˜KXØ\™œÚ\™KXÛÛ›ÛÈ\ÝYžK\Ù[Ž˜Ù[\ŽÈB‹˜\™[˜KXX˜›HÈÜÚ][ÛŽ˜XœÛÛ]NÈ[œÙ]Z[›[™K\Ý\	NÈÜŒ‰NÈY[™ÎŽLœÈ˜XÚÙÜ›Ý[™ˆÙ™™ŽÈ›Ü™\ŽŒ\ÛÛYÙÙY™ŽÈ›Ü™\‹\˜Y]\ÎŒMœÈ›Û\Ú^™NŒLÜÈ›Û]ÙZYÚÌÈ›Þ\ÚYÝÎŒÌMÍÌ˜ŒNÈB‹›]š[™ËZ\›ÈÈš[\Ž™›Ü\ÚYÝÊLœMœÌMÌØŒŒŒŒŠNÈB‹˜XÝ[Û‹\ÚY]ÈÜÚ][ÛŽ™š^YÈ[œÙ]ŒÈX\™Ú[Ž˜]]ÎÈÚY›Z[ŠÌØ[ÊL	HH
+JNÈX^ZZYÚ›Z[ŠšÍŒ
+NÂˆ›Ü™\ŽŒ\ÛÛYÙ™™™™™ŽÈ›Ü™\‹\˜Y]\ÎŒÌÈY[™ÎŒÈ˜XÚÙÜ›Ý[™ˆÙ™™™™™™YÈÛÛÜŽˆÌLLNÂˆ›Þ\ÚYÝÎŒŒÌÌLLLÌË[œÙ]\Ù™™ŽÈ˜XÚÙ›ÜYš[\Ž˜›\ŠÌœ
+HØ]\˜]JMŒ	JNÈÝ™\™›ÝÎ˜]]ÎÈB‹˜XÝ[Û‹\ÚY]Ž˜˜XÚÙ›ÜÈ˜XÚÙÜ›Ý[™ˆÌLLMMNÈ˜XÚÙ›ÜYš[\Ž˜›\Š\
+NÈB‹œÚY]Z[›™\ˆÈY[™ÎŒŒœÈ\Ü^N™ÜšYÈØ\ŒMœÈB‹œÚY]ZXY\ˆÝ›Û™ÈÈ›Û\Ú^™NŒŒÈ›Û]ÙZYÚŽLÈB‹˜XÝ[Û‹\ÚY]›X\šÙ]Y[žK˜XÝ[Û‹\ÚY]˜YÜ™Y[Y[\Ý\ÈX\™Ú[ŽŒÈÚYŒL	NÈB‹™›Û[ËXYÙ[ÈÜÚ][ÛŽ™š^YÈ‹Z[™^ŽÈ›ÝÛN˜Ø[ÊN
+È[ŠØY™KX\™XKZ[œÙ]X›ÝÛK
+JNÈ[œÙ]Z[›[™KY[™ŒNÈB‹˜YÙ[[][˜ÚÈÜÚ][ÛŽœ™[]]™NÈÚYœÈZYÚœÈY[™Î\È›Ü™\‹\˜Y]\ÎL	NÈ›Ü™\ŽŒ\ÛÛYØŒYNÌÎÂˆ˜XÚÙÜ›Ý[™œ˜YX[YÜ˜YY[
+Ú\˜ÛH]Ì	HL	KÙ™™‹ÙÙŽYŠNÈ›Þ\ÚYÝÎŒÌLLLK[œÙ]\Ù™™ŽÈB‹˜YÙ[[][˜Ú˜Ú\˜XÝ\‹X\˜YÙ[Z[›È˜Ú\˜XÝ\‹X\ÈÚYŒL	NÈZYÚŒL	NÈB‹˜YÙ[[][˜ÚˆÜ[Ž›\ÝXÚ[ÈÜÚ][ÛŽ˜XœÛÛ]NÈ›ÝÛNŒÈ[œÙ]Z[›[™KY[™ŒÈ˜XÚÙÜ›Ý[™ˆÌÎLÎÈÛÛÜŽˆÌ˜ŒMNÈ›Ü™\‹\˜Y]\ÎL	NÈY[™ÎÈB‹˜YÙ[Z[›ÈÈ\Ü^N™›^È[YÛ‹Z][\Î˜Ù[\ŽÈØ\ŒLœÈB‹˜YÙ[Z[›È˜Ú\˜XÝ\‹X\ÈÚYŽÈZYÚŽÈ›^\Úš[šÎŒÈB‹˜YÙ[]XœÈÈ\Ü^N™›^ÈØ\\È›^]Ü˜\Ü˜\ÈB‹˜YÙ[]XœÈ]ÛˆÈY[™ÎŽLœÈ›Ü™\‹\˜Y]\ÎŽN\È›Ü™\ŽŒ\ÛÛYÙÙMYŽÈ˜XÚÙÜ›Ý[™Ú]NÈ›Û]ÙZYÚÌÈ›Û\Ú^™NŒLÜÈB‹˜YÙ[]XœÈœÙ[XÝYÈ˜XÚÙÜ›Ý[™ˆÙ™ŽYLNÈÛÛÜŽˆÌÍXŒŽNÈB‹˜YÙ[Y›Ü›K˜YÙ[Y›Ü›HX™[˜YÙ[\™\Ý[ÈÈ\Ü^N™ÜšYÈØ\ŒLÈB‹˜YÙ[\ÝÈÈÚYŒL	NÈX^ZZYÚŒMLÈØš™XÝYš]˜ÛÛZ[ŽÈ›Ü™\‹\˜Y]\ÎŒMÈB‹˜YÙ[\™\Ý[ÈHÈY[™ÎŒLÈ›Ü™\‹\˜Y]\ÎŒMÈ˜XÚÙÜ›Ý[™ˆÙY™™ŒŽÈÛÛÜŽˆÌÍXŒŽNÈ›Û]ÙZYÚÌÈBš[Ù]K][YOY\š×H˜\™[˜KXØ\™[Ù]K][YOY\š×H˜XÝ[Û‹\ÚY]È˜XÚÙÜ›Ý[™ˆÌŒŒÌÈÛÛÜŽˆÙŒYYŒŽÈBš[Ù]K][YOY\š×H›Ý\šXÙHÈÛÛÜŽˆÙŒYYŒŽÈBYYXH
+X^]ÚYŽL
+HÈ˜\™[˜KYÜšYÈÜšY][\]KXÛÛ[[œÎœ™\X]
+ËZ[›X^
+YœŠJNÈHBYYXH
+X^]ÚYŽ
+HÈ˜\™[˜KYÜšYÈÜšY][\]KXÛÛ[[œÎœ™\X]
+‹Z[›X^
+YœŠJNÈØ\ŒLÈBˆ˜\™[˜KXØ\™È›Ü™\‹\˜Y]\ÎŒN\ÈH˜\™[˜KXØ\™X›ÙHÈY[™ÎŒL\ÈØ\ÜÈBˆ˜\™[˜KXØ\™œš[X\žK˜\™[˜KXØ\™œÙXÛÛ™\žHÈY[™ÎŽ\\È›Û\Ú^™NŒLÜÈBˆ˜\™[˜KX\ÈZYÚŒLÌÈH›ÝXÛØÚË›Ý\Ý]\ÈÈÜœÈY[™ÎœÈ›Û\Ú^™NŒLÈBˆ›ÝXÛØÚÈÈ[œÙ]Z[›[™KY[™\ÈH›Ý\Ý]\ÈÈ[œÙ]Z[›[™K\Ý\\ÈBˆ˜\™[˜KXX˜›HÈÜÚ][ÛŽœÝ]XÎÈBˆ˜XÝ[Û‹\ÚY]È[œÙ]˜]]ÈÈX\™Ú[ŽŒ]]ÎÈÚYŒL	NÈX^ZZYÚŽLšÈ›Ü™\‹\˜Y]\ÎŒŽŽÈY[™ËX›ÝÛN™[ŠØY™KX\™XKZ[œÙ]X›ÝÛK
+NÈBˆœÚY]Z[›™\ˆÈY[™ÎŒNÈH™›Û[ËXYÙ[È[œÙ]Z[›[™KY[™ŒLœÈ›ÝÛN˜Ø[ÊLœ
+È[ŠØY™KX\™XKZ[œÙ]X›ÝÛK
+JNÈBŸBYYXH
+™Y™\œË\™YXÙY[[Ý[ÛŽ››Ë\™Y™\™[˜ÙJHÂˆ˜XÝ[Û‹\ÚY]ÛÜ[—HÈ[š[X][ÛŽœÚY]Z[ˆŒŒœÈX\ÙK[Ý]ÈBˆ˜YÙ[[][˜ÚÈ˜[œÚ][ÛŽ˜[œÙ›Ü›HŒœÈX\ÙK›Þ\ÚYÝÈŒœÈX\ÙNÈBˆ˜YÙ[[][˜ÚšÝ™\ˆÈ˜[œÙ›Ü›N˜[œÛ]VJLÜ
+H›Ý]JLÙYÊNÈ›Þ\ÚYÝÎŒLœÌÌÎLÌÍNÈBˆÙ^Yœ˜[Y\ÈÚY]Z[ˆÈœ›ÛHÛÜXÚ]NŒÝ˜[œÙ›Ü›N˜[œÛ]VJLœ
+_HÈÛÜXÚ]NŒNÝ˜[œÙ›Ü›N˜[œÛ]VJ
+_HBŸB‚‹ÊˆÛÛ\XÝÚ\™HÛÛ›ÛÈ›Üˆ]XÝ[ÛˆØ\™È[™™\Ý[ÚY]Ëˆ
+‹Â‹š\˜[\Ú\™HÈZ[‹]ÚYŒÈB‹š\˜[]šYÙÙ\ˆÈ\Ü^Nš[›[™KY›^È[YÛ‹Z][\Î˜Ù[\ŽÈØ\œÈB‹š\˜[[Ü[ÛœËš\˜[X˜\ˆš\˜[[Ü[ÛœÈÈ\Ü^N™ÜšYÈØ\ŽÈB‹š\˜[\ÜÝ™\ˆÈÚY›Z[ŠÌØ[ÊLÈHœ
+JNÈY[™ÎŒLœÈB‹š\˜[ZXÛÛœÈÈ\Ü^N™›^È›^]Ü˜\Ü˜\ÈØ\\È\™XÝ[ÛŽ›ŽÈB‹š\˜[ZXÛÛœÈœÚ\™KZXÛÛˆÈÚYŒÍÈZYÚŒÍÈ\Ü^N™ÜšYÈXÙKZ][\Î˜Ù[\ŽÈ›Ü™\ŽŒ\ÛÛYÙÙMÙŽÂˆ›Ü™\‹\˜Y]\ÎŒLœÈÛÛÜŽˆÌLŒŒNNÈ˜XÚÙÜ›Ý[™ˆÙY™™ŽÈB‹š\˜[ZXÛÛœÈœÚ\™KZXÛÛŽšÝ™\ˆÈ˜XÚÙÜ›Ý[™ˆÙY˜™MNÈB‹š\˜[[Ü[ÛœÈÛX[È\Ü^N˜›ØÚÎÈ›Û\Ú^™NŒL\È[™KZZYÚŒKNÈÛÛÜŽ˜\ŠKZ[šËÍMLMJNÈB‹š\˜[[X™[È\Ü^Nš[›[™KY›^ÈØ\\È[YÛ‹Z][\Î˜Ù[\ŽÈ›Û\Ú^™NŒLÜÈ›Û]ÙZYÚŽÈÛÛÜŽˆÌÌŒÎÈB‹š\˜[X˜\ˆÈ›Ü™\‹]ÜŒ\ÛÛYÌLLLLÈY[™Ë]ÜŒLÈ^X[YÛŽœÝ\ÈB‹œÚ\™KXÙ[Xœ˜][ÛˆÈ›Ü™\‹XÛÛÜŽˆØNYNX™È˜XÚÙÜ›Ý[™œ˜YX[YÜ˜YY[
+[\ÙH]ÜšYÚÙY˜™MKÙ™™ˆŽ	JNÈB‹š\˜[ZXÛÛœÈ]ÛŽ™\ØX›YÈÜXÚ]N‹NÈÝ\œÛÜŽØZ]ÈBš[Ù]K][YOY\š×Hš\˜[ZXÛÛœÈœÚ\™KZXÛÛˆÈÛÛÜŽˆÙY˜™MNÈ˜XÚÙÜ›Ý[™ˆÌŒÍL˜ÎÈ›Ü™\‹XÛÛÜŽˆÍLŒNNÈB‚‹™[[Ë]ÛÛ˜\ˆÈ\Ü^N™›^È\ÝYžKXÛÛ[œÜXÙKX™]ÙY[ŽÈ[YÛ‹Z][\Î˜Ù[\ŽÈØ\ŒLœÈX\™Ú[ŽŒLœNÈB‹™[[Ë]ÛÛ˜\ˆÜ[‹™[[Ë]ÛÛ˜\ˆ]Û‹™[[Ë\Ý\œÈÈ\Ü^Nš[›[™KY›^È[YÛ‹Z][\Î˜Ù[\ŽÈØ\ÜÈB‹™[[Ë]ÛÛ˜\ˆÜ[ˆÈÛÛÜŽˆÌÌŒÎÈ›Û]ÙZYÚŽÈB‹™[[Ë\Ý\œÈ]ÛˆÈÛÛÜŽˆØŽÎÈY[™ÎœÈB‹™[[ËYX[ÙÈ˜XÝ[ÛœÈˆ
+ˆÈZ[‹]ÚYŒLÌÈB‚‹ÊˆH\›Ý™YšX˜›ÛˆÞ[X›Û\ÈHÛÛHXY\ˆX\šËˆ
+‹Â‹šXY\ˆ™›Û[ËXœ˜[™È\Ü^Nš[›[™KY›^È[YÛ‹Z][\Î˜Ù[\ŽÈY[™ÎŒÈ˜XÚÙÜ›Ý[™˜[œÜ\™[È˜XÚÙÜ›Ý[™XÛÛÜŽ˜[œÜ\™[È›Ü™\ŽŒÈ›Ü™\‹\˜Y]\ÎŒÈ›Þ\ÚYÝÎ››Û™NÈBš[Ù]K][YOY\š×HšXY\ˆ™›Û[ËXœ˜[™ÈY[™ÎŒÈ˜XÚÙÜ›Ý[™˜[œÜ\™[È˜XÚÙÜ›Ý[™XÛÛÜŽ˜[œÜ\™[È›Ü™\ŽŒÈ›Ü™\‹\˜Y]\ÎŒÈ›Þ\ÚYÝÎ››Û™NÈB‹˜œ˜[™\Þ[X›ÛÈ\Ü^N˜›ØÚÎÈÚYŒÎÈZYÚœÈ˜XÚÙÜ›Ý[™\›
+	ËÚ[XYÙ\ËÙ›Û[ÙX[\šX˜›Û‹X›XÚËœ™ÉÊHÙ[\‹ØÛÛZ[ˆ›Ë\™\X]ÈBš[Ù]K][YOY\š×H˜œ˜[™\Þ[X›ÛÈ˜XÚÙÜ›Ý[™Z[XYÙN\›
+	ËÚ[XYÙ\ËÙ›Û[ÙX[\šX˜›Û‹]Ú]Kœ™ÉÊNÈB‹˜Ú\˜XÝ\‹X\[YÈÈ\Ü^N˜›ØÚÎÈÚYŒL	NÈZYÚŒL	NÈØš™XÝYš]˜ÛÛZ[ŽÈB‹›X\ØÛÝ\ÝYÙHÈÜÚ][ÛŽœ™[]]™NÈ\Ü^N˜›ØÚÎÈ\ÛÛ][ÛŽš\ÛÛ]NÈB‹›X\ØÛÝ\ÝYÙH˜Ú\˜XÝ\‹X\ÈÜÚ][ÛŽœ™[]]™NÈ‹Z[™^ŒNÈÚYŒL	NÈB‹›X\ØÛÝ\[ÈÜÚ][ÛŽ˜XœÛÛ]NÈ‹Z[™^ŒÈ›ÝÛNŒINÈYŒMINÈÚYÌ	NÈZYÚŒM	NÂˆ›Ü™\ŽŒ\ÛÛYÙ™™™™™™ŽÈ›Ü™\‹\˜Y]\ÎŒŒÂˆ˜XÚÙÜ›Ý[™›[™X\‹YÜ˜YY[
+MMYYËÙ™™ˆ	KÙMŒÙNHÍIKØLYXHÌ‰KÙM™™™Œ
+NÂˆ˜[œÙ›Ü›Nœ\œÜXÝ]™JLŒ
+H›Ý]V
+MYÊH›Ý]VŠMÙYÊNÂˆ›Þ\ÚYÝÎŒLœØNXÙ‹NØÌYØKŒÜÌÌMÌØŒŒŒÌË[œÙ]œÙ™™ŽÂŸB‹›X\ØÛÝX˜\ÙK\›Ý[™›X\ØÛÝ\[È›Ü™\‹\˜Y]\ÎL	NÈB‹›X\ØÛÝX˜\ÙKYÛ\ÜÈ›X\ØÛÝ\[È›Ü™\‹\˜Y]\ÎŒMÈ˜XÚÙÜ›Ý[™›[™X\‹YÜ˜YY[
+MYËÙÙ™™XKÌÎLÍÍËÙXY™™ŒÊNÈB‹š\›ËXÚ\˜XÝ\‹š\›ÓX\ØÛÝÈÝXÚXXÝ[ÛŽ›X[š\[][ÛŽÈB‹›X\ØÛÝ\ÛÝ[™È\Ü^Nš[›[™KY›^È[YÛ‹Z][\Î˜Ù[\ŽÈØ\œÈ›Û\Ú^™NŒLœÈY[™ÎÜLœÈB‹›X\ØÛÝXØ\[ÛˆÈÜÚ][ÛŽ˜XœÛÛ]NÈ‹Z[™^ŒÎÈÜŒÈ[œÙ]Z[›[™K\Ý\ŒÉNÈ›Ü™\‹\˜Y]\ÎŒMÜÈY[™ÎŽLœÂˆ˜XÚÙÜ›Ý[™ˆÙ™™ŽÈÛÛÜŽˆÌÍXŒŽNÈ›Ü™\ŽŒ\ÛÛYØÎYNŽÈ›Þ\ÚYÝÎŒÌLŒØŒŒŽÈ›Û\Ú^™NŒLÜÈ›Û]ÙZYÚŽÈB‹˜]XÝ[Û‹[X\ØÛÝ\ÝYÙHÈÚY˜Û[\
+œŒÝËM\
+NÈ›^\Úš[šÎŒÈB‹˜YÙ[Z[›È›X\ØÛÝ\ÝYÙHÈÚYŽÈ›^\Úš[šÎŒÈBYYXH
+™Y™\œË\™YXÙY[[Ý[ÛŽ››Ë\™Y™\™[˜ÙJHÂˆ˜Ú\˜XÝ\‹X\È˜[œÙ›Ü›K[ÜšYÚ[ŽL	H	NÈ[š[X][ÛŽ›X\ØÛÝZÜÝZYHK\ÈX\ÙKZ[‹[Ý][™š[š]NÈBˆ›X\ØÛÝ\™XXÝ\Ý\›X\ØÛÝ\™XXÝ]Ú[‹›X\ØÛÝ\™XXÝ[Ý™\[YHÈ[š[X][ÛŽ›X\ØÛÝZÜÝXÙ[Xœ˜]HÌœÈX\ÙKZ[‹[Ý]ÎÈBˆ›X\ØÛÝ\™XXÝXšY›X\ØÛÝ\™XXÝ\š[™ÈÈ[š[X][ÛŽ›X\ØÛÝZÜÝ\š[™ÈœÈX\ÙKZ[‹[Ý]ŽÈBˆ›X\ØÛÝ\™XXÝY[™È[š[X][ÛŽ›X\ØÛÝZÜÝ\Ù]HÜÈX\ÙKZ[‹[Ý]NÈBˆ›X\ØÛÝXØ\[ÛˆÈ[š[X][ÛŽ›X\ØÛÝXØ\[Û‹Z[ˆŒœÈX\ÙK[Ý]ÈBˆÙ^Yœ˜[Y\ÈX\ØÛÝZÜÝZYHÈ	KL	HÝ˜[œÙ›Ü›N˜[œÛ]LÙ
+
+H›Ý]J
+_HL	HÝ˜[œÙ›Ü›N˜[œÛ]LÙ
+LÜ
+H›Ý]JŒÍYYÊ_HBˆÙ^Yœ˜[Y\ÈX\ØÛÝZÜÝXÙ[Xœ˜]HÈ	KL	HÝ˜[œÙ›Ü›N˜[œÛ]LÙ
+
+H›Ý]J
+_H‰HÝ˜[œÙ›Ü›N˜[œÛ]LÙ
+LL\
+H›Ý]JL™YÊ_HÍ‰HÝ˜[œÙ›Ü›N˜[œÛ]LÙ
+\
+H›Ý]JYYÊ_HBˆÙ^Yœ˜[Y\ÈX\ØÛÝZÜÝ\š[™ÈÈ	KL	HÝ˜[œÙ›Ü›Nœ›Ý]J
+_HÍIHÝ˜[œÙ›Ü›Nœ›Ý]JLÙYÊ_HÌ	HÝ˜[œÙ›Ü›Nœ›Ý]JÙYÊ_HBˆÙ^Yœ˜[Y\ÈX\ØÛÝZÜÝ\Ù]HÈ	KL	HÝ˜[œÙ›Ü›N˜[œÛ]VJ
+_HÍIHÝ˜[œÙ›Ü›N˜[œÛ]VJLÜ
+_HBˆÙ^Yœ˜[Y\ÈX\ØÛÝXØ\[Û‹Z[ˆÈœ›ÛHÛÜXÚ]NŒÝ˜[œÙ›Ü›N˜[œÛ]VJ\
+_HÈÛÜXÚ]NŒNÝ˜[œÙ›Ü›N˜[œÛ]VJ
+_HBŸB‚‹Ú[›™\‹XØ\™ÈÜÚ][ÛŽœ™[]]™NÈÝ™\™›ÝÎšY[ŽÈ\Ü^N™›^È[YÛ‹Z][\Î˜Ù[\ŽÈØ\ŒMœÂˆY[™ÎŒMœÈ›Ü™\‹\˜Y]\ÎŒÈ›Ü™\ŽŒ\ÛÛYÌÎLÍÂˆ˜XÚÙÜ›Ý[™›[™X\‹YÜ˜YY[
+MYYËÙ™™‹ÙLY™™Y
+NÈÛÛÜŽˆÌLLNÈB‹Ú[›™\‹XØ\™ÈÈX\™Ú[ŽŒLÈB‹Ú[›™\‹[X\ØÛÝÈÚY˜Û[\
+ÌŒËLŒ
+NÈ›^››Û™NÈB‹Ú[›™\‹XÛÛ™™]HÈÜÚ][ÛŽ˜XœÛÛ]NÈ[œÙ]ŒÈÚ[\‹Y]™[Î››Û™NÈÝ™\™›ÝÎšY[ŽÈB‹Ú[›™\‹XÛÛ™™]HHÈÜÚ][ÛŽ˜XœÛÛ]NÈÚYœÈZYÚŒLÈÜ‹LLœÂˆY˜Ø[ÊIH
+È˜\ŠKZJJŽ	JNÈ›Ü™\‹\˜Y]\ÎŒœÈ˜XÚÙÜ›Ý[™ˆÌÎLÎÈÜXÚ]N‹NÈB‹Ú[›™\‹XÛÛ™™]HN›XÚ[
+ÛŠHÈ˜XÚÙÜ›Ý[™ˆØÎXNÈBYYXH
+™Y™\œË\™YXÙY[[Ý[ÛŽ››Ë\™Y™\™[˜ÙJHÂˆÚ[›™\‹XÛÛ™™]HHÈ[š[X][ÛŽÚ[›™\‹Y˜[KÜÈX\ÙKZ[ˆØ[Ê˜\ŠKZJJ‹Œ\ÊH›ÝÈBˆÙ^Yœ˜[Y\ÈÚ[›™\‹Y˜[Èœ›ÛHÝ˜[œÙ›Ü›N˜[œÛ]LÙ
+LLœ
+H›Ý]J
+_HÈÝ˜[œÙ›Ü›N˜[œÛ]LÙ
+LœŒŒ
+H›Ý]JŒYÊNÛÜXÚ]NŒHBŸBYYXH
+™Y™\œË\™YXÙY[[Ý[ÛŽœ™YXÙJHÈÚ[›™\‹XÛÛ™™]HÈ\Ü^N››Û™NÈHB‹œ™YÚ[Û‹]šYÙÙ\ˆÈ\Ü^Nš[›[™KY›^È[YÛ‹Z][\Î˜Ù[\ŽÈØ\œÈB‹œ™YÚ[Û‹\ÚY]ÈX^]ÚY›Z[ŠØ[ÊLÈH
+JNÈB‹š[š]KX[\ÈÈX\™Ú[‹]ÜŒŒÈY[™ÎŒMœÈ›Ü™\ŽŒ\ÛÛY˜\ŠK[[™KÙÙMYŠNÈ›Ü™\‹\˜Y]\ÎŒNÈBYYXJX^]ÚYŒ
+HÂˆœ™YÚ[Û‹]šYÙÙ\ˆÈ›Û\Ú^™NŒLœÈY[™ÎÜ\ÈBˆšXY\‹]ÛÛÈÈØ\\ÈBŸB‚‹Êˆ[]šY]ÜÜ]XÝ[ÛˆÝYÙH
+‹Â‹œÚ[š\ÊœÝÚ\K\ÝYÙJHÈX^]ÚY››Û™NÈX\™Ú[ŽŒÈY[™ÎŒÈB‹œÚ[š\ÊœÝÚ\K\ÝYÙJHˆšXY\ˆÂˆÜÚ][ÛŽ™š^YÈ‹Z[™^ŒÌÈ[œÙ]Œ]]ÎÈZ[‹ZZYÚŒÂˆY[™Î˜Ø[Ê
+È[ŠØY™KX\™XKZ[œÙ]]Ü
+JHX^
+Mœ[ŠØY™KX\™XKZ[œÙ]\šYÚ
+JHX^
+Mœ[ŠØY™KX\™XKZ[œÙ][Y
+JNÂˆÛÛÜŽˆÙ™™ŽÈ˜XÚÙÜ›Ý[™›[™X\‹YÜ˜YY[
+NYËÌLLÙYKÌLLÍÌÌ	K˜[œÜ\™[
+NÂˆ˜XÚÙ›ÜYš[\Ž˜›\Š
+HØ]\˜]JKJNÈ]ÙXšÚ]X˜XÚÙ›ÜYš[\Ž˜›\Š
+HØ]\˜]JKJNÂŸB‹œÚ[š\ÊœÝÚ\K\ÝYÙJHˆšXY\ˆ˜œ˜[™\Þ[X›ÛÂˆ\Ü^N˜›ØÚÎÈÜÚ][ÛŽœ™[]]™NÈÚYÈZYÚœÈ›^››Û™NÂˆ˜XÚÙÜ›Ý[™\›
+	ËÚ[XYÙ\ËÙ›Û[ÙX[\šX˜›Û‹]Ú]Kœ™ÉÊHÙ[\‹ØÛÛZ[ˆ›Ë\™\X]Âˆ˜XÚÙÜ›Ý[™XÛÛÜŽ˜[œÜ\™[Èš[\Ž˜œšYÚ™\ÜÊ
+H[™\
+JNÈ[š[X][ÛŽ››Û™NÂˆ›Ü™\ŽŒÈ›Ü™\‹\˜Y]\ÎŒÈ›Þ\ÚYÝÎ››Û™NÂŸB‹šXY\ˆ˜œ˜[™\Þ[X›ÛÈKXœ˜[™Y\™XÝ[ÛŽŒNÈ˜[œÚ][ÛŽ˜[œÙ›Ü›HN\ÈÝXšXËX™^šY\ŠŒ‹ŽŒ‹JNÈBš[Ù\Hœ—HšXY\ˆ˜œ˜[™\Þ[X›ÛÈKXœ˜[™Y\™XÝ[ÛŽŒNÈ˜[œÙ›Ü›N››Û™NÈBYYXH
+™Y™\œË\™YXÙY[[Ý[ÛŽ››Ë\™Y™\™[˜ÙJHÂˆšXY\ˆ˜œ˜[™šÝ™\ˆ˜œ˜[™\Þ[X›ÛšXY\ˆ˜œ˜[™™›ØÝ\Ë]š\ÚX›H˜œ˜[™\Þ[X›ÛÈ˜[œÙ›Ü›NœØØ[V
+˜\ŠKXœ˜[™Y\™XÝ[Û‹JJH˜[œÛ]VJL\
+H›Ý]JLYYÊNÈBˆšXY\ˆ˜œ˜[™˜XÝ]™H˜œ˜[™\Þ[X›ÛÈ˜[œÙ›Ü›NœØØ[V
+˜\ŠKXœ˜[™Y\™XÝ[Û‹JJHØØ[JŽMÊNÈBŸBYYXH
+™Y™\œË\™YXÙY[[Ý[ÛŽœ™YXÙJHÈšXY\ˆ˜œ˜[™\Þ[X›ÛÈ˜[œÚ][ÛŽ››Û™NÈHB‹œÚ[š\ÊœÝÚ\K\ÝYÙJHˆšXY\ˆ™›Û[ËXœ˜[™Âˆš[\Ž››Û™NÈY[™ÎŒÈ˜XÚÙÜ›Ý[™˜[œÜ\™[È˜XÚÙÜ›Ý[™XÛÛÜŽ˜[œÜ\™[Âˆ›Þ\ÚYÝÎ››Û™NÈ›Ü™\ŽŒÈ›Ü™\‹\˜Y]\ÎŒÂŸB‹œÚ[š\ÊœÝÚ\K\ÝYÙJHˆšXY\ˆœ[Âˆ˜XÚÙÜ›Ý[™ˆÌMLŒÌYNÈ›Ü™\ŽŒ\ÛÛYÙY˜ÙMÍÈÛÛÜŽˆÙ™™ŽÈ›Þ\ÚYÝÎš[œÙ]\Ù™™™™™ŒÌÂŸB‹œÚ[š\ÊœÝÚ\K\ÝYÙJHˆšXY\ˆ››ÝYšXØ][Û‹]šYÙÙ\ˆÈ\Ü^N››Û™NÈB‹œÚ[š\ÊœÝÚ\K\ÝYÙJHˆ›ÛÝ\ˆÈ\Ü^N››Û™NÈB˜›ÙNš\ÊœÝÚ\K\ÝYÙJH™›Û[ËXYÙ[˜YÙ[[][˜ÚÈ\Ü^N››Û™NÈB‹œÝÚ\K\ÝYÙHÂˆZYÚŒLšÈZYÚŒLšÈÚYŒL	NÈÝ™\™›ÝË^N˜]]ÎÈÝ™\™›ÝË^šY[ŽÂˆØÜ›Û\Û˜\]\NžHX[™]ÜžNÈÝ™\œØÜ›ÛX™Z]š[Ü‹^N˜ÛÛZ[ŽÈØÜ›Û˜\‹]ÚY››Û™NÂˆ˜XÚÙÜ›Ý[™ˆÌLLNÈÛÛÜŽˆÙ™™ŽÈÝ][™K[Ù™œÙ]‹LÜÂŸB‹œÝÚ\K\ÝYÙNŽ‹]ÙXšÚ]\ØÜ›Û˜\ˆÈ\Ü^N››Û™NÈB‹œÝYÙK\ÛYKœÝYÙK\XÙZÛ\ˆÂˆÜÚ][ÛŽœ™[]]™NÈ\ÛÛ][ÛŽš\ÛÛ]NÈZYÚŒL	NÈZ[‹ZZYÚŒL	NÈÚYŒL	NÈÝ™\™›ÝÎšY[ŽÂˆØÜ›Û\Û˜\X[YÛŽœÝ\ÈØÜ›Û\Û˜\\ÝÜ˜[Ø^\ÎÈ˜XÚÙÜ›Ý[™ˆÌLXŒMŽÈÛÛÜŽˆÙ™™ŽÂŸB‹œÝYÙK\XÙZÛ\ˆÂˆ\Ü^N™›^È›^Y\™XÝ[ÛŽ˜ÛÛ[[ŽÈ[YÛ‹Z][\Î˜Ù[\ŽÈ\ÝYžKXÛÛ[˜Ù[\ŽÈØ\ŒMœÂˆY[™ÎŽLÌÈ^X[YÛŽ˜Ù[\ŽÈ˜XÚÙÜ›Ý[™œ˜YX[YÜ˜YY[
+[\ÙH]Ù[\‹ÌMÍŒ˜‹ÌLLHÌ	JNÂŸB‹œÝYÙK[ØY\ˆÈÚYŒÍÈZYÚŒÍÈ›Ü™\ŽŒÜÛÛYÙ™™™™™ŒÍNÈ›Ü™\‹]ÜXÛÛÜŽˆÌÍ™YŽÎÈ›Ü™\‹\˜Y]\ÎL	NÈB‹œÝYÙK[YYXKœÝYÙK\ÚYKœÝYÙK\ÝËX›\‹œÝYÙK\ÝË[[Ý[ÛˆÈÜÚ][ÛŽ˜XœÛÛ]NÈ[œÙ]ŒÈÚ[\‹Y]™[Î››Û™NÈB‹œÝYÙK[YYXHÂˆ˜XÚÙÜ›Ý[™œ˜YX[YÜ˜YY[
+[\ÙH]L	H	KÍÍÍŒ	KÌŒÍÌ™ˆŽ	KÌLŒÌXHMIKÌLLHL	JNÂŸB‹œÝYÙK\ÝËX›\ˆÈ˜XÚÙÜ›Ý[™\ÜÚ][ÛŽ˜Ù[\ŽÈ˜XÚÙÜ›Ý[™\Ú^™N˜ÛÝ™\ŽÈš[\Ž˜›\ŠÍœ
+HœšYÚ™\ÜÊÊNÈ˜[œÙ›Ü›NœØØ[JKŒLŠNÈB‹œÝYÙK\ÝË[[Ý[ÛˆÈ[œÙ]ŒL‰HÉHMÉNÈB‹œÝYÙK\ÛYKš\ËXXÝ]™HœÝYÙK\ÝË[[Ý[ÛˆÈ[š[X][ÛŽœÝYÙK\ÝË\™Y[LÈX\ÙKZ[‹[Ý][™š[š]H[\›˜]NÈÚ[XÚ[™ÙN˜[œÙ›Ü›NÈBÙ^Yœ˜[Y\ÈÝYÙK\ÝË\™Y[Èœ›ÛHÈ˜[œÙ›Ü›N˜[œÛ]LÙ
+Ü
+HØØ[JŽNLŠNÈHÈÈ˜[œÙ›Ü›N˜[œÛ]LÙ
+LÜ
+HØØ[JKŒ
+NÈHB‹œÝYÙK\›ÙXÝ\ÝÈÈØš™XÝYš]˜ÛÛZ[ŽÈš[\Ž™›Ü\ÚYÝÊMÌÌÊNÈB‹œÝYÙKZ[\Ý˜][ÛˆÂˆÜÚ][ÛŽ˜XœÛÛ]NÈ[œÙ]ŒLÉHIHNINÈ\Ü^N™ÜšYÈXÙKZ][\Î˜Ù[\ŽÂŸB‹œÝYÙKZ[\Ý˜][ÛˆˆÝ™ÈÈÚY›Z[ŠÍËÍŒ
+NÈZYÚŒL	NÈX^ZZYÚNÈÝ™\™›ÝÎš\ÚX›NÈš[\Ž™›Ü\ÚYÝÊNŒœÌJNÈB‹œÝYÙKZ[\Ý˜][Ûˆ™]šXÙKZ[\Ý˜][ÛˆÈÚY›Z[ŠÍËL
+NÈB‹œÝYÙK\ÚYHÂˆ˜XÚÙÜ›Ý[™›[™X\‹YÜ˜YY[
+NYËÌXN	KÌLLLN	K˜[œÜ\™[ÉKÌŒXNÍIKÌŒYŒˆL	JNÂŸB‹œÝYÙKYš[˜[XÛÝ[ÝÛˆÈÜÚ][ÛŽ˜XœÛÛ]NÈ‹Z[™^È[œÙ]X›ØÚË\Ý\ŒÍ‰NÈ[œÙ]Z[›[™K\Ý\L	NÈ˜[œÙ›Ü›N˜[œÛ]JML	KML	JNÈ\Ü^N™ÜšYÈ\ÝYžKZ][\Î˜Ù[\ŽÈØ\ÈZ[‹]ÚYŒLŽÈY[™ÎŒLœNÈ›Ü™\ŽŒ\ÛÛYÙ™™™™™ŽÈ›Ü™\‹\˜Y]\ÎŒŒœÈ˜XÚÙÜ›Ý[™ˆÌLLÈÛÛÜŽˆÙ™™ŽÈ^X[YÛŽ˜Ù[\ŽÈ›Þ\ÚYÝÎŒLœœÌNÈ˜XÚÙ›ÜYš[\Ž˜›\ŠN
+NÈ]ÙXšÚ]X˜XÚÙ›ÜYš[\Ž˜›\ŠN
+NÈÚ[\‹Y]™[Î››Û™NÈB‹œÝYÙKYš[˜[XÛÝ[ÝÛˆÝ›Û™ÈÈ›Û\Ú^™N˜Û[\
+MœM]ËLLœ
+NÈ[™KZZYÚ‹ŽMNÈ›Û]˜\šX[[[Y\šXÎX[\‹[[\ÎÈ^\ÚYÝÎŒ\ÌÈB‹œÝYÙKYš[˜[XÛÝ[ÝÛˆÜ[ˆÈ›Û\Ú^™NŒLœÈÛÛÜŽˆÙLÙNNÈBYYXJ™Y™\œË\™YXÙY[[Ý[ÛŽ››Ë\™Y™\™[˜ÙJHÈœÝYÙKYš[˜[XÛÝ[ÝÛˆÝ›Û™ÈÈ[š[X][ÛŽ˜ÛÝ[ÝÛ‹\Ù]H\ÈÝXšXËX™^šY\ŠŒ‹ŽŒ‹JH›ÝÈHÙ^Yœ˜[Y\ÈÛÝ[ÝÛ‹\Ù]HÈœ›ÛHÛÜXÚ]N‹ÌŽÝ˜[œÙ›Ü›NœØØ[JŽM
+_HÈÛÜXÚ]NŒNÝ˜[œÙ›Ü›NœØØ[JJ_HHB‹œÝYÙK]Ü[Y]HÂˆÜÚ][ÛŽ˜XœÛÛ]NÈ‹Z[™^ŒŽÈÜ˜Ø[ÊÌœ
+È[ŠØY™KX\™XKZ[œÙ]]Ü
+JNÈ[œÙ]Z[›[™K\Ý\˜Û[\
+MÝË
+NÂˆ\Ü^N™›^È›^]Ü˜\Ü˜\ÈØ\ÜÈX^]ÚY˜Ø[ÊL	HHL
+NÈ[YÛ‹Z][\Î˜Ù[\ŽÂŸB‹œÝYÙKXÚ\œÝYÙK\˜Z[ZXÛÛ‹œÝYÙK\YÚ[˜][Û‹œÝYÙKYØ[\žHÂˆ›Ü™\ŽŒ\ÛÛYÙ™™™™™È˜XÚÙÜ›Ý[™ˆÌLXŒM˜˜ŽÈÛÛÜŽˆÙ™™ŽÈ˜XÚÙ›ÜYš[\Ž˜›\ŠŒ
+NÂˆ›Þ\ÚYÝÎš[œÙ]\Ù™™™™™ŒK\ŒÌÎÂŸB‹œÝYÙKXÚ\È\Ü^Nš[›[™KY›^È[YÛ‹Z][\Î˜Ù[\ŽÈØ\œÈ›Ü™\‹\˜Y]\ÎŽNN\ÈY[™ÎÜL\È›Û\Ú^™NŒLÜÈ›Û]ÙZYÚÍLÈB‹œÝYÙK[]™HÈ˜XÚÙÜ›Ý[™ˆÌLÙŒYNÈB‹œÝYÙK[]™HHÈÚYŽÈZYÚŽÈ˜XÚÙÜ›Ý[™ˆÌÍ™YŽÎÈ›Ü™\‹\˜Y]\ÎL	NÈ›Þ\ÚYÝÎŒLÌÍ™YŽÎÈB‹œÝYÙK][Y\ˆÈÛÛÜŽˆØŒÙ™™È›Û]˜\šX[[[Y\šXÎX[\‹[[\ÎÈB‹œÝYÙK][Y\‹š\Ë]\™Ù[ÈÛÛÜŽˆÙ™™MNXŽÈ›Ü™\‹XÛÛÜŽˆÙ™™M˜ØXNÈ˜XÚÙÜ›Ý[™ˆÍÌŒM™ÈB‹œÝYÙK\˜Z[ÂˆÜÚ][ÛŽ˜XœÛÛ]NÈ‹Z[™^ŒÎÈšYÚ›X^
+Lœ[ŠØY™KX\™XKZ[œÙ]\šYÚ
+JNÈÜL	NÈ˜[œÙ›Ü›N˜[œÛ]VJML	JNÂˆ\Ü^N™›^È›^Y\™XÝ[ÛŽ˜ÛÛ[[ŽÈ[YÛ‹Z][\Î˜Ù[\ŽÈØ\ŒLÂŸB‹œÝYÙK\˜Z[X]ÛˆÂˆ\Ü^N™›^È›^Y\™XÝ[ÛŽ˜ÛÛ[[ŽÈ[YÛ‹Z][\Î˜Ù[\ŽÈ\ÝYžKXÛÛ[˜Ù[\ŽÈØ\ŒÜÂˆÚYM\ÈZ[‹ZZYÚMÜÈY[™ÎŒÈ›Ü™\ŽŒÈ˜XÚÙÜ›Ý[™˜[œÜ\™[ÈÛÛÜŽˆÙ™™ŽÈ^YXÛÜ˜][ÛŽ››Û™NÂŸB‹œÝYÙK\˜Z[X]ÛˆÛX[ÈÛÛÜŽˆÙ™™ŽÈ›Û\Ú^™NŒL\È›Û]ÙZYÚÍLÈ^\ÚYÝÎŒ\ÌÈB‹œÝYÙK\˜Z[ZXÛÛˆÂˆÜÚ][ÛŽœ™[]]™NÈÚYÈZYÚÈ\Ü^N™ÜšYÈXÙKZ][\Î˜Ù[\ŽÈ›Ü™\‹\˜Y]\ÎL	NÂŸB‹œÝYÙK\˜Z[X]ÛŽšÝ™\ˆœÝYÙK\˜Z[ZXÛÛ‹œÝYÙK\˜Z[X]ÛŽ™›ØÝ\Ë]š\ÚX›HœÝYÙK\˜Z[ZXÛÛˆÈ˜XÚÙÜ›Ý[™ˆÌMÍ˜™NÈB‹œÝYÙK\˜Z[[]]YÈÜXÚ]N‹ŽÈB‹œÝYÙK\š\HÈÜÚ][ÛŽ˜XœÛÛ]NÈ[œÙ]‹LœÈ›Ü™\ŽŒœÛÛYÙY™ŽNÈ›Ü™\‹\˜Y]\ÎL	NÈÜXÚ]NŒÈÚ[\‹Y]™[Î››Û™NÈB‹œÝYÙKYØ[\žHÂˆÜÚ][ÛŽ˜XœÛÛ]NÈ‹Z[™^ŒÎÈÜ˜Ø[ÊLN
+È[ŠØY™KX\™XKZ[œÙ]]Ü
+JNÈ[œÙ]Z[›[™K\Ý\˜Û[\
+MÝË
+NÂˆ\Ü^N™›^È[YÛ‹Z][\Î˜Ù[\ŽÈØ\\È›Ü™\‹\˜Y]\ÎŽNN\ÈY[™ÎŒœ\È›Û\Ú^™NŒLœÂŸB‹œÝYÙKYØ[\žH]Û‹œÝYÙK\YÚ[˜][Ûˆ]ÛˆÂˆ\Ü^N™ÜšYÈXÙKZ][\Î˜Ù[\ŽÈ˜XÚÙÜ›Ý[™˜[œÜ\™[ÈÛÛÜŽˆÙ™™ŽÈ›Ü™\ŽŒÈ›Ü™\‹\˜Y]\ÎL	NÂˆÚYŒÎÈZYÚŒÎÈY[™ÎŒÂŸB‹œÝYÙKY]Z[ÈÂˆÜÚ][ÛŽ˜XœÛÛ]NÈ‹Z[™^ŒŽÈ›ÝÛN˜Ø[ÊŒ
+È[ŠØY™KX\™XKZ[œÙ]X›ÝÛK
+JNÂˆY˜Û[\
+MœËÌ
+NÈšYÚ˜Û[\
+ÍœØ[Ê]È
+ÈMœ
+KLLœ
+NÈX^]ÚYÌŒÈÛÛÜŽˆÙ™™ŽÂˆ^\ÚYÝÎŒœLœÌNÂŸB‹œÝYÙKY]Z[ÈHÈ›Û\Ú^™N˜Û[\
+œ]ËM
+NÈ[™KZZYÚŒKŒMNÈ›Û]ÙZYÚŽLÈX\™Ú[ŽÈÝ™\™›ÝË]Ü˜\˜[ž]Ú\™NÈB‹œÝYÙK[ØØ][Û‹œÝYÙK]XÚÙ\ˆÈ\Ü^N™›^È[YÛ‹Z][\Î˜Ù[\ŽÈØ\\ÈX\™Ú[Ž\ÈÛÛÜŽˆÙLMŽÈ›Û\Ú^™N˜Û[\
+LœËMœ
+NÈB‹œÝYÙK\šXÙHÈ›Û\Ú^™N˜Û[\
+ŒÜËÎ
+NÈ›Û]ÙZYÚŽLÈX\™Ú[ŽŒÈÛÛÜŽˆØÙ™˜ÙNÈB‹œÝYÙK]XÚÙ\ˆÈZ[‹ZZYÚŒŒœÈB‹œÝYÙKXšYXXÝ[ÛœÈÈ\Ü^N™›^È›^]Ü˜\Ü˜\ÈØ\ŽÈX\™Ú[‹]ÜŒLœÈB‹œÝYÙKXšYœÝYÙK\ÙXÛÛ™\žHÂˆ\Ü^Nš[›[™KY›^È[YÛ‹Z][\Î˜Ù[\ŽÈ\ÝYžKXÛÛ[˜Ù[\ŽÈØ\ÜÈZ[‹ZZYÚœÂˆ›Ü™\‹\˜Y]\ÎŽNN\ÈY[™ÎŒLMœÈ›Û]ÙZYÚŽÈ^YXÛÜ˜][ÛŽ››Û™NÈ^\ÚYÝÎ››Û™NÂŸB‹œÝYÙKXšYÈ˜XÚÙÜ›Ý[™›[™X\‹YÜ˜YY[
+NYËÍÌ™ŽY‹ÌÎLÈMIKÌNMÊNÈÛÛÜŽˆÌLNÈ›Ü™\ŽŒ\ÛÛYØMY™˜™NÈ›Þ\ÚYÝÎš[œÙ]\Ù™™™™™ŽœŒœÌÎLÍÈB‹œÝYÙKXšY™\ØX›YœÝYÙK\YÚ[˜][Ûˆ]ÛŽ™\ØX›YÈÜXÚ]N‹NÈB‹œÝYÙK\ÙXÛÛ™\žHÈ˜XÚÙÜ›Ý[™ˆÌLŒŒNYÈ›Ü™\ŽŒ\ÛÛYÙ™™™™™LÈÛÛÜŽˆÙ™™ŽÈB‹œÝYÙK[X\ØÛÝ]Ü˜\ÂˆÜÚ][ÛŽ˜XœÛÛ]NÈ‹Z[™^ÈšYÚ›X^
+[ŠØY™KX\™XKZ[œÙ]\šYÚ
+JNÂˆ›ÝÛN˜Ø[ÊÎ
+È[ŠØY™KX\™XKZ[œÙ]X›ÝÛK
+JNÈÚYŽMœÂŸB‹œÝYÙK[X\ØÛÝ]Ü˜\Ž˜™Y›Ü™HÈÛÛ[ˆˆŽÈÜÚ][ÛŽ˜XœÛÛ]NÈ‹Z[™^ŒÈ[œÙ]ÉHLMÉHM	NÈ›Ü™\‹\˜Y]\ÎL	NÈ˜XÚÙÜ›Ý[™œ˜YX[YÜ˜YY[
+[\ÙKÌÍÙŒŽX˜ˆ	KÌØÙŽÍ‰KÌ˜ÌÌ‰JNÈš[\Ž˜›\Š
+NÈÚ[\‹Y]™[Î››Û™NÈBYYXH
+Z[‹]ÚYÍŽ
+HÈœÝYÙK[X\ØÛÝ]Ü˜\ÈÚYŒLŽÈ›ÝÛN˜Ø[ÊÍ
+È[ŠØY™KX\™XKZ[œÙ]X›ÝÛK
+JNÈHœÝYÙKZÜÝX™[ÈÝ™ÈÈÚYŒÜÈZYÚŒÜÈHB‹œÝYÙK[X\ØÛÝÈÜÚ][ÛŽœ™[]]™NÈ‹Z[™^ŒNÈÚYŒL	NÈY[™ÎŒÈ›Ü™\ŽŒÈ˜XÚÙÜ›Ý[™˜[œÜ\™[Èš[\Ž™›Ü\ÚYÝÊ\MœÌ
+NÈB‹œÝYÙKZÜÝX™[ÈÈÜÚ][ÛŽ˜XœÛÛ]NÈ‹Z[™^ŒŽÈÜŒNINÈ[œÙ]Z[›[™N‹LLÈ\Ü^N™›^È\ÝYžKXÛÛ[œÜXÙKX™]ÙY[ŽÈÚ[\‹Y]™[Î››Û™NÈB‹œÝYÙKZÜÝX™[ÈÝ™ÈÈÚYŒŒ\ÈZYÚŒŒ\ÈÝ›ÚÙK]ÚYŒ‹ÎÈš[\Ž™›Ü\ÚYÝÊœ\ÌJNÈB‹œÝYÙKZÜÝX™[ÈÝ™Î™š\œÝXÚ[ÈÛÛÜŽˆÙXØMŒŽÈB‹œÝYÙKZÜÝX™[ÈÝ™Î›\ÝXÚ[ÈÛÛÜŽˆÍŒLNÈB‹œÝYÙKZÜÝX™[Ëš\Ë\š[™Ú[™ÈÝ™Î™š\œÝXÚ[È[š[X][ÛŽœÝYÙKX™[\ÝÚ[™ÈÜÈX\ÙKZ[‹[Ý]ŽÈB‹œÝYÙKZÜÝX™[Ëš\Ë\š[™Ú[™ÈÝ™Î›\ÝXÚ[È[š[X][ÛŽœÝYÙKX™[\ÝÚ[™ÈÜÈX\ÙKZ[‹[Ý]ˆ™]™\œÙNÈB‹œÝYÙK\™XXÝ[Û‹X\œÝÈÜÚ][ÛŽ˜XœÛÛ]NÈ‹Z[™^ŒŽÈ[œÙ]ŒÈÚ[\‹Y]™[Î››Û™NÈB‹œÝYÙK\™XXÝ[Û‹X\œÝHÈÜÚ][ÛŽ˜XœÛÛ]NÈ›ÝÛNŒMÉNÈšYÚ˜Ø[ÊL	H
+È
+˜\ŠKZJH
+ˆÉJJNÈ›Û\Ý[N››Ü›X[È›Û\Ú^™NŒŒœÈÜXÚ]NŒÈB‹œÝYÙK\™XXÝ[ÛˆÂˆÜÚ][ÛŽ˜XœÛÛ]NÈ›ÝÛNŒL	NÈšYÚŒÈÚY›X^XÛÛ[ÈX^]ÚYŒNLÈY[™Îœ\Âˆ›Ü™\‹\˜Y]\ÎŒMÈ˜XÚÙÜ›Ý[™ˆÙXY™™YŽÈÛÛÜŽˆÌLŒÎÈ›Û\Ú^™NŒLœÈ›Û]ÙZYÚŽÈ›Þ\ÚYÝÎŒMœÌÂŸB‹œÝYÙK\YÚ[˜][ÛˆÂˆÜÚ][ÛŽ™š^YÈ‹Z[™^NÈY›X^
+L[ŠØY™KX\™XKZ[œÙ][Y
+JNÈÜ‰NÂˆ\Ü^N™›^È›^Y\™XÝ[ÛŽ˜ÛÛ[[ŽÈ[YÛ‹Z][\Î˜Ù[\ŽÈ›Ü™\‹\˜Y]\ÎŒŽÈ›Û\Ú^™NŒL\È›Û]˜\šX[[[Y\šXÎX[\‹[[\ÎÂŸB‹œÝYÙKY™YY[›ÝHÂˆÜÚ][ÛŽ™š^YÈ‹Z[™^ÈÜ˜Ø[ÊLN
+È[ŠØY™KX\™XKZ[œÙ]]Ü
+JNÈ[œÙ]Z[›[™K\Ý\ŒMÂˆ›Ü™\‹\˜Y]\ÎŽNN\ÈY[™ÎœLÈ›Û\Ú^™NŒL\È˜XÚÙÜ›Ý[™ˆÌMÌÌXÙNÈÛÛÜŽˆØÎY™™NÂŸB‹œÝYÙK\Ú\™K\ÚY]˜XÝ[Û‹\ÚY]ÈÛÛÜŽ˜\ŠKZ[šËÌLLJNÈBš[Ù]K][YOY\š×H˜XÝ[Û‹\ÚY]ÈÛÛÜŽˆÙYŽNÈ˜XÚÙÜ›Ý[™ˆÌŒŽLŒÎÈBš[Ù]K][YOY\š×H˜XÝ[Û‹\ÚY]œš[X\žHÈÛÛÜŽˆÌLNÈ˜XÚÙÜ›Ý[™›[™X\‹YÜ˜YY[
+ÍÌ™ŽY‹ÌÎLÊNÈBš[Ù]K][YOY\š×H˜XÝ[Û‹\ÚY]œÙXÛÛ™\žK[Ù]K][YOY\š×H˜XÝ[Û‹\ÚY]œ[ÈÛÛÜŽˆÙYŽNÈ˜XÚÙÜ›Ý[™ˆÌÍŒÎNÈB‹œÝYÙKXÛÛ™™]HÈÜÚ][ÛŽ˜XœÛÛ]NÈ‹Z[™^ŒÎÈ[œÙ]ŒÈÝ™\™›ÝÎšY[ŽÈÚ[\‹Y]™[Î››Û™NÈB‹œÝYÙK]šXÝÜžHÈÜÚ][ÛŽ˜XœÛÛ]NÈ‹Z[™^ŽÈ[œÙ]ŒÈ\Ü^N™›^È›^Y\™XÝ[ÛŽ˜ÛÛ[[ŽÈ[YÛ‹Z][\Î˜Ù[\ŽÈ\ÝYžKXÛÛ[˜Ù[\ŽÈØ\ŽÈY[™ÎŒÈÛÛÜŽˆÙ™™ŽÈÚ[\‹Y]™[Î››Û™NÈ^X[YÛŽ˜Ù[\ŽÈ˜XÚÙÜ›Ý[™œ˜YX[YÜ˜YY[
+[\ÙH]L	HM‰KÌŒŒŒLÍ	K˜[œÜ\™[	JNÈ^\ÚYÝÎŒÜNÌŽÈB‹œÝYÙK]šXÝÜžHÝ›Û™ÈÈÜÚ][ÛŽœ™[]]™NÈ‹Z[™^ŒÎÈ›Û\Ú^™N˜Û[\
+Ëœ
+NÈ›Û]ÙZYÚŽLÈÛÛÜŽˆÙ™™ŽÈB‹œÝYÙK]šXÝÜžK[X\ØÛÝÈÜÚ][ÛŽœ™[]]™NÈ‹Z[™^ŒŽÈÚY›Z[ŠËNL
+NÈš[\Ž™›Ü\ÚYÝÊŒœÍÙŒÎXN
+NÈB‹œÝYÙK]šXÝÜžKX™[ÈÈÜÚ][ÛŽ˜XœÛÛ]NÈ‹Z[™^ŒÎÈÜ˜Ø[ÊL	HHZ[ŠŒËLœ
+JNÈÚY›Z[ŠM]ËŒÌ
+NÈ\Ü^N™›^È\ÝYžKXÛÛ[œÜXÙKX™]ÙY[ŽÈB‹œÝYÙK]šXÝÜžKX™[ÈÝ™ÈÈÚYŒÌœÈZYÚŒÌœÈÝ›ÚÙK]ÚYŒ‹ÈÛÛÜŽˆÙÙMÎÈš[ˆÙ˜NLÎMNÈš[\Ž™›Ü\ÚYÝÊ\ÙŽÍ˜JNÈB‹œÝYÙK]šXÝÜžKX™[ÈÝ™Î›\ÝXÚ[ÈÛÛÜŽˆÍMYYŽYŽÈš[ˆÌNXÍ˜MMNÈš[\Ž™›Ü\ÚYÝÊ\ÌÍ™XJNÈB‹œÝYÙKXÛÛ™™]HHÈÜÚ][ÛŽ˜XœÛÛ]NÈÜ‹LMÈY˜Ø[Ê˜\ŠKZJJKIJNÈÚYÜÈZYÚŒLœÈ˜XÚÙÜ›Ý[™ˆÍYNNÈ›Ü™\‹\˜Y]\ÎŒœÈB‹œÝYÙKXÛÛ™™]HN›XÚ[
+ÛŠHÈ˜XÚÙÜ›Ý[™ˆÙY˜ŽÈBYYXH
+™Y™\œË\™YXÙY[[Ý[ÛŽ››Ë\™Y™\™[˜ÙJHÂˆœÝYÙK[ØY\ˆÈ[š[X][ÛŽœÝYÙK\Ü[ˆŽÈ[™X\ˆ[™š[š]NÈBˆš\ËXXÝ]™HœÝYÙK\ÝË[[Ý[Û‹š\ËXXÝ]™HœÝYÙKZ[\Ý˜][ÛˆˆÝ™ÈÈ[š[X][ÛŽœÝYÙK\›ÙXÝY›Ø]ÈX\ÙKZ[‹[Ý][™š[š]H[\›˜]NÈBˆœÝYÙK\˜Z[ZXÛÛ‹š\Ë\š[™Ú[™ÈÈ[š[X][ÛŽœÝYÙKX™[\ÝÚ[™ÈÜÈX\ÙKZ[‹[Ý]ŽÈBˆœÝYÙK][Y\‹š\Ë]\™Ù[È[š[X][ÛŽœÝYÙK]\™Ù[\ÚZÙHŒÎÈX\ÙKZ[‹[Ý][™š[š]NÈBˆœÝYÙK\˜Z[ZXÛÛ‹š\Ë\š[™Ú[™ÈœÝYÙK\š\HÈ[š[X][ÛŽœÝYÙK\š\HKŒœÈX\ÙK[Ý]ŽÈBˆœÝYÙKXÛÛ™™]HHÈ[š[X][ÛŽœÝYÙKXÛÛ™™]KY˜[‹ŒœÈX\ÙKZ[ˆØ[Ê˜\ŠKZJJ‹ŒÍ\ÊH›ÝÈBˆœÝYÙK]šXÝÜžK[X\ØÛÝÈ[š[X][ÛŽœÝYÙKZÜÝX\œš]™HœÈÝXšXËX™^šY\ŠŒ‹ŽKŒ‹KŒÊH›ÝÈBˆœÝYÙK]šXÝÜžKX™[ÈÝ™Î™š\œÝXÚ[È˜[œÙ›Ü›K[ÜšYÚ[ŽL	HL	NÈ[š[X][ÛŽœÝYÙKX™[\ÝÚ[™ÈÌœÈX\ÙKZ[‹[Ý]NÈBˆœÝYÙK]šXÝÜžKX™[ÈÝ™Î›\ÝXÚ[È˜[œÙ›Ü›K[ÜšYÚ[ŽL	HL	NÈ[š[X][ÛŽœÝYÙKX™[\ÝÚ[™ÈÌœÈX\ÙKZ[‹[Ý]H™]™\œÙNÈBˆœÝYÙK]šXÝÜžHÈ[š[X][ÛŽœÝYÙK]šXÝÜžKY˜YHËŒœÈX\ÙKZ[‹[Ý]›ÝÈBˆÙ^Yœ˜[Y\ÈÝYÙKZÜÝX\œš]™HÈœ›ÛHÈ˜[œÙ›Ü›N˜[œÛ]VJŽ
+HØØ[JÌŠH›Ý]JMYÊNÈÜXÚ]NŒÈHÈÈ˜[œÙ›Ü›N˜[œÛ]VJ
+HØØ[JJH›Ý]J
+NÈÜXÚ]NŒNÈHBˆÙ^Yœ˜[Y\ÈÝYÙK]šXÝÜžKY˜YHÈ	K‰HÈÜXÚ]NŒNÈHL	HÈÜXÚ]NŒÈHBˆÙ^Yœ˜[Y\ÈÝYÙK\Ü[ˆÈÈÈ˜[œÙ›Ü›Nœ›Ý]JÍŒYÊNÈHBˆÙ^Yœ˜[Y\ÈÝYÙK\›ÙXÝY›Ø]È	HÈ˜[œÙ›Ü›N˜[œÛ]LÙ
+KŒÍIK	K
+HØØ[JJH›Ý]JKŒ™YÊNÈš[\Ž™›Ü\ÚYÝÊMÌÌÊHœšYÚ™\ÜÊŽN
+NÈHMIHÈš[\Ž™›Ü\ÚYÝÊNÎÌ
+HœšYÚ™\ÜÊKŒŠNÈHL	HÈ˜[œÙ›Ü›N˜[œÛ]LÙ
+IKK‰K
+HØØ[JKŒJH›Ý]JŒ™YÊNÈš[\Ž™›Ü\ÚYÝÊŒœœÌJHœšYÚ™\ÜÊKŒ
+NÈHBˆœÝYÙK\™XXÝ[Û‹X\œÝHÈ[š[X][ÛŽœÝYÙKY[[ÚšK\š\ÙH‹ÈX\ÙK[Ý]Ø[Ê˜\ŠKZJJ‹ŒLÜÊH›ÝÈBˆÙ^Yœ˜[Y\ÈÝYÙKY[[ÚšK\š\ÙHÈ	HÈÜXÚ]NŒÈ˜[œÙ›Ü›N˜[œÛ]LÙ
+
+HØØ[JŠH›Ý]JNYÊNÈHM	HÈÜXÚ]NŒNÈHL	HÈÜXÚ]NŒÈ˜[œÙ›Ü›N˜[œÛ]LÙ
+LLLN
+HØØ[JKŒŠH›Ý]JL™YÊNÈHBˆÙ^Yœ˜[Y\ÈÝYÙKX™[\ÝÚ[™ÈÈ	KL	HÝ˜[œÙ›Ü›Nœ›Ý]J
+_HIHÝ˜[œÙ›Ü›Nœ›Ý]JLLÙYÊ_HIHÝ˜[œÙ›Ü›Nœ›Ý]JLÙYÊ_HBˆÙ^Yœ˜[Y\ÈÝYÙK]\™Ù[\ÚZÙHÈ	KL	HÝ˜[œÙ›Ü›N˜[œÛ]V
+
+_HIHÝ˜[œÙ›Ü›N˜[œÛ]V
+L\
+_HÍIHÝ˜[œÙ›Ü›N˜[œÛ]V
+\
+_HBˆÙ^Yœ˜[Y\ÈÝYÙK\š\HÈœ›ÛHÛÜXÚ]N‹ŽÝ˜[œÙ›Ü›NœØØ[JŽJ_HÈÛÜXÚ]NŒÝ˜[œÙ›Ü›NœØØ[JKÍJ_HBˆÙ^Yœ˜[Y\ÈÝYÙKXÛÛ™™]KY˜[ÈÈÝ˜[œÙ›Ü›N˜[œÛ]LÙ
+NLYš
+H›Ý]JMYÊNÛÜXÚ]NŒHBŸBYYXH
+X^]ÚYŒ
+HÂˆœÚ[š\ÊœÝÚ\K\ÝYÙJHˆšXY\ˆÈY[™ËZ[›[™NŒLÈBˆœÚ[š\ÊœÝÚ\K\ÝYÙJHˆšXY\ˆšXY\‹]ÛÛÈÈØ\ÈBˆœÚ[š\ÊœÝÚ\K\ÝYÙJHˆšXY\ˆœ[ÈZ[‹]ÚYŒÎÈZ[‹ZZYÚÈY[™ÎœÈ›Û\Ú^™NŒLœÈBˆœÝYÙK]Ü[Y]HÈÜ˜Ø[Ê
+È[ŠØY™KX\™XKZ[œÙ]]Ü
+JNÈØ\ÈBˆœÝYÙKXÚ\ÈY[™Î\È›Û\Ú^™NŒL\ÈBˆœÝYÙK\˜Z[ÈšYÚÜÈÜ‰NÈØ\\ÈBˆœÝYÙK\˜Z[X]ÛˆÈÚYœÈZ[‹ZZYÚ\ÈBˆœÝYÙK\˜Z[ZXÛÛˆÈÚYŒÎÈZYÚŒÎÈBˆœÝYÙKY]Z[ÈÈšYÚÍœÈYŒLœÈ›ÝÛN˜Ø[ÊLœ
+È[ŠØY™KX\™XKZ[œÙ]X›ÝÛK
+JNÈBˆœÝYÙKXšYœÝYÙK\ÙXÛÛ™\žHÈZ[‹ZZYÚœÈY[™ÎŽL\È›Û\Ú^™NŒLÜÈBˆœÝYÙK\YÚ[˜][ÛˆÈY\ÈÜŒÍINÈBˆœÝYÙK\YÚ[˜][Ûˆ]ÛˆÈÚYŒŽÈZYÚŒÌÈBˆœÝYÙKZ[\Ý˜][ÛˆÈ[œÙ]ŒMÉHLIHÉNÈBˆœÝYÙKZ[\Ý˜][ÛˆˆÝ™ÈÈÚYŒL	NÈBˆœÝYÙK\ÝË[[Ý[ÛˆÈ[œÙ]ŒMIHÉHŽINÈBˆœÝYÙKY™YY[›ÝKœÝYÙKYØ[\žHÈÜ˜Ø[ÊLœ
+È[ŠØY™KX\™XKZ[œÙ]]Ü
+JNÈBŸBYYXH
+™Y™\œË\™YXÙY[[Ý[ÛŽœ™YXÙJHÈœÝYÙKXÛÛ™™]KœÝYÙK\š\HÈ\Ü^N››Û™NÈHœÝYÙK\ÝË[[Ý[ÛˆÈ[š[X][ÛŽ››Û™NÈHœÝYÙK]šXÝÜžHÈ[š[X][ÛŽ››Û™NÈHœÝYÙK]šXÝÜžK[X\ØÛÝœÝYÙK]šXÝÜžKX™[ÈÝ™ÈÈ[š[X][ÛŽ››Û™NÈHBYYXH
+X^ZZYÚMŒ
+H[™
+Z[‹]ÚYŒ\
+HÂˆœÝYÙK\˜Z[ÈØ\ŒœÈÜÉNÈBˆœÝYÙK\˜Z[X]ÛˆÈZ[‹ZZYÚœÈBˆœÝYÙK\˜Z[ZXÛÛˆÈÚYŒÍÈZYÚŒÍÈBˆœÝYÙK[X\ØÛÝ]Ü˜\ÈÚYŽœÈ›ÝÛN˜Ø[ÊMœ
+È[ŠØY™KX\™XKZ[œÙ]X›ÝÛK
+JNÈBˆœÝYÙKY]Z[ÈÈ›ÝÛNŽÈBˆœÝYÙKY]Z[ÈHÈ›Û\Ú^™NŒœÈX\™Ú[ŽŒœÈBˆœÝYÙK\šXÙHÈ›Û\Ú^™NŒŒœÈBˆœÝYÙKXšYœÝYÙK\ÙXÛÛ™\žHÈZ[‹ZZYÚŒÎÈY[™ÎœLœÈBˆœÝYÙK[YØ[ÈX\™Ú[‹]ÜÈBŸB‚‹Êˆ›Û[ÑX[	ÜÈ[XÝšXËYÚXÛÛ˜\Ý]™KXÛÛ[Y\˜ÙH[]Kˆ
+‹ÂŽœ›ÛÝÈKY›Û[Ë^Y[ÝÎˆÙ™™YÈKY›Û[Ë^Y[ÝË\Ý›Û™ÎˆÙ™™MŒÈKY›Û[Ë[ØœÚYX[ŽˆÌLLNÈKY›Û[Ë[]™NˆÙ™ŒØŒÌÈB‹œš[X\žHÈ˜XÚÙÜ›Ý[™›[™X\‹YÜ˜YY[
+NYËÙ™™˜ˆ	K˜\ŠKY›Û[Ë^Y[ÝÊH	K˜\ŠKY›Û[Ë^Y[ÝË\Ý›Û™ÊHL	JNÈÛÛÜŽ˜\ŠKY›Û[Ë[ØœÚYX[ŠNÈ›Ü™\ŽŒ\ÛÛYÙ™™ŽLNÈ›Þ\ÚYÝÎš[œÙ]\Ù™™™™™˜Ž\MœÙ™™YÎÈB‹œš[X\žN™›ØÝ\Ë]š\ÚX›Kœ[™›ØÝ\Ë]š\ÚX›KœÙXÛÛ™\žN™›ØÝ\Ë]š\ÚX›HÈÝ][™KXÛÛÜŽ˜\ŠKY›Û[Ë^Y[ÝÊNÈB‹›]™KYÝÈ˜XÚÙÜ›Ý[™˜\ŠKY›Û[Ë[]™JNÈ›Þ\ÚYÝÎŒÙ™ŒØŒÌÈB‹œÙ[XÝY[Ù]K][YOY\š×HœÙ[XÝYÈ˜XÚÙÜ›Ý[™˜\ŠKY›Û[Ë^Y[ÝÊNÈÛÛÜŽ˜\ŠKY›Û[Ë[ØœÚYX[ŠNÈB‹šXY\‹[Y[K[[šÜÈNšÝ™\‹šXY\‹[Y[K[[šÜÈN™›ØÝ\Ë]š\ÚX›KšXY\‹[Y[K[[šÜÈ]ÛŽšÝ™\‹šXY\‹[Y[K[[šÜÈ]ÛŽ™›ØÝ\Ë]š\ÚX›HÈ˜XÚÙÜ›Ý[™ˆÙ™™YŒÈB‹šXY\‹[Y[K[[šÜÈ]ÛˆÈ\Ü^N™›^È[YÛ‹Z][\Î˜Ù[\ŽÈØ\ŒLœÈZ[‹ZZYÚœÈY[™ÎŽLÈ›Ü™\ŽŒÈ›Ü™\‹\˜Y]\ÎŒMÈ˜XÚÙÜ›Ý[™˜[œÜ\™[ÈÛÛÜŽš[š\š]È^X[YÛŽœÝ\È›Ûš[š\š]ÈB‹›Y[K\[™[]ÛŽšÝ™\‹œÚ\™K[Y[HNšÝ™\‹œÚ\™K[Y[H]ÛŽšÝ™\ˆÈ˜XÚÙÜ›Ý[™ˆÙ™™Y˜ŽÈB‹œÛØÚX[[Ü[ÛœÈœÙXÛÛ™\žK™[XZ[X]]\ÝX›Z]œÛ™KX]]œš[X\žHÈ˜XÚÙÜ›Ý[™˜\ŠKY›Û[Ë[ØœÚYX[ŠNÈÛÛÜŽˆÙ™™ŽÈ›Ü™\ŽŒ\ÛÛYÌLLNÈ›Þ\ÚYÝÎš[œÙ]\Ù™™™™™ŒÈB‹™[žKX]][Ü[ÛœÈÈ\Ü^N™ÜšYÈØ\ŒLœÈB‹›X\šÙ]Y[žK]Ù[ÛÛYHÈX\™Ú[Ž‹LLÈÛÛÜŽ˜\ŠK[]]YÍŒMÌÊNÈ[™KZZYÚŒKMNÈB‹™[žKXÛÛœÙ[È\Ü^N™›^È[YÛ‹Z][\Î™›^\Ý\ÈØ\ŒLÈY[™ÎŒLœÈ›Ü™\ŽŒ\ÛÛYÌLLLŒÈ›Ü™\‹\˜Y]\ÎŒMœÈ›Û\Ú^™NŒLœÈ[™KZZYÚŒKMNÈB‹™[žKXÛÛœÙ[[œ]È›^››Û™NÈÚYŒNÈZYÚŒNÈX\™Ú[ŽŒ\ÈXØÙ[XÛÛÜŽ˜\ŠKY›Û[Ë^Y[ÝË\Ý›Û™ÊNÈB‹™[žKXÛÛœÙ[ˆÜ[‹™[žKXÛÛœÙ[ˆÜ[ˆˆÜ[ˆÈ\Ü^N™ÜšYÈØ\ÈB‹™[žKXÛÛœÙ[HÈÛÛÜŽš[š\š]È›Û]ÙZYÚÍLÈ^][™\›[™K[Ù™œÙ]ŒœÈB‹™[XZ[X]]È\Ü^N™ÜšYÈØ\Ž\ÈB‹™[XZ[X]]X™[È\Ü^N™ÜšYÈØ\\È›Û\Ú^™NŒLÜÈB‹™[XZ[X]]\ÝX›Z]È\Ü^N™›^È[YÛ‹Z][\Î˜Ù[\ŽÈ\ÝYžKXÛÛ[˜Ù[\ŽÈØ\ŽÈZ[‹ZZYÚÈB‹™[XZ[X]]XÚ[™ÙHÈ\ÝYžK\Ù[ŽœÝ\ÈBš[Ù]K][YOY\š×H™[žKXÛÛœÙ[È›Ü™\‹XÛÛÜŽˆÙ™™™™™ŒÌŽÈBš[Ù]K][YOY\š×H›X\šÙ]Y[žK]Ù[ÛÛYHÈÛÛÜŽˆØÍ˜Ø˜ÍÎÈB‹œÚ[š\ÊœÝÚ\K\ÝYÙJHˆšXY\ˆœ[È˜XÚÙÜ›Ý[™ˆÌLLLNÈ›Ü™\‹XÛÛÜŽˆÙ™™™™™NÈÛÛÜŽˆÙ™™ŽÈB‹œÚ[š\ÊœÝÚ\K\ÝYÙJHˆšXY\ˆœ[šÝ™\‹œÚ[š\ÊœÝÚ\K\ÝYÙJHˆšXY\ˆœ[™›ØÝ\Ë]š\ÚX›HÈ›Ü™\‹XÛÛÜŽ˜\ŠKY›Û[Ë^Y[ÝÊNÈB‹œÚ[š\ÊœÝÚ\K\ÝYÙJHˆšXY\ˆ˜œ˜[™\Þ[X›ÛÈ˜XÚÙÜ›Ý[™Z[XYÙN\›
+	ËÚ[XYÙ\ËÙ›Û[ÙX[\šX˜›Û‹]Ú]Kœ™ÉÊNÈBš[Ù]K][YO[YÚHœÚ[š\ÊœÝÚ\K\ÝYÙJHˆšXY\ˆ˜œ˜[™\Þ[X›ÛÈ˜XÚÙÜ›Ý[™Z[XYÙN\›
+	ËÚ[XYÙ\ËÙ›Û[ÙX[\šX˜›Û‹X›XÚËœ™ÉÊNÈš[\Ž™›Ü\ÚYÝÊœÙ™™Y
+NÈB‹œÝYÙK\ÛYKœÝYÙK\XÙZÛ\ˆÈ˜XÚÙÜ›Ý[™˜\ŠKY›Û[Ë[ØœÚYX[ŠNÈB‹œÝYÙK\XÙZÛ\ˆÈ˜XÚÙÜ›Ý[™œ˜YX[YÜ˜YY[
+[\ÙH]L	HÎ	KÌLLH	KÌLLHÍIKÌLLHÍIJNÈB‹œÝYÙK[ØY\ˆÈ›Ü™\‹]ÜXÛÛÜŽ˜\ŠKY›Û[Ë^Y[ÝÊNÈB‹œÝYÙK[YYXHÈ˜XÚÙÜ›Ý[™œ˜YX[YÜ˜YY[
+[\ÙH]L	HÎ	KÌÌÌÌMˆ	KÌNNˆŽ	KÌLLLMÉKÌLLHL	JNÈB‹œÝYÙK[]™HÈ˜XÚÙÜ›Ý[™ˆÍXLMÌMYNÈ›Ü™\‹XÛÛÜŽˆÙ™ŒØŒÌÌÈB‹œÝYÙK[]™HHÈ˜XÚÙÜ›Ý[™˜\ŠKY›Û[Ë[]™JNÈ›Þ\ÚYÝÎŒL˜\ŠKY›Û[Ë[]™JNÈB‹œÝYÙKY[[ÈÈ˜XÚÙÜ›Ý[™ˆÙ™™YÈÛÛÜŽˆÌLLNÈ›Ü™\‹XÛÛÜŽˆÙ™™NNÈB‹œÝYÙKY[[ÈHÈÚYŽÈZYÚŽÈ˜XÚÙÜ›Ý[™ˆÌLLNÈ›Ü™\‹\˜Y]\ÎL	NÈB‹œÝYÙKY[[ËXÝHÈ\Ü^Nš[›[™KY›^È[YÛ‹Z][\Î˜Ù[\ŽÈZ[‹ZZYÚŒÍÈY[™ÎœL\È›Ü™\ŽŒ\ÛÛYÙ™™ŒMØNÈ›Ü™\‹\˜Y]\ÎŽNN\È˜XÚÙÜ›Ý[™˜\ŠKY›Û[Ë^Y[ÝÊNÈÛÛÜŽ˜\ŠKY›Û[Ë[ØœÚYX[ŠNÈ›Û\Ú^™NŒLœÈ›Û]ÙZYÚŽLÈ›Þ\ÚYÝÎŒ\NÙ™™YÌÈB‹œÝYÙK][Y\ˆÈÛÛÜŽˆÙ™™ŒÍ˜NÈB‹œÝYÙK][Y\‹š\Ë]\™Ù[ÈÛÛÜŽˆÙ™™ŽÈ›Ü™\‹XÛÛÜŽˆÙ™ŒØŒÌXNÈ˜XÚÙÜ›Ý[™ˆØMLYŒXYÈB‹œÝYÙKYš[˜[XÛÝ[ÝÛˆÈ›Ü™\‹XÛÛÜŽˆÙ™™YLÈ˜XÚÙÜ›Ý[™ˆÌLLYÈ›Þ\ÚYÝÎŒMœLœÌKÌœÙ™™YŽÈB‹œÝYÙKYš[˜[XÛÝ[ÝÛˆÜ[ˆÈÛÛÜŽˆÙ™™Œ˜LNÈBYYXJ™Y™\œË\™YXÙY[[Ý[ÛŽ››Ë\™Y™\™[˜ÙJHÂˆœÝYÙKYš[˜[XÛÝ[ÝÛˆÝ›Û™ÈÈ[š[X][ÛŽ˜ÛÝ[ÝÛ‹Z[\XÝLŒ\ÈÝXšXËX™^šY\ŠŒM‹KŒËJH›ÝÈ^\ÚYÝÎŒŽÙ™™YØK\ÌÈBˆœÝYÙKYš[˜[XÛÝ[ÝÛ‹š\ËYš[˜[X™X]È›Ü™\‹XÛÛÜŽˆÙ™ŒØŒÌÈ›Þ\ÚYÝÎŒMœLœÌ‹ÎÙ™ŒØŒÌŽÈBˆœÝYÙKYš[˜[XÛÝ[ÝÛ‹š\ËYš[˜[X™X]Ý›Û™ÈÈÛÛÜŽˆÙ™ŒNÈ^\ÚYÝÎŒÍœÙ™ŒØŒÌXK\ÌÈBˆÙ^Yœ˜[Y\ÈÛÝ[ÝÛ‹Z[\XÝÈ	HÛÜXÚ]N‹ŒNÙš[\Ž˜›\ŠÜ
+NÝ˜[œÙ›Ü›NœØØ[JŒÎ
+_HŒ‰HÛÜXÚ]NŒNÙš[\Ž˜›\Š
+NÝ˜[œÙ›Ü›NœØØ[JKŒMŠ_H‰HÝ˜[œÙ›Ü›NœØØ[JŽMŠ_HL	HÝ˜[œÙ›Ü›NœØØ[JJ_HBŸB‹œÝYÙK\šXÙHÈÛÛÜŽ˜\ŠKY›Û[Ë^Y[ÝÊNÈB‹œÝYÙKY[[Ë[›ÝHÈX\™Ú[Ž\ÈÛÛÜŽˆÙ™™LÈ›Û\Ú^™NŒL\È^\ÚYÝÎŒ\\ÌÈB‹œÝYÙKY[[ËXÛÝ[ÈX\™Ú[ŽÈÛÛÜŽˆÙ™™ŽÈ›Û\Ú^™NŒLœÈ›Û]ÙZYÚÍLÈB‹œÝYÙKXšYÈ˜XÚÙÜ›Ý[™›[™X\‹YÜ˜YY[
+NYËÙ™™˜ˆ	K˜\ŠKY›Û[Ë^Y[ÝÊHIK˜\ŠKY›Û[Ë^Y[ÝË\Ý›Û™ÊHL	JNÈÛÛÜŽ˜\ŠKY›Û[Ë[ØœÚYX[ŠNÈ›Ü™\ŽŒ\ÛÛYÙ™™˜XMNÈ›Þ\ÚYÝÎš[œÙ]\Ù™™™™™˜Ì‹œÙ™™YÍÎÈB‹œÝYÙKXšY™›ØÝ\Ë]š\ÚX›HÈÝ][™KXÛÛÜŽ˜\ŠKY›Û[Ë^Y[ÝÊNÈB‹œÝYÙK\ÙXÛÛ™\žHÈ˜XÚÙÜ›Ý[™ˆÌLLYNÈ›Ü™\‹XÛÛÜŽˆÙ™™™™™NÈB‹œÝYÙK\˜Z[ZXÛÛŽšÝ™\‹œÝYÙK\˜Z[X]ÛŽšÝ™\ˆœÝYÙK\˜Z[ZXÛÛ‹œÝYÙK\˜Z[X]ÛŽ™›ØÝ\Ë]š\ÚX›HœÝYÙK\˜Z[ZXÛÛˆÈ›Ü™\‹XÛÛÜŽˆÙ™™YLÈ˜XÚÙÜ›Ý[™ˆÙ™™YŒÈB‹œÝYÙK\š\HÈ›Ü™\‹XÛÛÜŽ˜\ŠKY›Û[Ë^Y[ÝÊNÈB‹œÝYÙKZÜÝX™[ÈÝ™Î›\ÝXÚ[œÝYÙK]šXÝÜžKX™[ÈÝ™Î›\ÝXÚ[ÈÛÛÜŽ˜\ŠKY›Û[Ë^Y[ÝÊNÈB‹œÝYÙK]šXÝÜžHÈ˜XÚÙÜ›Ý[™œ˜YX[YÜ˜YY[
+[\ÙH]L	HM‰KÙ™™Yˆ	K˜[œÜ\™[	JNÈB‹œÝYÙK]šXÝÜžK[X\ØÛÝÈš[\Ž™›Ü\ÚYÝÊŒœÙ™™YŠNÈB‹œÝYÙKXÛÛ™™]HHÈ˜XÚÙÜ›Ý[™˜\ŠKY›Û[Ë^Y[ÝÊNÈB‹œÝYÙKXÛÛ™™]HN›XÚ[
+ÛŠHÈ˜XÚÙÜ›Ý[™ˆÙ™™ŽÈB‹œÝYÙK\ÝÜšY\Ë\Ýš\œÝÜžKXX˜›HÈ˜XÚÙÜ›Ý[™ˆÌLLL˜ŽÈB‹œÙ[\‹\ÝÜšY\ÈÈ\Ü^N™›^È[YÛ‹Z][\Î™›^\Ý\ÈØ\ŒLœÈX^]ÚYŒL	NÈÝ™\™›ÝË^˜]]ÎÈY[™ÎœÈØÜ›Û˜\‹]ÚY››Û™NÈB‹œÙ[\‹\ÝÜšY\ÎŽ‹]ÙXšÚ]\ØÜ›Û˜\ˆÈ\Ü^N››Û™NÈB‹œÝÜžKYš[KZ[œ]ÈÜÚ][ÛŽ˜XœÛÛ]HZ[\Ü[ÈÚYŒ\Z[\Ü[ÈZYÚŒ\Z[\Ü[ÈÝ™\™›ÝÎšY[ˆZ[\Ü[ÈÛ\œ™XÝ
+
+HZ[\Ü[ÈÚ]K\ÜXÙN››ÝÜ˜\Z[\Ü[ÈÛ\\]š[œÙ]
+L	JHZ[\Ü[ÈB‹œÝÜžKXX˜›HÈ\Ü^N™ÜšYÈ\ÝYžKZ][\Î˜Ù[\ŽÈ›^››Û™NÈØ\ÈÚYÈY[™ÎŒÈ›Ü™\ŽŒÈ˜XÚÙÜ›Ý[™˜[œÜ\™[ÈÛÛÜŽˆÙ™™ŽÈ›Ûš[š\š]È^X[YÛŽ˜Ù[\ŽÈB‹œÝÜžKXX˜›HÛX[ÈX^]ÚYŒL	NÈÝ™\™›ÝÎšY[ŽÈÛÛÜŽˆÙ™™ŽÈ›Û\Ú^™NŒLÈ›Û]ÙZYÚÌÈ^[Ý™\™›ÝÎ™[\Ú\ÎÈÚ]K\ÜXÙN››ÝÜ˜\È^\ÚYÝÎŒ\\ÌÈB‹œÝÜžKXYZXÛÛ‹œÝÜžK\š[™ÈÈ\Ü^N™ÜšYÈXÙKZ][\Î˜Ù[\ŽÈÚYÈZYÚÈ›Ü™\ŽŒ\ÛÛYÙ™™YŽÈ›Ü™\‹\˜Y]\ÎL	NÈ˜XÚÙÜ›Ý[™ˆÌLLLNÈÛÛÜŽ˜\ŠKY›Û[Ë^Y[ÝÊNÈ›Þ\ÚYÝÎš[œÙ]\Ù™™™™™ŒŽMœÌNÈB‹œÝÜžKXYZXÛÛˆÈ›Ü™\‹\Ý[N™\ÚYÈB‹œÝÜžKXY™\ØX›YÈÜXÚ]N‹NÈB‹œÝÜžK\Ý]\ÈÈX\™Ú[ŽLœÈÛÛÜŽˆÙ™™ŽÈ›Û\Ú^™NŒLœÈ^\ÚYÝÎŒ\\ÌÈB‹˜XÝ[Û‹\ÚY]È›Ü™\‹XÛÛÜŽˆÙ™™YŽÈB‹˜XÝ[Û‹\ÚY]œÚY]ZXY\ˆœ[ÈÛÛÜŽš[š\š]ÈBš[Ù]K][YOY\š×H˜XÝ[Û‹\ÚY]È˜XÚÙÜ›Ý[™ˆÌLLNÈ›Ü™\‹XÛÛÜŽˆÙ™™™™™Œ˜NÈBš[Ù]K][YOY\š×H˜XÝ[Û‹\ÚY]œš[X\žHÈÛÛÜŽˆÌLLNÈ˜XÚÙÜ›Ý[™›[™X\‹YÜ˜YY[
+Ù™™˜‹Ù™™Y
+NÈBš[Ù]K][YOY\š×H˜XÝ[Û‹\ÚY]œÙXÛÛ™\žHÈÛÛÜŽˆÙ™™ŽÈ˜XÚÙÜ›Ý[™ˆÌLLNÈ›Ü™\‹XÛÛÜŽˆÙ™™™™™ÈBYYXJX^]ÚYŒ
+HÂˆœÝYÙKY[[ËXÝHÈZ[‹ZZYÚŒŽ\ÈY[™Î\È›Û\Ú^™NŒLÈBˆœÝYÙK]Ü[Y]HÈX^]ÚY˜Ø[ÊL	HHÍœ
+NÈBˆœÝYÙKXÚ\ÈØ\\ÈBŸB‚‚‹œ›Ùš[K\ÝËYY]Ü‹œX›XË\›Ùš[KZXY[™ÈÈ\Ü^N™›^È[YÛ‹Z][\Î˜Ù[\ŽÈØ\ŒMÈB‹œ›Ùš[KX]˜]\‹œ›Ùš[KX]˜]\‹Y[\HÈÚYÈZYÚÈ›Ü™\‹\˜Y]\ÎL	NÈØš™XÝYš]˜ÛÝ™\ŽÈ›Ü™\ŽŒ\ÛÛYÙ™™™™™ÌÈ˜XÚÙÜ›Ý[™›[™X\‹YÜ˜YY[
+MYËÙÙ™™XKÎYXXŒÊNÈÛÛÜŽˆÌLM˜ŒÍÎÈB‹œ›Ùš[KX]˜]\‹Y[\HÈ\Ü^N™ÜšYÈXÙKZ][\Î˜Ù[\ŽÈB‹œ›Ùš[K\ÝË\XÚÙ\ˆÈÜÚ][ÛŽœ™[]]™NÈ\Ü^Nš[›[™KY›^È[YÛ‹Z][\Î˜Ù[\ŽÈØ\ÜÈÝ\œÛÜŽœÚ[\ŽÈB‹œ›Ùš[K\ÝË\XÚÙ\ˆ[œ]ÈÜÚ][ÛŽ˜XœÛÛ]NÈÚYŒ\ÈZYÚŒ\ÈÜXÚ]NŒÈÝ™\™›ÝÎšY[ŽÈB‹œ›Ùš[K\ÝË\XÚÙ\Ž™›ØÝ\Ë]Ú][ˆÈÝ][™NŒœÛÛYÌÎLÎÈÝ][™K[Ù™œÙ]ŒÜÈB‹œX›XË\›Ùš[KXØ\™È\Ü^N™ÜšYÈØ\ŒLœÈB‹œX›XË\›Ùš[KZXY[™Èœ›Ùš[KX]˜]\‹œX›XË\›Ùš[KZXY[™Èœ›Ùš[KX]˜]\‹Y[\HÈÚYŽÈZYÚŽÈ›^››Û™NÈB‹œX›XË\›Ùš[KZXY[™ÈHÈX\™Ú[ŽŒœÈBš[Ù]K][YOY\š×Hœ›Ùš[KX]˜]\‹Y[\HÈ˜XÚÙÜ›Ý[™›[™X\‹YÜ˜YY[
+MYËÌNØŒŽKÌLŒN
+NÈÛÛÜŽˆÎÙŒXYŽÈ›Ü™\‹XÛÛÜŽˆÍÌÎMMMNÈB‚‹œÚYÛ\XÛÛœÙ[È\Ü^N™›^È[YÛ‹Z][\Î™›^\Ý\ÈØ\ŒLÈY[™ÎŒLœÈ›Ü™\ŽŒ\ÛÛYÎNXŽÈ›Ü™\‹\˜Y]\ÎŒMœÈ›Û\Ú^™NŒLÜÈ[™KZZYÚŒKMNÈB‹œÚYÛ\XÛÛœÙ[[œ]È›^Œ]]ÎÈÚYŒNÈZYÚŒNÈX\™Ú[‹]ÜŒœÈXØÙ[XÛÛÜŽˆÌNMŽÈB‹œÚYÛ\XÛÛœÙ[Ü[ˆÈ\Ü^N™ÜšYÈØ\ÈB‹œÚYÛ\XÛÛœÙ[HÈ^YXÛÜ˜][ÛŽ[™\›[™NÈ^][™\›[™K[Ù™œÙ]ŒœÈB‹œÚYÛ\XÛÛœÙ[ÛX[ÈÛÛÜŽ˜\ŠK[]]YÍŒMÌÊNÈ›Û\Ú^™NŒL\ÈBš[Ù]K][YOY\š×HœÚYÛ\XÛÛœÙ[È›Ü™\‹XÛÛÜŽˆÍLŒNÈB‚‹œÝYÙK\ÝÜšY\Ë\Ýš\ÜÜÚ][ÛŽ˜XœÛÛ]NÞ‹Z[™^ŒNÚ[œÙ]X›ØÚË\Ý\˜Ø[Ê[ŠØY™KX\™XKZ[œÙ]]Ü
+H
+ÈŽ
+NÚ[œÙ]Z[›[™NŒLœÙ\Ü^N™ÜšYÚ\ÝYžKZ][\Î˜Ù[\ŽÙØ\\ÜÚ[\‹Y]™[Î˜]]ßKœÝYÙK\ÝÜšY\Ë\Ýš\œÙ[\‹\ÝÜšY\ÞÛX^]ÚY›Z[ŠL	KŒ
+NÛX\™Ú[‹Z[›[™N˜]]ßKœÝYÙK\ÝÜšY\Ë\Ýš\œÝÜžKXX˜›^Ø˜XÚÙÜ›Ý[™œ™Ø˜JL‹MËMKŠNØ˜XÚÙ›ÜYš[\Ž˜›\ŠMœ
+_B‹œÝYÙK[X\šÙ]\ÚÜÝ]Ù\Ü^Nš[›[™KY›^Ø[YÛ‹Z][\Î˜Ù[\ŽÙØ\\ÜY[™Î\\Ø›Ü™\ŽŒ\ÛÛYÙ™™™™™ŒÍNØ›Ü™\‹\˜Y]\ÎŽNN\Ø˜XÚÙÜ›Ý[™ˆÌLLLÎØÛÛÜŽˆÙ™™ŽÙ›Û\Ú^™NŒL\Ù›Û]ÙZYÚÌÝ^YXÛÜ˜][ÛŽ››Û™NØ˜XÚÙ›ÜYš[\Ž˜›\ŠLœ
+_B‹›X\šÙ]XÚ\ÞÙ›^]Ü˜\››ÝÜ˜\ÛÝ™\™›ÝË^˜]]ÎÜØÜ›Û˜\‹]ÚY››Û™NÜY[™ËX›ØÚÎŒœœK›X\šÙ]XÚ\ÎŽ‹]ÙXšÚ]\ØÜ›Û˜\žÙ\Ü^N››Û™_K›X\šÙ]XÚ\Ï‹œ[Ù›^››Û™NÝÚ]K\ÜXÙN››ÝÜ˜\B‹šXY\‹[Y[KY[™Ú[™\ÞÙ\Ü^N™ÜšYÙØ\œÛX\™Ú[ŽŽLœÜY[™ËX›ÝÛNŒLœØ›Ü™\‹X›ÝÛNŒ\ÛÛY˜\ŠK[[™KÙÙMYŠ_B‹šXY\‹[Y[KY[™Ú[™^Ù\Ü^N™ÜšYÙÜšY][\]KXÛÛ[[œÎŒZ[›X^
+YœŠH]]ÎØ[YÛ‹Z][\Î˜Ù[\ŽÙØ\ŽÜY[™ÎŽ\LØ›Ü™\ŽŒ\ÛÛY˜\ŠK[[™KÙÙMYŠNØ›Ü™\‹\˜Y]\ÎŒMØÛÛÜŽš[š\š]Ý^YXÛÜ˜][ÛŽ››Û™NØ˜XÚÙÜ›Ý[™˜\ŠK\Ý\™˜XÙKÙ™™Š_B‹šXY\‹[Y[KY[™Ú[™KZXÛÛžÙ\Ü^N™ÜšYÜXÙKZ][\Î˜Ù[\ŽØÛÛÜŽˆÌÎKšXY\‹[Y[KY[™Ú[™KXÛÜ^Ù\Ü^N™ÜšYÙØ\ŒœÛZ[‹]ÚYŒKšXY\‹[Y[KY[™Ú[™KXÛÜHÝ›Û™ÞÙ›Û\Ú^™NŒLÜKšXY\‹[Y[KY[™Ú[™KXÛÜHÛX[ØÛÛÜŽ˜\ŠK[]]YÍŒÍÌÊNÙ›Û\Ú^™NŒLÛ[™KZZYÚŒKŒÍ_KšXY\‹[Y[KY[™Ú[™K\Ý]\ÞÜY[™ÎœØ›Ü™\‹\˜Y]\ÎŽNN\Ø˜XÚÙÜ›Ý[™ˆÌNYMLNØÛÛÜŽˆÌÎØÎÙ›Û\Ú^™NŽ\Ù›Û]ÙZYÚÍLÝ^X[YÛŽ˜Ù[\ŸKšXY\‹[Y[KY[™Ú[™K\Ý]\Ëš\Ë][˜]˜Z[X›^Ø˜XÚÙÜ›Ý[™ˆÍÍÍÍÍÍÌNØÛÛÜŽ˜\ŠK[]]YÍŒÍÌÊ_B‹šXY\‹[Y[KY[™Ú[™Kš\Ë][˜]˜Z[X›^ØÝ\œÛÜŽ™Y˜][ÛÜXÚ]N‹ŽŸK›Y\˜Ú[XØ\Xš[]K[›Ý^ÜY[™ÎŒLLœØ›Ü™\ŽŒ\ÛÛY˜\ŠK[[™KÙÙMYŠNØ›Ü™\‹\˜Y]\ÎŒMØÛÛÜŽ˜\ŠK[]]YÍŒÍÌÊNÙ›Û\Ú^™NŒLÜÛ[™KZZYÚŒK_Bš[Ù]K][YOY\š×HšXY\‹[Y[KY[™Ú[™^Ø˜XÚÙÜ›Ý[™ˆÌMLNLMŽØ›Ü™\‹XÛÛÜŽˆÙ™™™™™ŒŒZ[Ù]K][YOY\š×HšXY\‹[Y[KY[™Ú[™KZXÛÛžØÛÛÜŽˆÙ™™YZ[Ù]K][YOY\š×HšXY\‹[Y[KY[™Ú[™K\Ý]\ÞØÛÛÜŽˆÙ™™NØNØ˜XÚÙÜ›Ý[™ˆÙ™™YŸZ[Ù]K][YOY\š×HšXY\‹[Y[KY[™Ú[™K\Ý]\Ëš\Ë][˜]˜Z[X›^ØÛÛÜŽˆØYXŽXŒNØ˜XÚÙÜ›Ý[™ˆÙ™™™™™ŒLŸB‚‹Êˆ™YXÝX›HÝ™\›^HÝXÚÚ[™Ë›Ü›H^[Ý][™ÛÛ˜\ÝXÜ›ÜÜÈ›Ý]\Ëˆ
+‹Â‹šXY\‹[Y[KYX[ÙÈÂˆ‹Z[™^ŒLÈ[œÙ]X›ØÚË\Ý\˜Ø[ÊLœ
+È[ŠØY™KX\™XKZ[œÙ]]Ü
+JNÈ[œÙ]Z[›[™KY[™ŒLœÂˆÚY›Z[ŠLËÎ
+NÈX^ZZYÚ˜Ø[ÊLšH
+NÈÝ™\™›ÝÎš\ÚX›NÂˆ˜XÚÙÜ›Ý[™˜\ŠKY›Û[Ë[ØœÚYX[‹ÌLLJNÈÛÛÜŽˆÙYYNÈ›Ü™\ŽŒ\ÛÛYÙ™™YMNÂŸB‹šXY\‹[Y[KYX[ÙÎŽ˜˜XÚÙ›ÜÈ˜XÚÙÜ›Ý[™ˆÌLLXŽÈ˜XÚÙ›ÜYš[\Ž˜›\ŠÜ
+NÈ]ÙXšÚ]X˜XÚÙ›ÜYš[\Ž˜›\ŠÜ
+NÈB‹šXY\‹[Y[KXØ\™ÈX^ZZYÚ˜Ø[ÊLšH
+NÈÝ™\™›ÝÎ˜]]ÎÈÝ™\œØÜ›ÛX™Z]š[ÜŽ˜ÛÛZ[ŽÈ˜XÚÙÜ›Ý[™ˆÌLLNÈÛÛÜŽˆÙYYNÈ›Ü™\‹XÛÛÜŽˆÙ™™™™™ŒŒÈB‹šXY\‹[Y[KXØ\™šXY\‹[Y[KXÛÜÙKšXY\‹[Y[KXØ\™šXY\‹[Y[K[[™ÝXYÙHÈ˜XÚÙÜ›Ý[™ˆÌXLXLXNÈÛÛÜŽˆÙYYNÈ›Ü™\ŽŒ\ÛÛYÌÌÌÎÈB‹šXY\‹[Y[KYX[ÙÈ››ÝYšXØ][Û‹\[™[ÈÜÚ][ÛŽœÝ]XÎÈ‹Z[™^˜]]ÎÈÚYŒL	NÈZ[‹]ÚYŒÈX^ZZYÚ›Z[ŠÍ™šÌ
+NÈÛÛÜŽˆÙYYNÈ›Ü™\‹XÛÛÜŽˆÌÌÌÎÈ˜XÚÙÜ›Ý[™ˆÌMLMLMNÈ›Þ\ÚYÝÎ››Û™NÈB‹šXY\‹[Y[KYX[ÙÈ››ÝYšXØ][Û‹\[™[HÈÛÛÜŽˆÙYYNÈB‹šXY\‹[Y[KY[™Ú[™HÈ˜XÚÙÜ›Ý[™ˆÌMLMLMNÈ›Ü™\‹XÛÛÜŽˆÌÌÌÎÈB‹šXY\‹[Y[KY[™Ú[™KXÛÜHÛX[ÈÛÛÜŽˆØÌ˜Ì˜ÌŽÈB‹šXY\‹[Y[KY[™Ú[™K\Ý]\ÈÈ˜XÚÙÜ›Ý[™ˆÙ™™YYŽÈÛÛÜŽˆÙ™™ŒXNÈB‹šXY\‹[Y[KY[™Ú[™K\Ý]\Ëš\Ë][˜]˜Z[X›HÈ˜XÚÙÜ›Ý[™ˆÙ™™™™™ŒLŽÈÛÛÜŽˆØÌ˜Ì˜ÌŽÈB‹šXY\‹[Y[K[[šÜÈNšÝ™\‹šXY\‹[Y[K[[šÜÈN™›ØÝ\Ë]š\ÚX›KšXY\‹[Y[K[[šÜÈ]ÛŽšÝ™\‹šXY\‹[Y[K[[šÜÈ]ÛŽ™›ØÝ\Ë]š\ÚX›HÈ˜XÚÙÜ›Ý[™ˆÙ™™YXÎÈB‹šXY\‹[Y[KYX[ÙÈHÈÛÛÜŽš[š\š]ÈB‹šXY\‹[Y[K[YØ[HÈÛÛÜŽˆØÌ˜Ì˜ÌŽÈB‹šXY\‹[Y[KYX[ÙÖÛÜ[—HÈ\Ü^N˜›ØÚÎÈB‹˜XÝ[Û‹\ÚY]È‹Z[™^ŒLNÈÝ™\œØÜ›ÛX™Z]š[ÜŽ˜ÛÛZ[ŽÈB‹™›Ü›K\YÙHÈÚY›Z[ŠL	KÌŒ
+NÈY[™ËZ[›[™N˜Û[\
+ËMœ
+NÈB‹™›Ü›K\YÙHHÈ[™KZZYÚŒKŒŽÈB‹œÙ[Z[›ÈÈX\™Ú[Ž‹MÈX^]ÚYŒ˜ÚÈB‹œÙ[YY]ÜˆÈØ\ŒMœÈB‹œÙ[YY]ÜˆˆX™[œÙ[YY]Üˆ›\Ý[™Ë\ÝË]\ØYÈZ[‹]ÚYŒÈB‹œÙ[YY]Üˆ™šY[ÈZ[‹ZZYÚœÈB‹œÙ[YY]Üˆ›\Ý[™Ë\ÝË]\ØYÈY[™ÎŒMÈ›Ü™\ŽŒ\ÛÛYÙY™ŽÈ›Ü™\‹\˜Y]\ÎŒNÈ˜XÚÙÜ›Ý[™ˆÙŽŽYŽÈB‹œÙ[YY]Üˆ›\Ý[™Ë\ÝË\XÚÙ\ˆÈÚYŒL	NÈ›Ü™\‹XÛÛÜŽˆÌLLNÈ˜XÚÙÜ›Ý[™ˆÌLLNÈÛÛÜŽˆÙ™™ŽÈB‹œÙ[YY]Üˆ›\Ý[™Ë\ÝË\XÚÙ\ˆ[œ]™›ØÝ\Ë]š\ÚX›HÈÝ][™NŒÜÛÛYÙ™™YÈÝ][™K[Ù™œÙ]ÈB‹œÙ[YY]Üˆ›Ü[Û˜[]šY[ËYšY[È\Ü^N™ÜšYÈØ\ŽÈB‹œÙ[YY]Üˆ›\Ý[™Ë\ÝË[X™[È\Ü^N™›^È[YÛ‹Z][\Î˜Ù[\ŽÈØ\ÜÈB‹œÙ[\X›\ÚÈÚYŒL	NÈZ[‹ZZYÚÈB‹œX›\ÚX]]\[™[È\Ü^N™ÜšYÈØ\ŒMÈØÜ›Û[X\™Ú[‹]ÜŒMœÈY[™ÎŒMœÈ›Ü™\ŽŒ\ÛÛYÙ™™YMNÈ›Ü™\‹\˜Y]\ÎŒŒÈ˜XÚÙÜ›Ý[™ˆÙÙŽÎÈB‹œX›\ÚX]]\[™[ˆÈX\™Ú[ŽŒÜÈ›Û\Ú^™NŒŒÈ[™KZZYÚŒKŒÍNÈB‹œX›\ÚX]]\[™[™^YXœ›ÝÈÈX\™Ú[ŽŒÈÛÛÜŽˆÍXMXMXNÈ›Û\Ú^™NŒLÈ›Û]ÙZYÚŽLÈ]\‹\ÜXÚ[™Î‹ŒL™[NÈB‹œX›\ÚX]]\[™[œÛØÚX[\ÚYÛš[Ž™[\HÈ\Ü^N››Û™NÈB‹œX›\ÚX]]\[™[œÛ™KX]]œX›\ÚX]]\[™[™[XZ[X]]ÈY[™Ë]ÜŒLœÈ›Ü™\‹]ÜŒ\ÛÛYÙYYNÈB‹œX›XË\›Ùš[HÈ\Ü^N™ÜšYÈØ\ŒMœÈB‹œX›XË\›Ùš[KZXY\ˆÈ\Ü^N™ÜšYÈÜšY][\]KXÛÛ[[œÎ˜]]ÈZ[›X^
+YœŠNÈ[YÛ‹Z][\Î˜Ù[\ŽÈØ\ŒMÈY[™ÎŒNÈ›Ü™\ŽŒ\ÛÛYÙ™MLÈ›Ü™\‹\˜Y]\ÎŒŒœÈ˜XÚÙÜ›Ý[™˜\ŠK\Ý\™˜XÙKÙ™™ŠNÈB‹œX›XË\›Ùš[KX]˜]\ˆÈÜšY\›ÝÎœÜ[ˆŽÈÚYÍœZ[\Ü[ÈZYÚÍœZ[\Ü[ÈB‹œX›XË\›Ùš[K\Ý[[X\žHÈZ[‹]ÚYŒÈB‹œX›XË\›Ùš[K\Ý[[X\žHHÈX\™Ú[ŽŒÈ›Û\Ú^™N˜Û[\
+Œœ]ËÌ
+NÈ[™KZZYÚŒKŒNÈÝ™\™›ÝË]Ü˜\˜[ž]Ú\™NÈB‹œX›XË\›Ùš[K\Ý[[X\žHÈX\™Ú[ŽŒÜÈB‹œ›Ùš[K\˜][™ÈÈ\Ü^N™›^È[YÛ‹Z][\Î˜Ù[\ŽÈØ\œÈ›^]Ü˜\Ü˜\È›Û\Ú^™NŒLÜÈB‹œ›Ùš[K\˜][™ÈÝ›Û™ÈÈÛÛÜŽˆÎÍLÈ›Û\Ú^™NŒMœÈB‹œX›XË\›Ùš[K[[X™\œÈÈ\Ü^N™›^ÈØ\ŒNÈÜšYXÛÛ[[ŽŒŽÈ›^]Ü˜\Ü˜\ÈB‹œX›XË\›Ùš[K[[X™\œÈˆ]ˆÈ\Ü^N™ÜšYÈØ\ŒœÈB‹œX›XË\›Ùš[K[[X™\œÈÝ›Û™ÈÈ›Û\Ú^™NŒMœÈB‹œX›XË\›Ùš[K[[X™\œÈÜ[ˆÈÛÛÜŽ˜\ŠK[]]YÍŒMÌÊNÈ›Û\Ú^™NŒL\ÈB‹˜ÛÛ[][š]KX˜YÙHÈ\Ü^Nš[›[™KY›^ÈÚY›X^XÛÛ[ÈX^]ÚYŒL	NÈY[™Î\\È›Ü™\ŽŒ\ÛÛYÙ™™YÈ›Ü™\‹\˜Y]\ÎŽNN\È˜XÚÙÜ›Ý[™ˆÙ™™YŒÈÛÛÜŽˆÍÌÍNLÈ›Û\Ú^™NŒLœÈB‹œ›Ùš[KXÛÛ[]XœÈÈ\Ü^N™›^ÈØ\ÜÈÝ™\™›ÝË^˜]]ÎÈY[™ÎŒœ\œÈØÜ›Û˜\‹]ÚY››Û™NÈB‹œ›Ùš[KXÛÛ[]XœÎŽ‹]ÙXšÚ]\ØÜ›Û˜\ˆÈ\Ü^N››Û™NÈB‹œ›Ùš[KXÛÛ[]XœÈ]ÛˆÈ›^››Û™NÈZ[‹ZZYÚœÈY[™ÎŽ\MÈ›Ü™\ŽŒ\ÛÛYÙYYNÈ›Ü™\‹\˜Y]\ÎŽNN\È˜XÚÙÜ›Ý[™ˆÙY™Y™YŽÈÛÛÜŽˆÌLLNÈ›Ûš[š\š]È›Û\Ú^™NŒLÜÈ›Û]ÙZYÚÍLÈB‹œ›Ùš[KXÛÛ[]XœÈ]Û‹œÙ[XÝYÈ›Ü™\‹XÛÛÜŽˆÌLLNÈ˜XÚÙÜ›Ý[™ˆÙ™™YÈÛÛÜŽˆÌLLNÈB‹œ›Ùš[K\ÜÝYÜšYÈ\Ü^N™ÜšYÈÜšY][\]KXÛÛ[[œÎœ™\X]
+]]ËYš[Z[›X^
+Z[ŠL	KMÌ
+KYœŠJNÈØ\ŒLÈB‹œ›Ùš[K\ÜÝÈZ[‹]ÚYŒÈÝ™\™›ÝÎšY[ŽÈ›Ü™\ŽŒ\ÛÛYÙYYNÈ›Ü™\‹\˜Y]\ÎŒMÜÈ˜XÚÙÜ›Ý[™˜\ŠK\Ý\™˜XÙKÙ™™ŠNÈÛÛÜŽš[š\š]È^YXÛÜ˜][ÛŽ››Û™NÈB‹œ›Ùš[K\ÜÝ[YËœ›Ùš[K\ÜÝšY[ÈÈ\Ü^N˜›ØÚÎÈÚYŒL	NÈZYÚ˜]]ÎÈ\ÜXÝ\˜][ÎÍNÈØš™XÝYš]˜ÛÝ™\ŽÈ˜XÚÙÜ›Ý[™ˆÙYYNÈB‹œ›Ùš[K\ÜÝ]]HÈ\Ü^N˜›ØÚÎÈY[™ÎŽ\LÈ›Û\Ú^™NŒLÜÈ›Û]ÙZYÚÌÈ[™KZZYÚŒKÈB‹œ›Ùš[K\™]šY]ÜÈÈ\Ü^N™ÜšYÈØ\ŒLÈB‹œ›Ùš[K\™]šY]ÈÈY[™ÎŒMÈ›Ü™\ŽŒ\ÛÛYÙ™MLÈ›Ü™\‹\˜Y]\ÎŒNÈ˜XÚÙÜ›Ý[™˜\ŠK\Ý\™˜XÙKÙ™™ŠNÈB‹œ›Ùš[K\™]šY]ÈˆÈX\™Ú[Ž\È›Û\Ú^™NŒMœÈB‹œ›Ùš[K\™]šY]ÈÈ[™KZZYÚŒKNÈÝ™\™›ÝË]Ü˜\˜[ž]Ú\™NÈB‹œ›Ùš[K\™]šY]Ë\Ý\œÈÈX\™Ú[ŽŒÈÛÛÜŽˆÎÍLÈ]\‹\ÜXÚ[™Î‹Œ[NÈB‹œ™]šY]Ë[YYXKYÜšYÈ\Ü^N™ÜšYÈÜšY][\]KXÛÛ[[œÎœ™\X]
+]]ËYš]Z[›X^
+LYœŠJNÈØ\ŽÈB‹œ™]šY]Ë[YYXKYÜšY[YËœ™]šY]Ë[YYXKYÜšYšY[ÈÈÚYŒL	NÈX^ZZYÚŒNÈØš™XÝYš]˜ÛÝ™\ŽÈ›Ü™\‹\˜Y]\ÎŒLœÈB‹˜YÙ[]XœÈ]ÛˆÈ›Ü™\‹XÛÛÜŽˆÙYYNÈ˜XÚÙÜ›Ý[™ˆÙY™Y™YŽÈÛÛÜŽˆÌLLNÈB‹˜YÙ[]XœÈ]Û‹œÙ[XÝYÈ›Ü™\‹XÛÛÜŽˆÌLLNÈ˜XÚÙÜ›Ý[™ˆÙ™™YÈÛÛÜŽˆÌLLNÈB‹˜YÙ[\ÚY]œÚY]ZXY\ˆœ[È˜XÚÙÜ›Ý[™ˆÌXLXLXNÈ›Ü™\‹XÛÛÜŽˆÌÌÌÎÈÛÛÜŽˆÙYYNÈB‹™›Û[ËXYÙ[˜YÙ[[][˜ÚÈ›Ü™\‹XÛÛÜŽˆÙ™™YÈ˜XÚÙÜ›Ý[™œ˜YX[YÜ˜YY[
+Ú\˜ÛH]Ì	HL	KÙ™™ŽXÍËÙ™™YL	JNÈB‹™›Û[ËXYÙ[˜YÙ[[][˜ÚˆÜ[Ž›\ÝXÚ[È˜XÚÙÜ›Ý[™ˆÌLLNÈÛÛÜŽˆÙ™™YÈBš[Ù]K][YOY\š×HœÙ[YY]Üˆ›\Ý[™Ë\ÝË]\ØYÈ›Ü™\‹XÛÛÜŽˆÌÌÌÎÈ˜XÚÙÜ›Ý[™ˆÌMMMÈBš[Ù]K][YOY\š×HœÙ[YY]Üˆ›\Ý[™Ë\ÝË\XÚÙ\ˆÈ›Ü™\‹XÛÛÜŽˆÍMMNÈ˜XÚÙÜ›Ý[™ˆÌXLXLXNÈÛÛÜŽˆÙYYNÈBš[Ù]K][YOY\š×HœX›\ÚX]]\[™[È˜XÚÙÜ›Ý[™ˆÌLLNÈ›Ü™\‹XÛÛÜŽˆÙ™™YMNÈBš[Ù]K][YOY\š×HœX›\ÚX]]\[™[™^YXœ›ÝÈÈÛÛÜŽˆØÎÎÎÈBš[Ù]K][YOY\š×HœX›\ÚX]]\[™[œÛ™KX]][Ù]K][YOY\š×HœX›\ÚX]]\[™[™[XZ[X]]È›Ü™\‹XÛÛÜŽˆÌÌÌÎÈBš[Ù]K][YOY\š×HœX›XË\›Ùš[KZXY\‹[Ù]K][YOY\š×Hœ›Ùš[K\ÜÝ[Ù]K][YOY\š×Hœ›Ùš[K\™]šY]ÈÈ˜XÚÙÜ›Ý[™ˆÌLLNÈ›Ü™\‹XÛÛÜŽˆÌÌÌÎÈBš[Ù]K][YOY\š×H˜ÛÛ[][š]KX˜YÙHÈÛÛÜŽˆÙ™™YÈ›Ü™\‹XÛÛÜŽˆÙ™™YŒÈ˜XÚÙÜ›Ý[™ˆÙ™™YMÈBš[Ù]K][YOY\š×Hœ›Ùš[KXÛÛ[]XœÈ]ÛˆÈ˜XÚÙÜ›Ý[™ˆÌXLXLXNÈÛÛÜŽˆÙYYNÈ›Ü™\‹XÛÛÜŽˆÌÌÌÎÈBš[Ù]K][YOY\š×Hœ›Ùš[KXÛÛ[]XœÈ]Û‹œÙ[XÝYÈ˜XÚÙÜ›Ý[™ˆÙ™™YÈÛÛÜŽˆÌLLNÈ›Ü™\‹XÛÛÜŽˆÙ™™YÈBš[Ù]K][YOY\š×Hœ›Ùš[K\™]šY]Ë\Ý\œË[Ù]K][YOY\š×Hœ›Ùš[K\˜][™ÈÝ›Û™ÈÈÛÛÜŽˆÙ™™YÈBš[Ù]K][YOY\š×H˜YÙ[]XœÈ]ÛˆÈ›Ü™\‹XÛÛÜŽˆÌÌÌÎÈ˜XÚÙÜ›Ý[™ˆÌXLXLXNÈÛÛÜŽˆÙYYNÈBš[Ù]K][YOY\š×H˜YÙ[]XœÈ]Û‹œÙ[XÝYÈ›Ü™\‹XÛÛÜŽˆÙ™™YÈ˜XÚÙÜ›Ý[™ˆÙ™™YÈÛÛÜŽˆÌLLNÈBš[Ù]K][YOY\š×HšXY\‹[Y[KXØ\™È˜XÚÙÜ›Ý[™ˆÌLLNÈÛÛÜŽˆÙYYNÈBYYXJX^]ÚYLŒ
+HÂˆ™›Ü›K\YÙHÈY[™ËZ[›[™NŒÈBˆ™›Ü›K\YÙH˜XØÛÝ[\ÙXÝ[ÛˆÈY[™ÎŒMÈBˆœX›XË\›Ùš[KZXY\ˆÈÜšY][\]KXÛÛ[[œÎ˜]]ÈZ[›X^
+YœŠNÈØ\ŒLÈY[™ÎŒMÈBˆœX›XË\›Ùš[KX]˜]\ˆÈÚYŒœZ[\Ü[ÈZYÚŒœZ[\Ü[ÈBˆœX›XË\›Ùš[K[[X™\œÈÈÜšYXÛÛ[[ŽŒKËLNÈY[™Ë]ÜŒLÈ›Ü™\‹]ÜŒ\ÛÛYÙYYNÈBˆ[Ù]K][YOY\š×HœX›XË\›Ùš[K[[X™\œÈÈ›Ü™\‹XÛÛÜŽˆÌÌÌÎÈBŸB‚‹ÊˆÛÜÜÞKYÚXÛÛ˜\ÝÛ\ÜÈÛÛ›ÛÈ[™ÚY]È›ÜˆHSÔË\Ý[H[\™˜XÙKˆ
+‹ÂŽœ›ÛÝÂˆKY›Û[ËYÛ\ÜË[YÚœ™Ø˜JMKMKMKÍ
+NÂˆKY›Û[ËYÛ\ÜËY\šÎœ™Ø˜JM‹M‹M‹Î
+NÂˆKY›Û[ËYÛ\ÜË[[™Nœ™Ø˜JMKMKMKŽ
+NÂˆKY›Û[Ë\Üš[™Î˜ÝXšXËX™^šY\ŠŒ‹ŽKŒKJNÂŸB‹œ[œÙXÛÛ™\žKœš[X\žKœÝYÙKXšYœÝYÙK\ÙXÛÛ™\žK‹˜Ø\™œ[™[™X[ÙË˜XÝ[Û‹\ÚY]œX›\ÚX]]\[™[œÙ[YY]Üˆ›\Ý[™Ë\ÝË]\ØYÂˆ]ÙXšÚ]X˜XÚÙ›ÜYš[\Ž˜›\ŠŒœ
+HØ]\˜]JMÍIJNÂˆ˜XÚÙ›ÜYš[\Ž˜›\ŠŒœ
+HØ]\˜]JMÍIJNÂŸB‹œ[œÙXÛÛ™\žKœš[X\žKœÝYÙKXšYœÝYÙK\ÙXÛÛ™\žHÂˆ˜[œÚ][ÛŽ˜[œÙ›Ü›HŒ\È˜\ŠKY›Û[Ë\Üš[™ÊK›Þ\ÚYÝÈŒ\È˜\ŠKY›Û[Ë\Üš[™ÊK›Ü™\‹XÛÛÜˆŒŒ\ÈX\ÙK˜XÚÙÜ›Ý[™XÛÛÜˆŒŒ\ÈX\ÙNÂŸB‹œ[œÙXÛÛ™\žHÂˆ˜XÚÙÜ›Ý[™˜\ŠKY›Û[ËYÛ\ÜË[YÚ
+NÂˆ›Ü™\‹XÛÛÜŽœ™Ø˜JLLLŒLŠNÂˆÛÛÜŽ˜\ŠKY›Û[Ë[ØœÚYX[ŠNÂˆ›Þ\ÚYÝÎš[œÙ]\˜\ŠKY›Û[ËYÛ\ÜË[[™JK™Ø˜JLLLŒÊNÂŸB‹œš[X\žKœÝYÙKXšYÂˆ›Þ\ÚYÝÎš[œÙ]\™Ø˜JMKMKMKÍŠK\™Ø˜JMKŒÍËŒŠNÂŸB‹˜Ø\™œ[™[™X[ÙË˜XÝ[Û‹\ÚY]œX›\ÚX]]\[™[œÙ[YY]Üˆ›\Ý[™Ë\ÝË]\ØYÂˆ›Ü™\‹XÛÛÜŽœ™Ø˜JMKMKMKÊNÂˆ˜XÚÙÜ›Ý[™œ™Ø˜JMKMKMKÌŠNÂˆ›Þ\ÚYÝÎš[œÙ]\™Ø˜JMKMKMKŽ
+KMœ™Ø˜JLLLŒ
+NÂŸB‹šXY\‹[Y[KXØ\™šXY\‹[Y[KY[™Ú[™K˜]XÝ[Û‹\™]šY]ËYX[ÙÈÂˆ]ÙXšÚ]X˜XÚÙ›ÜYš[\Ž˜›\Š
+HØ]\˜]JMÌ	JNÂˆ˜XÚÙ›ÜYš[\Ž˜›\Š
+HØ]\˜]JMÌ	JNÂŸB‹šXY\‹[Y[KXØ\™È›Þ\ÚYÝÎš[œÙ]\™Ø˜JMKMKMKŒLŠKŒŒ™Ø˜JJNÈB‹œÙ[YY]Üˆ›\Ý[™Ë\ÝË\XÚÙ\ˆÈ›Ü™\‹XÛÛÜŽˆÌLLNÈ˜XÚÙÜ›Ý[™ˆÌLLNÈÛÛÜŽˆÙ™™ŽÈB‹œÙ[YY]Üˆ›\Ý[™Ë\ÝË\XÚÙ\ŽšÝ™\ˆÈ˜XÚÙÜ›Ý[™ˆÌÈ›Ü™\‹XÛÛÜŽˆÙ™™YÈB‹œÙ[YY]Üˆ™šY[È˜[œÚ][ÛŽ˜›Ü™\‹XÛÛÜˆN\ÈX\ÙK›Þ\ÚYÝÈŒŒ\ÈX\ÙK˜XÚÙÜ›Ý[™XÛÛÜˆŒŒ\ÈX\ÙNÈB‹œÙ[YY]Üˆ™šY[™›ØÝ\Ë]š\ÚX›HÈ›Ü™\‹XÛÛÜŽˆØŽNLÈ›Þ\ÚYÝÎŒ™Ø˜JMKŒÍËŒŒŠNÈB‹œÙ[YY]Üˆ›\Ý[™Ë\ÝË]\ØYÈ˜XÚÙÜ›Ý[™œ™Ø˜JKÌÊNÈB‹œÙ[YY]Üˆ›ØØ][Û‹Z[È\Ü^N˜›ØÚÎÈX\™Ú[‹]Ü\ÈB‹œÙ[YY]Üˆ˜\˜Z\Ø[\Ý]\ÈÈ\Ü^N™›^È[YÛ‹Z][\Î˜Ù[\ŽÈØ\ŽÈZ[‹ZZYÚŒÈB‹œÙ[YY]Üˆ˜\˜Z\Ø[\Ý]\ÎŽ˜™Y›Ü™HÈÛÛ[ˆˆŽÈÚYÜÈZYÚÜÈ›^››Û™NÈ›Ü™\‹\˜Y]\ÎL	NÈ˜XÚÙÜ›Ý[™ˆÎXŽÌÈB‹œX›\ÚX]]\[™[È˜XÚÙÜ›Ý[™œ™Ø˜JKÍJNÈB‹›X\ØÛÝX]Û‹™ÝZYK]ÙÙÛK˜]XÝ[Û‹[X\ØÛÝÈ˜[œÚ][ÛŽ˜[œÙ›Ü›HÍŒ\È˜\ŠKY›Û[Ë\Üš[™ÊKš[\ˆÍŒ\ÈX\ÙNÈB‹›X\ØÛÝX]ÛŽ˜XÝ]™K™ÝZYK]ÙÙÛN˜XÝ]™HÈ˜[œÙ›Ü›NœØØ[JŽMŠNÈB‹˜Ú\˜XÝ\‹X\›X\ØÛÝ\™XXÝ]Ú[‹˜Ú\˜XÝ\‹X\›X\ØÛÝ\™XXÝ\Ý\Èš[\Ž™›Ü\ÚYÝÊN™Ø˜JMKŒÍËM
+JNÈBYYXH
+Ý™\ŽšÝ™\ŠH[™
+™Y™\œË\™YXÙY[[Ý[ÛŽ››Ë\™Y™\™[˜ÙJHÂˆœ[šÝ™\‹œÙXÛÛ™\žNšÝ™\‹œš[X\žNšÝ™\‹œÝYÙKXšYšÝ™\‹œÝYÙK\ÙXÛÛ™\žNšÝ™\ˆÈ˜[œÙ›Ü›N˜[œÛ]VJL\
+NÈBˆ˜Ø\™šÝ™\ˆÈ›Þ\ÚYÝÎš[œÙ]\™Ø˜JMKMKMKŽJKN\™Ø˜JLLLŒLŠNÈBŸBYYXH
+™Y™\œË\™YXÙY[[Ý[ÛŽ››Ë\™Y™\™[˜ÙJHÂˆœ[˜XÝ]™KœÙXÛÛ™\žN˜XÝ]™Kœš[X\žN˜XÝ]™KœÝYÙKXšY˜XÝ]™KœÝYÙK\ÙXÛÛ™\žN˜XÝ]™HÈ˜[œÙ›Ü›NœØØ[JŽMÍJNÈBˆ›ØØ][Û‹Y]XÝ[™ÎŽ˜Y\ˆÈÛÛ[ˆˆŽÈ\Ü^Nš[›[™KX›ØÚÎÈÚYŽÈZYÚŽÈX\™Ú[‹Z[›[™K\Ý\œÈ›Ü™\‹\˜Y]\ÎL	NÈ˜XÚÙÜ›Ý[™ˆÙ™™YÈ[š[X][ÛŽ›ØØ][Û‹\[ÙHKŒ\ÈX\ÙKZ[‹[Ý][™š[š]NÈBˆÙ^Yœ˜[Y\ÈØØ][Û‹\[ÙHÈL	HÈÜXÚ]N‹ŒÍNÈ˜[œÙ›Ü›NœØØ[JÍJNÈHBŸBš[Ù]K][YOY\š×Hœ[[Ù]K][YOY\š×HœÙXÛÛ™\žHÂˆ˜XÚÙÜ›Ý[™œ™Ø˜J‹‹‹ŽŠNÈ›Ü™\‹XÛÛÜŽˆÌÎÎÎÈÛÛÜŽˆÙYYNÂˆ›Þ\ÚYÝÎš[œÙ]\™Ø˜JMKMKMKŒLŠKLŽ™Ø˜JŒ
+NÂŸBš[Ù]K][YOY\š×H˜Ø\™[Ù]K][YOY\š×Hœ[™[[Ù]K][YOY\š×H™X[ÙËš[Ù]K][YOY\š×H˜XÝ[Û‹\ÚY][Ù]K][YOY\š×HœX›\ÚX]]\[™[š[Ù]K][YOY\š×HœÙ[YY]Üˆ›\Ý[™Ë\ÝË]\ØYÂˆ˜XÚÙÜ›Ý[™œ™Ø˜JM‹M‹M‹ŽŠNÈ›Ü™\‹XÛÛÜŽœ™Ø˜JMKMKMKŒMŠNÂˆ›Þ\ÚYÝÎš[œÙ]\™Ø˜JMKMKMKŒJKNœ™Ø˜J
+NÂŸBš[Ù]K][YOY\š×HœÙ[YY]Üˆ™šY[È˜XÚÙÜ›Ý[™ˆÌMÌMÌMÎÈ›Ü™\‹XÛÛÜŽˆÌÎÎÎÈÛÛÜŽˆÙYYNÈBš[Ù]K][YOY\š×HœX›\ÚX]]\[™[È˜XÚÙÜ›Ý[™œ™Ø˜JMËMËMËŽŠNÈBYYXH
+™Y™\œË\™YXÙY[[Ý[ÛŽœ™YXÙJHÂˆœ[œÙXÛÛ™\žKœš[X\žKœÝYÙKXšYœÝYÙK\ÙXÛÛ™\žK˜Ø\™œÙ[YY]Üˆ™šY[›X\ØÛÝX]Û‹™ÝZYK]ÙÙÛK˜]XÝ[Û‹[X\ØÛÝÈ˜[œÚ][ÛŽ››Û™HZ[\Ü[ÈBŸB
