@@ -2,7 +2,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowDown, ArrowUp, Bell, BellOff, BadgeCheck, ChevronLeft, ChevronRight, Camera, Gavel, Share2, Sparkles, UserRound, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Bell, BellOff, BadgeCheck, ChevronLeft, ChevronRight, Camera, Gavel, Search, Share2, Sparkles, UserRound, X } from 'lucide-react';
 import { useLocale } from './site';
 import { useRegion } from './regional-settings';
 import { useActionSheet } from './action-sheet';
@@ -290,7 +290,7 @@ export function SwipeStage(){
  return <>
   <main className="swipe-stage" ref={scroll} onScroll={onScroll} tabIndex={0}
    aria-label={ar?'منصة المزادات بالتمرير':'Vertical auction stage'}>
-   <div className="stage-stories-strip"><SellerStories/></div>
+   <div className="stage-stories-strip"><SellerStories/><Link className="stage-market-shortcut" href="/market"><Search size={14} aria-hidden="true"/>{ar?'تصفّح فئات السوق':'Browse market categories'}</Link></div>
    {status==='loading'&&!items.length&&<div className="stage-placeholder" role="status"><span className="stage-loader"/>{ar?'جار تحميل المزادات…':'Loading auctions…'}</div>}
    {status==='ready'&&!items.length&&<div className="stage-placeholder stage-empty" role="status">
     <Sparkles size={30} aria-hidden="true"/>

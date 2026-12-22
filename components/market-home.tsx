@@ -13,8 +13,8 @@ import { getSupabase } from '@/lib/supabase';
 import { money } from '@/lib/market';
 import { normalizeQuery } from '@/lib/arena';
 import { countdown } from '@/lib/arena';
-import { categoryNames, defaultPreferences, matchesInterests, marketCategories, readPreferences,
- type MarketCategory, type MarketPreferences } from '@/lib/market-categories';
+import { categoryNames, defaultPreferences, isMarketQuickFilter, matchesInterests, matchesMarketQuickFilter,
+ marketQuickFilterNames, marketQuickFilters, readPreferences, type MarketCategory, type MarketPreferences, type MarketQuickFilter } from '@/lib/market-categories';
 
 type Auction={starts_at:string;quantity:number;seller_id:string;seller_name:string;increment_piasters:number;id:string;listing_id:string;title:string;category:MarketCategory;city:string;image_url:string;video_url?:string|null;ends_at:string;start_piasters:number;highest_piasters:number|null;bidder_count?:number};
 type Listing={id:string;title:string;city:string;image_url:string;market_category:MarketCategory;price_piasters:number;video_url?:string|null};
@@ -25,10 +25,10 @@ export function MarketHome(){
  const [tab,setTab]=useState<'live'|'fixed'|'videos'>('live');
  const [query,setQuery]=useState('');
  const [auctions,setAuctions]=useState<Auction[]>([]),[listings,setListings]=useState<Listing[]>([]);
- const [filter,setFilter]=useState<MarketCategory|'all'>('all');
+ const [filter,setFilter]=useState<MarketQuickFilter>('all');
  const [now,setNow]=useState(0),[error,setError]=useState(false),[busy,setBusy]=useState(true);
 
- useEffect(()=>{queueMicrotask(()=>{const p=readPreferences();setPrefs(p);setLoaded(true);});},[]);
+ useEffect(()=>{queueMicrotask(()=>{const p=readPreferences(),requested=new URLSearchParams(window.location.search).get('category');setPrefs(p);setLoaded(true);if(requested&&isMarketQuickFilter(requested))setFilter(requested);});},[]);
  useEffect(()=>{
   if(!loaded)return;
   const db=getSupabase();if(!db){queueMicrotask(()=>{setError(true);setBusy(false);});return;}
@@ -67,7 +67,7 @@ export function MarketHome(){
   void load();return ()=>{active=false;};
  },[tab]);
  const matches=(category:MarketCategory,title:string,city:string)=>
-  (filter==='all'||category===filter)&&matchesInterests(category,title,prefs,city);
+  matchesMarketQuickFilter(filter,category,title)&&matchesInterests(category,title,prefs,city);
  const term=normalizeQuery(query);
  const matchesSearch=(title:string,city:string,category:string)=>!term||normalizeQuery(title+' '+city+' '+category).includes(term);
  const live=auctions.filter(a=>Date.parse(a.ends_at)>now&&matches(a.category,a.title,a.city)&&matchesSearch(a.title,a.city,a.category));
@@ -93,8 +93,8 @@ export function MarketHome(){
    </div>
   </div>
   <SellerStories/>
-  <div className="market-chips">
-   {marketCategories.map(c=><button key={c} className={'pill '+(filter===c?'selected':'')} onClick={()=>setFilter(filter===c?'all':c)}>{categoryNames[c][locale]}</button>)}
+  <div className="market-chips" role="group" aria-label={ar?'تصفية حسب الفئة':'Filter by category'}>
+   {marketQuickFilters.map(c=><button key={c} type="button" aria-pressed={filter===c} className={'pill '+(filter===c?'selected':'')} onClick={()=>setFilter(c)}>{marketQuickFilterNames[c][locale]}</button>)}
   </div>
   {error&&<p role="status" className="panel">{ar?'تعذر تحديث السوق حالياً.':'Market updates are unavailable right now.'}</p>}
   {tab==='live'&&busy&&<p role="status">{ar?'جار التحميل…':'Loading…'}</p>}

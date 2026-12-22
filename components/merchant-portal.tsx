@@ -55,6 +55,7 @@ export function MerchantPortal(){
  if(!signedIn)return <main className="merchant-page"><header className="merchant-heading"><span className="merchant-icon"><Store size={22}/></span><div><p className="eyebrow">{ar?'بوابة التجار':'MERCHANT PORTAL'}</p><h1>{ar?'بوابة تصفيات المتاجر والمحلات':'Merchant clearance portal'}</h1></div></header><section className="account-section"><LegalConsent checked={consent} onChange={setConsent}/><PhoneAuth allowSignup={consent}/><SocialSignIn canContinue={consent}/></section></main>;
  return <main className="merchant-page">
   <header className="merchant-heading"><span className="merchant-icon"><Store size={22}/></span><div><p className="eyebrow">{ar?'بوابة التجار':'MERCHANT PORTAL'}</p><h1>{ar?'صفِّ المخزون بمزاد سريع':'Move clearance stock with a flash auction'}</h1></div></header>
+  <p className="merchant-capability-note" role="note">{ar?'المتاح الآن: مفاتيح API واستيراد المخزون. ماسح POS، ربط USD، واجهة حضور العملاء والإعلانات غير مفعّلة.':'Available now: API keys and inventory imports. POS scanning, USD pricing sync, customer arrival wall, and ad blasts are not enabled.'}</p>
   <p className="muted">{ar?'اربط متجرك عبر مفتاح محدود الصلاحية، أو استورد ملف JSON/CSV عام. يُقبل حتى ٥٠ منتجاً في الطلب.':'Connect with a scoped key, or import a public JSON/CSV feed. Up to 50 products per request.'}</p>
   <section className="merchant-card">
    <h2>{ar?'إنشاء اتصال المتجر':'Create a store connection'}</h2>
