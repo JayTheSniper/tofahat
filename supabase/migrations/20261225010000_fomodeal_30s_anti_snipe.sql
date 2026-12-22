@@ -1,4 +1,3 @@
-/opt/homebrew/Library/Homebrew/cmd/shellenv.sh: line 18: /bin/ps: Operation not permitted
 -- Live bids need an authenticated account, but no payment hold is required to
 -- place a bid. Keep bid insertion, the deadline extension and public state
 -- update in the same auction-row transaction.
