@@ -20,6 +20,7 @@ export function AmbientMarket(){
   setBusy(false);
  },[ar,city]);
  useEffect(()=>{queueMicrotask(()=>void load());},[load]);
+ useEffect(()=>{const initial=new URLSearchParams(window.location.search).get('code');if(initial&&/^[A-Z0-9]{12}$/i.test(initial))queueMicrotask(()=>setCode(initial.toUpperCase()));},[]);
  async function nearbyCheckin(venue:Venue){
   const db=getSupabase();if(!db)return;
   setMessage('');if(!signedIn){setMessage(ar?'سجّل الدخول لتسجيل الحضور.':'Sign in to check in.');return;}

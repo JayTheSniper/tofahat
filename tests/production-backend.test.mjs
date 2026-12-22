@@ -27,9 +27,13 @@ async function database() {
    return result;
   end $$`);
  await db.exec("create table public.merchant_accounts(id uuid primary key default gen_random_uuid(),owner_id uuid unique references auth.users(id),store_name text,platform text,status text)");
+ await db.exec('alter table public.listings add column merchant_id uuid');
  const marketplaceMigration=await readFile(new URL('../supabase/migrations/20261228000000_fomoos_master_release.sql',import.meta.url),'utf8');
  await db.exec(marketplaceMigration);
  await db.exec(marketplaceMigration);
+ const teamMigration=await readFile(new URL('../supabase/migrations/20261229000000_partner_team_wallet_profiles.sql',import.meta.url),'utf8');
+ await db.exec(teamMigration);
+ await db.exec(teamMigration);
  return db;
 }
 
@@ -145,5 +149,57 @@ test('master release migration supports handle profiles, five-minute buyer video
   assert.equal(checkin.venue,'Cairo Coffee');assert.equal(Number(checkin.distance_m),0);
   const progress=(await db.query("select public.ambient_city_progress_v1('Cairo') value")).rows[0].value;
   assert.equal(Number(progress.venues),1);assert.equal(Number(progress.users),1);
+ }finally{await db.close();}
+});
+
+test('field team activation is OTP-owner scoped and earns only after a paid verified handover',async()=>{
+ const db=await database();
+ try{
+  const rep='20000000-0000-4000-8000-000000000202',owner='20000000-0000-4000-8000-000000000203';
+  const buyer='10000000-0000-4000-8000-000000000202',listing='30000000-0000-4000-8000-000000000202';
+  await db.query('insert into auth.users(id) values($1),($2),($3)',[rep,owner,buyer]);
+  await db.query("insert into public.profiles(id,display_name) values($1,'Field rep'),($2,'Store owner'),($3,'Buyer')",[rep,owner,buyer]);
+  await db.query("insert into public.partner_profiles(user_id,tier) values($1,'gold')",[rep]);
+  await db.query("insert into public.field_team_members(user_id,member_code) values($1,'rep-202')",[rep]);
+  await db.query("select set_config('request.jwt.claim.role','service_role',false)");
+  const result=(await db.query("select public.activate_field_store_v1($1,'rep-202','Cafe One','Cairo','cafe',30.1,31.2,25,'merchant-digital-v1') value",[owner])).rows[0].value;
+  assert.match(result.venue_code,/^[A-Z0-9]{12}$/);assert.equal(result.already_active,false);
+  const repeat=(await db.query("select public.activate_field_store_v1($1,'rep-202','Cafe One','Cairo','cafe',30.1,31.2,25,'merchant-digital-v1') value",[owner])).rows[0].value;
+  assert.equal(repeat.already_active,true);
+  assert.equal(repeat.commission_valid_until,null);
+  const merchant=(await db.query('select id from public.merchant_accounts where owner_id=$1',[owner])).rows[0].id;
+  await db.query("insert into public.listings(id,owner_id,title,price_piasters,status,is_sample,merchant_id) values($1,$2,'Coffee',100000,'active',false,$3)",[listing,owner,merchant]);
+  const order='40000000-0000-4000-8000-000000000202';
+  await db.query("insert into public.orders(id,listing_id,buyer_id,seller_id,device_price_piasters,seller_commission_piasters,buyer_total_due_piasters) values($1,$2,$3,$4,100000,10000,100000)",[order,listing,buyer,owner]);
+  await db.query("update public.orders set order_status='handover_pending',payment_status='paid' where id=$1",[order]);
+  assert.equal((await db.query('select count(*)::int n from public.field_team_commission_ledger where order_id=$1',[order])).rows[0].n,0);
+  await db.query("update public.orders set order_status='completed',handover_recorded_at=clock_timestamp() where id=$1",[order]);
+  const activation=(await db.query('select commission_started_at,commission_valid_until from public.field_store_activations')).rows[0];
+  assert.ok(activation.commission_started_at);assert.ok(activation.commission_valid_until>activation.commission_started_at);
+  const ledger=await db.query("select bucket,amount_piasters,expires_at from public.field_team_commission_ledger where order_id=$1 order by bucket",[order]);
+  assert.deepEqual(ledger.rows.map(row=>row.bucket),['cash','credit']);
+  assert.deepEqual(ledger.rows.map(row=>Number(row.amount_piasters)),[1100,1100]);
+  assert.ok(ledger.rows[1].expires_at);
+  await db.query("select set_config('request.jwt.claim.sub',$1,false)",[rep]);
+  const summary=(await db.query("select public.field_team_wallet_summary_v1() value")).rows[0].value;
+  assert.equal(summary.stores,1);assert.equal(Number(summary.cash_piasters),1100);assert.equal(Number(summary.credit_piasters),1100);
+ }finally{await db.close();}
+});
+
+test('published verified review threads allow only the reviewed seller to reply',async()=>{
+ const db=await database();
+ try{
+  const seller='20000000-0000-4000-8000-000000000301',buyer='10000000-0000-4000-8000-000000000301';
+  await db.query('insert into auth.users(id) values($1),($2)',[seller,buyer]);
+  await db.query("insert into public.profiles(id,display_name,completed_deals) values($1,'Threaded seller',3),($2,'Buyer',1)",[seller,buyer]);
+  const order='40000000-0000-4000-8000-000000000301';
+  await db.query("insert into public.orders(id,buyer_id,seller_id,device_price_piasters,buyer_total_due_piasters,handover_recorded_at,order_status,payment_status) values($1,$2,$3,100,100,clock_timestamp(),'completed','paid')",[order,buyer,seller]);
+  const review=(await db.query("insert into public.reviews(order_id,reviewer_id,reviewee_id,rating,title,body,verified_handover,moderation_status) values($1,$2,$3,5,'Great','Verified handover',true,'published') returning id",[order,buyer,seller])).rows[0].id;
+  await db.query("select set_config('request.jwt.claim.sub',$1,false)",[buyer]);
+  await assert.rejects(db.query("select public.reply_to_handover_review_v1($1,'I am not the seller')",[review]));
+  await db.query("select set_config('request.jwt.claim.sub',$1,false)",[seller]);
+  await db.query("select public.reply_to_handover_review_v1($1,'Thank you')",[review]);
+  const profile=(await db.query('select public.market_reputation_v1($1) value',[seller])).rows[0].value;
+  assert.equal(profile.completed_deals,3);assert.equal(profile.reviews[0].replies[0].body,'Thank you');
  }finally{await db.close();}
 });
