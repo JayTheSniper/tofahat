@@ -1,4 +1,3 @@
-/opt/homebrew/Library/Homebrew/cmd/shellenv.sh: line 18: /bin/ps: Operation not permitted
 export function stageIndex(scrollTop:number,height:number,count:number):number{
  if(!Number.isFinite(scrollTop)||!Number.isFinite(height)||height<=0||count<=0)return 0;
  return Math.max(0,Math.min(count-1,Math.round(scrollTop/height)));

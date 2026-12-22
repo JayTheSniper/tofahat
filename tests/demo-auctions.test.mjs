@@ -1,4 +1,3 @@
-/opt/homebrew/Library/Homebrew/cmd/shellenv.sh: line 18: /bin/ps: Operation not permitted
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createDemoLots, demoMinimum, demoPhase, placeDemoBid, jumpDemo, closeDemo, handoverDemo, reviewDemo, localComparablePrice,
