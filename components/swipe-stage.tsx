@@ -150,7 +150,7 @@ function StageSlide({item,active,near,offset,photos}:{item:StageItem;active:bool
   </div>
   <div className="stage-shade" aria-hidden="true"/>
   <div className="stage-top-meta">
-   <span className="stage-chip stage-live"><i/> {ar?'مباشر':'Live'}</span>}
+   <span className="stage-chip stage-live"><i/> {ar?'مباشر':'Live'}</span>
    <span className={'stage-chip stage-timer'+(secondsRemaining<=15?' is-urgent':'')} dir="ltr">⚡ {now?countdown(item.end,time):'--:--'} <span dir={ar?'rtl':'ltr'}>· {modeLabel}</span></span>
   </div>
   {shouldShowFinalCountdown(active,secondsRemaining)&&<div className={'stage-final-countdown'+(secondsRemaining<=3?' is-final-beat':'')} role="status" aria-live={sound?'off':'assertive'} key={item.id+':'+item.end+':'+secondsRemaining}>
@@ -300,7 +300,7 @@ export function SwipeStage(){
     <Link className="stage-secondary" href="/market">{ar?'استكشف السوق':'Explore the market'}</Link>
    </div>}
    {items.map((item,i)=><StageSlide key={item.id} item={item} active={i===index} near={Math.abs(i-index)<=1} offset={offset}
-    photos={photos[item.live.listing_id]||[]}/>)
+    photos={photos[item.live.listing_id]||[]}/>)}
   </main>
   {items.length>1&&<nav className="stage-pagination" aria-label={ar?'التنقل بين المزادات':'Auction navigation'}>
    <button onClick={()=>go(-1)} disabled={index===0} aria-label={ar?'المزاد السابق':'Previous auction'}><ArrowUp size={19}/></button>
