@@ -12,6 +12,9 @@ export function finalCountdownWord(seconds:number,locale:string):string{
   ['Auction ended','one','two','three','four','five','six','seven','eight','nine','ten'];
  return words[n];
 }
+export function shouldShowFinalCountdown(active:boolean,secondsRemaining:number):boolean{
+ return active&&Number.isFinite(secondsRemaining)&&secondsRemaining>0&&secondsRemaining<=10;
+}
 export function galleryUrls(value:unknown,primary:unknown):string[]{
  const values=[primary,...(Array.isArray(value)?value:[])];
  return [...new Set(values.filter((x):x is string=>typeof x==='string'&&/^https:\/\//i.test(x)))].slice(0,8);
