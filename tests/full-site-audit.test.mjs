@@ -71,6 +71,8 @@ test('sell flow exposes camera appraisal before auth and hides unconfigured OAut
   assert.match(form, /Publish listing/);
   assert.match(form, /<EmailAuth canContinue=\{consent\}\s*\/>/);
   assert.match(form, /if\(added\[0\]\)void valuePhoto\(added\[0\]\.file,title\.trim\(\)\)/);
+  assert.match(form, /setCondition\(conditionForGrade\(appraisal\.grade\)\)/);
+  assert.match(form, /condition,price_piasters/);
   assert.doesNotMatch(form, /Estimate from photo|قدّر السعر بالصورة/);
   assert.match(form, /\/api\/agent\/parse-listing/);
   assert.doesNotMatch(oauth, /providers are awaiting configuration/i);

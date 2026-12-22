@@ -13,6 +13,10 @@ import { LegalConsent } from './legal-consent';
 import { imageTypes, maxImageBytes, type Appraisal } from '@/lib/appraisal';
 import { useRegion } from './regional-settings';
 type SelectedPhoto={file:File;preview:string};
+type ListingCondition='like_new'|'good'|'fair'|'unknown';
+function conditionForGrade(grade:Appraisal['grade']):ListingCondition{
+ return grade==='A+'?'like_new':grade==='A'?'good':grade==='B'?'fair':'unknown';
+}
 type SpeechResult={isFinal:boolean;0:{transcript:string}};
 type SpeechRecognitionLike={lang:string;continuous:boolean;interimResults:boolean;maxAlternatives:number;
  onresult:((event:{resultIndex:number;results:ArrayLike<SpeechResult>})=>void)|null;
@@ -41,7 +45,7 @@ export function AccountForm({mode}:{mode:'admin'|'sell'}){
  const [city,setCity]=useState(''),[description,setDescription]=useState(''),[photos,setPhotos]=useState<SelectedPhoto[]>([]);
  const photoPreviewUrls=useRef(new Set<string>());
  const [video,setVideo]=useState<File|null>(null),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);
- const [category,setCategory]=useState<MarketCategory>('electronics'),[quantity,setQuantity]=useState('1');
+ const [category,setCategory]=useState<MarketCategory>('electronics'),[condition,setCondition]=useState<ListingCondition>('good'),[quantity,setQuantity]=useState('1');
  const [appraisalNote,setAppraisalNote]=useState('');
  const appraisalSequence=useRef(0),manualFields=useRef(new Set<string>());
  const speechRecognition=useRef<SpeechRecognitionLike|null>(null),speechTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
@@ -60,6 +64,7 @@ export function AccountForm({mode}:{mode:'admin'|'sell'}){
     setTitle(draft.title.slice(0,80));setPrice(String(draft.price));
     if(marketCategories.some(value=>value===draft.category))setCategory(draft.category as MarketCategory);
     if(draft.source==='gemini'&&[5,15,30].includes(draft.durationMinutes)&&['A+','A','B','unknown'].includes(draft.grade)){
+     setCondition(conditionForGrade(draft.grade));
      setAppraisalNote(ar?'التقييم الظاهري المقترح: '+draft.grade+' · مدة مقترحة: '+draft.durationMinutes+' دقيقة. راجع البيانات قبل النشر.':
       'Suggested visible grade: '+draft.grade+' · Suggested duration: '+draft.durationMinutes+' min. Review before publishing.');
     }
@@ -87,6 +92,7 @@ export function AccountForm({mode}:{mode:'admin'|'sell'}){
    if(estimate)setPrice(String(estimate));
   }
   if(!manualFields.current.has('category')&&marketCategories.some(value=>value===appraisal.category))setCategory(appraisal.category as MarketCategory);
+  if(!manualFields.current.has('condition'))setCondition(conditionForGrade(appraisal.grade));
   if(!manualFields.current.has('description'))setDescription(appraisal.notes);
   setAppraisalNote(appraisal.source==='illustrative'?
    (ar?'مرجع سعري توضيحي فقط؛ لم تُحلل الصورة. راجع البيانات.':'Illustrative price reference only; the image was not analyzed. Review the details.'):
@@ -207,7 +213,7 @@ export function AccountForm({mode}:{mode:'admin'|'sell'}){
     }
     videoUrl=db.storage.from('listing-videos').getPublicUrl(uploadedVideoPath).data.publicUrl;
    }
-   const r=await db.from('listings').insert({owner_id:session.user.id,title,brand:'',market_category:category,quantity:qty,model:title,condition:'good',price_piasters:Math.round(amount*100),city:city||listingCity,description,image_url:allImageUrls[0],image_urls:allImageUrls,video_url:videoUrl,is_sample:false,seller_type:'c2c',status:'active'}).select('id').single();
+   const r=await db.from('listings').insert({owner_id:session.user.id,title,brand:'',market_category:category,quantity:qty,model:title,condition,price_piasters:Math.round(amount*100),city:city||listingCity,description,image_url:allImageUrls[0],image_urls:allImageUrls,video_url:videoUrl,is_sample:false,seller_type:'c2c',status:'active'}).select('id').single();
    if(r.error&&uploadedVideoPath)await db.storage.from('listing-videos').remove([uploadedVideoPath]);
    if(r.error&&uploadedImagePaths.length)await db.storage.from('review-media').remove(uploadedImagePaths);
    if(r.error||!r.data){setMessage(ar?'تعذر إرسال الإعلان.':'Unable to submit listing.');return;}
@@ -236,6 +242,9 @@ export function AccountForm({mode}:{mode:'admin'|'sell'}){
    {mode==='sell'&&<>
     {appraisalNote&&<p className="muted">{appraisalNote}</p>}
     <label>{ar?'الفئة':'Category'}<select className="field" value={category} onChange={e=>{manualFields.current.add('category');setCategory(e.target.value as MarketCategory);}}>{marketCategories.map(c=><option key={c} value={c}>{categoryNames[c][locale]}</option>)}</select></label>
+    <label>{ar?'الحالة الظاهرية':'Visible condition'}<select className="field" value={condition} onChange={e=>{manualFields.current.add('condition');setCondition(e.target.value as ListingCondition);}}>
+     <option value="like_new">{ar?'ممتازة':'Like new'}</option><option value="good">{ar?'جيدة':'Good'}</option><option value="fair">{ar?'مستعملة':'Worn'}</option><option value="unknown">{ar?'غير محددة':'Not sure'}</option>
+    </select></label>
     <label>{ar?'اسم المنتج':'Product name'}<input className="field" value={title} onChange={e=>{manualFields.current.add('title');setTitle(e.target.value);}}/></label>
     <label>{ar?'المواصفات':'Specs'}<textarea className="field" rows={2} value={description} onChange={e=>{manualFields.current.add('description');setDescription(e.target.value);}}/></label>
     <label>{ar?'عدد القطع':'Quantity'}<input className="field" type="number" min="1" max="100000" value={quantity} onChange={e=>setQuantity(e.target.value)}/></label>
