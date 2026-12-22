@@ -18,6 +18,7 @@ import { openCopilot, reactMascot } from '@/lib/mascot-events';
 import { loadReferralCode } from '@/lib/referral-client';
 import { referralUrl } from '@/lib/referral';
 import { finalCountdownWord, galleryUrls, moveStage, shouldShowFinalCountdown, stageIndex } from '@/lib/swipe-stage';
+import { Search } from 'lucide-react';
 import { auctionMode, countdown, type ArenaAuction } from '@/lib/arena';
 import { SellerStories } from './seller-stories';
 
@@ -290,7 +291,7 @@ export function SwipeStage(){
  return <>
   <main className="swipe-stage" ref={scroll} onScroll={onScroll} tabIndex={0}
    aria-label={ar?'منصة المزادات بالتمرير':'Vertical auction stage'}>
-   <div className="stage-stories-strip"><SellerStories/></div>
+   <div className="stage-stories-strip"><SellerStories/><Link className="stage-market-shortcut" href="/market"><Search size={14} aria-hidden="true"/>{ar?'تصفّح فئات السوق':'Browse market categories'}</Link></div>
    {status==='loading'&&!items.length&&<div className="stage-placeholder" role="status"><span className="stage-loader"/>{ar?'جار تحميل المزادات…':'Loading auctions…'}</div>}
    {status==='ready'&&!items.length&&<div className="stage-placeholder stage-empty" role="status">
     <Sparkles size={30} aria-hidden="true"/>
