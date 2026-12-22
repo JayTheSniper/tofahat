@@ -28,8 +28,7 @@ export function MarketHome(){
  const [filter,setFilter]=useState<MarketQuickFilter>('all');
  const [now,setNow]=useState(0),[error,setError]=useState(false),[busy,setBusy]=useState(true);
 
- useEffect(()=>{queueMicrotask(()=>{const p=readPreferences();setPrefs(p);setLoaded(true);});},[]);
- useEffect(()=>{const requested=new URLSearchParams(window.location.search).get('category');if(requested&&isMarketQuickFilter(requested))setFilter(requested);},[]);
+ useEffect(()=>{queueMicrotask(()=>{const p=readPreferences(),requested=new URLSearchParams(window.location.search).get('category');setPrefs(p);setLoaded(true);if(requested&&isMarketQuickFilter(requested))setFilter(requested);});},[]);
  useEffect(()=>{
   if(!loaded)return;
   const db=getSupabase();if(!db){queueMicrotask(()=>{setError(true);setBusy(false);});return;}
