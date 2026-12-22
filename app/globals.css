@@ -1209,3 +1209,45 @@ html[data-theme=dark] .team-activation-steps li.done{background:#ffed00;border-c
 html[data-theme=dark] .team-agreement-check,html[data-theme=dark] .handover-code{background:#201f0a}
 html[data-theme=dark] .review-thread-reply{background:#1a1a1a}
 @media(max-width:600px){.team-activation-steps{grid-template-columns:1fr}.partner-tier-grid{grid-template-columns:1fr}.partner-earning-row,.wallet-order{align-items:flex-start;flex-direction:column}}
+
+/* Fomo Shield, local co-host, squad unlock and neighborhood rewards */
+.fomo-shield-badge{display:inline-flex;align-items:center;gap:7px;width:max-content;max-width:100%;padding:7px 11px;border:1px solid #147e4d55;border-radius:999px;background:#e9f8ef;color:#0b5933;font-size:12px;font-weight:750;line-height:1.45}
+.fomo-shield-badge svg{flex:none}
+.fomo-shield-checkout,.fomo-shield-confirm,.fomo-delivery-code,.fomo-shield-shipment{display:grid;gap:10px;width:100%;padding:13px;border:1px solid var(--line,#d9dedb);border-radius:16px;background:var(--surface-soft,#f4f5f4)}
+.fomo-shield-shipment .eyebrow{display:flex;align-items:center;gap:7px}
+.fomo-shield-shipment label,.fomo-shield-confirm label{display:grid;gap:6px}
+.fomo-shield-upload{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:9px 13px;border:1px solid var(--line,#d9dedb);border-radius:999px;background:var(--surface,#fff);color:var(--foreground,#0a0a0a);font-weight:700;cursor:pointer}
+.fomo-shield-upload input{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;clip-path:inset(50%)}
+.fomo-sandbox-switch{display:flex;align-items:center;gap:8px;color:var(--muted,#59635d);font-size:13px}
+.fomo-sandbox-switch input{accent-color:#0a0a0a}
+.fomo-convert{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.fomo-convert .eyebrow,.neighborhood-leaderboard .eyebrow,.stage-cohost{display:flex;align-items:center;gap:7px}
+.stage-trust-host{display:grid;gap:7px;margin-top:9px}
+.stage-cohost{margin:0;color:var(--muted,#59635d);font-size:12px;line-height:1.4}
+.fomo-offer-trust{display:grid;gap:6px;margin:12px 0;padding:12px;border:1px solid var(--line,#d9dedb);border-radius:16px;background:var(--surface-soft,#f4f5f4)}
+.fomo-offer-trust p{margin:0}
+.squad-deal-card{display:grid;gap:9px;margin-top:10px;padding:12px;border:1px solid #ffed0070;border-radius:16px;background:color-mix(in srgb,#ffed00 9%,var(--surface,#fff))}
+.squad-deal-card .eyebrow{display:flex;align-items:center;gap:7px;margin:0;font-size:12px;font-weight:800}
+.squad-progress{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:9px;font-size:12px}
+.squad-progress strong,.squad-progress small{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.squad-progress strong{font-size:14px}
+.squad-progress small{color:var(--muted,#59635d)}
+.squad-deal-card .muted{margin:0;font-size:12px}
+.neighborhood-leaderboard{display:grid;gap:12px}
+.neighborhood-leaderboard .section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.neighborhood-leaderboard .section-heading h2{margin:5px 0}
+.neighborhood-leaderboard .section-heading .field{max-width:190px}
+.mayor-card{display:flex;align-items:center;gap:11px;padding:13px;border:1px solid #ffed0080;border-radius:16px;background:color-mix(in srgb,#ffed00 14%,var(--surface,#fff))}
+.mayor-card>div{min-width:0;flex:1}
+.mayor-card p{margin:3px 0 0;color:var(--muted,#59635d);font-size:12px}
+.mayor-coffee{display:flex;align-items:center;gap:5px;color:#725900;font-size:11px;font-weight:750}
+.mayor-ranks{display:grid;gap:7px;margin:0;padding-inline-start:22px}
+.mayor-ranks li{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--line,#d9dedb);font-size:13px}
+html[data-theme=dark] .fomo-shield-badge{background:#10271a;border-color:#2e7850;color:#b7f2ca}
+html[data-theme=dark] .fomo-shield-checkout,html[data-theme=dark] .fomo-shield-confirm,html[data-theme=dark] .fomo-delivery-code,html[data-theme=dark] .fomo-shield-shipment,html[data-theme=dark] .fomo-offer-trust{background:#151815;border-color:#343a35;color:#f5f5f5}
+html[data-theme=dark] .fomo-shield-upload{background:#1a1a1a;border-color:#333;color:#f5f5f5}
+html[data-theme=dark] .fomo-convert,html[data-theme=dark] .neighborhood-leaderboard{background:#111;color:#f5f5f5}
+html[data-theme=dark] .squad-deal-card{background:#201f0a;border-color:#706900;color:#f5f5f5}
+html[data-theme=dark] .mayor-card{background:#201f0a;color:#f5f5f5}
+html[data-theme=dark] .mayor-coffee{color:#ffed00}
+@media(max-width:600px){.fomo-convert{align-items:flex-start}.fomo-convert>.primary{width:100%}.squad-progress{grid-template-columns:auto 1fr}.squad-progress small{grid-column:1/-1}.mayor-card{align-items:flex-start;flex-wrap:wrap}.mayor-coffee{width:100%}}

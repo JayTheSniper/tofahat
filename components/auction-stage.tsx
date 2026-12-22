@@ -9,6 +9,7 @@ import { useLocale } from './site';
 import { getSupabase } from '@/lib/supabase';
 import { money } from '@/lib/market';
 import { auctionCadenceLabel, auctionCadencePhase, auctionCadenceVoice, type AuctionCadencePhase } from '@/lib/auction-cadence';
+import { FomoShieldBadge } from './fomo-shield-badge';
 
 type Event={amount_piasters:number;created_at:string;alias:string};
 type Auction={id:string;listing_id:string;title:string;ends_at:string;start_piasters:number;increment_piasters:number;highest_piasters:number|null;events:Event[]};
@@ -44,20 +45,8 @@ export function AuctionStage(){
  const [error,setError]=useState(false),[sound,setSound]=useState(false),[message,setMessage]=useState('');
  const [shared,setShared]=useState<{lot:Auction;won:boolean}|null>(null);
  const [busy,setBusy]=useState(''),[amounts,setAmounts]=useState<Record<string,string>>({});
- const [escrow,setEscrow]=useState<number|null>(null);
  const known=useRef<Record<string,number|null>>({}),soundRef=useRef(false),active=useRef(true);
  const cadenceRef=useRef<{auctionId:string;phase:AuctionCadencePhase}>({auctionId:'',phase:'active'});
- useEffect(()=>{
-  const db=getSupabase();if(!db)return;
-  let active=true;
-  async function check(){
-   const {data:{user}}=await db!.auth.getUser();
-   if(!user||!active)return;
-   const r=await db!.rpc('escrow_availability_v1');
-   if(active&&!r.error)setEscrow(Number(r.data));
-  }
-  void check();return ()=>{active=false;};
- },[]);
  const load=useCallback(async()=>{
   const db=getSupabase();if(!db){setError(true);return;}
   const {data,error}=await db.rpc('live_bidding_feed_v1');
@@ -118,9 +107,8 @@ export function AuctionStage(){
     Authorization:'Bearer '+(response?.data.session?.access_token||'')},
     body:JSON.stringify({auctionId:a.id,amountPiasters:value,requestId:crypto.randomUUID()})});
    const r=claim?await db.rpc('claim_live_bidding_v1',{p_auction:a.id}):{error:bidResponse?.ok?null:new Error('Bid unavailable')};
-   setMessage(r.error?(r.error.message.includes('Verified escrow')
-     ?(ar?'يلزم رصيد تأمين مؤكد ومتاح قبل المزايدة.':'A verified available escrow balance is required to bid.')
-     :(ar?'تعذر التنفيذ. حدّث المزاد وتحقق من الوقت والسعر.':'Unable to submit. Check the current price and time.')):
+   setMessage(r.error?
+     (ar?'تعذر التنفيذ. حدّث المزاد وتحقق من الوقت والسعر.':'Unable to submit. Check the current price and time.'):
      claim?(ar?'تم إنشاء العرض. تابع من صفحة العروض.':'Offer created. Continue on the Offers page.'):(ar?'تم تسجيل المزايدة.':'Bid recorded.'));
    if(!r.error){setAmounts(v=>({...v,[a.id]:''}));setShared({lot:a,won:claim});reactMascot(claim?'win':'bid');}
    await load();
@@ -132,9 +120,8 @@ export function AuctionStage(){
    <div><span className="hero-label">{ar?'استوديو فومو':'FomoDeal Studio'}</span>
     <h1>{ar?'ساحة المزادات':'Auction stage'}</h1>
     <p>{ar?'تابع المزايدات مع شخصية فومو وجرس المزاد.':'Follow bids with the FomoDeal character and auction bell.'}</p>
-    <p className="muted">{escrow===null
-      ?(ar?'المزايدة تتطلب رصيد تأمين مؤكداً.':'Bidding requires verified escrow.')
-      :(ar?'التأمين المتاح · ':'Available escrow · ')+money(escrow,locale)}</p>
+    <p className="muted">{ar?'لا يوجد عربون مسبق للمزايدة. يبدأ التفويض بعد قبول البائع.':'No deposit is needed to bid. Authorization starts after seller acceptance.'}</p>
+    <FomoShieldBadge ar={ar}/>
     <button className="secondary" onClick={toggleSound} aria-pressed={sound}>{sound?<Volume2 size={17}/>:<VolumeX size={17}/>} {sound?(ar?'إيقاف الصوت':'Mute voice'):(ar?'تشغيل الصوت':'Enable voice')}</button>
     <button className="pill" onClick={()=>{ring();if(sound)say(ar?'الجرس جاهز!':'Bell ready!',ar);}}><BellRing size={17}/> {ar?'جرّب الجرس':'Test bell'}</button>
    </div>
@@ -156,6 +143,7 @@ export function AuctionStage(){
      <span className="auction-clock">{ended?(ar?'انتهى':'Ended'):remaining(seconds)}</span></div>
     <p className={'auction-cadence auction-cadence-'+cadence} aria-live="polite">{auctionCadenceLabel(cadence,locale)}</p>
     <p className="price">{money(a.highest_piasters??a.start_piasters,locale)}</p>
+    <FomoShieldBadge ar={ar}/>
     <p className="muted">{a.highest_piasters===null?(ar?'سعر البداية':'Starting price'):(ar?'أعلى مزايدة':'Highest bid')}</p>
     <div className="auction-events" aria-label={ar?'آخر المزايدات':'Recent bids'}>
      {a.events.length?a.events.map((e,i)=><p key={e.created_at+i}><Bell size={14}/> {ar?'المزايد':'Bidder'} <b dir="ltr">{e.alias}</b> · {money(e.amount_piasters,locale)}</p>):
@@ -165,7 +153,7 @@ export function AuctionStage(){
      <input className="field" type="number" min={next/100} step=".01" value={amounts[a.id]||''} placeholder={String(next/100)} aria-label={ar?'قيمة المزايدة':'Bid amount'} onChange={e=>setAmounts({...amounts,[a.id]:e.target.value})}/>
      <button className="primary" disabled={!!busy||error} onClick={()=>void bid(a)}>{ar?'تسجيل مزايدة':'Place bid'}</button>
     </div>:a.highest_piasters!==null&&<button className="secondary" disabled={!!busy||error} onClick={()=>void bid(a,true)}>{ar?'طلب عرض الفائز':'Claim winning offer'}</button>}
-    <p className="muted">{ar?'المزايدة طلب عرض غير ملزم. يخضع الشراء لقبول البائع.':'Bids are non-binding offer requests. Purchase requires seller acceptance.'}</p>
+    <p className="muted">{ar?'المزايدة طلب عرض غير ملزم. بعد قبول البائع، يفوّض مزوّد الدفع المبلغ ولا يُحصّل قبل تأكيد التسليم.':'Bids are non-binding offer requests. After seller acceptance, the provider authorizes payment and capture waits for delivery confirmation.'}</p>
    </article>;
   })}
  </main>;

@@ -20,6 +20,7 @@ export function AccountForm({mode}:{mode:'admin'|'sell'}){
  const [video,setVideo]=useState<File|null>(null),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);
  const [category,setCategory]=useState<MarketCategory>('electronics'),[quantity,setQuantity]=useState('1');
  const [appraisalNote,setAppraisalNote]=useState('');
+ const [appraising,setAppraising]=useState(false);
  const [consent,setConsent]=useState(false);
  const [showPublishAuth,setShowPublishAuth]=useState(false);
  const publishAuth=useRef<HTMLElement|null>(null);
@@ -65,7 +66,7 @@ export function AccountForm({mode}:{mode:'admin'|'sell'}){
  }
  async function valuePhoto(){
   const photo=photos[0]?.file;if(!photo)return;
-  setBusy(true);setMessage('');
+  setAppraising(true);setMessage('');
   try{
    const body=new FormData();body.set('image',photo);body.set('hint',title.trim());body.set('locale',locale);
    const response=await fetch('/api/agent/valuate',{method:'POST',body});
@@ -82,7 +83,7 @@ export function AccountForm({mode}:{mode:'admin'|'sell'}){
    }
    setMessage(ar?'تم تحديث المسودة. راجع كل البيانات قبل النشر.':'Draft updated. Review all details before publishing.');
   }catch{setMessage(ar?'تعذر الاتصال بخدمة التقييم.':'Could not reach the appraisal service.');}
-  finally{setBusy(false);}
+  finally{setAppraising(false);}
  }
  async function submit(){
   if(mode==='sell'){
@@ -187,7 +188,7 @@ export function AccountForm({mode}:{mode:'admin'|'sell'}){
       <button type="button" className="pill" aria-label={ar?'إزالة الصورة':'Remove photo'} onClick={()=>{URL.revokeObjectURL(photo.preview);photoPreviewUrls.current.delete(photo.preview);setPhotos(photos.filter((_,i)=>i!==index));}}><X size={15}/></button>
      </div>)}</div>}
      <p className="muted">{ar?'صور JPEG أو PNG أو WebP، حتى ٤ ميغابايت للصورة.':'JPEG, PNG or WebP, up to 4 MB per photo.'}</p>
-     {photos.length>0&&<button type="button" className="secondary" disabled={busy} onClick={()=>void valuePhoto()}><Sparkles size={16}/>{ar?'قدّر السعر بالصورة':'Estimate from photo'}</button>}
+     {photos.length>0&&<button type="button" className="secondary" aria-busy={appraising} disabled={busy||appraising} onClick={()=>void valuePhoto()}><Sparkles size={16}/>{appraising?(ar?'جارٍ تقدير السعر…':'Estimating price…'):(ar?'قدّر السعر بالصورة':'Estimate from photo')}</button>}
     </div>
     <label>{ar?'روابط صور إضافية':'Additional image URLs'}<input className="field" type="text" placeholder="https://cdn.example.com/product.jpg" value={image} onChange={e=>setImage(e.target.value)}/></label>
     <div className="listing-photo-upload"><span className="listing-photo-label"><Video size={17}/>{ar?'فيديو المنتج · اختياري':'Product video · optional'}</span>

@@ -38,6 +38,9 @@ async function database() {
  const dailyServicesMigration=await readFile(new URL('../supabase/migrations/20261230000000_daily_commerce_services.sql',import.meta.url),'utf8');
  await db.exec(dailyServicesMigration);
  await db.exec(dailyServicesMigration);
+ const shieldMigration=await readFile(new URL('../supabase/migrations/20261230010000_fomo_shield_and_viral_2027.sql',import.meta.url),'utf8');
+ await db.exec(shieldMigration);
+ await db.exec(shieldMigration);
  return db;
 }
 
@@ -187,6 +190,84 @@ test('field team activation is OTP-owner scoped and earns only after a paid veri
   await db.query("select set_config('request.jwt.claim.sub',$1,false)",[rep]);
   const summary=(await db.query("select public.field_team_wallet_summary_v1() value")).rows[0].value;
   assert.equal(summary.stores,1);assert.equal(Number(summary.cash_piasters),1100);assert.equal(Number(summary.credit_piasters),1100);
+ }finally{await db.close();}
+});
+
+test('Fomo Shield authorizes before shipment and captures only after a matching delivery OTP',async()=>{
+ const db=await database();
+ try{
+  const buyer='10000000-0000-4000-8000-000000000801',seller='20000000-0000-4000-8000-000000000801';
+  const listing='30000000-0000-4000-8000-000000000801';
+  await db.query('insert into auth.users(id) values($1),($2)',[buyer,seller]);
+  await db.query("insert into public.profiles(id,display_name) values($1,'Buyer'),($2,'Seller')",[buyer,seller]);
+  await db.query("insert into public.listings(id,owner_id,title,price_piasters,status,is_sample,city,quantity) values($1,$2,'iPhone 16',500000,'active',false,'Cairo',3)",[listing,seller]);
+  const order=(await db.query("insert into public.orders(listing_id,buyer_id,seller_id,device_price_piasters,buyer_total_due_piasters,order_status,payment_status) values($1,$2,$3,500000,550000,'awaiting_payment','not_configured') returning id",[listing,buyer,seller])).rows[0].id;
+  await db.query("select set_config('request.jwt.claim.sub',$1,false)",[buyer]);
+  const hold=(await db.query("select public.fomo_shield_start_hold_v1($1,'stripe',gen_random_uuid()) value",[order])).rows[0].value;
+  assert.equal(hold.state,'pending');assert.equal(Number(hold.amount_minor),550000);
+  await db.query("select set_config('request.jwt.claim.role','service_role',false)");
+  await db.query("select public.fomo_shield_mark_authorized_v1($1,'pi_authorized_test','acct_connected_test')",[order]);
+  const held=(await db.query('select payment_status,fomo_shield_state from public.orders where id=$1',[order])).rows[0];
+  assert.equal(held.payment_status,'authorized_hold');assert.equal(held.fomo_shield_state,'authorized_hold');
+  await db.query("select public.fomo_shield_store_shipment_v1($1,$2,'1234',$3,'cipher','iv','tag')",[order,seller+'/'+order+'.webm','a'.repeat(64)]);
+  await assert.rejects(db.query('select public.fomo_shield_buyer_otp_v1($1)',[order]));
+  await db.query("select public.fomo_shield_carrier_shipped_v1('carrier-event-1',$1,'pi_authorized_test','TRACK-123')",[order]);
+  const transit=(await db.query('select fomo_shield_state,oto_tracking_id from public.orders where id=$1',[order])).rows[0];
+  assert.equal(transit.fomo_shield_state,'in_transit');assert.equal(transit.oto_tracking_id,'TRACK-123');
+  const duplicate=(await db.query("select public.fomo_shield_carrier_shipped_v1('carrier-event-1',$1,'pi_authorized_test','TRACK-123') value",[order])).rows[0].value;
+  assert.equal(duplicate.duplicate,true);
+  const rejected=(await db.query("select public.fomo_shield_check_delivery_v1($1,$2) value",[order,'b'.repeat(64)])).rows[0].value;
+  assert.equal(rejected.matched,false);assert.equal(rejected.attempts,1);
+  await db.query("select public.fomo_shield_check_delivery_v1($1,$2)",[order,'a'.repeat(64)]);
+  await db.query('select public.fomo_shield_record_capture_v1($1)',[order]);
+  const finished=(await db.query('select payment_status,order_status,fomo_shield_state,handover_recorded_at from public.orders where id=$1',[order])).rows[0];
+  assert.equal(finished.payment_status,'paid');assert.equal(finished.order_status,'completed');assert.equal(finished.fomo_shield_state,'captured');assert.ok(finished.handover_recorded_at);
+
+  const unshipped=(await db.query("insert into public.orders(listing_id,buyer_id,seller_id,device_price_piasters,buyer_total_due_piasters,order_status,payment_status) values($1,$2,$3,500000,550000,'awaiting_payment','not_configured') returning id",[listing,buyer,seller])).rows[0].id;
+  await db.query("select set_config('request.jwt.claim.role','',false)");
+  await db.query("select public.fomo_shield_start_hold_v1($1,'sandbox',gen_random_uuid())",[unshipped]);
+  await db.query("select set_config('request.jwt.claim.role','service_role',false)");
+  await db.query("select public.fomo_shield_mark_authorized_v1($1,$2,null)",[unshipped,'sandbox_'+unshipped]);
+  await db.query("select public.fomo_shield_store_shipment_v1($1,$2,'1234',$3,'cipher','iv','tag')",[unshipped,seller+'/'+unshipped+'.webm','c'.repeat(64)]);
+  await db.query("update private.fomo_shield_holds set shipment_deadline_at=clock_timestamp()-interval '1 second' where order_id=$1",[unshipped]);
+  const expired=(await db.query('select * from public.fomo_shield_list_expired_v1()')).rows;
+  assert.ok(expired.some(row=>row.order_id===unshipped),'reviewed evidence without carrier scan stays on the expiry list');
+  await db.query('select public.fomo_shield_mark_voided_v1($1,false)',[unshipped]);
+  assert.equal((await db.query('select fomo_shield_state from public.orders where id=$1',[unshipped])).rows[0].fomo_shield_state,'voided');
+ }finally{await db.close();}
+});
+
+test('three-person seller-approved squad unlocks a discounted checkout; mayor and 10% credit ledgers are idempotent',async()=>{
+ const db=await database();
+ try{
+  const seller='20000000-0000-4000-8000-000000000901',users=[
+   '10000000-0000-4000-8000-000000000901','10000000-0000-4000-8000-000000000902','10000000-0000-4000-8000-000000000903'];
+  const listing='30000000-0000-4000-8000-000000000901';
+  await db.query('insert into auth.users(id) values($1),($2),($3),($4)',[seller,...users]);
+  await db.query("insert into public.profiles(id,display_name) values($1,'Seller'),($2,'Buyer One'),($3,'Buyer Two'),($4,'Buyer Three')",[seller,...users]);
+  await db.query("insert into public.listings(id,owner_id,title,price_piasters,status,is_sample,city,quantity) values($1,$2,'Coffee bundle',100000,'active',false,'Madinaty',3)",[listing,seller]);
+  await db.query("select set_config('request.jwt.claim.sub',$1,false)",[seller]);
+  const created=(await db.query('select public.squad_deal_create_v1($1,20::smallint) value',[listing])).rows[0].value;
+  let joined;
+  for(const user of users){await db.query("select set_config('request.jwt.claim.sub',$1,false)",[user]);joined=(await db.query('select public.squad_deal_join_v1($1) value',[created.share_code])).rows[0].value;}
+  assert.equal(joined.status,'unlocked');assert.equal(joined.members,3);assert.equal(Number(joined.discounted_price_piasters),80000);
+  await db.query("select set_config('request.jwt.claim.sub',$1,false)",[users[0]]);
+  const order=(await db.query('select public.squad_deal_checkout_v1($1,gen_random_uuid()) id',[created.id])).rows[0].id;
+  assert.equal(Number((await db.query('select device_price_piasters from public.orders where id=$1',[order])).rows[0].device_price_piasters),80000);
+  await db.query("insert into public.partner_wallet_ledger(user_id,order_id,level,bucket,amount_piasters) values($1,$2,1,'cash',100000)",[users[0],order]);
+  const converted=(await db.query('select public.convert_partner_cash_to_fomo_v1() value')).rows[0].value;
+  assert.equal(Number(converted.cash_converted_piasters),100000);assert.equal(Number(converted.credit_awarded_piasters),110000);
+  await db.query("select set_config('request.jwt.claim.sub',$1,false)",[seller]);
+  await db.query("insert into public.merchant_accounts(owner_id,store_name,platform,status) values($1,'Madinaty Cafe','custom','active')",[seller]);
+  const venue=(await db.query("insert into public.ambient_venues(merchant_id,name,category,city,latitude,longitude) select id,'Madinaty Cafe','cafe','Madinaty',30,31 from public.merchant_accounts where owner_id=$1 returning id",[seller])).rows[0].id;
+  await db.query("select set_config('request.jwt.claim.sub',$1,false)",[users[1]]);
+  await db.query("insert into public.ambient_checkins(venue_id,user_id,distance_m) values($1,$2,0)",[venue,users[1]]);
+  const board=(await db.query("select public.neighborhood_leaderboard_v1('Madinaty') value")).rows[0].value;
+  assert.equal(board.neighborhood,'Madinaty');assert.equal(board.leaders[0].user_id,users[1]);assert.equal(board.mayor.display_name,'Buyer Two');
+  assert.ok(board.mayor.coffee_voucher_code);assert.equal(board.mayor.voucher_redeemed,false);
+  await db.query("select set_config('request.jwt.claim.sub',$1,false)",[seller]);
+  assert.equal((await db.query('select public.redeem_mayor_coffee_voucher_v1($1,$2) value',[board.mayor.coffee_voucher_code,users[1]])).rows[0].value,true);
+  assert.equal((await db.query('select public.redeem_mayor_coffee_voucher_v1($1,$2) value',[board.mayor.coffee_voucher_code,users[1]])).rows[0].value,false);
  }finally{await db.close();}
 });
 

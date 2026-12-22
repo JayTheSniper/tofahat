@@ -4,6 +4,8 @@ import { useLocale } from './site';
 import { getSupabase } from '@/lib/supabase';
 import { commerceEnabled } from '@/lib/features';
 import { money, words } from '@/lib/market';
+import Link from 'next/link';
+import { FomoShieldBadge } from './fomo-shield-badge';
 type Counter={offer_id:string;amount_piasters:number;status:string};
 type Offer={id:string;buyer_id:string;amount_piasters:number;status:string;listing_id:string};
 type BuyerRequest={id:string;buyer_id:string;title:string;category:string;city:string;max_price_piasters:number;currency:string;expires_at:string;created_at:string};
@@ -109,6 +111,7 @@ export function OffersPanel() {
     await loadRequests();setRequestBusy(false);
   }
   return <main><h1 className="text-3xl font-black mt-6">{locale==='ar'?'العروض':'Offers'}</h1>
+    <div className="fomo-offer-trust"><FomoShieldBadge ar={ar}/><p className="muted">{ar?'في طلبات inDrive، يبدأ تفويض مزوّد الدفع بعد قبول العرض؛ لا يوجد عربون للمشاركة.':'For inDrive requests, provider authorization starts after an offer is accepted; there is no entry deposit.'}</p></div>
     <div className="market-tabs" role="tablist" aria-label={ar?'العروض والطلبات':'Offers and requests'}>
       <button role="tab" aria-selected={tab==='requests'} className={'pill '+(tab==='requests'?'selected':'')} onClick={()=>setTab('requests')}>{ar?'اطلبها وأنت مكانك':'Buyer requests'}</button>
       <button role="tab" aria-selected={tab==='offers'} className={'pill '+(tab==='offers'?'selected':'')} onClick={()=>setTab('offers')}>{ar?'العروض':'Offers'}</button>
@@ -133,6 +136,7 @@ export function OffersPanel() {
             <video src={offer.video_url} controls playsInline preload="metadata" aria-label={ar?'عرض البائع بالفيديو':'Seller video offer'}/>
             <p className="muted">{ar?'ينتهي العرض':'Offer expires'} · {new Date(offer.expires_at).toLocaleTimeString(locale==='ar'?'ar-EG':'en-EG')}</p>
             <button className="primary" disabled={requestBusy} onClick={()=>void acceptRequestOffer(offer.id)}>{ar?'اقبل وأنشئ الطلب':'Accept and create order'}</button>
+            <Link className="secondary" href="/wallet">{ar?'تفويض الدفع والتسليم في المحفظة':'Authorize payment and track delivery in Wallet'}</Link>
           </div>)}
           {!own&&user&&sellerListings.length>0&&<div className="actions">
             <select className="field" aria-label={ar?'اختيار إعلان فيديو':'Choose a video listing'} value={selectedListing[request.id]||''} onChange={e=>setSelectedListing({...selectedListing,[request.id]:e.target.value})}>

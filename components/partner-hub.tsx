@@ -1,7 +1,7 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Apple, Bell, Copy, RefreshCw, Share2, Wallet } from 'lucide-react';
+import { Apple, Bell, Copy, RefreshCw, Share2, Wallet, Zap } from 'lucide-react';
 import { getSupabase } from '@/lib/supabase';
 import { useLocale } from './site';
 import { money } from '@/lib/market';
@@ -28,6 +28,7 @@ function chaChing(){
 export function PartnerHub(){
  const locale=useLocale(),ar=locale==='ar';
  const [summary,setSummary]=useState<Summary|null>(null),[team,setTeam]=useState<TeamSummary|null>(null),[memberCode,setMemberCode]=useState('');
+ const [convertedCash,setConvertedCash]=useState(0),[convertedCredits,setConvertedCredits]=useState(0);
  const [entries,setEntries]=useState<LedgerEntry[]>([]),[signedIn,setSignedIn]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
  const [soundEnabled,setSoundEnabled]=useState(false),sound=useRef(false),known=useRef(new Set<string>());
  useEffect(()=>{sound.current=soundEnabled;},[soundEnabled]);
@@ -37,16 +38,19 @@ export function PartnerHub(){
   if(!session){setSummary(null);setTeam(null);setEntries([]);return;}
   setBusy(true);
   try{
-   const [partnerResult,teamResult,partnerLedger,teamLedger,member]=await Promise.all([
+   const [partnerResult,teamResult,partnerLedger,teamLedger,member,conversions]=await Promise.all([
     db.rpc('partner_wallet_summary_v1'),db.rpc('field_team_wallet_summary_v1'),
     db.from('partner_wallet_ledger').select('id,order_id,bucket,amount_piasters,created_at,level,expires_at').eq('user_id',session.user.id).order('created_at',{ascending:false}).limit(12),
     db.from('field_team_commission_ledger').select('id,order_id,bucket,amount_piasters,created_at,expires_at').eq('rep_user_id',session.user.id).order('created_at',{ascending:false}).limit(12),
-    db.from('field_team_members').select('member_code').eq('user_id',session.user.id).maybeSingle()
+    db.from('field_team_members').select('member_code').eq('user_id',session.user.id).maybeSingle(),
+    db.from('fomo_credit_conversions').select('cash_amount_piasters,credit_amount_piasters').eq('user_id',session.user.id).gt('expires_at',new Date().toISOString())
    ]);
    if(partnerResult.error){setMessage(ar?'تعذر تحميل المحفظة. تحقق من تطبيق ترحيلات قاعدة البيانات.':'Could not load the wallet. Check that database migrations are applied.');setSummary(null);}
    else setSummary(partnerResult.data as Summary);
    setTeam(teamResult.error?null:teamResult.data as TeamSummary|null);
    setMemberCode(member.error?'':String(member.data?.member_code||''));
+   setConvertedCash(conversions.error?0:(conversions.data||[]).reduce((total,row)=>total+Number(row.cash_amount_piasters||0),0));
+   setConvertedCredits(conversions.error?0:(conversions.data||[]).reduce((total,row)=>total+Number(row.credit_amount_piasters||0),0));
    const combined=[...(partnerLedger.error?[]:(partnerLedger.data||[]).map(row=>({...row,source:'partner' as const}))),
     ...(teamLedger.error?[]:(teamLedger.data||[]).map(row=>({...row,source:'team' as const})))].sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at)).slice(0,8) as LedgerEntry[];
    const newOnes=combined.filter(entry=>!known.current.has(entry.id));
@@ -72,6 +76,7 @@ export function PartnerHub(){
  const tierLabel=(tier:Tier)=>tier==='diamond'?(ar?'ماسي':'Diamond'):tier==='gold'?(ar?'ذهبي':'Gold'):(ar?'معتمد':'Certified');
  const rate=summary?.tier==='diamond'?30:summary?.tier==='gold'?22:15;
  const cash=(summary?.cash_piasters||0)+(team?.cash_piasters||0),credits=(summary?.credit_piasters||0)+(team?.credit_piasters||0);
+ async function convertCash(){const db=getSupabase();if(!db)return;setBusy(true);const {data,error}=await db.rpc('convert_partner_cash_to_fomo_v1');if(error)setMessage(ar?'لا يوجد رصيد نقدي مؤهل للتحويل.':'No eligible cash balance is available to convert.');else{const result=data as {credit_awarded_piasters?:number};setMessage((ar?'تمت إضافة ':'Added ')+money(Number(result.credit_awarded_piasters||0),locale)+' إلى رصيد فومو.');await refresh();}setBusy(false);}
  const walletPassUrl=process.env.NEXT_PUBLIC_FOMODEAL_WALLET_PASS_URL;
  return <main className="partner-page">
   <header className="page-heading"><span className="merchant-icon"><Wallet size={22}/></span><div><p className="eyebrow">{ar?'شركاء فومو':'FOMODEAL PARTNERS'}</p><h1>{ar?'شارك واكسب مع فومو':'Share FomoDeal'}</h1></div></header>
@@ -80,10 +85,11 @@ export function PartnerHub(){
   {signedIn&&<>
    {summary&&<>
     <section className="panel partner-balance-grid">
-     <article><span>{ar?'الرصيد النقدي':'Cash balance'}</span><strong>{money(cash,locale)}</strong></article>
-     <article><span>{ar?'رصيد فومو · صالح ٦٠ يوماً':'Fomo credits · 60 days'}</span><strong>{money(credits,locale)}</strong></article>
+     <article><span>{ar?'الرصيد النقدي':'Cash balance'}</span><strong>{money(Math.max(0,cash-convertedCash),locale)}</strong></article>
+     <article><span>{ar?'رصيد فومو · صالح ٦٠ يوماً':'Fomo credits · 60 days'}</span><strong>{money(credits+convertedCredits,locale)}</strong></article>
      <article><span>{ar?'الإحالات':'Referrals'}</span><strong>{summary.referrals}</strong></article>
     </section>
+    <section className="panel fomo-convert"><div><p className="eyebrow"><Zap size={16}/>{ar?'زيادة فورية ١٠٪':'Instant +10% bonus'}</p><p className="muted">{ar?'حوّل الرصيد النقدي المؤهل إلى رصيد فومو مغلق، صالح ٦٠ يوماً.':'Convert eligible cash to closed-loop Fomo credit, valid for 60 days.'}</p></div><button className="primary" disabled={busy||cash<=convertedCash} onClick={()=>void convertCash()}>{ar?'حوّل الآن':'Convert cash +10%'}</button></section>
     <section className="panel partner-share">
      <div><p className="eyebrow">{ar?'مستوى الشريك':'PARTNER TIER'}</p><h2>{tierLabel(summary.tier)} · {rate}%</h2><p className="muted">{ar?'صالح حتى':'Valid until'} {new Date(summary.valid_until).toLocaleDateString(ar?'ar-EG':'en-US')}</p></div>
      <label>{ar?'رمز إحالتك':'Your referral code'}<input className="field" readOnly dir="ltr" value={summary.referral_code}/></label>

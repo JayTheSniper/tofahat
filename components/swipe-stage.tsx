@@ -20,12 +20,14 @@ import { referralUrl } from '@/lib/referral';
 import { finalCountdownWord, galleryUrls, moveStage, shouldShowFinalCountdown, stageIndex } from '@/lib/swipe-stage';
 import { auctionMode, countdown, type ArenaAuction } from '@/lib/arena';
 import { SellerStories } from './seller-stories';
+import { FomoShieldBadge } from './fomo-shield-badge';
+import { SquadDealCard } from './squad-deal-card';
 
-type StageItem={id:string;title:string;city:string;category:string;end:string;start:string;price:number;
+type StageItem={id:string;title:string;city:string;category:string;end:string;start:string;startPrice:number;price:number;
  increment:number;auctionType?:'ascending'|'reverse';sellerId?:string;sellerName?:string;certified?:boolean;live:ArenaAuction};
 type PhotoRow={id:string;image_url?:string;image_urls?:string[]};
 function toLive(a:ArenaAuction):StageItem{
- return {id:a.id,title:a.title,city:a.city,category:a.category,end:a.ends_at,start:a.starts_at,
+ return {id:a.id,title:a.title,city:a.city,category:a.category,end:a.ends_at,start:a.starts_at,startPrice:a.start_piasters,
   price:a.highest_piasters??a.start_piasters,increment:a.increment_piasters,auctionType:a.auction_type,
   sellerId:a.seller_id,sellerName:a.seller_name,certified:!!a.certified_at,live:a};
 }
@@ -84,6 +86,7 @@ function StageSlide({item,active,near,offset,photos}:{item:StageItem;active:bool
  const [lastChange,setLastChange]=useState<{price:number;overtime:boolean}|null>(null);
  const prior=useRef({price:item.price,end:item.end}),endedEvent=useRef(false);
  const announcedCountdown=useRef(''),announcedEnd=useRef('');
+ const announcedHost=useRef('');
  useEffect(()=>{
   if(!active)return;
   const tick=()=>setNow(Date.now());
@@ -99,6 +102,15 @@ function StageSlide({item,active,near,offset,photos}:{item:StageItem;active:bool
   }
   prior.current={price:item.price,end:item.end};
  },[active,item.price,item.end]);
+ useEffect(()=>{
+  if(!active||!sound||!lastChange||!('speechSynthesis' in window))return;
+  const key=item.id+':'+lastChange.price+':'+item.end;if(announcedHost.current===key)return;announcedHost.current=key;
+  const reverse=item.auctionType==='reverse';
+  const saved=reverse&&item.startPrice>0?Math.max(0,Math.floor((item.startPrice-lastChange.price)*100/item.startPrice)):0;
+  const sentence=reverse?(ar?`المذيع الذكي: السعر الآن أقل ${saved} بالمئة من سعر افتتاح الصفقة، ${money(lastChange.price,locale)}.`:`Fomo co-host: price is ${saved} percent below the opening ask, ${money(lastChange.price,locale)}.`)
+   :(ar?`مزايدة جديدة، السعر الحالي ${money(lastChange.price,locale)}.`:`New bid. Current price ${money(lastChange.price,locale)}.`);
+  const voice=new SpeechSynthesisUtterance(sentence);voice.lang=ar?'ar-EG':'en-US';voice.rate=.96;window.speechSynthesis.cancel();window.speechSynthesis.speak(voice);
+ },[active,ar,item.auctionType,item.end,item.id,item.start,item.startPrice,lastChange,locale,sound]);
  const time=now+offset,secondsRemaining=Math.max(0,Math.ceil((Date.parse(item.end)-time)/1000));
  const displayPrice=item.price;
  const ended=secondsRemaining===0;
@@ -201,6 +213,8 @@ function StageSlide({item,active,near,offset,photos}:{item:StageItem;active:bool
     {claimMessage&&<p role="status" className="stage-ticker">{claimMessage}</p>}
     <Link className="stage-secondary" href="/offers"><Gavel size={16}/> {ar?'عروض البائع':'Seller offers'}</Link>
    </div>
+   <div className="stage-trust-host"><FomoShieldBadge ar={ar}/><p className="stage-cohost" aria-live="polite"><Sparkles size={14}/><strong>{ar?'المذيع الذكي':'AI co-host'}</strong>{lastChange?(lastChange.overtime?(ar?' · وقت إضافي +٣٠ ثانية':' · +30s overtime'):(ar?' · مزايدة جديدة':' · new bid')):(ar?' · تعليق مزاد مباشر':' · live auction commentary')}</p></div>
+   {item.live.seller_id&&<SquadDealCard listingId={item.live.listing_id} sellerId={item.live.seller_id} title={item.title} pricePiasters={item.live.start_piasters}/>}
   </div>
  </article>;
 }

@@ -18,7 +18,9 @@ const apiRoutes = [
   'app/api/market/route.ts', 'app/api/auctions/reverse-drop/route.ts', 'app/api/agent/valuate/route.ts',
   'app/api/auctions/bid/route.ts', 'app/api/orders/handover/route.ts', 'app/api/reviews/route.ts',
   'app/api/reviews/reply/route.ts', 'app/api/team/activate/route.ts', 'app/api/admin/team-members/route.ts',
-  'app/api/agent/local-blast/route.ts', 'app/api/fx/usd/route.ts',
+  'app/api/agent/local-blast/route.ts', 'app/api/fx/usd/route.ts', 'app/api/fomo-shield/authorize/route.ts',
+  'app/api/fomo-shield/shipment/route.ts', 'app/api/fomo-shield/otp/route.ts', 'app/api/fomo-shield/delivery/route.ts',
+  'app/api/webhooks/stripe/route.ts', 'app/api/webhooks/fomo-shield/carrier/route.ts', 'app/api/cron/fomo-shield-expire/route.ts',
 ];
 let server;
 let baseUrl;
@@ -104,6 +106,13 @@ test('core API handlers return controlled statuses for empty and invalid request
     fetch(baseUrl + '/api/admin/team-members', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }),
     fetch(baseUrl + '/api/agent/local-blast', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }),
     fetch(baseUrl + '/api/fx/usd'),
+    fetch(baseUrl + '/api/fomo-shield/authorize', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }),
+    fetch(baseUrl + '/api/fomo-shield/shipment', { method: 'POST' }),
+    fetch(baseUrl + '/api/fomo-shield/otp'),
+    fetch(baseUrl + '/api/fomo-shield/delivery', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }),
+    fetch(baseUrl + '/api/webhooks/stripe', { method: 'POST' }),
+    fetch(baseUrl + '/api/webhooks/fomo-shield/carrier', { method: 'POST' }),
+    fetch(baseUrl + '/api/cron/fomo-shield-expire', { method: 'POST' }),
   ]);
   for (const response of checks) assert.notEqual(response.status, 500, `${response.url} returns a handled response`);
   assert.equal(checks[2].status, 400, 'valuation rejects an empty request without crashing');
