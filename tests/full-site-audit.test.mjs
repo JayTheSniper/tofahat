@@ -12,10 +12,12 @@ const routeFiles = [
   ['/refund-policy', 'app/refund-policy/page.tsx'], ['/deals/audit-item', 'app/deals/[slug]/page.tsx'],
   ['/profile/audit-user', 'app/profile/[id]/page.tsx'], ['/@audit-user', 'app/[handle]/page.tsx'],
   ['/ambient', 'app/ambient/page.tsx'], ['/partners', 'app/partners/page.tsx'],
+  ['/team/audit-member', 'app/team/[member]/page.tsx'],
 ];
 const apiRoutes = [
   'app/api/market/route.ts', 'app/api/auctions/reverse-drop/route.ts', 'app/api/agent/valuate/route.ts',
   'app/api/auctions/bid/route.ts', 'app/api/orders/handover/route.ts', 'app/api/reviews/route.ts',
+  'app/api/reviews/reply/route.ts', 'app/api/team/activate/route.ts', 'app/api/admin/team-members/route.ts',
 ];
 let server;
 let baseUrl;
@@ -96,6 +98,9 @@ test('core API handlers return controlled statuses for empty and invalid request
     fetch(baseUrl + '/api/auctions/bid', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{' }),
     fetch(baseUrl + '/api/orders/handover', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }),
     fetch(baseUrl + '/api/reviews', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }),
+    fetch(baseUrl + '/api/reviews/reply', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }),
+    fetch(baseUrl + '/api/team/activate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }),
+    fetch(baseUrl + '/api/admin/team-members', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }),
   ]);
   for (const response of checks) assert.notEqual(response.status, 500, `${response.url} returns a handled response`);
   assert.equal(checks[2].status, 400, 'valuation rejects an empty request without crashing');

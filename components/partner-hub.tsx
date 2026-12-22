@@ -1,50 +1,109 @@
 'use client';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Copy, RefreshCw, Share2, Wallet } from 'lucide-react';
+import { Apple, Bell, Copy, RefreshCw, Share2, Wallet } from 'lucide-react';
 import { getSupabase } from '@/lib/supabase';
 import { useLocale } from './site';
 import { money } from '@/lib/market';
 
-type Summary={referral_code:string;tier:'certified'|'gold'|'diamond';valid_until:string;cash_piasters:number;credit_piasters:number;referrals:number};
+type Tier='certified'|'gold'|'diamond';
+type Summary={referral_code:string;tier:Tier;valid_until:string;cash_piasters:number;credit_piasters:number;referrals:number};
+type LedgerEntry={id:string;order_id:string;bucket:'cash'|'credit';amount_piasters:number;created_at:string;level?:number;expires_at:string|null;source:'partner'|'team'};
+type TeamSummary={is_team_member:boolean;stores:number;active_stores:number;cash_piasters:number;credit_piasters:number};
+
+function chaChing(){
+ const AudioCtor=window.AudioContext;if(!AudioCtor)return;
+ const context=new AudioCtor();
+ for(const [index,frequency] of [1046.5,1568].entries()){
+  const oscillator=context.createOscillator(),gain=context.createGain();
+  oscillator.type='sine';oscillator.frequency.value=frequency;
+  gain.gain.setValueAtTime(0.0001,context.currentTime+index*0.075);
+  gain.gain.exponentialRampToValueAtTime(0.12,context.currentTime+index*0.075+0.008);
+  gain.gain.exponentialRampToValueAtTime(0.0001,context.currentTime+index*0.075+0.19);
+  oscillator.connect(gain);gain.connect(context.destination);oscillator.start(context.currentTime+index*0.075);oscillator.stop(context.currentTime+index*0.075+0.2);
+ }
+ window.setTimeout(()=>void context.close(),500);
+}
+
 export function PartnerHub(){
  const locale=useLocale(),ar=locale==='ar';
- const [summary,setSummary]=useState<Summary|null>(null),[signedIn,setSignedIn]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
+ const [summary,setSummary]=useState<Summary|null>(null),[team,setTeam]=useState<TeamSummary|null>(null),[memberCode,setMemberCode]=useState('');
+ const [entries,setEntries]=useState<LedgerEntry[]>([]),[signedIn,setSignedIn]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
+ const [soundEnabled,setSoundEnabled]=useState(false),sound=useRef(false),known=useRef(new Set<string>());
+ useEffect(()=>{sound.current=soundEnabled;},[soundEnabled]);
  const refresh=useCallback(async()=>{
   const db=getSupabase();if(!db){setMessage(ar?'الخدمة غير متاحة الآن.':'Partner service is unavailable.');return;}
-  setBusy(true);const {data:{session}}=await db.auth.getSession();setSignedIn(!!session);
-  if(!session){setSummary(null);setBusy(false);return;}
-  const result=await db.rpc('partner_wallet_summary_v1');
-  if(result.error){setMessage(ar?'تعذر تحميل ملخص الشركاء.':'Could not load partner summary.');setSummary(null);}
-  else{setSummary(result.data as Summary);setMessage('');}
-  setBusy(false);
+  const {data:{session}}=await db.auth.getSession();setSignedIn(!!session);
+  if(!session){setSummary(null);setTeam(null);setEntries([]);return;}
+  setBusy(true);
+  try{
+   const [partnerResult,teamResult,partnerLedger,teamLedger,member]=await Promise.all([
+    db.rpc('partner_wallet_summary_v1'),db.rpc('field_team_wallet_summary_v1'),
+    db.from('partner_wallet_ledger').select('id,order_id,bucket,amount_piasters,created_at,level,expires_at').eq('user_id',session.user.id).order('created_at',{ascending:false}).limit(12),
+    db.from('field_team_commission_ledger').select('id,order_id,bucket,amount_piasters,created_at,expires_at').eq('rep_user_id',session.user.id).order('created_at',{ascending:false}).limit(12),
+    db.from('field_team_members').select('member_code').eq('user_id',session.user.id).maybeSingle()
+   ]);
+   if(partnerResult.error){setMessage(ar?'تعذر تحميل المحفظة. تحقق من تطبيق ترحيلات قاعدة البيانات.':'Could not load the wallet. Check that database migrations are applied.');setSummary(null);}
+   else setSummary(partnerResult.data as Summary);
+   setTeam(teamResult.error?null:teamResult.data as TeamSummary|null);
+   setMemberCode(member.error?'':String(member.data?.member_code||''));
+   const combined=[...(partnerLedger.error?[]:(partnerLedger.data||[]).map(row=>({...row,source:'partner' as const}))),
+    ...(teamLedger.error?[]:(teamLedger.data||[]).map(row=>({...row,source:'team' as const})))].sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at)).slice(0,8) as LedgerEntry[];
+   const newOnes=combined.filter(entry=>!known.current.has(entry.id));
+   if(known.current.size&&sound.current&&newOnes.length)chaChing();
+   for(const entry of combined)known.current.add(entry.id);
+   setEntries(combined);setMessage('');
+  }catch{setMessage(ar?'تعذر الاتصال.':'Could not connect.');}
+  finally{setBusy(false);}
  },[ar]);
- useEffect(()=>{queueMicrotask(()=>void refresh());const db=getSupabase();if(!db)return;const {data:{subscription}}=db.auth.onAuthStateChange(()=>void refresh());return()=>subscription.unsubscribe();},[refresh]);
+ useEffect(()=>{
+  queueMicrotask(()=>void refresh());const db=getSupabase();if(!db)return;
+  const {data:{subscription}}=db.auth.onAuthStateChange(()=>void refresh());
+  const timer=window.setInterval(()=>void refresh(),20000);
+  let channel:ReturnType<typeof db.channel>|null=null;
+  void db.auth.getSession().then(({data})=>{const id=data.session?.user.id;if(!id)return;channel=db.channel('partner-earnings-'+id)
+   .on('postgres_changes',{event:'INSERT',schema:'public',table:'partner_wallet_ledger',filter:'user_id=eq.'+id},()=>void refresh())
+   .on('postgres_changes',{event:'INSERT',schema:'public',table:'field_team_commission_ledger',filter:'rep_user_id=eq.'+id},()=>void refresh()).subscribe();});
+  return()=>{subscription.unsubscribe();clearInterval(timer);if(channel)void db.removeChannel(channel);};
+ },[refresh]);
  const shareUrl=summary?`https://fomodeal.com/?ref=${encodeURIComponent(summary.referral_code)}`:'';
- async function share(){
-  if(!shareUrl)return;
-  try{if(navigator.share)await navigator.share({title:'FomoDeal',url:shareUrl});else{await navigator.clipboard.writeText(shareUrl);setMessage(ar?'تم نسخ رابط الإحالة.':'Referral link copied.');}}
-  catch{setMessage(ar?'تعذرت المشاركة.':'Sharing was cancelled or unavailable.');}
- }
- async function copy(){try{await navigator.clipboard.writeText(shareUrl);setMessage(ar?'تم نسخ الرابط.':'Link copied.');}catch{setMessage(ar?'تعذر النسخ.':'Could not copy the link.');}}
+ async function share(){if(!shareUrl)return;try{if(navigator.share)await navigator.share({title:'FomoDeal',url:shareUrl});else await copy();}catch{setMessage(ar?'تعذرت المشاركة.':'Sharing was cancelled or unavailable.');}}
+ async function copy(){if(!shareUrl)return;try{await navigator.clipboard.writeText(shareUrl);setMessage(ar?'تم نسخ رابط الإحالة.':'Referral link copied.');}catch{setMessage(ar?'تعذر النسخ.':'Could not copy the link.');}}
+ const tierLabel=(tier:Tier)=>tier==='diamond'?(ar?'ماسي':'Diamond'):tier==='gold'?(ar?'ذهبي':'Gold'):(ar?'معتمد':'Certified');
+ const rate=summary?.tier==='diamond'?30:summary?.tier==='gold'?22:15;
+ const cash=(summary?.cash_piasters||0)+(team?.cash_piasters||0),credits=(summary?.credit_piasters||0)+(team?.credit_piasters||0);
+ const walletPassUrl=process.env.NEXT_PUBLIC_FOMODEAL_WALLET_PASS_URL;
  return <main className="partner-page">
   <header className="page-heading"><span className="merchant-icon"><Wallet size={22}/></span><div><p className="eyebrow">{ar?'شركاء فومو':'FOMODEAL PARTNERS'}</p><h1>{ar?'شارك واكسب مع فومو':'Share FomoDeal'}</h1></div></header>
-  <p className="muted">{ar?'تُسجّل العمولة بعد اكتمال الدفع وتأكيد التسليم. الرصيد النقدي ورصيد فومو منفصلان، ورصيد فومو صالح ٦٠ يوماً.':'Commissions post after paid orders have a verified handover. Cash and Fomo credits are tracked separately; credits expire after 60 days.'}</p>
+  <p className="muted">{ar?'تُسجّل العمولات بعد الدفع والتسليم المؤكد. يُقسّم الاستحقاق ٥٠٪ نقداً و٥٠٪ رصيد فومو صالحاً ٦٠ يوماً.':'Commissions post after payment and verified handover, split 50% cash and 50% Fomo credits valid for 60 days.'}</p>
   {!signedIn&&<section className="panel"><h2>{ar?'سجّل الدخول لعرض محفظتك':'Sign in to view your partner wallet'}</h2><Link className="primary" href="/account">{ar?'فتح الحساب':'Open account'}</Link></section>}
   {signedIn&&<>
    {summary&&<>
     <section className="panel partner-balance-grid">
-     <article><span>{ar?'الرصيد النقدي':'Cash balance'}</span><strong>{money(summary.cash_piasters,locale)}</strong></article>
-     <article><span>{ar?'رصيد فومو · صالح ٦٠ يوماً':'Fomo credits · 60 days'}</span><strong>{money(summary.credit_piasters,locale)}</strong></article>
+     <article><span>{ar?'الرصيد النقدي':'Cash balance'}</span><strong>{money(cash,locale)}</strong></article>
+     <article><span>{ar?'رصيد فومو · صالح ٦٠ يوماً':'Fomo credits · 60 days'}</span><strong>{money(credits,locale)}</strong></article>
      <article><span>{ar?'الإحالات':'Referrals'}</span><strong>{summary.referrals}</strong></article>
     </section>
     <section className="panel partner-share">
-     <div><p className="eyebrow">{ar?'مستوى الشريك':'PARTNER TIER'}</p><h2>{summary.tier==='diamond'?(ar?'ماسي':'Diamond'):summary.tier==='gold'?(ar?'ذهبي':'Gold'):(ar?'معتمد':'Certified')}</h2><p className="muted">{ar?'صالح حتى':'Valid until'} {new Date(summary.valid_until).toLocaleDateString(ar?'ar-EG':'en-US')}</p></div>
+     <div><p className="eyebrow">{ar?'مستوى الشريك':'PARTNER TIER'}</p><h2>{tierLabel(summary.tier)} · {rate}%</h2><p className="muted">{ar?'صالح حتى':'Valid until'} {new Date(summary.valid_until).toLocaleDateString(ar?'ar-EG':'en-US')}</p></div>
      <label>{ar?'رمز إحالتك':'Your referral code'}<input className="field" readOnly dir="ltr" value={summary.referral_code}/></label>
      <div className="actions"><button className="primary" onClick={()=>void share()}><Share2 size={17}/>{ar?'مشاركة الرابط':'Share link'}</button><button className="secondary" onClick={()=>void copy()}><Copy size={17}/>{ar?'نسخ':'Copy'}</button></div>
     </section>
+    <section className="panel partner-tier-grid" aria-label={ar?'مستويات العمولة':'Commission tiers'}>
+     {([['certified',15],['gold',22],['diamond',30]] as const).map(([tier,value])=><article className={summary.tier===tier?'active':''} key={tier}><strong>{tierLabel(tier)}</strong><span>{value}%</span></article>)}
+     <p className="muted">{ar?'الطبقة الثانية ٧–١٠٪ · مكافأة الاستمرارية +٢٪ في يوم التسجيل.':'Tier 2: 7–10% · Daily check-in bonus: +2%.'}</p>
+    </section>
+    {team?.is_team_member&&<section className="panel partner-team-card"><p className="eyebrow">{ar?'عمليات الفريق':'FIELD TEAM'}</p><h2>{team.active_stores} / {team.stores} {ar?'متجر مفعّل':'activated stores'}</h2>
+     {memberCode&&<><p className="muted">{ar?'رابط تفعيل المتجر':'Store activation link'}</p><code dir="ltr">https://fomodeal.com/team/{memberCode}</code><Link className="pill" href={'/team/'+memberCode}>{ar?'فتح معالج التفعيل':'Open activation wizard'}</Link></>}
+    </section>}
+    <section className="panel partner-share">
+     <div><h2>{ar?'بطاقة المحفظة':'Wallet pass'}</h2><p className="muted">{walletPassUrl?(ar?'أضف بطاقة الشريك إلى محفظتك.':'Add your partner card to a digital wallet.'):(ar?'إصدار بطاقات Apple وGoogle Wallet يحتاج تهيئة مُصدِر بطاقات.':'Apple and Google Wallet passes need a configured pass issuer.')}</p></div>
+     {walletPassUrl?<a className="primary" href={walletPassUrl} target="_blank" rel="noreferrer"><Apple size={17}/>{ar?'أضف إلى Wallet':'Add to Wallet'}</a>:<button className="secondary" disabled aria-disabled="true"><Apple size={17}/>{ar?'غير مهيأة':'Not configured'}</button>}
+    </section>
    </>}
-   {busy&&!summary&&<p role="status">{ar?'جار التحميل…':'Loading…'}</p>}
+   <section className="panel partner-earnings"><div className="section-heading"><h2>{ar?'الأرباح المباشرة':'Live earnings'}</h2><button className={soundEnabled?'primary':'secondary'} onClick={()=>setSoundEnabled(!soundEnabled)}><Bell size={16}/>{soundEnabled?(ar?'الصوت مفعّل':'Sound on'):(ar?'فعّل رنين Cha‑Ching':'Enable Cha‑Ching')}</button></div>
+    {!entries.length?<p className="muted">{ar?'ستظهر الأرباح بعد اكتمال طلب مؤهل.':'Earnings appear after an eligible order is completed.'}</p>:entries.map(entry=><article className="partner-earning-row" key={entry.id}><div><strong>{entry.bucket==='cash'?(ar?'نقدي':'Cash'):(ar?'رصيد فومو':'Fomo credit')}</strong><small className="muted">{entry.source==='team'?(ar?'متجر من الفريق':'Field team store'):entry.level===2?(ar?'المستوى الثاني':'Tier 2'):(ar?'إحالة':'Referral')} · {new Date(entry.created_at).toLocaleString(ar?'ar-EG':'en-US')}</small></div><strong className="price">+{money(entry.amount_piasters,locale)}</strong></article>)}
+   </section>
    <button className="secondary" disabled={busy} onClick={()=>void refresh()}><RefreshCw size={16}/>{ar?'تحديث المحفظة':'Refresh wallet'}</button>
   </>}
   {message&&<p className="panel" role="status">{message}</p>}
