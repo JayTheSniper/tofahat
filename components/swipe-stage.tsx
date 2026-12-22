@@ -2,7 +2,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowDown, ArrowUp, Bell, BellOff, BadgeCheck, ChevronLeft, ChevronRight, Camera, Gavel, Share2, Sparkles, UserRound, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Bell, BellOff, BadgeCheck, ChevronLeft, ChevronRight, Camera, Gavel, Search, Share2, Sparkles, UserRound, X } from 'lucide-react';
 import { useLocale } from './site';
 import { useRegion } from './regional-settings';
 import { useActionSheet } from './action-sheet';
@@ -18,7 +18,6 @@ import { openCopilot, reactMascot } from '@/lib/mascot-events';
 import { loadReferralCode } from '@/lib/referral-client';
 import { referralUrl } from '@/lib/referral';
 import { finalCountdownWord, galleryUrls, moveStage, shouldShowFinalCountdown, stageIndex } from '@/lib/swipe-stage';
-import { Search } from 'lucide-react';
 import { auctionMode, countdown, type ArenaAuction } from '@/lib/arena';
 import { SellerStories } from './seller-stories';
 
