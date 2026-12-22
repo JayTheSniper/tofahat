@@ -305,7 +305,11 @@ export function SwipeStage(){
   <main className="swipe-stage" ref={scroll} onScroll={onScroll} tabIndex={0}
    aria-label={ar?'منصة المزادات بالتمرير':'Vertical auction stage'}>
    <div className="stage-stories-strip"><SellerStories/><Link className="stage-market-shortcut" href="/market"><Search size={14} aria-hidden="true"/>{ar?'تصفّح فئات السوق':'Browse market categories'}</Link></div>
-   {status==='loading'&&!items.length&&<div className="stage-placeholder" role="status"><span className="stage-loader"/>{ar?'جار تحميل المزادات…':'Loading auctions…'}</div>}
+   {status==='loading'&&!items.length&&<div className="stage-placeholder" role="status">
+    <span className="stage-loader"/>{ar?'جار تحميل المزادات…':'Loading auctions…'}
+    <FomoShieldBadge ar={ar}/>
+    <Link className="stage-bid" href="/sell"><Camera size={18} aria-hidden="true"/>{ar?'قدّر السعر بالصورة':'Estimate price from a photo'}</Link>
+   </div>}
    {status==='ready'&&!items.length&&<div className="stage-placeholder stage-empty" role="status">
     <Sparkles size={30} aria-hidden="true"/>
     <h1>{ar?'المزاد القادم يبدأ هنا':'Your next live auction starts here'}</h1>
