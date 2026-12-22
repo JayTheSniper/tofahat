@@ -1,4 +1,3 @@
-/opt/homebrew/Library/Homebrew/cmd/shellenv.sh: line 18: /bin/ps: Operation not permitted
 import { appraisalCategories, illustrativeAppraisal, imageTypes, maxImageBytes, parseAppraisal } from '@/lib/appraisal';
 import { localComparablePrice } from '@/lib/arena';
 
