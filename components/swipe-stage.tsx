@@ -17,7 +17,7 @@ import { money } from '@/lib/market';
 import { openCopilot, reactMascot } from '@/lib/mascot-events';
 import { loadReferralCode } from '@/lib/referral-client';
 import { referralUrl } from '@/lib/referral';
-import { finalCountdownWord, galleryUrls, moveStage, stageIndex } from '@/lib/swipe-stage';
+import { finalCountdownWord, galleryUrls, moveStage, shouldShowFinalCountdown, stageIndex } from '@/lib/swipe-stage';
 import { auctionMode, bidOnStageDemo, claimStageDemo, countdown, createStageDemoAuctions, resetStageDemo,
  type ArenaAuction, type StageDemoAuction } from '@/lib/arena';
 import { SellerStories } from './seller-stories';
@@ -162,7 +162,7 @@ function StageSlide({item,active,near,offset,photos,onDemoBid,onDemoClaim,onDemo
    {item.demo&&<button className="stage-demo-cta" type="button" onClick={()=>onDemoReset(item.id)}>{ar?'جرّب المزاد التفاعلي ⚡':'Try the interactive demo ⚡'}</button>}
    <span className={'stage-chip stage-timer'+(secondsRemaining<=15?' is-urgent':'')} dir="ltr">⚡ {now?countdown(item.end,time):'--:--'} <span dir={ar?'rtl':'ltr'}>· {modeLabel}</span></span>
   </div>
-  {active&&secondsRemaining<=10&&<div className={'stage-final-countdown'+(secondsRemaining<=3?' is-final-beat':'')} role="status" aria-live={sound?'off':'assertive'} key={item.id+':'+item.end+':'+secondsRemaining}>
+  {shouldShowFinalCountdown(active,secondsRemaining)&&<div className={'stage-final-countdown'+(secondsRemaining<=3?' is-final-beat':'')} role="status" aria-live={sound?'off':'assertive'} key={item.id+':'+item.end+':'+secondsRemaining}>
    <strong>{new Intl.NumberFormat(ar?'ar-EG':'en-US',{useGrouping:false}).format(secondsRemaining)}</strong>
    <span>{ended?(item.demo?(ar?'انتهت الجولة التجريبية':'Demo round ended'):(ar?'انتهى المزاد · بانتظار تأكيد النتيجة':'Auction ended · result pending')):(ar?'العد التنازلي للنهاية':'Final countdown')}</span>
   </div>}
