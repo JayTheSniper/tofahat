@@ -25,8 +25,8 @@ export async function POST(request:Request){
    Response.json({appraisal:illustrativeAppraisal(hint,p/100)});
  }
  const key=process.env.GEMINI_API_KEY;
- // Paid inference is opt-in until the deployment operator enables the feature.
- if(!key||process.env.GEMINI_APPRAISAL_ENABLED!=='true')return fallback();
+ // A server key enables real appraisal; without one, keep the explicit local reference fallback.
+ if(!key)return fallback();
  try{
   const data=Buffer.from(await image.arrayBuffer()).toString('base64');
   const prompt='Identify the visible product and its likely model. Grade visible cosmetic condition only: A+ excellent, A good, B worn, unknown if unclear. Do not infer functional condition or authenticity. Estimate rough resale prices separately in EGP for Egypt and SAR for Saudi Arabia. These are unverified estimates, not live market quotes. Return null for prices you cannot reasonably estimate. Suggest a 5, 15 or 30 minute auction duration. Explain uncertainty briefly.'+

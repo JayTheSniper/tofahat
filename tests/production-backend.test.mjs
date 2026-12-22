@@ -14,6 +14,22 @@ async function database() {
  const profileMigration=await readFile(new URL('../supabase/migrations/20261222000001_profile_photos_and_reputation.sql',import.meta.url),'utf8');
  await db.exec(profileMigration);
  await db.exec(profileMigration);
+ await db.exec(await readFile(new URL('../supabase/migrations/20261225000000_fomodeal_streak_checkins.sql',import.meta.url),'utf8'));
+ await db.exec(`create or replace function private.create_order_for_listing(p_listing_id uuid,p_buyer_id uuid,p_offer_id uuid,p_price_piasters bigint,p_tier text)
+  returns uuid language plpgsql security definer set search_path='' as $$
+  declare seller uuid; result uuid;
+  begin
+   select owner_id into seller from public.listings where id=p_listing_id and status='active' and not is_sample for update;
+   if auth.uid() is null or auth.uid()<>p_buyer_id or seller is null or seller=p_buyer_id or p_offer_id is not null or p_price_piasters is null or p_price_piasters<=0 or p_tier not in ('basic','advanced') then raise exception 'Invalid order'; end if;
+   insert into public.orders(listing_id,buyer_id,seller_id,device_price_piasters,buyer_total_due_piasters,seller_receivable_piasters,seller_commission_piasters,buyer_commission_piasters,inspection_fee_piasters)
+    values(p_listing_id,p_buyer_id,seller,p_price_piasters,p_price_piasters,p_price_piasters,0,0,0) returning id into result;
+   update public.listings set status='reserved' where id=p_listing_id;
+   return result;
+  end $$`);
+ await db.exec("create table public.merchant_accounts(id uuid primary key default gen_random_uuid(),owner_id uuid unique references auth.users(id),store_name text,platform text,status text)");
+ const marketplaceMigration=await readFile(new URL('../supabase/migrations/20261228000000_fomoos_master_release.sql',import.meta.url),'utf8');
+ await db.exec(marketplaceMigration);
+ await db.exec(marketplaceMigration);
  return db;
 }
 
@@ -89,5 +105,45 @@ test('public profile photos use an owner-scoped bucket and reputation is review 
   assert.equal(result.community_verified,true);assert.equal(result.reviewers,20);
   const policies=(await db.query("select count(*)::int n from pg_policies where schemaname='storage' and tablename='objects' and policyname like 'profile_photos_%'")).rows[0].n;
   assert.equal(policies,3);
+ }finally{await db.close();}
+});
+
+test('master release migration supports handle profiles, five-minute buyer video offers, and delivery-earned partner splits',async()=>{
+ const db=await database();
+ try{
+  const buyer='10000000-0000-4000-8000-000000000101',seller='20000000-0000-4000-8000-000000000101';
+  const listing='30000000-0000-4000-8000-000000000101';
+  await db.query('insert into auth.users(id) values($1),($2)',[buyer,seller]);
+  await db.query("insert into public.profiles(id,display_name) values($1,'Buyer'),($2,'Seller')",[buyer,seller]);
+  const handle=(await db.query('select handle from public.profiles where id=$1',[seller])).rows[0].handle;
+  const profile=(await db.query('select public.market_reputation_by_handle_v1($1) value',['@'+handle])).rows[0].value;
+  assert.equal(profile.name,'Seller');assert.equal(profile.handle,handle);
+  await db.query("insert into public.listings(id,owner_id,title,price_piasters,seller_type,status,is_sample,market_category,video_url) values($1,$2,'iPhone 15',250000,'individual','active',false,'phones','https://cdn.test/iphone.mp4')",[listing,seller]);
+  await db.query("select set_config('request.jwt.claim.sub',$1,false)",[seller]);
+  const sellerCode=(await db.query('select public.my_referral_code_v1() value')).rows[0].value;
+  await db.query("select set_config('request.jwt.claim.sub',$1,false)",[buyer]);
+  assert.equal((await db.query('select public.apply_referral_code_v1($1) applied',[sellerCode])).rows[0].applied,true);
+  const request=(await db.query("select public.create_buyer_request_v1('iPhone 15','phones','Cairo',300000,'EGP') id")).rows[0].id;
+  await db.query("select set_config('request.jwt.claim.sub',$1,false)",[seller]);
+  const offer=(await db.query('select public.offer_buyer_request_v1($1,$2,\'Camera checked\') id',[request,listing])).rows[0].id;
+  const video=(await db.query('select video_url,expires_at from public.buyer_request_offers where id=$1',[offer])).rows[0];
+  assert.equal(video.video_url,'https://cdn.test/iphone.mp4');assert.ok(Date.parse(video.expires_at)>Date.now());
+  await db.query("select set_config('request.jwt.claim.sub',$1,false)",[buyer]);
+  const order=(await db.query('select public.accept_buyer_request_offer_v1($1) id',[offer])).rows[0].id;
+  await db.query("update public.orders set seller_commission_piasters=10000,payment_status='paid',order_status='completed',handover_recorded_at=clock_timestamp() where id=$1",[order]);
+  const ledger=await db.query("select bucket,amount_piasters,expires_at from public.partner_wallet_ledger where order_id=$1 order by bucket",[order]);
+  assert.equal(ledger.rows.length,2);assert.deepEqual(ledger.rows.map(row=>row.bucket),['cash','credit']);
+  assert.ok(Number(ledger.rows[0].amount_piasters)>0&&Number(ledger.rows[1].amount_piasters)>0);assert.ok(ledger.rows[1].expires_at);
+  await db.query("select set_config('request.jwt.claim.sub',$1,false)",[seller]);
+  const summary=(await db.query('select public.partner_wallet_summary_v1() value')).rows[0].value;
+  assert.equal(summary.referral_code,sellerCode);
+  assert.equal(Number(summary.cash_piasters),Number(ledger.rows.find(row=>row.bucket==='cash').amount_piasters));
+  await db.query("insert into public.merchant_accounts(owner_id,store_name,platform,status) values($1,'Coffee Shop','custom','active')",[seller]);
+  const venue=(await db.query("insert into public.ambient_venues(merchant_id,name,category,city,latitude,longitude) select id,'Cairo Coffee','cafe','Cairo',30.0444,31.2357 from public.merchant_accounts where owner_id=$1 returning id,venue_code",[seller])).rows[0];
+  await db.query("select set_config('request.jwt.claim.sub',$1,false)",[buyer]);
+  const checkin=(await db.query('select public.ambient_qr_checkin_v1($1) value',[venue.venue_code])).rows[0].value;
+  assert.equal(checkin.venue,'Cairo Coffee');assert.equal(Number(checkin.distance_m),0);
+  const progress=(await db.query("select public.ambient_city_progress_v1('Cairo') value")).rows[0].value;
+  assert.equal(Number(progress.venues),1);assert.equal(Number(progress.users),1);
  }finally{await db.close();}
 });

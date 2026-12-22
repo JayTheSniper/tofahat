@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { useLocale } from './site';
 import { getSupabase } from '@/lib/supabase';
 import { PhoneAuth } from './phone-auth';
+import { EmailAuth } from './email-auth';
 import { PasskeyAction } from './passkey-action';
 import { SocialSignIn } from './social-sign-in';
 import { marketCategories, categoryNames, type MarketCategory } from '@/lib/market-categories';
@@ -20,6 +21,8 @@ export function AccountForm({mode}:{mode:'admin'|'sell'}){
  const [category,setCategory]=useState<MarketCategory>('electronics'),[quantity,setQuantity]=useState('1');
  const [appraisalNote,setAppraisalNote]=useState('');
  const [consent,setConsent]=useState(false);
+ const [showPublishAuth,setShowPublishAuth]=useState(false);
+ const publishAuth=useRef<HTMLElement|null>(null);
  useEffect(()=>()=>{for(const url of photoPreviewUrls.current)URL.revokeObjectURL(url);},[]);
  useEffect(()=>{
   if(mode!=='sell')return;
@@ -46,6 +49,9 @@ export function AccountForm({mode}:{mode:'admin'|'sell'}){
   const {data:{subscription}}=db.auth.onAuthStateChange((_e,s)=>setReady(!!s));
   return ()=>subscription.unsubscribe();
  },[]);
+ useEffect(()=>{
+  if(showPublishAuth)publishAuth.current?.scrollIntoView({behavior:'smooth',block:'start'});
+ },[showPublishAuth]);
  function addPhotos(files:FileList|null){
   if(!files?.length)return;
   const selected=Array.from(files);
@@ -79,9 +85,19 @@ export function AccountForm({mode}:{mode:'admin'|'sell'}){
   finally{setBusy(false);}
  }
  async function submit(){
+  if(mode==='sell'){
+   const amount=Number(price),qty=Number(quantity),imageUrls=image.split(/[\n,]+/).map(x=>x.trim()).filter(Boolean);
+   if(!title.trim()||!city.trim()||imageUrls.length+photos.length<1||imageUrls.length+photos.length>3||imageUrls.some(x=>!/^https:\/\//i.test(x))||!Number.isFinite(amount)||amount<1||amount>10000000||!Number.isInteger(qty)||qty<1||qty>100000){
+    setMessage(ar?'تحقق من البيانات، وأضف من صورة إلى ٣ صور إجمالًا.':'Check the details and add 1–3 photos in total.');return;
+   }
+   if(video&&(!['video/mp4','video/quicktime','video/webm'].includes(video.type)||video.size<1||video.size>50*1024*1024)){
+    setMessage(ar?'اختر فيديو MP4 أو MOV أو WebM بحجم لا يتجاوز ٥٠ ميغابايت.':'Choose an MP4, MOV, or WebM video up to 50 MB.');return;
+   }
+   if(!consent){setMessage(ar?'وافق على الشروط لإرسال الإعلان.':'Accept the terms to publish this listing.');return;}
+  }
   const db=getSupabase();if(!db)return;
   const {data:{session}}=await db.auth.getSession();
-  if(!session){setReady(false);return;}
+  if(!session){setReady(false);if(mode==='sell')setShowPublishAuth(true);return;}
   setBusy(true);
   let uploadedVideoPath:string|null=null;
   const uploadedImagePaths:string[]=[];
@@ -148,7 +164,8 @@ export function AccountForm({mode}:{mode:'admin'|'sell'}){
   finally{setBusy(false);}
  }
  return <main className="form-page"><h1>{mode==='sell'?(ar?'اعرض للبيع':'Sell an item'):(ar?'الإدارة':'Administration')}</h1>
-  <section className="account-section">{!ready?<><LegalConsent checked={consent} onChange={setConsent}/><PhoneAuth allowSignup={consent}/><PasskeyAction/><SocialSignIn canContinue={consent}/></>:<>
+  {mode==='sell'&&<p className="sell-intro muted">{ar?'صوّر منتجك وقدّر سعره قبل تسجيل الدخول. سنطلب الدخول عند نشر الإعلان فقط.':'Take a product photo and estimate its price before signing in. Sign-in is needed only to publish.'}</p>}
+  <section className="account-section sell-editor">{mode==='sell'||ready?<>
    {mode==='sell'&&<>
     {appraisalNote&&<p className="muted">{appraisalNote}</p>}
     <label>{ar?'الفئة':'Category'}<select className="field" value={category} onChange={e=>setCategory(e.target.value as MarketCategory)}>{marketCategories.map(c=><option key={c} value={c}>{categoryNames[c][locale]}</option>)}</select></label>
@@ -173,11 +190,18 @@ export function AccountForm({mode}:{mode:'admin'|'sell'}){
      {photos.length>0&&<button type="button" className="secondary" disabled={busy} onClick={()=>void valuePhoto()}><Sparkles size={16}/>{ar?'قدّر السعر بالصورة':'Estimate from photo'}</button>}
     </div>
     <label>{ar?'روابط صور إضافية':'Additional image URLs'}<input className="field" type="text" placeholder="https://cdn.example.com/product.jpg" value={image} onChange={e=>setImage(e.target.value)}/></label>
-    <label className="optional-video-field"><span><Video size={17}/>{ar?'فيديو المنتج · اختياري':'Product video · optional'}</span>
-     <input className="field" type="file" accept="video/mp4,video/quicktime,video/webm" onChange={e=>setVideo(e.target.files?.[0]||null)}/>
-    </label>
+    <div className="listing-photo-upload"><span className="listing-photo-label"><Video size={17}/>{ar?'فيديو المنتج · اختياري':'Product video · optional'}</span>
+     <label className="secondary listing-photo-picker"><Video size={17}/>{video?(ar?'تغيير الفيديو':'Change video'):(ar?'اختر فيديو المنتج':'Choose product video')}
+      <input type="file" accept="video/mp4,video/quicktime,video/webm" disabled={busy} onChange={e=>setVideo(e.target.files?.[0]||null)}/>
+     </label>
+    </div>
     <p className="muted">{video?video.name:(ar?'فيديو قصير من البائع، MP4/MOV/WebM حتى ٥٠ ميغابايت.':'Seller-recorded MP4/MOV/WebM, up to 50 MB.')}</p>
    </>}
-   <button className="primary" disabled={busy} onClick={()=>void submit()}>{ar?'إرسال':'Submit'}</button>
-  </>}{message&&<p role="status">{message}</p>}</section></main>;
+   {mode==='sell'&&<LegalConsent checked={consent} onChange={setConsent}/>}
+   <button className="primary sell-publish" disabled={busy} onClick={()=>void submit()}>{mode==='sell'?(ar?'انشر إعلانك':'Publish listing'):(ar?'إرسال':'Submit')}</button>
+   {mode==='sell'&&!ready&&showPublishAuth&&<section ref={publishAuth} className="publish-auth-panel" aria-labelledby="publish-auth-title">
+    <div><p className="eyebrow">{ar?'الخطوة الأخيرة':'FINAL STEP'}</p><h2 id="publish-auth-title">{ar?'سجّل الدخول لمتابعة النشر':'Sign in to publish'}</h2><p className="muted">{ar?'لا يوجد عربون مسبق. أكمل تسجيل الدخول لنشر الإعلان.':'No upfront deposit. Complete sign-in to publish the listing.'}</p></div>
+    <PhoneAuth allowSignup={consent}/><EmailAuth canContinue={consent}/><PasskeyAction canContinue={consent}/><SocialSignIn canContinue={consent}/>
+   </section>}
+  </>:<><LegalConsent checked={consent} onChange={setConsent}/><PhoneAuth allowSignup={consent}/><EmailAuth canContinue={consent}/><PasskeyAction canContinue={consent}/><SocialSignIn canContinue={consent}/></>}{message&&<p role="status">{message}</p>}</section></main>;
 }

@@ -1,16 +1,45 @@
 'use client';
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useLocale } from './site';
 import { getSupabase } from '@/lib/supabase';
 import { commerceEnabled } from '@/lib/features';
 import { money, words } from '@/lib/market';
 type Counter={offer_id:string;amount_piasters:number;status:string};
 type Offer={id:string;buyer_id:string;amount_piasters:number;status:string;listing_id:string};
+type BuyerRequest={id:string;buyer_id:string;title:string;category:string;city:string;max_price_piasters:number;currency:string;expires_at:string;created_at:string};
+type RequestOffer={id:string;request_id:string;seller_id:string;listing_id:string;video_url:string;message:string;status:string;expires_at:string;order_id:string|null};
+type SellerListing={id:string;title:string;price_piasters:number;currency:'EGP'|'SAR';video_url:string|null};
+function requestMoney(amount:number,currency:string,locale:string){return new Intl.NumberFormat(locale==='ar'?'ar-EG':'en-US',{style:'currency',currency,maximumFractionDigits:2}).format(amount/100);}
 export function OffersPanel() {
   const locale=useLocale(),w=words[locale];
   const [rows,setRows]=useState<Offer[]>([]),[user,setUser]=useState(''),[message,setMessage]=useState('');
   const [counters,setCounters]=useState<Record<string,Counter>>({});
   const [amounts,setAmounts]=useState<Record<string,string>>({});
+  const [tab,setTab]=useState<'offers'|'requests'>('requests');
+  const [requests,setRequests]=useState<BuyerRequest[]>([]),[requestOffers,setRequestOffers]=useState<RequestOffer[]>([]);
+  const [sellerListings,setSellerListings]=useState<SellerListing[]>([]),[selectedListing,setSelectedListing]=useState<Record<string,string>>({});
+  const [requestTitle,setRequestTitle]=useState(''),[requestCity,setRequestCity]=useState(''),[requestBudget,setRequestBudget]=useState('');
+  const [requestCategory,setRequestCategory]=useState('phones'),[requestCurrency,setRequestCurrency]=useState<'EGP'|'SAR'>('EGP');
+  const [requestBusy,setRequestBusy]=useState(false);
+  const ar=locale==='ar';
+  const loadRequests=useCallback(async()=>{
+    const db=getSupabase();if(!db){setMessage(w.unavailable);return;}
+    const {data:{user:current}}=await db.auth.getUser();
+    setUser(current?.id||'');
+    const list=await db.from('buyer_requests').select('id,buyer_id,title,category,city,max_price_piasters,currency,expires_at,created_at')
+      .eq('status','open').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false}).limit(50);
+    if(list.error){setMessage(w.error);return;}
+    const items=(list.data||[]) as BuyerRequest[];setRequests(items);
+    if(!items.length){setRequestOffers([]);return;}
+    const ids=items.map(item=>item.id);
+    const [offers,listings]=await Promise.all([
+      db.from('buyer_request_offers').select('id,request_id,seller_id,listing_id,video_url,message,status,expires_at,order_id').in('request_id',ids),
+      current?db.from('listings').select('id,title,price_piasters,currency,video_url').eq('owner_id',current.id).eq('status','active').eq('is_sample',false).not('video_url','is',null).limit(50):Promise.resolve({data:[],error:null})
+    ]);
+    if(!offers.error)setRequestOffers((offers.data||[]) as RequestOffer[]);
+    if(!listings.error)setSellerListings((listings.data||[]) as SellerListing[]);
+  },[w]);
+  useEffect(()=>{queueMicrotask(()=>void loadRequests());},[loadRequests]);
   async function load() {
     const db=getSupabase(); if(!db){setMessage(w.unavailable);return;}
     const {data:{user}}=await db.auth.getUser();
@@ -40,8 +69,71 @@ export function OffersPanel() {
     const r=await db.rpc('respond_counter_v4',{p_offer_id:row.id,p_accept:accept,p_expected_amount:c.amount_piasters});
     if(r.error){setMessage(w.error);return;} await load();
   }
+  async function createRequest(){
+    const db=getSupabase(),budget=Number(requestBudget);
+    if(!db||requestTitle.trim().length<3||requestCity.trim().length<2||!Number.isFinite(budget)||budget<1||budget>1000000000){setMessage(ar?'أدخل منتجاً ومدينة وميزانية صحيحة.':'Enter a product, city, and valid budget.');return;}
+    const {data:{session}}=await db.auth.getSession();if(!session){setMessage(w.signInRequired);return;}
+    setRequestBusy(true);setMessage('');
+    const result=await db.rpc('create_buyer_request_v1',{p_title:requestTitle.trim(),p_category:requestCategory,p_city:requestCity.trim(),p_max_price_piasters:Math.round(budget*100),p_currency:requestCurrency});
+    if(result.error)setMessage(ar?'تعذر نشر الطلب. راجع البيانات وحاول مجدداً.':'Could not publish the request. Review the details and try again.');
+    else{setRequestTitle('');setRequestCity('');setRequestBudget('');setMessage(ar?'نُشر طلبك؛ ستنتهي عروض البائعين بعد خمس دقائق.':'Request posted. Seller offers expire after five minutes.');await loadRequests();}
+    setRequestBusy(false);
+  }
+  async function sendRequestOffer(requestId:string){
+    const db=getSupabase(),listingId=selectedListing[requestId];
+    if(!db||!listingId){setMessage(ar?'اختر إعلاناً يحتوي فيديو للمنتج.':'Choose a listing with a product video.');return;}
+    setRequestBusy(true);setMessage('');
+    const result=await db.rpc('offer_buyer_request_v1',{p_request:requestId,p_listing:listingId,p_message:''});
+    if(result.error)setMessage(ar?'تعذر إرسال العرض؛ تحقق من الفيديو والسعر والوقت.':'Could not send the offer. Check its video, price, and remaining time.');
+    else setMessage(ar?'أُرسل عرض الفيديو وينتهي بعد خمس دقائق.':'Video offer sent; it expires in five minutes.');
+    await loadRequests();setRequestBusy(false);
+  }
+  async function acceptRequestOffer(offerId:string){
+    const db=getSupabase();if(!db)return;
+    setRequestBusy(true);setMessage('');
+    const result=await db.rpc('accept_buyer_request_offer_v1',{p_offer:offerId});
+    if(result.error)setMessage(ar?'انتهى العرض أو لم يعد المنتج متاحاً.':'The offer expired or the listing is no longer available.');
+    else setMessage(ar?'أُنشئ الطلب. أكمل الدفع من المحفظة.':'Order created. Continue to payment from your wallet.');
+    await loadRequests();setRequestBusy(false);
+  }
   return <main><h1 className="text-3xl font-black mt-6">{locale==='ar'?'العروض':'Offers'}</h1>
-    <section className="panel"><button className="primary" onClick={()=>void load()}>{locale==='ar'?'تحميل العروض':'Load offers'}</button>
+    <div className="market-tabs" role="tablist" aria-label={ar?'العروض والطلبات':'Offers and requests'}>
+      <button role="tab" aria-selected={tab==='requests'} className={'pill '+(tab==='requests'?'selected':'')} onClick={()=>setTab('requests')}>{ar?'اطلبها وأنت مكانك':'Buyer requests'}</button>
+      <button role="tab" aria-selected={tab==='offers'} className={'pill '+(tab==='offers'?'selected':'')} onClick={()=>setTab('offers')}>{ar?'العروض':'Offers'}</button>
+    </div>
+    {tab==='requests'&&<section className="panel buyer-requests">
+      <h2>{ar?'اطلبها وأنت مكانك':'Request an item'}</h2><p className="muted">{ar?'انشر طلب شراء؛ يمكن للبائعين إرسال إعلان مع فيديو وعرض صالح لخمس دقائق.':'Post a request. Sellers can respond with a video listing and a five-minute offer.'}</p>
+      <div className="buyer-request-compose">
+        <label>{ar?'ما الذي تبحث عنه؟':'What are you looking for?'}<input className="field" maxLength={120} value={requestTitle} onChange={e=>setRequestTitle(e.target.value)}/></label>
+        <label>{ar?'المدينة':'City'}<input className="field" maxLength={80} value={requestCity} onChange={e=>setRequestCity(e.target.value)}/></label>
+        <label>{ar?'الفئة':'Category'}<select className="field" value={requestCategory} onChange={e=>setRequestCategory(e.target.value)}>{[['phones',ar?'هواتف':'Phones'],['accessories',ar?'إكسسوارات':'Accessories'],['computers',ar?'كمبيوتر وأجهزة لوحية':'Computers & tablets'],['audio',ar?'صوتيات':'Audio'],['gaming',ar?'ألعاب':'Gaming'],['electronics',ar?'إلكترونيات':'Electronics']].map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label>
+        <label>{ar?'أقصى ميزانية':'Maximum budget'}<div className="budget-currency"><input className="field" type="number" min="1" value={requestBudget} onChange={e=>setRequestBudget(e.target.value)}/><select className="field" value={requestCurrency} onChange={e=>setRequestCurrency(e.target.value as 'EGP'|'SAR')}><option>EGP</option><option>SAR</option></select></div></label>
+        <button className="primary" disabled={requestBusy} onClick={()=>void createRequest()}>{ar?'انشر الطلب':'Post request'}</button>
+      </div>
+      {message&&<p role="status">{message}</p>}
+      {!requests.length&&<p className="muted">{ar?'لا توجد طلبات مفتوحة حالياً.':'No open requests right now.'}</p>}
+      {requests.map(request=>{
+        const own=request.buyer_id===user;
+        const activeOffers=requestOffers.filter(offer=>offer.request_id===request.id&&offer.status==='pending'&&Date.parse(offer.expires_at)>Date.now());
+        return <article className="buyer-request-card" key={request.id}>
+          <div><h3>{request.title}</h3><p className="muted">{request.city} · {requestMoney(request.max_price_piasters,request.currency,locale)} · {ar?'ينتهي':'Ends'} {new Date(request.expires_at).toLocaleString(locale==='ar'?'ar-EG':'en-EG')}</p></div>
+          {own&&activeOffers.map(offer=><div className="buyer-video-offer" key={offer.id}>
+            <video src={offer.video_url} controls playsInline preload="metadata" aria-label={ar?'عرض البائع بالفيديو':'Seller video offer'}/>
+            <p className="muted">{ar?'ينتهي العرض':'Offer expires'} · {new Date(offer.expires_at).toLocaleTimeString(locale==='ar'?'ar-EG':'en-EG')}</p>
+            <button className="primary" disabled={requestBusy} onClick={()=>void acceptRequestOffer(offer.id)}>{ar?'اقبل وأنشئ الطلب':'Accept and create order'}</button>
+          </div>)}
+          {!own&&user&&sellerListings.length>0&&<div className="actions">
+            <select className="field" aria-label={ar?'اختيار إعلان فيديو':'Choose a video listing'} value={selectedListing[request.id]||''} onChange={e=>setSelectedListing({...selectedListing,[request.id]:e.target.value})}>
+              <option value="">{ar?'اختر إعلان فيديو':'Choose a video listing'}</option>
+              {sellerListings.filter(listing=>listing.currency===request.currency&&listing.price_piasters<=request.max_price_piasters).map(listing=><option key={listing.id} value={listing.id}>{listing.title} · {requestMoney(listing.price_piasters,listing.currency,locale)}</option>)}
+            </select>
+            <button className="secondary" disabled={requestBusy||!selectedListing[request.id]} onClick={()=>void sendRequestOffer(request.id)}>{ar?'أرسل عرض فيديو · ٥ دقائق':'Send video offer · 5 min'}</button>
+          </div>}
+        </article>;
+      })}
+      <button className="secondary" disabled={requestBusy} onClick={()=>void loadRequests()}>{ar?'تحديث الطلبات':'Refresh requests'}</button>
+    </section>}
+    {tab==='offers'&&<section className="panel"><button className="primary" onClick={()=>void load()}>{locale==='ar'?'تحميل العروض':'Load offers'}</button>
     {message&&<p role="status">{message}</p>}
     {rows.map(r=><article className="panel" key={r.id}><p>{money(r.amount_piasters,locale)} · {r.status}</p>
       {commerceEnabled && counters[r.id]?.status==='pending' && r.status==='pending' && <div className="panel">
@@ -61,6 +153,6 @@ export function OffersPanel() {
         <><button className="primary" onClick={()=>void respond(r,'accepted')}>{locale==='ar'?'اقبل العرض دلوقتي ⚡':'Accept offer'}</button>
         <button className="secondary" onClick={()=>void respond(r,'rejected')}>{locale==='ar'?'رفض':'Reject'}</button></>}
       </div>}
-    </article>)}</section>
+    </article>)}</section>}
   </main>;
 }

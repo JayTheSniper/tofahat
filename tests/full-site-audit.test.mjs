@@ -1,0 +1,102 @@
+import test, { before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import { spawn } from 'node:child_process';
+import { createServer } from 'node:net';
+
+const routeFiles = [
+  ['/', 'app/page.tsx'], ['/market', 'app/market/page.tsx'], ['/sell', 'app/sell/page.tsx'],
+  ['/auctions', 'app/auctions/page.tsx'], ['/offers', 'app/offers/page.tsx'], ['/wallet', 'app/wallet/page.tsx'],
+  ['/merchants', 'app/merchants/page.tsx'], ['/rewards', 'app/rewards/page.tsx'], ['/account', 'app/account/page.tsx'],
+  ['/admin', 'app/admin/page.tsx'], ['/terms', 'app/terms/page.tsx'], ['/privacy', 'app/privacy/page.tsx'],
+  ['/refund-policy', 'app/refund-policy/page.tsx'], ['/deals/audit-item', 'app/deals/[slug]/page.tsx'],
+  ['/profile/audit-user', 'app/profile/[id]/page.tsx'], ['/@audit-user', 'app/[handle]/page.tsx'],
+  ['/ambient', 'app/ambient/page.tsx'], ['/partners', 'app/partners/page.tsx'],
+];
+const apiRoutes = [
+  'app/api/market/route.ts', 'app/api/auctions/reverse-drop/route.ts', 'app/api/agent/valuate/route.ts',
+  'app/api/auctions/bid/route.ts', 'app/api/orders/handover/route.ts', 'app/api/reviews/route.ts',
+];
+let server;
+let baseUrl;
+
+async function freePort() {
+  const listener = createServer();
+  await new Promise((resolve, reject) => listener.listen(0, '127.0.0.1', resolve).once('error', reject));
+  const { port } = listener.address();
+  await new Promise(resolve => listener.close(resolve));
+  return port;
+}
+
+before(async () => {
+  if (!existsSync(new URL('../.next/BUILD_ID', import.meta.url))) return;
+  const port = await freePort();
+  baseUrl = `http://127.0.0.1:${port}`;
+  server = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '--hostname', '127.0.0.1', '--port', String(port)], {
+    cwd: new URL('..', import.meta.url),
+    env: { ...process.env, NEXT_TELEMETRY_DISABLED: '1' },
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  let output = '';
+  server.stdout.on('data', chunk => { output += chunk.toString(); });
+  server.stderr.on('data', chunk => { output += chunk.toString(); });
+  for (let attempt = 0; attempt < 60; attempt++) {
+    if (server.exitCode !== null) throw new Error(`next start exited early: ${output}`);
+    try {
+      const response = await fetch(baseUrl);
+      if (response.ok) return;
+    } catch {}
+    await new Promise(resolve => setTimeout(resolve, 250));
+  }
+  throw new Error(`next start did not become ready: ${output}`);
+});
+
+after(() => { server?.kill('SIGTERM'); });
+
+test('all user-facing page files exist and are included in the built-route smoke check', () => {
+  for (const [, file] of routeFiles) assert.ok(existsSync(new URL(`../${file}`, import.meta.url)), `${file} exists`);
+});
+
+test('sell flow exposes camera appraisal before auth and hides unconfigured OAuth notices', () => {
+  const form = readFileSync(new URL('../components/account-form.tsx', import.meta.url), 'utf8');
+  const oauth = readFileSync(new URL('../components/social-sign-in.tsx', import.meta.url), 'utf8');
+  assert.match(form, /mode==='sell'\|\|ready/);
+  assert.match(form, /Take a product photo and estimate its price before signing in/);
+  assert.match(form, /Publish listing/);
+  assert.match(form, /<EmailAuth canContinue=\{consent\}\s*\/>/);
+  assert.doesNotMatch(oauth, /providers are awaiting configuration/i);
+  assert.match(oauth, /if\(!available\.length\)return null/);
+});
+
+test('shared menus, tabs, profiles, and agent have explicit high-contrast styles', () => {
+  const css = readFileSync(new URL('../app/globals.css', import.meta.url), 'utf8');
+  assert.match(css, /--fomo-yellow:#ffed00/);
+  assert.match(css, /--fomo-obsidian:#0a0a0a/);
+  assert.match(css, /\.header-menu-card[\s\S]*?background:#0a0a0a/);
+  assert.match(css, /\.agent-tabs button[\s\S]*?background:#efefef; color:#111/);
+  assert.match(css, /\.public-profile-header/);
+  assert.match(css, /html\[data-theme=dark\] \.agent-tabs button\.selected[\s\S]*?background:#ffed00; color:#0a0a0a/);
+});
+
+test('every requested page responds with HTTP 200 after a production build', async t => {
+  if (!baseUrl) return t.skip('Run after npm run build to start the production-route smoke check.');
+  for (const [path] of routeFiles) {
+    const response = await fetch(baseUrl + path);
+    assert.equal(response.status, 200, `${path} rendered successfully`);
+  }
+});
+
+test('core API handlers return controlled statuses for empty and invalid requests', async t => {
+  if (!baseUrl) return t.skip('Run after npm run build to start the production API smoke check.');
+  for (const file of apiRoutes) assert.ok(existsSync(new URL(`../${file}`, import.meta.url)), `${file} exists`);
+  const checks = await Promise.all([
+    fetch(baseUrl + '/api/market'),
+    fetch(baseUrl + '/api/auctions/reverse-drop'),
+    fetch(baseUrl + '/api/agent/valuate', { method: 'POST' }),
+    fetch(baseUrl + '/api/auctions/bid', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{' }),
+    fetch(baseUrl + '/api/orders/handover', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }),
+    fetch(baseUrl + '/api/reviews', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }),
+  ]);
+  for (const response of checks) assert.notEqual(response.status, 500, `${response.url} returns a handled response`);
+  assert.equal(checks[2].status, 400, 'valuation rejects an empty request without crashing');
+});

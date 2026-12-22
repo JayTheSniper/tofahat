@@ -5,8 +5,10 @@ import { Copy, KeyRound, RefreshCw, Store, Upload } from 'lucide-react';
 import { getSupabase } from '@/lib/supabase';
 import { useLocale } from './site';
 import { PhoneAuth } from './phone-auth';
+import { EmailAuth } from './email-auth';
 import { SocialSignIn } from './social-sign-in';
 import { LegalConsent } from './legal-consent';
+import { MerchantPos } from './merchant-pos';
 
 type KeyRow={id:string;key_prefix:string;revoked_at:string|null;last_used_at:string|null;created_at:string};
 type Account={id:string;store_name:string;platform:string;status:string};
@@ -52,10 +54,10 @@ export function MerchantPortal(){
  async function copy(){
   try{await navigator.clipboard.writeText(secret);setMessage(ar?'تم نسخ المفتاح.':'API key copied.');}catch{setMessage(ar?'حدّد المفتاح وانسخه يدوياً.':'Select and copy the key manually.');}
  }
- if(!signedIn)return <main className="merchant-page"><header className="merchant-heading"><span className="merchant-icon"><Store size={22}/></span><div><p className="eyebrow">{ar?'بوابة التجار':'MERCHANT PORTAL'}</p><h1>{ar?'بوابة تصفيات المتاجر والمحلات':'Merchant clearance portal'}</h1></div></header><section className="account-section"><LegalConsent checked={consent} onChange={setConsent}/><PhoneAuth allowSignup={consent}/><SocialSignIn canContinue={consent}/></section></main>;
+ if(!signedIn)return <main className="merchant-page"><header className="merchant-heading"><span className="merchant-icon"><Store size={22}/></span><div><p className="eyebrow">{ar?'بوابة التجار':'MERCHANT PORTAL'}</p><h1>{ar?'بوابة تصفيات المتاجر والمحلات':'Merchant clearance portal'}</h1></div></header><section className="account-section"><LegalConsent checked={consent} onChange={setConsent}/><PhoneAuth allowSignup={consent}/><EmailAuth canContinue={consent}/><SocialSignIn canContinue={consent}/></section></main>;
  return <main className="merchant-page">
   <header className="merchant-heading"><span className="merchant-icon"><Store size={22}/></span><div><p className="eyebrow">{ar?'بوابة التجار':'MERCHANT PORTAL'}</p><h1>{ar?'صفِّ المخزون بمزاد سريع':'Move clearance stock with a flash auction'}</h1></div></header>
-  <p className="merchant-capability-note" role="note">{ar?'المتاح الآن: مفاتيح API واستيراد المخزون. ماسح POS، ربط USD، واجهة حضور العملاء والإعلانات غير مفعّلة.':'Available now: API keys and inventory imports. POS scanning, USD pricing sync, customer arrival wall, and ad blasts are not enabled.'}</p>
+  <p className="merchant-capability-note" role="note">{ar?'إدارة مخزون نقطة البيع متاحة بعملتك المحلية؛ مسح الباركود يعتمد دعم المتصفح وإذنه.':'POS inventory is available in local currency. Barcode scanning depends on browser support and permission.'}</p>
   <p className="muted">{ar?'اربط متجرك عبر مفتاح محدود الصلاحية، أو استورد ملف JSON/CSV عام. يُقبل حتى ٥٠ منتجاً في الطلب.':'Connect with a scoped key, or import a public JSON/CSV feed. Up to 50 products per request.'}</p>
   <section className="merchant-card">
    <h2>{ar?'إنشاء اتصال المتجر':'Create a store connection'}</h2>
@@ -76,6 +78,7 @@ export function MerchantPortal(){
    {account&&<p className="muted">{ar?'حالة المتجر':'Store status'}: {account.status}</p>}
    <Link className="pill" href="/terms">{ar?'شروط استخدام التجار':'Merchant terms'}</Link>
   </section>
+  {account&&<MerchantPos merchantId={account.id}/>}
   {message&&<p role="status" className="panel">{message}</p>}
   <button type="button" className="pill" onClick={()=>void refresh()}><RefreshCw size={15}/>{ar?'تحديث الحالة':'Refresh status'}</button>
  </main>;

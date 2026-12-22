@@ -33,13 +33,13 @@ test('maps structured Gemini output into an appraisal',async()=>{
    title:'iPhone 15 Pro',category:'phones',grade:'A',priceEgp:38000,priceSar:2500,durationMinutes:'5',notes:'Visible wear'
   })}]}}]});
  };
- const res=await handler({GEMINI_API_KEY:'test',GEMINI_APPRAISAL_ENABLED:'true'},fetcher)(request());
+ const res=await handler({GEMINI_API_KEY:'test'},fetcher)(request());
  const {appraisal:a}=await res.json();
  assert.equal(a.source,'gemini');assert.equal(a.durationMinutes,5);
  assert.equal(body.contents[0].parts[1].inlineData.mimeType,'image/jpeg');
 });
 test('returns a useful response when the provider fails or the file format is unsupported',async()=>{
- const post=handler({GEMINI_API_KEY:'test',GEMINI_APPRAISAL_ENABLED:'true'},async()=>{throw Error('offline');});
+ const post=handler({GEMINI_API_KEY:'test'},async()=>{throw Error('offline');});
  const fallback=await post(request());
  assert.equal((await fallback.json()).appraisal.source,'illustrative');
  assert.equal((await post(request('','text/plain'))).status,400);

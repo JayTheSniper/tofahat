@@ -6,22 +6,21 @@ import { UserRound } from 'lucide-react';
 import { getSupabase } from '@/lib/supabase';
 import { useLocale } from './site';
 type Review={id:string;rating:number;title:string;body:string;media_urls?:string[];is_verified_qr_purchase?:boolean};
-type Reputation={id:string;name:string;city:string;avatar_url:string|null;reviewers:number;rating:number|null;community_verified:boolean;reviews:Review[]};
+type Reputation={id:string;handle?:string;name:string;city:string;avatar_url:string|null;reviewers:number;rating:number|null;community_verified:boolean;reviews:Review[]};
 type Post={id:string;title:string;image_url:string;video_url:string|null;created_at:string};
-export function PublicProfile({id}:{id:string}){
+export function PublicProfile({id,byHandle=false}:{id:string;byHandle?:boolean}){
  const ar=useLocale()==='ar';
  const [profile,setProfile]=useState<Reputation|null>(null),[posts,setPosts]=useState<Post[]>([]);
  const [tab,setTab]=useState<'posts'|'reviews'>('posts'),[loaded,setLoaded]=useState(false);
  useEffect(()=>{const db=getSupabase();if(!db){queueMicrotask(()=>setLoaded(true));return;}
   let active=true;
   async function load(){
-   const [rep,content]=await Promise.all([
-    db!.rpc('market_reputation_v1',{p_id:id}),
-    db!.from('listings').select('id,title,image_url,video_url,created_at').eq('owner_id',id).eq('status','active').eq('is_sample',false).order('created_at',{ascending:false}).limit(60)
-   ]);
-   if(active){setProfile((rep.data||null) as Reputation|null);setPosts((content.data||[]) as Post[]);setLoaded(true);}
+   const rep=await (byHandle?db!.rpc('market_reputation_by_handle_v1',{p_handle:id}):db!.rpc('market_reputation_v1',{p_id:id}));
+   const reputation=(rep.data||null) as Reputation|null;
+   const content=reputation?.id?await db!.from('listings').select('id,title,image_url,video_url,created_at').eq('owner_id',reputation.id).eq('status','active').eq('is_sample',false).order('created_at',{ascending:false}).limit(60):null;
+   if(active){setProfile(reputation);setPosts((content?.data||[]) as Post[]);setLoaded(true);}
   }
-  void load();return ()=>{active=false;};},[id]);
+  void load();return ()=>{active=false;};},[id,byHandle]);
  if(!loaded)return <p role="status">{ar?'جار التحميل…':'Loading…'}</p>;
  if(!profile)return <p>{ar?'الملف غير متاح.':'Profile unavailable.'}</p>;
  const db=getSupabase();
@@ -29,10 +28,12 @@ export function PublicProfile({id}:{id:string}){
  return <section className="public-profile">
   <header className="public-profile-header">
    {profile.avatar_url?<Image className="profile-avatar public-profile-avatar" src={profile.avatar_url} alt={ar?'صورة '+profile.name:'Photo of '+profile.name} width={92} height={92} unoptimized/>:<span className="profile-avatar-empty public-profile-avatar"><UserRound size={38}/></span>}
+   <div className="public-profile-summary">
+    <h1 dir="auto">{profile.name}</h1>{profile.handle&&<p className="muted" dir="ltr">@{profile.handle}</p>}<p className="muted">{profile.city||''}</p>
+    <p className="profile-rating"><strong>★ {profile.rating??'—'}</strong> <span>{ar?'من تسليمات موثقة':'from verified handovers'}</span></p>
+    {profile.community_verified&&<strong className="community-badge">✓ {ar?'موثوق بتقييمات العملاء':'Trusted by buyers'}</strong>}
+   </div>
    <div className="public-profile-numbers"><div><strong>{posts.length}</strong><span>{ar?'منشورات':'Posts'}</span></div><div><strong>{profile.reviewers}</strong><span>{ar?'تقييمات موثقة':'Verified reviews'}</span></div></div>
-   <h1 dir="auto">{profile.name}</h1><p className="muted">{profile.city||''}</p>
-   <p className="profile-rating"><strong>★ {profile.rating??'—'}</strong> <span>{ar?'من تسليمات موثقة':'from verified handovers'}</span></p>
-   {profile.community_verified&&<strong className="community-badge">✓ {ar?'موثوق بتقييمات العملاء':'Trusted by buyers'}</strong>}
   </header>
   <div className="profile-content-tabs" role="tablist">
    <button role="tab" aria-selected={tab==='posts'} className={tab==='posts'?'selected':''} onClick={()=>setTab('posts')}>{ar?'الفيديوهات والمنتجات':'Videos & listings'}</button>

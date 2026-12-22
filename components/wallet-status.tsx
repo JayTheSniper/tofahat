@@ -26,7 +26,8 @@ export function WalletStatus(){
    <p>{ar?'إضافة وسيلة دفع متوقفة حتى تفعيل مزوّد الدفع المعتمد. لا ترسل بيانات البنك أو البطاقة هنا.':'Adding a payment method requires an authorized payment provider. Do not enter bank or card details here.'}</p>
   </section>
   <section className="account-section"><h2>{ar?'شركاء فومو':'Fomo partners'}</h2>
-   <p>{ar?'الصفحة تعرض تأمين المزادات فقط. سجل الشركاء والمحفظة ذات الرصيدين غير مفعّلين بعد.':'This page currently shows auction escrow only. The partner ledger and two-balance wallet are not enabled.'}</p>
+   <p>{ar?'افتح لوحة الشركاء لعرض إحالاتك ورصيد النقد ورصيد فومو.':'Open the partner hub to view referrals, cash balance, and Fomo credits.'}</p>
+   <Link className="primary" href="/partners">{ar?'شركاء فومو':'Fomo partners'}</Link>
   </section>
  </main>;
 }
