@@ -1,3 +1,4 @@
+/opt/homebrew/Library/Homebrew/cmd/shellenv.sh: line 18: /bin/ps: Operation not permitted
 'use client';
 import { useRef } from 'react';
 import Link from 'next/link';
@@ -26,7 +27,7 @@ export function HeaderMenu({locale,onToggle}:{locale:Locale;onToggle:()=>void}){
      <Link href="/market" onClick={close}><Search size={19}/>{ar?'السوق':'Market'}</Link>
      <Link href="/sell" onClick={close}><Package size={19}/>{ar?'بيع وصوّر':'Sell with a photo'}</Link>
      <Link href="/offers" onClick={close}><Gavel size={19}/>{ar?'اطلبها وأنت مكانك':'Buyer requests'}</Link>
-     <Link href="/ambient" onClick={close}><MapPin size={19}/>{ar?'عروض جنبك':'Nearby offers'}</Link>
+     <Link href="/nearby" onClick={close}><MapPin size={19}/>{ar?'عروض جنبك':'Nearby offers'}</Link>
      <Link href="/merchants" onClick={close}><Store size={19}/>{ar?'بوابة التجار':'Merchant portal'}</Link>
      <Link href="/partners" onClick={close}><UsersRound size={19}/>{ar?'شركاء فومو':'Fomo partners'}</Link>
      <Link href="/wallet" onClick={close}><Wallet size={19}/>{ar?'حسابي والمحفظة':'Account & wallet'}</Link>

@@ -1,3 +1,4 @@
+/opt/homebrew/Library/Homebrew/cmd/shellenv.sh: line 18: /bin/ps: Operation not permitted
 'use client';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -7,6 +8,7 @@ import { money, words } from '@/lib/market';
 import { useLocale } from './site';
 import { SocialSignIn } from './social-sign-in';
 import { pendingReferral, clearReferral } from '@/lib/referral';
+import { AmbientMarket } from './ambient-market';
 
 type Order={id:string;device_price_piasters:number;buyer_total_due_piasters:number;order_status:string;payment_status:string;created_at:string;buyer_id:string;seller_id:string};
 type Inspection={id:string;order_id:string;status:string;final_result:string;assigned_inspector_id:string|null};
@@ -25,7 +27,12 @@ const states:Record<string,[string,string]> = {
  paid:['مدفوع','Paid'],failed:['فشل','Failed'],refunded:['مسترد','Refunded'],requested:['مطلوب','Requested'],
  scheduled:['مجدول','Scheduled'],in_progress:['جارٍ','In progress'],pass:['اجتاز','Pass'],fail:['لم يجتز','Fail']
 };
-export function ServicePortal({kind}:{kind:'inspection'|'rewards'|'wallet'}) {
+type AccountServiceKind='inspection'|'rewards'|'wallet';
+export function ServicePortal({kind}:{kind:AccountServiceKind|'nearby'}) {
+ if(kind==='nearby')return <AmbientMarket/>;
+ return <AccountServicePortal kind={kind}/>;
+}
+function AccountServicePortal({kind}:{kind:AccountServiceKind}) {
  const locale=useLocale(),w=words[locale], ar=locale==='ar';
  const [uid,setUid]=useState(''),[email,setEmail]=useState(''),[code,setCode]=useState(''),[sent,setSent]=useState(false);
  const [message,setMessage]=useState(''),[busy,setBusy]=useState(false),[loaded,setLoaded]=useState(false);

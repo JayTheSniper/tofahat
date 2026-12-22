@@ -1,3 +1,4 @@
+/opt/homebrew/Library/Homebrew/cmd/shellenv.sh: line 18: /bin/ps: Operation not permitted
 'use client';
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -9,6 +10,7 @@ import { EmailAuth } from './email-auth';
 import { SocialSignIn } from './social-sign-in';
 import { LegalConsent } from './legal-consent';
 import { MerchantPos } from './merchant-pos';
+import { MerchantDailyServices } from './merchant-daily-services';
 
 type KeyRow={id:string;key_prefix:string;revoked_at:string|null;last_used_at:string|null;created_at:string};
 type Account={id:string;store_name:string;platform:string;status:string};
@@ -78,7 +80,7 @@ export function MerchantPortal(){
    {account&&<p className="muted">{ar?'حالة المتجر':'Store status'}: {account.status}</p>}
    <Link className="pill" href="/terms">{ar?'شروط استخدام التجار':'Merchant terms'}</Link>
   </section>
-  {account&&<MerchantPos merchantId={account.id}/>}
+  {account&&<><MerchantPos merchantId={account.id}/><MerchantDailyServices merchantId={account.id} storeName={account.store_name}/></>}
   {message&&<p role="status" className="panel">{message}</p>}
   <button type="button" className="pill" onClick={()=>void refresh()}><RefreshCw size={15}/>{ar?'تحديث الحالة':'Refresh status'}</button>
  </main>;

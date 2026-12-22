@@ -1,3 +1,4 @@
+/opt/homebrew/Library/Homebrew/cmd/shellenv.sh: line 18: /bin/ps: Operation not permitted
 import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -11,13 +12,14 @@ const routeFiles = [
   ['/admin', 'app/admin/page.tsx'], ['/terms', 'app/terms/page.tsx'], ['/privacy', 'app/privacy/page.tsx'],
   ['/refund-policy', 'app/refund-policy/page.tsx'], ['/deals/audit-item', 'app/deals/[slug]/page.tsx'],
   ['/profile/audit-user', 'app/profile/[id]/page.tsx'], ['/@audit-user', 'app/[handle]/page.tsx'],
-  ['/ambient', 'app/ambient/page.tsx'], ['/partners', 'app/partners/page.tsx'],
+  ['/ambient', 'app/ambient/page.tsx'], ['/nearby', 'app/nearby/page.tsx'], ['/partners', 'app/partners/page.tsx'],
   ['/team/audit-member', 'app/team/[member]/page.tsx'],
 ];
 const apiRoutes = [
   'app/api/market/route.ts', 'app/api/auctions/reverse-drop/route.ts', 'app/api/agent/valuate/route.ts',
   'app/api/auctions/bid/route.ts', 'app/api/orders/handover/route.ts', 'app/api/reviews/route.ts',
   'app/api/reviews/reply/route.ts', 'app/api/team/activate/route.ts', 'app/api/admin/team-members/route.ts',
+  'app/api/agent/local-blast/route.ts', 'app/api/fx/usd/route.ts',
 ];
 let server;
 let baseUrl;
@@ -101,7 +103,10 @@ test('core API handlers return controlled statuses for empty and invalid request
     fetch(baseUrl + '/api/reviews/reply', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }),
     fetch(baseUrl + '/api/team/activate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }),
     fetch(baseUrl + '/api/admin/team-members', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }),
+    fetch(baseUrl + '/api/agent/local-blast', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }),
+    fetch(baseUrl + '/api/fx/usd'),
   ]);
   for (const response of checks) assert.notEqual(response.status, 500, `${response.url} returns a handled response`);
   assert.equal(checks[2].status, 400, 'valuation rejects an empty request without crashing');
+  assert.equal(checks[9].status, 401, 'local AI blast requires an authenticated merchant');
 });

@@ -1,3 +1,4 @@
+/opt/homebrew/Library/Homebrew/cmd/shellenv.sh: line 18: /bin/ps: Operation not permitted
 @import "tailwindcss";
 :root { background: #f7f8f7; color: #101411; font-family: Arial, "Noto Sans Arabic", sans-serif; }
 * { box-sizing: border-box; }
@@ -178,6 +179,66 @@ html[data-theme=dark] .partner-balance-grid article,html[data-theme=dark] .merch
  .section-heading { align-items:flex-start; }
 }
 .brand-art img { width:108px; height:auto; object-fit:contain; }
+
+/* Daily services use restrained iOS-style frosted panels with readable glass. */
+.ambient-page,.merchant-page { display:grid; gap:12px; }
+.ambient-page .panel,.merchant-page .merchant-card,.buyer-requests {
+ border:1px solid rgba(135,157,142,.34);
+ background:rgba(255,255,255,.78);
+ -webkit-backdrop-filter:blur(20px) saturate(155%);
+ backdrop-filter:blur(20px) saturate(155%);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.86),0 12px 34px rgba(14,34,21,.07);
+}
+.ambient-page .panel h2,.merchant-card h2 { display:flex; align-items:center; gap:9px; margin-top:0; }
+.ambient-page .panel h2 svg,.merchant-card h2 svg { color:#087d3b; }
+.ambient-page .panel summary { display:flex; align-items:center; gap:9px; font-weight:750; }
+.ambient-controls { display:grid; grid-template-columns:minmax(150px,1fr) auto auto; align-items:end; }
+.ambient-controls > button { white-space:nowrap; }
+.ambient-active { border-color:#15803d!important; box-shadow:inset 0 0 0 1px #15803d44,0 12px 34px rgba(14,34,21,.08)!important; }
+.ambient-habit-row,.ambient-split-result,.ambient-surplus-row { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:13px 0; border-top:1px solid rgba(94,117,101,.2); }
+.ambient-habit-row .muted,.ambient-surplus-row .muted { margin:4px 0 0; }
+.ambient-habit-row .primary { white-space:nowrap; }
+.ambient-split-form { display:grid; grid-template-columns:1.2fr .7fr .7fr auto; align-items:end; gap:10px; }
+.ambient-split-form label { display:grid; gap:6px; font-weight:700; }
+.ambient-drop-price { display:grid; justify-items:end; gap:3px; white-space:nowrap; }
+.ambient-drop-price strong { color:#087d3b; font-size:18px; }
+.merchant-card { display:grid; gap:13px; margin-top:18px; padding:20px; border:1px solid #dfe5e0; border-radius:24px; background:#fff; }
+.merchant-page { padding-bottom:24px; }
+.merchant-facewall-row,.merchant-service-request { display:grid; grid-template-columns:minmax(0,1fr) minmax(110px,160px) auto; align-items:center; gap:10px; padding:12px 0; border-top:1px solid rgba(94,117,101,.2); }
+.merchant-service-request { grid-template-columns:minmax(0,1fr) auto; }
+.merchant-customer { display:flex; align-items:center; gap:10px; min-width:0; }
+.merchant-customer .muted { margin:3px 0 0; }
+.merchant-avatar { width:44px; height:44px; flex:none; display:grid; place-items:center; overflow:hidden; border:1px solid #ffffffc9; border-radius:50%; background:linear-gradient(145deg,#f2f6f3,#d9e7dc); color:#163b24; font-weight:800; }
+.merchant-avatar img { width:100%; height:100%; object-fit:cover; }
+.merchant-station { display:grid; gap:5px; font-size:12px; font-weight:700; }
+.merchant-station .field { padding:9px 12px; }
+.merchant-live-pill { display:inline-flex; align-items:center; gap:6px; border:1px solid #0b8d4b38; border-radius:999px; padding:5px 9px; color:#087d3b; font-size:11px; font-weight:850; }
+.merchant-live-pill i { width:7px; height:7px; border-radius:50%; background:#08b85e; box-shadow:0 0 0 4px #08b85e20; }
+.merchant-switch { display:flex!important; flex-direction:row; align-items:center; gap:8px!important; padding:11px 12px; border:1px solid #dfe5e0; border-radius:15px; font-size:13px; }
+.merchant-switch input { accent-color:#087d3b; }
+.merchant-blast-copy { padding:12px; border:1px solid #a9cab2; border-radius:15px; background:#f5faf6; line-height:1.6; }
+.merchant-daily-services { display:grid; gap:2px; }
+html[data-theme=dark] .ambient-page .panel,html[data-theme=dark] .merchant-page .merchant-card,html[data-theme=dark] .buyer-requests {
+ border-color:rgba(255,255,255,.14); background:rgba(26,31,28,.78);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 16px 40px rgba(0,0,0,.25);
+}
+html[data-theme=dark] .ambient-page .panel h2 svg,html[data-theme=dark] .merchant-card h2 svg { color:#8ee6a9; }
+html[data-theme=dark] .ambient-drop-price strong,html[data-theme=dark] .merchant-live-pill { color:#8ee6a9; }
+html[data-theme=dark] .merchant-avatar { background:linear-gradient(145deg,#333c36,#202622); color:#e9fff0; border-color:#5a665d; }
+html[data-theme=dark] .merchant-switch { border-color:#414a44; }
+html[data-theme=dark] .merchant-blast-copy { border-color:#46584a; background:#171d19; }
+@media(max-width:700px) {
+ .ambient-controls { grid-template-columns:1fr; }
+ .ambient-split-form { grid-template-columns:1fr 1fr; }
+ .merchant-facewall-row,.merchant-service-request { grid-template-columns:1fr; align-items:stretch; }
+ .merchant-station { max-width:180px; }
+ .ambient-habit-row,.ambient-surplus-row { align-items:flex-start; flex-direction:column; }
+ .ambient-drop-price { justify-items:start; }
+}
+@media(prefers-reduced-motion:no-preference) {
+ .ambient-page .panel,.merchant-page .merchant-card { transition:transform 220ms ease,border-color 220ms ease,box-shadow 220ms ease; }
+ .ambient-page .panel:focus-within,.merchant-page .merchant-card:focus-within { box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 16px 40px rgba(14,34,21,.1); }
+}
 .character-art img { width:100%; height:100%; object-fit:contain; }
 .art-dark { display:none; }
 html[data-theme=dark] .brand-art .art-light,

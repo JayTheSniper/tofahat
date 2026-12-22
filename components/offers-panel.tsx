@@ -1,3 +1,4 @@
+/opt/homebrew/Library/Homebrew/cmd/shellenv.sh: line 18: /bin/ps: Operation not permitted
 'use client';
 import { useCallback, useEffect, useState } from 'react';
 import { useLocale } from './site';
@@ -7,9 +8,16 @@ import { money, words } from '@/lib/market';
 type Counter={offer_id:string;amount_piasters:number;status:string};
 type Offer={id:string;buyer_id:string;amount_piasters:number;status:string;listing_id:string};
 type BuyerRequest={id:string;buyer_id:string;title:string;category:string;city:string;max_price_piasters:number;currency:string;expires_at:string;created_at:string};
-type RequestOffer={id:string;request_id:string;seller_id:string;listing_id:string;video_url:string;message:string;status:string;expires_at:string;order_id:string|null};
+type RequestOffer={id:string;request_id:string;seller_id:string;listing_id:string;video_url:string;video_duration_seconds:number|null;message:string;status:string;expires_at:string;order_id:string|null};
 type SellerListing={id:string;title:string;price_piasters:number;currency:'EGP'|'SAR';video_url:string|null};
 function requestMoney(amount:number,currency:string,locale:string){return new Intl.NumberFormat(locale==='ar'?'ar-EG':'en-US',{style:'currency',currency,maximumFractionDigits:2}).format(amount/100);}
+function videoDuration(url:string){
+ return new Promise<number>((resolve,reject)=>{
+  const video=document.createElement('video'),timer=window.setTimeout(()=>{video.removeAttribute('src');video.load();reject(new Error('Video metadata unavailable'));},8000);
+  video.preload='metadata';video.onloadedmetadata=()=>{window.clearTimeout(timer);const duration=video.duration;video.removeAttribute('src');video.load();if(Number.isFinite(duration)&&duration>0)resolve(duration);else reject(new Error('Invalid video duration'));};
+  video.onerror=()=>{window.clearTimeout(timer);reject(new Error('Video metadata unavailable'));};video.src=url;
+ });
+}
 export function OffersPanel() {
   const locale=useLocale(),w=words[locale];
   const [rows,setRows]=useState<Offer[]>([]),[user,setUser]=useState(''),[message,setMessage]=useState('');
@@ -33,7 +41,7 @@ export function OffersPanel() {
     if(!items.length){setRequestOffers([]);return;}
     const ids=items.map(item=>item.id);
     const [offers,listings]=await Promise.all([
-      db.from('buyer_request_offers').select('id,request_id,seller_id,listing_id,video_url,message,status,expires_at,order_id').in('request_id',ids),
+      db.from('buyer_request_offers').select('id,request_id,seller_id,listing_id,video_url,video_duration_seconds,message,status,expires_at,order_id').in('request_id',ids),
       current?db.from('listings').select('id,title,price_piasters,currency,video_url').eq('owner_id',current.id).eq('status','active').eq('is_sample',false).not('video_url','is',null).limit(50):Promise.resolve({data:[],error:null})
     ]);
     if(!offers.error)setRequestOffers((offers.data||[]) as RequestOffer[]);
@@ -83,9 +91,14 @@ export function OffersPanel() {
     const db=getSupabase(),listingId=selectedListing[requestId];
     if(!db||!listingId){setMessage(ar?'اختر إعلاناً يحتوي فيديو للمنتج.':'Choose a listing with a product video.');return;}
     setRequestBusy(true);setMessage('');
-    const result=await db.rpc('offer_buyer_request_v1',{p_request:requestId,p_listing:listingId,p_message:''});
-    if(result.error)setMessage(ar?'تعذر إرسال العرض؛ تحقق من الفيديو والسعر والوقت.':'Could not send the offer. Check its video, price, and remaining time.');
-    else setMessage(ar?'أُرسل عرض الفيديو وينتهي بعد خمس دقائق.':'Video offer sent; it expires in five minutes.');
+    try{
+     const listing=sellerListings.find(item=>item.id===listingId);if(!listing?.video_url)throw new Error('Video required');
+     const duration=await videoDuration(listing.video_url);
+     if(duration>15)throw new Error('Video is longer than 15 seconds');
+     const result=await db.rpc('offer_buyer_request_video_v1',{p_request:requestId,p_listing:listingId,p_message:'',p_video_duration_seconds:Math.ceil(duration)});
+     if(result.error)setMessage(ar?'تعذر إرسال العرض؛ تحقق من المدة والسعر والوقت.':'Could not send the offer. Check its duration, price, and remaining time.');
+     else setMessage(ar?'أُرسل عرض الفيديو؛ مدته حتى ١٥ ثانية وينتهي بعد ٥ دقائق.':'Video offer sent; it is capped at 15 seconds and expires after 5 minutes.');
+    }catch(error){setMessage(error instanceof Error&&error.message==='Video is longer than 15 seconds'?(ar?'مدة الفيديو أكثر من ١٥ ثانية. اختر فيديو أقصر.':'This video is over 15 seconds. Choose a shorter listing video.'):(ar?'تعذر قراءة مدة الفيديو؛ تأكد من توفر الفيديو وحاول مجدداً.':'Could not read video duration. Check that the video is reachable and try again.'));}
     await loadRequests();setRequestBusy(false);
   }
   async function acceptRequestOffer(offerId:string){
@@ -102,7 +115,7 @@ export function OffersPanel() {
       <button role="tab" aria-selected={tab==='offers'} className={'pill '+(tab==='offers'?'selected':'')} onClick={()=>setTab('offers')}>{ar?'العروض':'Offers'}</button>
     </div>
     {tab==='requests'&&<section className="panel buyer-requests">
-      <h2>{ar?'اطلبها وأنت مكانك':'Request an item'}</h2><p className="muted">{ar?'انشر طلب شراء؛ يمكن للبائعين إرسال إعلان مع فيديو وعرض صالح لخمس دقائق.':'Post a request. Sellers can respond with a video listing and a five-minute offer.'}</p>
+      <h2>{ar?'اطلبها وأنت مكانك':'Request an item'}</h2><p className="muted">{ar?'طلبك مفتوح ٥ دقائق. يرسل البائع عرض فيديو يصل إلى ١٥ ثانية وسعره صالح ٥ دقائق.':'Your request stays open for 5 minutes. Sellers can send a video of up to 15 seconds with a five-minute offer.'}</p>
       <div className="buyer-request-compose">
         <label>{ar?'ما الذي تبحث عنه؟':'What are you looking for?'}<input className="field" maxLength={120} value={requestTitle} onChange={e=>setRequestTitle(e.target.value)}/></label>
         <label>{ar?'المدينة':'City'}<input className="field" maxLength={80} value={requestCity} onChange={e=>setRequestCity(e.target.value)}/></label>

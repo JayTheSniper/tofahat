@@ -1,3 +1,4 @@
+/opt/homebrew/Library/Homebrew/cmd/shellenv.sh: line 18: /bin/ps: Operation not permitted
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -34,6 +35,10 @@ async function database() {
  const teamMigration=await readFile(new URL('../supabase/migrations/20261229000000_partner_team_wallet_profiles.sql',import.meta.url),'utf8');
  await db.exec(teamMigration);
  await db.exec(teamMigration);
+ await db.exec('alter table public.orders add column if not exists created_at timestamptz not null default clock_timestamp()');
+ const dailyServicesMigration=await readFile(new URL('../supabase/migrations/20261230000000_daily_commerce_services.sql',import.meta.url),'utf8');
+ await db.exec(dailyServicesMigration);
+ await db.exec(dailyServicesMigration);
  return db;
 }
 
@@ -201,5 +206,58 @@ test('published verified review threads allow only the reviewed seller to reply'
   await db.query("select public.reply_to_handover_review_v1($1,'Thank you')",[review]);
   const profile=(await db.query('select public.market_reputation_v1($1) value',[seller])).rows[0].value;
   assert.equal(profile.completed_deals,3);assert.equal(profile.reviews[0].replies[0].body,'Thank you');
+ }finally{await db.close();}
+});
+
+test('daily commerce migration is rerunnable and powers checked-in habits, split links, handoff wall, surplus, and video requests',async()=>{
+ const db=await database();
+ try{
+  const seller='20000000-0000-4000-8000-000000000401',buyer='10000000-0000-4000-8000-000000000401',friend='10000000-0000-4000-8000-000000000402';
+  const listing='30000000-0000-4000-8000-000000000401';
+  await db.query('insert into auth.users(id) values($1),($2),($3)',[seller,buyer,friend]);
+  await db.query("insert into public.profiles(id,display_name,avatar_url) values($1,'Cafe owner',null),($2,'Buyer',null),($3,'Friend',null)",[seller,buyer,friend]);
+  await db.query("insert into public.merchant_accounts(owner_id,store_name,platform,status) values($1,'Daily Cafe','custom','active')",[seller]);
+  const merchant=(await db.query('select id from public.merchant_accounts where owner_id=$1',[seller])).rows[0].id;
+  const venue=(await db.query("insert into public.ambient_venues(merchant_id,name,category,city,latitude,longitude) values($1,'Daily Cafe','cafe','Cairo',30.0444,31.2357) returning id,venue_code",[merchant])).rows[0];
+  await db.query("insert into public.listings(id,owner_id,title,price_piasters,seller_type,status,is_sample,market_category,currency,video_url,merchant_id) values($1,$2,'iPhone 15',250000,'merchant','active',false,'electronics','EGP','https://cdn.test/iphone-15.mp4',$3)",[listing,seller,merchant]);
+  await db.query("insert into public.pos_inventory(merchant_id,sku,title,price_piasters,quantity,currency,surplus_enabled) values($1,'COFFEE-1','Coffee bag',40000,3,'EGP',true)",[merchant]);
+
+  await db.query("select set_config('request.jwt.claim.sub',$1,false)",[buyer]);
+  const nearest=(await db.query('select * from public.ambient_nearest_venue_v1(30.0444,31.2357)')).rows[0];
+  assert.equal(nearest.id,venue.id);assert.equal(nearest.distance_m,0);
+  await db.query('select public.ambient_qr_checkin_v1($1)',[venue.venue_code]);
+  const habit=(await db.query("select public.ambient_save_habit_v1($1,'coffee','Oat latte','{\"note\":\"one shot\"}') id",[venue.id])).rows[0].id;
+  const requestId=(await db.query('select public.ambient_repeat_habit_v1($1) id',[habit])).rows[0].id;
+  assert.equal((await db.query('select status from public.ambient_service_requests where id=$1',[requestId])).rows[0].status,'requested');
+  const split=(await db.query("select public.ambient_create_split_bill_v1($1,10000,'EGP',2) value",[venue.id])).rows[0].value;
+  assert.equal(Number(split.share_piasters),5000);
+
+  await db.query("select set_config('request.jwt.claim.sub',$1,false)",[friend]);
+  const joined=(await db.query('select public.ambient_join_split_bill_v1($1) value',[split.share_code])).rows[0].value;
+  assert.equal(Number(joined.participants),2);
+  await db.query("select set_config('request.jwt.claim.sub',$1,false)",[seller]);
+  const queue=(await db.query('select * from public.ambient_merchant_requests_v1()')).rows;
+  assert.equal(queue.length,1);assert.equal(queue[0].title,'Oat latte');
+  await db.query("select public.ambient_update_service_request_v1($1,'accepted')",[requestId]);
+  assert.equal((await db.query('select status from public.ambient_service_requests where id=$1',[requestId])).rows[0].status,'accepted');
+  const drops=(await db.query("select original_price_piasters,drop_price_piasters,starts_at from public.ambient_surplus_feed_v1('Cairo')")).rows;
+  assert.equal(drops.length,1);assert.equal(Number(drops[0].original_price_piasters),40000);assert.equal(Number(drops[0].drop_price_piasters),20000);assert.ok(drops[0].starts_at);
+
+  const order=(await db.query(`insert into public.orders(listing_id,buyer_id,seller_id,device_price_piasters,buyer_total_due_piasters,seller_receivable_piasters,
+   seller_commission_piasters,buyer_commission_piasters,inspection_fee_piasters,payment_status,order_status)
+   values($1,$2,$3,250000,250000,250000,0,0,0,'paid','handover_pending') returning id`,[listing,buyer,seller])).rows[0].id;
+  const wall=(await db.query('select * from public.merchant_live_facewall_v1()')).rows;
+  assert.equal(wall.length,1);assert.equal(wall[0].order_id,order);assert.equal(wall[0].customer_name,'Buyer');
+  assert.equal((await db.query("select public.merchant_set_handover_station_v1($1,'Table 4') ok",[order])).rows[0].ok,true);
+  assert.equal((await db.query('select station from public.merchant_live_facewall_v1()')).rows[0].station,'Table 4');
+
+  await db.query("select set_config('request.jwt.claim.sub',$1,false)",[buyer]);
+  const buyerRequest=(await db.query("select public.create_buyer_request_v1('iPhone request','electronics','Cairo',300000,'EGP') id")).rows[0].id;
+  const deadline=(await db.query('select expires_at from public.buyer_requests where id=$1',[buyerRequest])).rows[0].expires_at;
+  assert.ok(Date.parse(deadline)-Date.now()<=5*60*1000&&Date.parse(deadline)>Date.now());
+  await db.query("select set_config('request.jwt.claim.sub',$1,false)",[seller]);
+  await assert.rejects(db.query('select public.offer_buyer_request_video_v1($1,$2,\'\',16)',[buyerRequest,listing]));
+  const offer=(await db.query("select public.offer_buyer_request_video_v1($1,$2,'',15) id",[buyerRequest,listing])).rows[0].id;
+  assert.equal((await db.query('select video_duration_seconds from public.buyer_request_offers where id=$1',[offer])).rows[0].video_duration_seconds,15);
  }finally{await db.close();}
 });
