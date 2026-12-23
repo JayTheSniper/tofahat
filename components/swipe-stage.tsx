@@ -84,7 +84,7 @@ function NextScheduledDrop({ar,previewTitle,waitingCount=142}:{ar:boolean;previe
    setReminderMessage(ar?'الإشعارات محظورة لهذا الموقع. يمكنك مشاركة موعد السوق عبر WhatsApp.':'Notifications are blocked for this site. You can share the drop time on WhatsApp.');dialog.current?.showModal();
   }catch{setReminderMessage(ar?'تعذر تفعيل الإشعار. شارك موعد السوق عبر WhatsApp.':'Could not enable notifications. Share the drop time on WhatsApp.');dialog.current?.showModal();}
  }
- const title=previewTitle|| (ar?'أحدث الهواتف والإلكترونيات بضمان موثق — يبدأ السعر من 1':'Latest phones and electronics with verified warranty — starting at 1');
+ const title=previewTitle|| (ar?'أحدث الهواتف والإلكترونيات بضمان موثق — يبدأ السعر من ١٬٠٠٠ ج.م':'Latest phones and electronics with verified warranty — from EGP 1,000');
  const shareText=ar?'ذكّرني بموعد السوق اليومي على فوموديل الساعة ٩ مساءً بتوقيت القاهرة: https://fomodeal.com':'Reminder: FomoDeal daily market at 9 PM Cairo time: https://fomodeal.com';
  return <section className="next-drop-card" aria-labelledby="next-drop-title">
   <div className="next-drop-topline"><span className="next-drop-live"><i aria-hidden="true"/>{ar?'السوق اليومي المباشر':'Daily live drop'}</span><span className="next-drop-timezone">{ar?'القاهرة':'Cairo'} · 9:00 PM</span></div>
@@ -579,7 +579,7 @@ export function SwipeStage(){
    <NearestVenueBanner stage/>
    {localBoost&&<Link className="stage-local-boost" href={'/listing/'+localBoost.id}>⚡ {ar?'عرض مميز قربك':'Featured near you'} · {localBoost.title}</Link>}
    {status==='loading'&&!stageCount&&<div className="stage-placeholder" role="status">
-    <FomoBell mode="loading" size={64} label={ar?'جار تجهيز السوق':'Preparing the market'}/><span>{ar?'جار تجهيز السوق القادم…':'Preparing the next market…'}</span>
+    <FomoBell mode="loading" size={64} label={ar?'جار تحميل المنتجات':'Loading products'}/>
    </div>}
    {status==='ready'&&!stageCount&&<div className="stage-placeholder stage-empty">
     <NextScheduledDrop ar={ar} previewTitle={items[0]?.title||stock[0]?.title}/>
