@@ -1,8 +1,10 @@
+/opt/homebrew/Library/Homebrew/cmd/shellenv.sh: line 18: /bin/ps: Operation not permitted
 'use client';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CalendarClock, Camera, Coffee, MapPin, QrCode, RefreshCw, Share2, Split, Store } from 'lucide-react';
 import { getSupabase } from '@/lib/supabase';
 import { useLocale } from './site';
+import { NearestVenueBanner } from './nearest-venue-banner';
 
 type Venue={id:string;venue_code:string;name:string;category:string;city:string;radius_m:number;latitude:number;longitude:number};
 type Habit={id:string;venue_id:string;kind:'coffee'|'barber'|'pharmacy';title:string;details:Record<string,string>;updated_at:string};
@@ -161,6 +163,7 @@ export function AmbientMarket(){
  const selected=venues.find(venue=>venue.id===activeVenue);
  return <main className="ambient-page">
   <header className="page-heading"><span className="merchant-icon"><MapPin size={22}/></span><div><p className="eyebrow">{ar?'عروض قريبة منك':'NEARBY OFFERS'}</p><h1>{ar?'عروض جنبك':'Around you'}</h1></div></header>
+  <NearestVenueBanner/>
   <p className="muted">{ar?'اكتشف المقاهي والمطاعم والحلاقين والصيدليات. نستخدم GPS بإذنك أو رمز QR؛ المتصفحات لا تكشف معرّف شبكة Wi‑Fi للتطبيقات.':'Find cafes, restaurants, barbers, and pharmacies. Check in with GPS permission or a QR code; browsers do not expose Wi-Fi network identifiers to websites.'}</p>
   <section className="panel ambient-controls"><label>{ar?'المدينة':'City'}<input className="field" maxLength={80} value={city} onChange={e=>setCity(e.target.value)}/></label><div><strong>{progress.venues}/50</strong><span>{ar?'أماكن مشاركة':'venues'}</span><strong>{progress.users}/200</strong><span>{ar?'مستخدمون':'users'}</span></div><button className="primary" disabled={busy} onClick={checkNearest}><MapPin size={16}/>{ar?'اعثر على الأقرب':'Find nearest'}</button></section>
   <details className="panel ambient-qr"><summary><QrCode size={18}/>{ar?'استخدم رمز QR بدلاً من GPS':'Use a QR code instead'}</summary><div className="actions">{qrScanning?<button className="secondary" type="button" onClick={stopQr}>{ar?'إيقاف الكاميرا':'Stop camera'}</button>:<button className="secondary" type="button" disabled={busy} onClick={()=>void scanQr()}><Camera size={16}/>{ar?'امسح QR بالكاميرا':'Scan QR with camera'}</button>}<input className="field" dir="ltr" autoCapitalize="characters" maxLength={12} value={code} onChange={e=>setCode(e.target.value.toUpperCase())} placeholder="12 characters"/><button className="primary" disabled={busy||!code} onClick={()=>void qrCheckin()}>{ar?'تحقق':'Check in'}</button>{qrScanning&&<video ref={qrVideo} className="merchant-scan-preview" muted playsInline/>}</div></details>

@@ -1,3 +1,4 @@
+/opt/homebrew/Library/Homebrew/cmd/shellenv.sh: line 18: /bin/ps: Operation not permitted
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
@@ -99,7 +100,7 @@ export function FomoAgent(){
     <div className="agent-intro"><MascotStage base="round"/><p>{ar?'كيف أساعدك؟ أقدر أبحث لك عن مزاد مباشر أو أساعدك في تقييم منتج.':'How can I help? I can find a live auction or help price an item.'}</p></div>
     <div className="agent-tabs" role="group" aria-label={ar?'مهام المساعد':'Agent tasks'}>
      {(['scout','photo','bid'] as const).map((t,i)=><button key={t} className={tab===t?'selected':''} onClick={()=>switchTab(t)}>
-      {(ar?['البحث','تسعير بالصور','مسودة مزايدة']:['Scout','Photo pricing','Bid draft'])[i]}</button>)}
+      {(ar?['البحث','تقييم سريع','مسودة مزايدة']:['Scout','Quick estimate','Bid draft'])[i]}</button>)}
     </div>
     {tab==='scout'&&<form className="agent-form" onSubmit={e=>{e.preventDefault();void scout();}}>
      <label>{ar?'ابحث في المزادات اللحظية':'Search live auctions'}

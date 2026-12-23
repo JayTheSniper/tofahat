@@ -1,3 +1,4 @@
+/opt/homebrew/Library/Homebrew/cmd/shellenv.sh: line 18: /bin/ps: Operation not permitted
 @import "tailwindcss";
 :root { background: #f7f8f7; color: #101411; font-family: Arial, "Noto Sans Arabic", sans-serif; }
 * { box-sizing: border-box; }
@@ -883,7 +884,25 @@ body:has(.swipe-stage) .fomo-agent .agent-launch { display:none; }
 }
 .stage-bid { background:linear-gradient(180deg,#70ff9f,#00c853 55%,#00a943); color:#082411; border:1px solid #a5ffbe; box-shadow:inset 0 1px 0 #ffffff80,0 6px 22px #00c85344; }
 .stage-bid:disabled,.stage-pagination button:disabled { opacity:.45; }
+.stage-leading-badge { display:inline-flex; align-items:center; gap:5px; margin-inline-start:8px; padding:4px 9px; border-radius:999px; background:#eaffef; color:#073b1d; font-size:12px; font-weight:850; text-shadow:none; }
+.stage-auto-max { flex:1 1 100%; max-width:min(100%,420px); border:1px solid #ffffff55; border-radius:16px; background:#07130dd9; color:#fff; text-shadow:none; overflow:hidden; }
+.stage-auto-max summary { cursor:pointer; list-style:none; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:9px 12px; font-size:12px; font-weight:750; }
+.stage-auto-max summary::-webkit-details-marker { display:none; }
+.stage-auto-max summary::after { content:"+"; color:#b7ffce; font-size:18px; line-height:1; }
+.stage-auto-max[open] summary::after { content:"−"; }
+.stage-auto-max-body { display:flex; align-items:center; gap:7px; padding:0 10px 10px; }
+.stage-auto-max-body input { min-width:0; width:100%; height:39px; padding:7px 10px; border:1px solid #ffffff55; border-radius:11px; color:#fff; background:#121c16; }
+.stage-auto-max-body button { min-height:39px; white-space:nowrap; border:0; border-radius:11px; padding:7px 11px; background:#b7ffce; color:#092514; font-size:12px; font-weight:800; }
+.stage-auto-max-status { margin:0; padding:0 11px 9px; font-size:11px; color:#def5e5; }
 .stage-secondary { background:#122019dd; border:1px solid #ffffff50; color:#fff; }
+.nearest-venue-banner { display:flex; align-items:center; gap:10px; padding:11px 12px; border:1px solid #12bb66aa; border-radius:18px; background:linear-gradient(135deg,#0b2116f2,#101810ed); color:#f5fff7; box-shadow:0 12px 34px #0004; }
+.nearest-venue-banner.is-stage { position:fixed; z-index:7; top:calc(119px + env(safe-area-inset-top,0px)); inset-inline:14px; margin-inline:auto; width:min(560px,calc(100% - 28px)); }
+.nearest-venue-icon { flex:0 0 auto; display:grid; place-items:center; width:34px; height:34px; border-radius:50%; color:#061a0e; background:#75f5a3; }
+.nearest-venue-copy { display:grid; flex:1 1 auto; min-width:0; gap:2px; }
+.nearest-venue-copy strong { font-size:12px; }
+.nearest-venue-copy span,.nearest-venue-copy small { overflow:hidden; color:#d9eee0; font-size:11px; text-overflow:ellipsis; white-space:nowrap; }
+.nearest-venue-action { display:inline-flex; flex:0 0 auto; align-items:center; justify-content:center; gap:5px; min-height:35px; border:0; border-radius:999px; padding:6px 11px; background:#c6ffcf; color:#0a2012; text-decoration:none; font-size:11px; font-weight:850; }
+.nearest-venue-action:disabled { opacity:.55; }
 .stage-mascot-wrap {
  position:absolute; z-index:4; right:max(8px,env(safe-area-inset-right,0px));
  bottom:calc(78px + env(safe-area-inset-bottom,0px)); width:96px;

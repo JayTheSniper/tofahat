@@ -1,3 +1,4 @@
+/opt/homebrew/Library/Homebrew/cmd/shellenv.sh: line 18: /bin/ps: Operation not permitted
 import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -20,6 +21,7 @@ const apiRoutes = [
   'app/api/reviews/reply/route.ts', 'app/api/team/activate/route.ts', 'app/api/admin/team-members/route.ts',
   'app/api/agent/local-blast/route.ts', 'app/api/fx/usd/route.ts', 'app/api/fomo-shield/authorize/route.ts',
   'app/api/agent/parse-listing/route.ts',
+  'app/api/auctions/auto-max/route.ts',
   'app/api/fomo-shield/shipment/route.ts', 'app/api/fomo-shield/otp/route.ts', 'app/api/fomo-shield/delivery/route.ts',
   'app/api/webhooks/stripe/route.ts', 'app/api/webhooks/fomo-shield/carrier/route.ts', 'app/api/cron/fomo-shield-expire/route.ts',
 ];
@@ -85,6 +87,30 @@ test('legal consent links wrap naturally in the narrow sell form', () => {
   assert.match(css, /grid-template-columns:18px minmax\(0,1fr\)/);
 });
 
+test('live stage bids optimistically and auto-max is backed by private Supabase RPCs', () => {
+  const stage = readFileSync(new URL('../components/swipe-stage.tsx', import.meta.url), 'utf8');
+  const api = readFileSync(new URL('../app/api/auctions/auto-max/route.ts', import.meta.url), 'utf8');
+  const migration = readFileSync(new URL('../supabase/migrations/20261231000000_live_auction_auto_max.sql', import.meta.url), 'utf8');
+  assert.match(stage, /setOptimisticBid\(\{price:estimate,isLeading:true,pending:true\}\)/);
+  assert.match(stage, /navigator\.vibrate\?\.\(12\)/);
+  assert.match(stage, /onPointerUp/);
+  assert.match(stage, /Smart auto-max|مزايدة تلقائية ذكية/);
+  assert.match(api, /set_live_auto_bid_v1/);
+  assert.match(migration, /private\.auction_auto_bid_limits/);
+  assert.match(migration, /place_live_bid_minimum_v1/);
+  assert.match(migration, /m\.max_amount_piasters>=p_amount\+a\.increment_piasters/);
+});
+
+test('nearest offer banner requires granted geolocation and limits offers to 300 metres', () => {
+  const banner = readFileSync(new URL('../components/nearest-venue-banner.tsx', import.meta.url), 'utf8');
+  const agent = readFileSync(new URL('../components/fomo-agent.tsx', import.meta.url), 'utf8');
+  assert.match(banner, /permission\.state!=='granted'/);
+  assert.match(banner, /ambient_nearest_venue_card_v1/);
+  assert.match(banner, /row\.distance_m<=300/);
+  assert.match(banner, /ambient_repeat_habit_v1/);
+  assert.doesNotMatch(agent, /قدّر السعر بالصورة/);
+});
+
 test('empty home stage exposes Fomo Shield and a direct photo-appraisal CTA', () => {
   const stage = readFileSync(new URL('../components/swipe-stage.tsx', import.meta.url), 'utf8');
   assert.match(stage, /stage-empty[\s\S]*?<FomoShieldBadge ar=\{ar\}\/>/);
@@ -118,6 +144,7 @@ test('core API handlers return controlled statuses for empty and invalid request
     fetch(baseUrl + '/api/agent/valuate', { method: 'POST' }),
     fetch(baseUrl + '/api/agent/parse-listing', { method: 'POST' }),
     fetch(baseUrl + '/api/auctions/bid', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{' }),
+    fetch(baseUrl + '/api/auctions/auto-max'),
     fetch(baseUrl + '/api/orders/handover', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }),
     fetch(baseUrl + '/api/reviews', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }),
     fetch(baseUrl + '/api/reviews/reply', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }),
@@ -136,5 +163,5 @@ test('core API handlers return controlled statuses for empty and invalid request
   for (const response of checks) assert.notEqual(response.status, 500, `${response.url} returns a handled response`);
   assert.equal(checks[2].status, 400, 'valuation rejects an empty request without crashing');
   assert.equal(checks[3].status, 400, 'voice listing rejects an empty request without crashing');
-  assert.equal(checks[10].status, 401, 'local AI blast requires an authenticated merchant');
+  assert.equal(checks[11].status, 401, 'local AI blast requires an authenticated merchant');
 });
