@@ -1,6 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "crons": [
-    { "path": "/api/cron/fomo-shield-expire", "schedule": "*/15 * * * *" }
-  ]
+  "schedules": {
+    "fomo-shield-expire": {
+      "path": "/api/cron/fomo-shield-expire",
+      "schedule": "*/15 * * * *",
+      "requestMethod": "GET",
+      "jitter": 15
+    }
+  }
 }
