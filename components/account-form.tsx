@@ -188,7 +188,7 @@ export function AccountForm({mode}:{mode:'admin'|'sell'}){
  function addMedia(files:FileList|File[]|null,fresh=false){
   if(!files?.length)return;
   if(!Array.from(files).every(file=>imageTypes.includes(file.type))){
-   setMessage(ar?'أضف صور المنتج فقط. ينشئ فومو الفيديو تلقائياً.':'Add product photos only. FomoDeal creates the reel automatically.');return;
+   setMessage(ar?'أضف صور المنتج فقط. ينشئ فوموديل الفيديو تلقائياً.':'Add product photos only. FomoDeal creates the reel automatically.');return;
   }
   addPhotos(files,fresh);
  }

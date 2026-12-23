@@ -52,7 +52,7 @@ export function PublicProfile({id,byHandle=false}:{id:string;byHandle?:boolean})
     {!!profile.partner_rank&&<div><strong>{profile.partner_rank}</strong><span>{ar?'مستوى الشريك':'Partner rank'}</span></div>}</div>
   </header>
   {viewerId===profile.id&&<><LaunchResultNotice userId={profile.id}/>
-   <ShareButton path={'/profile/'+profile.id} title={profile.name} shareText={ar?'شاهد متجري على فومو ديل ⚡':'Visit my FomoDeal store ⚡'}/><FomoBoost listings={posts}/></>}
+   <ShareButton path={'/profile/'+profile.id} title={profile.name} shareText={ar?'شاهد متجري على فوموديل ⚡':'Visit my FomoDeal store ⚡'}/><FomoBoost listings={posts}/></>}
   <div className="profile-content-tabs" role="tablist">
    <button role="tab" aria-selected={tab==='posts'} className={tab==='posts'?'selected':''} onClick={()=>setTab('posts')}>{ar?'الفيديوهات والمنتجات':'Videos & listings'}</button>
    <button role="tab" aria-selected={tab==='reviews'} className={tab==='reviews'?'selected':''} onClick={()=>setTab('reviews')}>{ar?'التقييمات':'Reviews'} · ★ {profile.rating??'—'}</button>

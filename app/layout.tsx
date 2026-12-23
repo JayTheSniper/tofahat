@@ -5,7 +5,7 @@ import { Site } from '@/components/site';
 export const viewport: Viewport = {width:'device-width',initialScale:1,viewportFit:'cover'};
 
 export const metadata: Metadata = {
-  title: 'FOMODEAL | فومو',
+  title: 'FOMODEAL | فوموديل',
   description: 'Live auctions, seller videos and verified marketplace deals from FomoDeal.',
   metadataBase: new URL('https://fomodeal.com'),
   alternates: {canonical: '/'},

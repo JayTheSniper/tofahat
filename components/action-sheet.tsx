@@ -20,7 +20,7 @@ export function ActionSheetProvider({children,ar}:{children:React.ReactNode;ar:b
  return <SheetContext.Provider value={setAction}>{children}
   <dialog ref={dialog} className="action-sheet" onClose={()=>setAction(null)} onClick={e=>{if(e.target===e.currentTarget)close();}}>
    {action&&<div className="sheet-inner">
-    <div className="sheet-header"><strong>{ar?'أهلاً بك في فومو ديل':'Welcome to FomoDeal'}</strong>
+    <div className="sheet-header"><strong>{ar?'أهلاً بك في فوموديل':'Welcome to FomoDeal'}</strong>
      <button className="pill" onClick={close} aria-label={ar?'إغلاق':'Close'}><X size={18}/></button></div>
     <MarketEntry>
      {action.kind==='bid'?<><h2>{action.auction.title}</h2>

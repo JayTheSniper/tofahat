@@ -6,7 +6,7 @@ import { MascotStage } from './brand-art';
 export function WinnerShareCard({ar,demo=false}:{ar:boolean;demo?:boolean}){
  const [status,setStatus]=useState('');
  const message=ar
-  ?(demo?'فزت بالمزاد التجريبي على فومو ديل ⚡':'تم تسجيل عرض الفوز على فومو ديل ⚡')
+  ?(demo?'فزت بالمزاد التجريبي على فوموديل ⚡':'تم تسجيل عرض الفوز على فوموديل ⚡')
   :(demo?'I won a FomoDeal demo auction ⚡':'My winning offer was recorded on FomoDeal ⚡');
  async function share(){
   const url=window.location.origin+'/';

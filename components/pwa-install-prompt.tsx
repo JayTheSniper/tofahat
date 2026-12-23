@@ -36,7 +36,7 @@ export function PwaInstallPrompt(){
  const nativeUrl=platform==='ios'?iosStore:platform==='android'?androidStore:'';
  return <dialog ref={dialog} className="action-sheet install-sheet" onClick={e=>{if(e.target===e.currentTarget)dialog.current?.close();}}>
   <div className="sheet-inner">
-   <div className="sheet-header"><strong>{ar?'تطبيق فومو ديل':'Get FomoDeal'}</strong>
+   <div className="sheet-header"><strong>{ar?'تطبيق فوموديل':'Get FomoDeal'}</strong>
     <button type="button" className="pill" onClick={()=>dialog.current?.close()} aria-label={ar?'إغلاق':'Close'}><X size={18}/></button></div>
    {installed?<p>{ar?'التطبيق مثبت على هذا الجهاز.':'FomoDeal is installed on this device.'}</p>:nativeUrl?
     <a className="primary install-store-link" href={nativeUrl}><ArrowDownToLine size={18}/>{platform==='ios'?'App Store':'Google Play'}</a>:<>

@@ -23,7 +23,7 @@ export function MerchantPos({merchantId}:{merchantId:string}){
   const result=await db.from('pos_inventory').select('id,sku,barcode,title,price_piasters,quantity,currency,usd_base_cents,usd_peg_enabled,fx_rate_used,fx_updated_at,surplus_enabled').eq('merchant_id',merchantId).order('updated_at',{ascending:false}).limit(100);
   if(result.error){setMessage(ar?'تعذر تحميل المخزون.':'Could not load inventory.');return;}
   const current=(result.data||[]) as InventoryRow[];setRows(current);
-  const pegged=current.filter(row=>row.usd_peg_enabled&&row.usd_base_cents);
+  const pegged=current.filter(row=>row.usd_peg_enabled&&row.usd_base_cents&&row.currency==='SAR');
   if(!pegged.length)return;
   try{
    const rates=await getRates();setFxUpdated(rates.updatedAt);
@@ -62,7 +62,7 @@ export function MerchantPos({merchantId}:{merchantId:string}){
   event.preventDefault();const db=getSupabase(),inputValue=Number(price),qty=Number(quantity);
   if(!db||sku.trim().length<1||title.trim().length<2||!Number.isFinite(inputValue)||inputValue<=0||!Number.isInteger(qty)||qty<0){setMessage(ar?'أكمل بيانات المنتج بقيم صحيحة.':'Enter a valid SKU, name, price, and quantity.');return;}
   setBusy(true);setMessage('');let localPrice=Math.round(inputValue*100),baseUsdCents:number|null=null,fxRate:number|null=null,fxAt:string|null=null;
-  if(usdPeg){
+  if(usdPeg&&currency==='SAR'){
    try{const rates=await getRates();fxRate=rates.rates[currency];fxAt=new Date(rates.updatedAt).toISOString();baseUsdCents=Math.round(inputValue*100);localPrice=Math.round((baseUsdCents/100)*fxRate*100);setFxUpdated(rates.updatedAt);}
    catch{setMessage(ar?'تعذر جلب سعر الدولار؛ لم يُحفظ المنتج.':'Could not fetch USD rates; the item was not saved.');setBusy(false);return;}
   }
@@ -73,22 +73,22 @@ export function MerchantPos({merchantId}:{merchantId:string}){
  }
  async function remove(row:InventoryRow){const db=getSupabase();if(!db)return;const result=await db.from('pos_inventory').delete().eq('id',row.id).eq('merchant_id',merchantId);if(result.error)setMessage(ar?'تعذر حذف المنتج.':'Could not remove item.');else await refresh();}
  return <section className="merchant-card merchant-pos">
-  <header className="section-heading"><div><h2>{ar?'مخزون نقطة البيع':'POS inventory'}</h2><p className="muted">{ar?'المخزون والأسعار محفوظة للمتجر؛ الربط بالدولار يتحدث كل ٥ دقائق.':'Inventory and local prices are stored for your shop; USD pegs refresh every 5 minutes.'}</p></div><button className="pill" type="button" disabled={busy} onClick={()=>void refresh()}><RefreshCw size={15}/>{ar?'تحديث':'Refresh'}</button></header>
-  {fxUpdated&&<p className="muted">{ar?'آخر تحديث لسعر الصرف':'FX source updated'}: {new Date(fxUpdated).toLocaleString(ar?'ar-EG':'en-US')}</p>}
+  <header className="section-heading"><div><h2>{ar?'مخزون نقطة البيع':'POS inventory'}</h2><p className="muted">{currency==='SAR'?(ar?'المخزون محفوظ للمتجر؛ يمكن تحديث أسعار الريال تلقائياً.':'Inventory is stored for your shop; SAR prices can use automatic updates.'):(ar?'المخزون والأسعار المحلية محفوظة للمتجر.':'Inventory and local prices are stored for your shop.')}</p></div><button className="pill" type="button" disabled={busy} onClick={()=>void refresh()}><RefreshCw size={15}/>{ar?'تحديث':'Refresh'}</button></header>
+  {currency==='SAR'&&fxUpdated&&<p className="muted">{ar?'آخر تحديث للأسعار':'Price source updated'}: {new Date(fxUpdated).toLocaleString(ar?'ar-EG':'en-US')}</p>}
   <form onSubmit={save} className="merchant-pos-form">
    <label>{ar?'رمز المخزون (SKU)':'SKU'}<input className="field" maxLength={80} required dir="ltr" value={sku} onChange={e=>setSku(e.target.value)}/></label>
    <label>{ar?'اسم المنتج':'Product name'}<input className="field" maxLength={160} required value={title} onChange={e=>setTitle(e.target.value)}/></label>
    <label>{ar?'الباركود':'Barcode'}<input className="field" maxLength={128} dir="ltr" value={barcode} onChange={e=>setBarcode(e.target.value)}/></label>
    {!scanning?<button type="button" className="secondary" onClick={()=>void scan()}><Camera size={16}/>{ar?'مسح بالكاميرا':'Scan with camera'}</button>:<button type="button" className="secondary" onClick={stopScanner}>{ar?'إيقاف المسح':'Stop scanning'}</button>}
    {scanning&&<video ref={video} className="merchant-scan-preview" muted playsInline/>}
-   <label>{ar?(usdPeg?'السعر الأساسي بالدولار':'السعر المحلي'):(usdPeg?'USD base price':'Local price')}<input className="field" type="number" min="0.01" step="0.01" required value={price} onChange={e=>setPrice(e.target.value)}/></label>
-   <label>{ar?'العملة المحلية':'Local currency'}<select className="field" value={currency} onChange={e=>setCurrency(e.target.value as 'EGP'|'SAR')}><option value="EGP">EGP</option><option value="SAR">SAR</option></select></label>
+   <label>{ar?(currency==='SAR'&&usdPeg?'السعر الأساسي بالدولار':'السعر المحلي'):(currency==='SAR'&&usdPeg?'USD base price':'Local price')}<input className="field" type="number" min="0.01" step="0.01" required value={price} onChange={e=>setPrice(e.target.value)}/></label>
+   <label>{ar?'العملة المحلية':'Local currency'}<select className="field" value={currency} onChange={e=>{const next=e.target.value as 'EGP'|'SAR';setCurrency(next);if(next==='EGP')setUsdPeg(false);}}><option value="EGP">EGP</option><option value="SAR">SAR</option></select></label>
    <label>{ar?'الكمية':'Quantity'}<input className="field" type="number" min="0" step="1" value={quantity} onChange={e=>setQuantity(e.target.value)}/></label>
-   <label className="merchant-switch"><input type="checkbox" checked={usdPeg} onChange={e=>setUsdPeg(e.target.checked)}/>{ar?'Live USD Auto-Peg':'Live USD Auto-Peg'}</label>
+   {currency==='SAR'&&<label className="merchant-switch"><input type="checkbox" checked={usdPeg} onChange={e=>setUsdPeg(e.target.checked)}/>{ar?'تحديث السعر وفق الدولار':'Live USD Auto-Peg'}</label>}
    <label className="merchant-switch"><input type="checkbox" checked={surplus} onChange={e=>setSurplus(e.target.checked)}/>{ar?'فعّل تصفية ٥٠٪ الساعة ١٠:٣٠ م':'Enable 50% surplus at 10:30 PM'}</label>
    <button className="primary" disabled={busy}><PackagePlus size={16}/>{ar?'حفظ المنتج':'Save item'}</button>
   </form>
   {message&&<p className="muted" role="status">{message}</p>}
-  <div className="merchant-inventory-list">{rows.map(row=><article key={row.id}><div><strong>{row.title}</strong><p className="muted" dir="ltr">{row.sku}{row.barcode?' · '+row.barcode:''} · {row.quantity} {ar?'متاح':'in stock'}{row.usd_peg_enabled?' · USD peg':''}{row.surplus_enabled?' · 50% drop':''}</p><p className="price">{new Intl.NumberFormat(ar?'ar':'en-US',{style:'currency',currency:row.currency,maximumFractionDigits:2}).format(row.price_piasters/100)}</p>{row.usd_peg_enabled&&row.fx_updated_at&&<small className="muted">{ar?'تمت مزامنة الصرف':'FX'} · {new Date(row.fx_updated_at).toLocaleTimeString(ar?'ar-EG':'en-US')}</small>}</div><button type="button" className="pill" aria-label={(ar?'حذف ':'Remove ')+row.title} onClick={()=>void remove(row)}><Trash2 size={16}/></button></article>)}</div>
+  <div className="merchant-inventory-list">{rows.map(row=><article key={row.id}><div><strong>{row.title}</strong><p className="muted" dir="ltr">{row.sku}{row.barcode?' · '+row.barcode:''} · {row.quantity} {ar?'متاح':'in stock'}{row.currency==='SAR'&&row.usd_peg_enabled?' · USD peg':''}{row.surplus_enabled?' · 50% drop':''}</p><p className="price">{new Intl.NumberFormat(ar?'ar':'en-US',{style:'currency',currency:row.currency,maximumFractionDigits:2}).format(row.price_piasters/100)}</p>{row.currency==='SAR'&&row.usd_peg_enabled&&row.fx_updated_at&&<small className="muted">{ar?'تمت مزامنة الصرف':'FX'} · {new Date(row.fx_updated_at).toLocaleTimeString(ar?'ar-EG':'en-US')}</small>}</div><button type="button" className="pill" aria-label={(ar?'حذف ':'Remove ')+row.title} onClick={()=>void remove(row)}><Trash2 size={16}/></button></article>)}</div>
  </section>;
 }

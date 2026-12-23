@@ -64,7 +64,7 @@ function StageShare({item,ar,active}:{item:StageItem;ar:boolean;active:boolean})
  function share(){
   const url=referralUrl(path,code);
   if(navigator.share&&ready){
-   void navigator.share({title:item.title,text:ar?'شاهد مزادات فومو ديل ⚡':'See FomoDeal auctions ⚡',url})
+   void navigator.share({title:item.title,text:ar?'شاهد مزادات فوموديل ⚡':'See FomoDeal auctions ⚡',url})
     .catch(e=>{if(!(e instanceof Error&&e.name==='AbortError'))showOptions();});
   }else showOptions();
  }
@@ -295,7 +295,7 @@ function StageSlide({item,active,near,offset,photos,boosted,verified}:{item:Stag
     <span className="stage-rail-icon"><UserRound size={23}/></span><small>{ar?'البائع':'Seller'}</small></Link>:
     <span className="stage-rail-button stage-rail-muted"><span className="stage-rail-icon"><UserRound size={23}/></span><small>{ar?'البائع':'Seller'}</small></span>}
    <button type="button" className="stage-rail-button" onClick={()=>{reactMascot('ring');openCopilot();}}>
-    <span className="stage-rail-icon"><Sparkles size={23}/></span><small>{ar?'اسأل فومو':'Ask Fomo'}</small>
+    <span className="stage-rail-icon"><Sparkles size={23}/></span><small>{ar?'اسأل فوموديل':'Ask Fomo'}</small>
    </button>
   </aside>
   {active&&event==='win'&&<div className="stage-confetti" aria-hidden="true">

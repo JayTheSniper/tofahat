@@ -14,7 +14,7 @@ export function InviteAlerts({ar}:{ar:boolean}){
  },[]);
  async function invite(){
   const url=new URL(referralUrl('/',code),window.location.origin).toString();
-  const text=ar?'انضم إلى مزادات فومو ديل ⚡':'Join FomoDeal auctions ⚡';
+  const text=ar?'انضم إلى مزادات فوموديل ⚡':'Join FomoDeal auctions ⚡';
   try{
    if(navigator.share){await navigator.share({title:'FomoDeal',text,url});return;}
    await navigator.clipboard.writeText(text+' '+url);

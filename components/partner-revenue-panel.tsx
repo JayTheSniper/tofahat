@@ -10,8 +10,8 @@ type Revenue={tier:'certified'|'gold'|'diamond';percent:number;referrals:number;
 export function PartnerBrackets(){
  const ar=useLocale()==='ar';
  return <section className="panel partner-public-brackets">
-  <h2>{ar?'عمولات شركاء فومو':'Fomo partner commissions'}</h2>
-  <p>{ar?'من كل رسوم المنصة، ٥٠٪ للخزينة و٥٠٪ لمكافآت الشركاء. كل عمولة نصفها نقد ونصفها رصيد فومو لمدة ٦٠ يوماً.':
+  <h2>{ar?'عمولات شركاء فوموديل':'Fomo partner commissions'}</h2>
+  <p>{ar?'من كل رسوم المنصة، ٥٠٪ للخزينة و٥٠٪ لمكافآت الشركاء. كل عمولة نصفها نقد ونصفها رصيد فوموديل لمدة ٦٠ يوماً.':
    'Each platform fee is split 50% treasury and 50% partner rewards. Partner commissions are half cash and half Fomo credits valid for 60 days.'}</p>
   <div className="partner-tier-grid">
    {([['Certified','1–10',15],['Gold','11–30',22],['Diamond','31+',30]] as const).map(([name,range,percent])=>

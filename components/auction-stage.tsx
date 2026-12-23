@@ -58,7 +58,7 @@ export function AuctionStage(){
    if(old!==undefined && a.highest_piasters!==null && a.highest_piasters!==old && soundRef.current){
     reactMascot('bid');
     const alias=a.events[0]?.alias||'';
-    say(ar?'جرس فومو! مزايد '+alias+' قدّم '+money(a.highest_piasters,locale):'FomoDeal bell! Bidder '+alias+' offered '+money(a.highest_piasters,locale),ar);
+    say(ar?'جرس فوموديل! مزايد '+alias+' قدّم '+money(a.highest_piasters,locale):'FomoDeal bell! Bidder '+alias+' offered '+money(a.highest_piasters,locale),ar);
    }
    known.current[a.id]=a.highest_piasters;
   }
@@ -90,7 +90,7 @@ export function AuctionStage(){
  useEffect(()=>()=>{if('speechSynthesis' in window)window.speechSynthesis.cancel();},[]);
  function toggleSound(){
   const next=!sound;setSound(next);soundRef.current=next;
-  if(next){ring();say(ar?'أهلاً بكم في مزاد فومو!':'Welcome to the FomoDeal auction!',ar);}
+  if(next){ring();say(ar?'أهلاً بكم في مزاد فوموديل!':'Welcome to the FomoDeal auction!',ar);}
   else if('speechSynthesis' in window)window.speechSynthesis.cancel();
  }
  async function bid(a:Auction,claim=false){
@@ -117,9 +117,9 @@ export function AuctionStage(){
  return <main className="auction-stage">
   <section className="panel auction-intro">
    <MascotStage className="auction-mascot-stage" base="glass"/>
-   <div><span className="hero-label">{ar?'استوديو فومو':'FomoDeal Studio'}</span>
+   <div><span className="hero-label">{ar?'استوديو فوموديل':'FomoDeal Studio'}</span>
     <h1>{ar?'ساحة المزادات':'Auction stage'}</h1>
-    <p>{ar?'تابع المزايدات مع شخصية فومو وجرس المزاد.':'Follow bids with the FomoDeal character and auction bell.'}</p>
+    <p>{ar?'تابع المزايدات مع شخصية فوموديل وجرس المزاد.':'Follow bids with the FomoDeal character and auction bell.'}</p>
     <p className="muted">{ar?'لا يوجد عربون مسبق للمزايدة. يبدأ التفويض بعد قبول البائع.':'No deposit is needed to bid. Authorization starts after seller acceptance.'}</p>
     <FomoShieldBadge ar={ar}/>
     <button className="secondary" onClick={toggleSound} aria-pressed={sound}>{sound?<Volume2 size={17}/>:<VolumeX size={17}/>} {sound?(ar?'إيقاف الصوت':'Mute voice'):(ar?'تشغيل الصوت':'Enable voice')}</button>

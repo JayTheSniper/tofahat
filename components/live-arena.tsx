@@ -81,7 +81,7 @@ export function LiveArena(){
    <div className={styles.art}>
     {ending>0&&<p className="arena-bubble" role="status">{ar?'🔥 '+ending+' مزادات هتخلص خلال 4 دقائق':'🔥 '+ending+' auctions end within 4 minutes'}</p>}
     <MascotCaption ar={ar}/>
-    <button type="button" className={styles.heroMascot} onClick={openCopilot} aria-label={ar?'افتح مساعد فومو':'Open Fomo Copilot'}>
+    <button type="button" className={styles.heroMascot} onClick={openCopilot} aria-label={ar?'افتح مساعد فوموديل':'Open Fomo Copilot'}>
      <MascotStage base="square"/>
     </button>
     <MascotSoundToggle ar={ar}/>

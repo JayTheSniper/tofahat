@@ -60,8 +60,8 @@ export function ShareButton({path='/',title,endsAt,celebration=false,bar=false,s
  },[open,bar]);
  const url=referralUrl(path,code);
  const remaining=endsAt&&now?countdown(endsAt,now):'';
- const message=shareText||(celebration?(ar?'فزت بعرض على فومو ديل ⚡':'I won an offer on FomoDeal ⚡'):
-  (ar?'شوف المزاد على فومو ديل 🔥':'See this FomoDeal auction 🔥'))+
+ const message=shareText||(celebration?(ar?'فزت بعرض على فوموديل ⚡':'I won an offer on FomoDeal ⚡'):
+  (ar?'شوف المزاد على فوموديل 🔥':'See this FomoDeal auction 🔥'))+
   (title?' · '+title:'')+(remaining?' · '+(ar?'الوقت المتبقي ':'Time left ')+remaining:'');
  async function copy(){
   try{await navigator.clipboard.writeText(message+' '+url);setStatus(ar?'تم نسخ الرابط':'Link copied');setFallback(false);}

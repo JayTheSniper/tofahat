@@ -67,7 +67,7 @@ export function WalletStatus(){
  }
  async function shareHandover(value:Handover){
   const url=new URL('/wallet',window.location.origin);url.searchParams.set('handoverOrder',value.orderId);url.searchParams.set('handoverToken',value.token);url.searchParams.set('handoverCode',value.bagCode);
-  try{if(navigator.share)await navigator.share({title:ar?'تأكيد تسليم فومو':'FomoDeal handover',text:(ar?'رمز التسليم: ':'Delivery code: ')+value.bagCode,url:url.toString()});
+  try{if(navigator.share)await navigator.share({title:ar?'تأكيد تسليم فوموديل':'FomoDeal handover',text:(ar?'رمز التسليم: ':'Delivery code: ')+value.bagCode,url:url.toString()});
    else{await navigator.clipboard.writeText(url.toString());setMessage(ar?'تم نسخ رابط التسليم الآمن.':'Secure handover link copied.');}}
   catch{setMessage(ar?'تعذرت المشاركة.':'Sharing was cancelled or unavailable.');}
  }
@@ -122,14 +122,14 @@ export function WalletStatus(){
   setBusy(false);
  }
  const convertedCash=conversions.reduce((total,row)=>total+Number(row.cash_amount_piasters||0),0),convertedCredits=conversions.reduce((total,row)=>total+Number(row.credit_amount_piasters||0),0);
- return <main className="wallet-status"><header className="page-heading"><span className="merchant-icon"><Wallet size={22}/></span><div><p className="eyebrow">{ar?'محفظة فومو':'FOMODEAL WALLET'}</p><h1>{ar?'المحفظة والتسليم':'Wallet & handover'}</h1></div></header>
+ return <main className="wallet-status"><header className="page-heading"><span className="merchant-icon"><Wallet size={22}/></span><div><p className="eyebrow">{ar?'محفظة فوموديل':'FOMODEAL WALLET'}</p><h1>{ar?'المحفظة والتسليم':'Wallet & handover'}</h1></div></header>
   {!uid&&loaded&&<section className="panel"><h2>{ar?'سجّل الدخول لعرض المحفظة':'Sign in to view your wallet'}</h2><Link className="primary" href="/account">{ar?'فتح الحساب':'Open account'}</Link></section>}
   {uid&&<>
    <section className="panel partner-balance-grid"><article><span>{ar?'الرصيد النقدي':'Instant cash balance'}</span><strong>{money(Math.max(0,balances.cash_piasters-convertedCash),locale)}</strong></article>
-    <article><span>{ar?'رصيد فومو · تنتهي الصلاحية خلال ٦٠ يوماً':'Fomo credits · expire after 60 days'}</span><strong>{money(balances.credit_piasters+convertedCredits,locale)}</strong></article>
+    <article><span>{ar?'رصيد فوموديل · تنتهي الصلاحية خلال ٦٠ يوماً':'Fomo credits · expire after 60 days'}</span><strong>{money(balances.credit_piasters+convertedCredits,locale)}</strong></article>
     <article><span>{ar?'التأمين المتاح':'Available escrow'}</span><strong>{escrow===null?'—':money(escrow,locale)}</strong></article>
    </section>
-   <section className="panel fomo-convert"><div><p className="eyebrow"><Zap size={16}/>{ar?'زيادة فورية ١٠٪':'Instant +10% bonus'}</p><h2>{ar?'حوّل رصيدك إلى فومو كريدتس':'Convert cash to Fomo credits'}</h2><p className="muted">{ar?'رصيد مغلق للاستخدام داخل فومو، صالح ٦٠ يوماً. التحويل غير قابل للسحب نقداً.':'Closed-loop marketplace credit, valid for 60 days and not cash-withdrawable.'}</p></div><button className="primary" disabled={busy||balances.cash_piasters<=convertedCash} onClick={()=>void convertCash()}>{ar?'حوّل الآن +١٠٪':'Convert · +10%'}</button></section>
+   <section className="panel fomo-convert"><div><p className="eyebrow"><Zap size={16}/>{ar?'زيادة فورية ١٠٪':'Instant +10% bonus'}</p><h2>{ar?'حوّل رصيدك إلى فوموديل كريدتس':'Convert cash to Fomo credits'}</h2><p className="muted">{ar?'رصيد مغلق للاستخدام داخل فوموديل، صالح ٦٠ يوماً. التحويل غير قابل للسحب نقداً.':'Closed-loop marketplace credit, valid for 60 days and not cash-withdrawable.'}</p></div><button className="primary" disabled={busy||balances.cash_piasters<=convertedCash} onClick={()=>void convertCash()}>{ar?'حوّل الآن +١٠٪':'Convert · +10%'}</button></section>
    <section className="panel"><h2>{ar?'تأكيد تسليم الطلب':'Confirm an order handover'}</h2><p className="muted">{ar?'المشتري يصدر رمزاً من ٤ أرقام؛ ويؤكد البائع التسليم عبر الرابط الآمن.':'The buyer issues a 4-digit code; the seller confirms receipt using the secure link.'}</p>
     {incoming?<><p>{ar?'رمز التسليم':'Delivery code'} <strong className="team-venue-code" dir="ltr">{incoming.bagCode.slice(-4)}</strong></p><button className="primary" disabled={busy} onClick={()=>void confirmIncoming()}><Check size={16}/>{ar?'أكد استلام الطلب':'Confirm received'}</button></>:<p className="muted">{ar?'افتح رابط التسليم الذي أرسله المشتري للتحقق من الرمز.':'Open the secure handover link shared by the buyer to verify the code.'}</p>}
    </section>
@@ -142,7 +142,7 @@ export function WalletStatus(){
      {!buyer&&order.fomo_shield_state==='shipment_verified'&&<CreateShipment orderId={order.id}/>}
      {buyer&&['not_started','pending','failed'].includes(order.fomo_shield_state)&&order.order_status==='awaiting_payment'&&<div className="fomo-shield-checkout"><p className="muted">{ar?'يُفوّض مزوّد الدفع المبلغ؛ لا يُحصّل قبل تأكيد رمز التسليم.':'The provider authorizes the amount; capture waits for delivery-code confirmation.'}</p>
       {process.env.NEXT_PUBLIC_FOMO_SHIELD_SANDBOX==='true'&&<label className="fomo-sandbox-switch"><input type="checkbox" checked={shieldMode==='sandbox'} onChange={event=>setShieldMode(event.target.checked?'sandbox':'stripe')}/>{ar?'وضع تجريبي · لا أموال حقيقية':'Sandbox · no real money'}</label>}
-      <button className="primary" disabled={busy} onClick={()=>void startShield(order.id)}><ShieldCheck size={16}/>{ar?'ابدأ تفويض درع فومو':'Authorize with Fomo Shield'}</button></div>}
+      <button className="primary" disabled={busy} onClick={()=>void startShield(order.id)}><ShieldCheck size={16}/>{ar?'ابدأ تفويض درع فوموديل':'Authorize with Fomo Shield'}</button></div>}
      {!buyer&&order.fomo_shield_state==='authorized_hold'&&<><p className="muted">{ar?'أرسل الطرد لشركة الشحن قبل ':'Hand the package to the carrier by '}{order.shipment_deadline_at?new Date(order.shipment_deadline_at).toLocaleString(ar?'ar-EG':'en-US'):'—'}</p><FomoShieldShipment orderId={order.id} onSubmitted={()=>void refresh()}/></>}
      {order.fomo_shield_state==='shipment_verified'&&<p className="muted">{ar?'فيديو التجهيز اجتاز الفحص. ننتظر تأكيد شركة الشحن؛ ويظل التفويض قابلاً للإلغاء إذا لم يتم الشحن خلال ٢٤ ساعة.':'Packing video passed. Waiting for a signed carrier scan; the authorization is voided if shipment is not confirmed within 24 hours.'}</p>}
      {buyer&&order.fomo_shield_state==='in_transit'&&<div className="fomo-delivery-code"><p className="muted">{ar?'افتح الصندوق أولاً ثم شارك الرمز مع البائع عند الاستلام.':'Open the package first, then share this code with the seller at handover.'}</p>
@@ -154,7 +154,7 @@ export function WalletStatus(){
     </article>;})}
    </section>
    <NeighborhoodLeaderboard/>
-   <section className="panel"><h2>{ar?'بطاقة الشريك':'Partner card'}</h2><p className="muted">{ar?'إيرادات الشركاء وسجل الإحالات في لوحة شركاء فومو.':'Partner earnings and referral history are available in the partner hub.'}</p><Link className="primary" href="/partners">{ar?'فتح لوحة الشركاء':'Open partner hub'}</Link></section>
+   <section className="panel"><h2>{ar?'بطاقة الشريك':'Partner card'}</h2><p className="muted">{ar?'إيرادات الشركاء وسجل الإحالات في لوحة شركاء فوموديل.':'Partner earnings and referral history are available in the partner hub.'}</p><Link className="primary" href="/partners">{ar?'فتح لوحة الشركاء':'Open partner hub'}</Link></section>
   </>}
   {loaded&&message&&<p className="panel" role="status">{message}</p>}
  </main>;

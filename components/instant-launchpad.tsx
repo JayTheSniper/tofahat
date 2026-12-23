@@ -225,10 +225,10 @@ export function InstantLaunchpad(){
  const count=drafts.filter(d=>d.state==='published').length;
  const steps=ar?['المتجر','الاتفاقية','المنتجات']:['Store','Agreement','Products'];
  return <main className="launchpad">
-  <header className="launch-hero"><span className="launch-kicker"><Sparkles size={16}/>{ar?'انطلاقة فومو':'Fomo Launchpad'}</span>
+  <header className="launch-hero"><span className="launch-kicker"><Sparkles size={16}/>{ar?'انطلاقة فوموديل':'Fomo Launchpad'}</span>
    <h1>{ar?'افتح متجرك في دقيقة':'Launch your store in a minute'}</h1>
    <p>{ar?'جهّز المتجر، صوّر منتجاتك، وانشرها دفعة واحدة.':'Set up your store, capture products and publish them together.'}</p>
-   <ShareButton path="/join" shareText={ar?'انضم كتاجر إلى فومو ديل ⚡':'Join FomoDeal as a merchant ⚡'}/>
+   <ShareButton path="/join" shareText={ar?'انضم كتاجر إلى فوموديل ⚡':'Join FomoDeal as a merchant ⚡'}/>
   </header>
   <ol className="launch-steps" aria-label={ar?'خطوات الانضمام':'Onboarding steps'}>{steps.map((s,i)=><li key={s} className={step===i+1?'current':step>i+1?'done':''} aria-current={step===i+1?'step':undefined}><span>{step>i+1?<Check size={15}/>:i+1}</span>{s}</li>)}</ol>
   {step===1&&<section className="launch-card">

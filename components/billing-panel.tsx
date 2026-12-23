@@ -62,9 +62,10 @@ export function BillingPanel() {
   finally{setBusy(false);}
  }
  const amount=options?.prices?.[kind]?.[currency],ready=options?.providers.filter(p=>p.ready)||[];
+ const sandboxCheckout=!!options&&(options.sandbox||!ready.length||!amount);
  const change=(key:keyof typeof customer,value:string)=>setCustomer(c=>({...c,[key]:value}));
  return <main className="commerce-page">
-  <header className="commerce-heading"><CreditCard size={24}/><div><p className="eyebrow">FOMO</p>
+  <header className="commerce-heading"><CreditCard size={24}/><div><p className="eyebrow">{ar?'فوموديل':'FOMODEAL'}</p>
    <h1>{kind==='boost'?'FOMO Boost':'FOMO Verified'}</h1></div></header>
   {sessionId?<section className="panel"><p role="status">{message||(ar?'سجّل الدخول لتأكيد الدفع.':'Sign in to confirm payment.')}</p>
    <Link className="primary" href={kind==='boost'?'/market':'/account'}>{ar?'متابعة':'Continue'}</Link></section>:<>
@@ -81,12 +82,12 @@ export function BillingPanel() {
     <option value="">{ar?'الخيارات المتاحة في بوابة الدفع':'Available at hosted checkout'}</option>
     {options.paymobMethods[currency].map(m=><option key={m} value={m}>{m}</option>)}</select></label>}
    {kind==='verified'&&provider!=='stripe'&&ready.length>0&&<p className="muted">{ar?'تغطية ٣٠ يوماً، تتجدد بالدفع اليدوي.':'30-day access, renewed manually.'}</p>}
-   {!options?.sandbox&&provider!=='stripe'&&ready.length>0&&<div className="billing-fields">
+   {!sandboxCheckout&&provider!=='stripe'&&ready.length>0&&<div className="billing-fields">
     {([['firstName',ar?'الاسم':'First name'],['lastName',ar?'اسم العائلة':'Last name'],['email',ar?'البريد':'Email'],['phone',ar?'الهاتف مع رمز الدولة، مثل +20 1012345678':'Phone, e.g. +20 1012345678'],['city',ar?'المدينة':'City'],['country',ar?'رمز الدولة':'Country code']] as const).map(([key,label])=>
      <label key={key}>{label}<input className="field" value={customer[key]} onChange={e=>change(key,e.target.value)}/></label>)}
    </div>}
-   {signed?<button className="primary" disabled={busy||(!options?.sandbox&&(!amount||!ready.length))||(kind==='boost'&&!listingId)} onClick={()=>void pay()}>
-    {options?.sandbox?(ar?'جرّب معاينة الدفع':'Preview checkout'):(ar?'متابعة للدفع':'Continue to payment')}</button>:
+   {signed?<button className="primary" disabled={busy||(!sandboxCheckout&&(!amount||!ready.length))||(kind==='boost'&&!listingId)} onClick={()=>void pay()}>
+    {sandboxCheckout?(ar?'جرّب معاينة الدفع':'Preview checkout'):(ar?'متابعة للدفع':'Continue to payment')}</button>:
     <Link className="primary" href="/account">{ar?'سجّل الدخول للمتابعة':'Sign in to continue'}</Link>}
    {options&&!ready.length&&<p className="muted">{ar?'الدفع الحقيقي غير مهيأ حالياً.':'Live payments are not configured.'}</p>}
    {kind==='verified'&&<p className="muted"><ShieldCheck size={16}/> {ar?'الدفع لا يمنح الشارة قبل المراجعة.':'Payment alone does not grant verification.'}</p>}

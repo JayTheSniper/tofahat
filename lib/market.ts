@@ -5,7 +5,7 @@ export type Listing = {
 };
 export const words = {
   ar: {
-    brand: 'فومو', market: 'السوق', inspection: 'فحص ذكي', rewards: 'مكافآت', wallet: 'محفظتي',
+    brand: 'فوموديل', market: 'السوق', inspection: 'فحص ذكي', rewards: 'مكافآت', wallet: 'محفظتي',
     heading: 'اكتشف عروض الإلكترونيات', intro: 'تابع المزادات وعروض الإلكترونيات والإكسسوارات.',
     sell: 'اعرض جهازك', search: 'ابحث عن موديل أو مدينة', all: 'الكل', latest: 'أحدث العروض',
     catalog: 'دليل الأجهزة', published: 'إعلان منشور', offer: 'تقديم عرض', buy: 'شراء الآن',

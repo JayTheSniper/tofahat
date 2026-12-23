@@ -6,7 +6,7 @@ export default function KitPage(){
  const ar=useLocale()==='ar';
  return <main><section className="panel kit-feature">
   <span className="hero-label">FomoDeal Kit</span>
-  <h1>{ar?'فومو ديل كيت':'FomoDeal Kit'}</h1>
+  <h1>{ar?'فوموديل كيت':'FomoDeal Kit'}</h1>
   <p>{ar?'باقة حماية اختيارية عند شراء جهاز مؤهل.':'An optional protection bundle with eligible device purchases.'}</p>
   <strong className="price">{ar?'649 ج.م':'EGP 649'}</strong>
   <p>{ar?'تظهر الباقة ضمن خيارات الطلب عند توفر الشراء. راجع محتوياتها وشروط الضمان مع البائع قبل الدفع.':'The kit appears in eligible checkout options. Confirm contents and warranty terms with the seller before paying.'}</p>

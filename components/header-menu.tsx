@@ -1,7 +1,7 @@
 'use client';
 import { useRef } from 'react';
 import Link from 'next/link';
-import { Search, Gavel, Camera, Wallet, Languages, X, MapPin, ArrowDownToLine, Store, Users } from 'lucide-react';
+import { Search, Gavel, MessageCircle, Wallet, Languages, X, ArrowDownToLine, Store, Users, ChevronDown } from 'lucide-react';
 import { BrandLogo } from './brand-art';
 import { MarketNotifications } from './market-notifications';
 import type { Locale } from '@/lib/market';
@@ -17,21 +17,25 @@ export function HeaderMenu({locale,onToggle}:{locale:Locale;onToggle:()=>void}){
   </Link>
   <dialog ref={dialog} className="header-menu-dialog" onClick={e=>{if(e.target===e.currentTarget)close();}}>
    <section className="header-menu-card" aria-label={ar?'القائمة':'Menu'}>
-    <div className="header-menu-top"><strong>{ar?'فومو ديل':'FomoDeal'}</strong>
+    <div className="header-menu-top"><strong>{ar?'فوموديل':'FomoDeal'}</strong>
      <button type="button" className="pill header-menu-close" onClick={close} aria-label={ar?'إغلاق':'Close'}><X size={18}/></button>
     </div>
     <div className="header-menu-notifications"><MarketNotifications/></div>
     <nav className="header-menu-links" aria-label={ar?'التنقل الرئيسي':'Main navigation'}>
-     <Link href="/" onClick={close}><Gavel size={19}/>{ar?'لقطة اليوم':'Live auctions'}</Link>
-     <Link href="/market" onClick={close}><Search size={19}/>{ar?'السوق':'Market'}</Link>
-     <Link href="/sell" onClick={close}><Camera size={19}/>{ar?'بيع':'Sell'}</Link>
-     <Link href="/nearby" onClick={close}><MapPin size={19}/>{ar?'عروض جنبك':'Nearby offers'}</Link>
-     <Link href="/wallet" onClick={close}><Wallet size={19}/>{ar?'محفظتي والشركاء':'Wallet & partners'}</Link>
-     <Link href="/partners" onClick={close}><Users size={19}/>{ar?'مركز الشركاء':'Partner hub'}</Link>
-     <Link className="header-join-link" href="/join" onClick={close}><Store size={19}/>{ar?'انضم كتاجر / شريك ⚡':'Join as a merchant or partner ⚡'}</Link>
+     <Link href="/" onClick={close}><Gavel size={19}/>{ar?'المزادات الحية':'Live auctions'}</Link>
+     <Link href="/offers" onClick={close}><MessageCircle size={19}/>{ar?'اطلبها الآن':'Request an item'}</Link>
+     <Link href="/wallet" onClick={close}><Wallet size={19}/>{ar?'محفظتي والطلبات':'Wallet & orders'}</Link>
     </nav>
+    <details className="header-menu-more">
+     <summary><span>{ar?'خدمات فوموديل':'More from FomoDeal'}</span><ChevronDown size={17}/></summary>
+     <nav className="header-menu-more-links" aria-label={ar?'خدمات أخرى':'More services'}>
+      <Link href="/partners" onClick={close}><Users size={18}/>{ar?'مركز الشركاء':'Partner hub'}</Link>
+      <Link href="/merchants" onClick={close}><Store size={18}/>{ar?'بوابة التجار':'Merchant portal'}</Link>
+      <Link className="header-join-link" href="/join" onClick={close}><Store size={18}/>{ar?'انضم كتاجر أو شريك ⚡':'Join as a merchant or partner ⚡'}</Link>
+     </nav>
+    </details>
     <button type="button" className="header-menu-install" onClick={()=>{close();window.dispatchEvent(new Event('fomodeal-install'));}}>
-     <ArrowDownToLine size={18}/>{ar?'نزّل تطبيق فومو':'Get FomoDeal'}
+     <ArrowDownToLine size={18}/>{ar?'نزّل تطبيق فوموديل':'Get FomoDeal'}
     </button>
     <div className="header-menu-legal">
      <Link href="/terms" onClick={close}>{ar?'الشروط':'Terms'}</Link>

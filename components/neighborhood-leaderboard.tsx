@@ -31,10 +31,10 @@ export function NeighborhoodLeaderboard() {
       <select className="field" aria-label={ar ? 'اختر الحي' : 'Choose neighborhood'} value={area} onChange={event => setArea(event.target.value)}>{areas.map(value => <option key={value} value={value}>{value}</option>)}</select>
     </div>
     {!signedIn && <p className="muted">{ar ? 'سجّل الدخول لعرض المتصدرين.' : 'Sign in to see the leaderboard.'} <Link href="/account">{ar ? 'دخول' : 'Sign in'}</Link></p>}
-    {board?.mayor && <div className="mayor-card"><Crown size={20}/><div><strong>{ar ? `عمدة ${board.neighborhood} 👑` : `Mayor of ${board.neighborhood} 👑`}</strong><p>{board.mayor.display_name || (ar ? 'عضو فومو' : 'FomoDeal member')} · {board.mayor.points} {ar ? 'نقطة' : 'points'}</p></div>
+    {board?.mayor && <div className="mayor-card"><Crown size={20}/><div><strong>{ar ? `عمدة ${board.neighborhood} 👑` : `Mayor of ${board.neighborhood} 👑`}</strong><p>{board.mayor.display_name || (ar ? 'عضو فوموديل' : 'FomoDeal member')} · {board.mayor.points} {ar ? 'نقطة' : 'points'}</p></div>
       <span className="mayor-coffee"><Coffee size={16}/>{board.mayor.user_id && board.mayor.coffee_voucher_code ? (board.mayor.voucher_redeemed ? (ar ? 'تم استخدام القهوة' : 'Coffee claimed') : (ar ? 'قسيمة قهوة جاهزة' : 'Coffee voucher ready')) : (ar ? 'قسيمة قهوة يومية' : 'Daily coffee voucher')}</span>
     </div>}
-    {!!board?.leaders.length && <ol className="mayor-ranks">{board.leaders.slice(0, 3).map(leader => <li key={leader.user_id}><span>#{leader.rank} {leader.display_name || (ar ? 'عضو فومو' : 'FomoDeal member')}</span><strong>{leader.points}</strong></li>)}</ol>}
+    {!!board?.leaders.length && <ol className="mayor-ranks">{board.leaders.slice(0, 3).map(leader => <li key={leader.user_id}><span>#{leader.rank} {leader.display_name || (ar ? 'عضو فوموديل' : 'FomoDeal member')}</span><strong>{leader.points}</strong></li>)}</ol>}
     {board && !board.leaders.length && <p className="muted">{ar ? 'ابدأ بتسجيل زيارة أو إتمام صفقة لتظهر في الترتيب.' : 'Complete a check-in or deal to join the ranking.'}</p>}
     {message && <p className="muted" role="status">{message}</p>}
     <button className="secondary" disabled={busy} onClick={() => void refresh()}><RefreshCw size={15}/>{ar ? 'تحديث الترتيب' : 'Refresh ranking'}</button>

@@ -11,8 +11,7 @@ export async function POST(request: Request) {
   !providerNames.includes(body.provider as Provider)) return Response.json({ error: 'Invalid checkout.' }, { status: 400 });
  const kind=body.kind as BillingKind,currency=body.currency as Currency,provider=body.provider as Provider;
  const amount=checkoutPrice(kind,currency,process.env);
- if (process.env.FOMO_GATEWAY_LIVE!=='true') return Response.json({ sandbox: true, message: 'Preview only. No payment or benefits were activated.' });
- if (!providerReady(provider)||!amount) return Response.json({error:'Payment or price is not configured.'},{status:503});
+ if (process.env.FOMO_GATEWAY_LIVE!=='true'||!providerReady(provider)||!amount) return Response.json({ sandbox: true, message: 'Preview only. No payment or benefits were activated.' });
  if(provider==='paymob'&&!Object.keys(paymobMethods(currency)).length&&!(currency==='EGP'&&process.env.PAYMOB_INTEGRATION_IDS))
   return Response.json({error:'Paymob is not configured for this currency.'},{status:400});
  const method=provider==='paymob'&&typeof body.method==='string'&&body.method?body.method:undefined;

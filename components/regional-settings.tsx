@@ -6,12 +6,12 @@ import { regions, validRegion, regionFromCoordinates, type Region, type RegionSe
 const Context=createContext<{selection:RegionSelection;open:()=>void}>({selection:null,open:()=>{}});
 export const useRegion=()=>useContext(Context).selection;
 export function RegionalProvider({children,ar}:{children:React.ReactNode;ar:boolean}){
- const [selection,setSelection]=useState<RegionSelection>(null);
+ const [selection,setSelection]=useState<RegionSelection>({region:'EG',city:''});
  const dialog=useRef<HTMLDialogElement>(null),manualSelection=useRef(false),locationSelection=useRef<RegionSelection>(null);
  useEffect(()=>{
   let active=true;
   try{const stored=localStorage.getItem('fomodeal-region');
-   if(stored!==null){const saved=validRegion(JSON.parse(stored));queueMicrotask(()=>setSelection(saved));return;}
+   if(stored!==null){const saved=validRegion(JSON.parse(stored));queueMicrotask(()=>setSelection(saved||{region:'EG',city:''}));return;}
    const zone=Intl.DateTimeFormat().resolvedOptions().timeZone;
    const inferred:RegionSelection=zone==='Africa/Cairo'?{region:'EG',city:''}:
     ['Asia/Riyadh','Asia/Jeddah','Asia/Dammam'].includes(zone)?{region:'SA',city:''}:
@@ -29,8 +29,8 @@ export function RegionalProvider({children,ar}:{children:React.ReactNode;ar:bool
     }).catch(()=>{});
    }
    void fetch('/api/region',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(data=>{
-    if(active&&!manualSelection.current&&!locationSelection.current)setSelection(validRegion(data?.selection)||inferred);
-   }).catch(()=>{if(active&&!manualSelection.current&&!locationSelection.current)setSelection(inferred);});
+    if(active&&!manualSelection.current&&!locationSelection.current)setSelection(validRegion(data?.selection)||inferred||{region:'EG',city:''});
+   }).catch(()=>{if(active&&!manualSelection.current&&!locationSelection.current)setSelection(inferred||{region:'EG',city:''});});
   }catch{}
   return ()=>{active=false;};
  },[]);
