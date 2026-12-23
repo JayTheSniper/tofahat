@@ -138,6 +138,11 @@ function makeMatrix(value: string): boolean[][] {
 export function venueCheckInQrDataUrl(code: string): string {
   if (!/^[A-Z0-9]{12}$/.test(code)) throw new Error('Invalid venue code.');
   const payload = `https://fomodeal.com/ambient?code=${code}`;
+  return qrDataUrl(payload);
+}
+
+export function qrDataUrl(payload: string): string {
+  if (!/^https:\/\/fomodeal\.com\/[A-Za-z0-9/?=_-]+$/.test(payload)) throw new Error('Invalid QR link.');
   const matrix = makeMatrix(payload);
   const quietZone = 4;
   const size = SIZE + quietZone * 2;

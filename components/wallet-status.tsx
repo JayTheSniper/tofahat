@@ -5,6 +5,7 @@ import { Check, Copy, ShieldCheck, Wallet, Zap } from 'lucide-react';
 import { getSupabase } from '@/lib/supabase';
 import { money } from '@/lib/market';
 import { useLocale } from './site';
+import { ShippingAddressForm, CreateShipment } from './shipping-actions';
 import { FomoShieldBadge } from './fomo-shield-badge';
 import { FomoShieldShipment } from './fomo-shield-shipment';
 import { NeighborhoodLeaderboard } from './neighborhood-leaderboard';
@@ -137,6 +138,8 @@ export function WalletStatus(){
     {orders.map(order=>{const buyer=order.buyer_id===uid,code=issued[order.id],revealed=otpByOrder[order.id];return <article className="wallet-order" key={order.id}>
      <div><strong>{buyer?(ar?'مشترياتك':'Purchase'):(ar?'بيعك':'Sale')}</strong><p className="muted" dir="ltr">{order.id.slice(0,8)} · {order.order_status} · {order.payment_status}</p><strong>{money(buyer?order.buyer_total_due_piasters:order.device_price_piasters,locale)}</strong></div>
      <FomoShieldBadge state={order.fomo_shield_state} ar={ar}/>
+     {buyer&&order.fomo_shield_state==='not_started'&&order.order_status==='awaiting_payment'&&<ShippingAddressForm orderId={order.id} listingId={order.listing_id} onSaved={()=>void refresh()}/>}
+     {!buyer&&order.fomo_shield_state==='shipment_verified'&&<CreateShipment orderId={order.id}/>}
      {buyer&&['not_started','pending','failed'].includes(order.fomo_shield_state)&&order.order_status==='awaiting_payment'&&<div className="fomo-shield-checkout"><p className="muted">{ar?'يُفوّض مزوّد الدفع المبلغ؛ لا يُحصّل قبل تأكيد رمز التسليم.':'The provider authorizes the amount; capture waits for delivery-code confirmation.'}</p>
       {process.env.NEXT_PUBLIC_FOMO_SHIELD_SANDBOX==='true'&&<label className="fomo-sandbox-switch"><input type="checkbox" checked={shieldMode==='sandbox'} onChange={event=>setShieldMode(event.target.checked?'sandbox':'stripe')}/>{ar?'وضع تجريبي · لا أموال حقيقية':'Sandbox · no real money'}</label>}
       <button className="primary" disabled={busy} onClick={()=>void startShield(order.id)}><ShieldCheck size={16}/>{ar?'ابدأ تفويض درع فومو':'Authorize with Fomo Shield'}</button></div>}

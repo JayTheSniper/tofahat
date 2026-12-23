@@ -17,7 +17,7 @@ import { categoryNames, defaultPreferences, isMarketQuickFilter, matchesInterest
  marketQuickFilterNames, marketQuickFilters, readPreferences, type MarketCategory, type MarketPreferences, type MarketQuickFilter } from '@/lib/market-categories';
 
 type Auction={starts_at:string;quantity:number;seller_id:string;seller_name:string;increment_piasters:number;id:string;listing_id:string;title:string;category:MarketCategory;city:string;image_url:string;video_url?:string|null;ends_at:string;start_piasters:number;highest_piasters:number|null;bidder_count?:number};
-type Listing={id:string;title:string;city:string;image_url:string;market_category:MarketCategory;price_piasters:number;video_url?:string|null};
+type Listing={id:string;owner_id?:string;title:string;city:string;image_url:string;market_category:MarketCategory;price_piasters:number;video_url?:string|null};
 export function MarketHome(){
  const locale=useLocale(),ar=locale==='ar';
  const {pose}=useCharacterPose('market-home');
@@ -26,6 +26,9 @@ export function MarketHome(){
  const [query,setQuery]=useState('');
  const [auctions,setAuctions]=useState<Auction[]>([]),[listings,setListings]=useState<Listing[]>([]);
  const [filter,setFilter]=useState<MarketQuickFilter>('all');
+ const [promotions,setPromotions]=useState<string[]>([]),[verified,setVerified]=useState<string[]>([]);
+ useEffect(()=>{let active=true;void fetch('/api/monetization/featured',{cache:'no-store'}).then(r=>r.json())
+  .then((data:{featured:Array<{id:string}>;verified:string[]})=>{if(active){setPromotions(data.featured.map(x=>x.id));setVerified(data.verified||[]);}}).catch(()=>{});return ()=>{active=false;};},[]);
  const [now,setNow]=useState(0),[error,setError]=useState(false),[busy,setBusy]=useState(true);
 
  useEffect(()=>{queueMicrotask(()=>{const p=readPreferences(),requested=new URLSearchParams(window.location.search).get('category');setPrefs(p);setLoaded(true);if(requested&&isMarketQuickFilter(requested))setFilter(requested);});},[]);
@@ -55,7 +58,7 @@ export function MarketHome(){
   const db=getSupabase();if(!db)return;
   let active=true;
   async function load(){
-   const result=await db!.from('listings').select('id,title,city,image_url,market_category,price_piasters,video_url')
+   const result=await db!.from('listings').select('id,owner_id,title,city,image_url,market_category,price_piasters,video_url')
     .eq('status','active').eq('is_sample',false).or('certified_at.not.is.null,seller_type.eq.merchant').order('created_at',{ascending:false}).limit(80);
    if(!active)return;
    if(!result.error){setListings((result.data||[]) as Listing[]);setError(false);return;}
@@ -70,8 +73,8 @@ export function MarketHome(){
   matchesMarketQuickFilter(filter,category,title)&&matchesInterests(category,title,prefs,city);
  const term=normalizeQuery(query);
  const matchesSearch=(title:string,city:string,category:string)=>!term||normalizeQuery(title+' '+city+' '+category).includes(term);
- const live=auctions.filter(a=>Date.parse(a.ends_at)>now&&matches(a.category,a.title,a.city)&&matchesSearch(a.title,a.city,a.category));
- const fixed=listings.filter(a=>matches(a.market_category,a.title,a.city)&&matchesSearch(a.title,a.city,a.market_category));
+ const live=auctions.filter(a=>Date.parse(a.ends_at)>now&&matches(a.category,a.title,a.city)&&matchesSearch(a.title,a.city,a.category)).sort((a,b)=>Number(promotions.includes(b.listing_id))-Number(promotions.includes(a.listing_id))||Number(verified.includes(b.seller_id))-Number(verified.includes(a.seller_id)));
+ const fixed=listings.filter(a=>matches(a.market_category,a.title,a.city)&&matchesSearch(a.title,a.city,a.market_category)).sort((a,b)=>Number(promotions.includes(b.id))-Number(promotions.includes(a.id))||Number(verified.includes(b.owner_id||''))-Number(verified.includes(a.owner_id||'')));
  const videos=fixed.filter(a=>!!a.video_url);
  return <main className="market-home">
   <div className="market-welcome market-welcome-compact">
@@ -108,11 +111,13 @@ export function MarketHome(){
   {tab==='live'&&live.map(a=><article className="market-tile market-live-tile" id={'auction-'+a.id} key={a.id}>
     <div className="market-live-media">
      {a.video_url?<video src={a.video_url} poster={a.image_url||undefined} muted playsInline controls preload="none" aria-label={ar?'فيديو المنتج':'Product video'}/>:a.image_url?<Image src={a.image_url} alt="" fill sizes="(max-width: 600px) 48vw, (max-width: 1000px) 31vw, 24vw" unoptimized/>:<CharacterArt pose={pose}/>}
+     {promotions.includes(a.listing_id)&&<span className="stage-boost-chip">⚡ FOMO Boost</span>}
      <span className="market-live-tag"><span className="live-dot"/> {ar?'مزاد مباشر':'Live auction'}</span>
      <span className="market-live-clock" dir="ltr"><Clock3 size={14}/>{countdown(a.ends_at,now)}</span>
     </div>
     <div className="tile-meta">{categoryNames[a.category]?.[locale]} · {a.city}</div>
     <h2 dir="auto"><Link href={'/listing/'+a.listing_id}>{a.title}</Link></h2>
+    {verified.includes(a.seller_id)&&<span className="fomo-verified-badge">✓ FOMO Verified</span>}
     {a.seller_id&&<Link className="seller-link" href={'/profile/'+a.seller_id}>{a.seller_name|| (ar?'البائع':'Seller')}</Link>}
     <strong className="price">{money(a.highest_piasters??a.start_piasters,locale)}</strong>
     <p className="muted">{a.bidder_count??0} {ar?'مزايد':'bidders'} · {ar?'الكمية':'Quantity'} {a.quantity}</p>
@@ -120,6 +125,8 @@ export function MarketHome(){
     <ShareButton path={'/listing/'+a.listing_id} title={a.title} endsAt={a.ends_at} bar/>
    </article>)}
    {(tab==='fixed'?fixed:videos).map(a=><article className={'market-tile '+(tab==='videos'?'market-video-tile':'')} id={'listing-'+a.id} key={a.id}>
+    {promotions.includes(a.id)&&<span className="stage-boost-chip">⚡ FOMO Boost</span>}
+    {verified.includes(a.owner_id||'')&&<span className="fomo-verified-badge">✓ FOMO Verified</span>}
     {tab==='videos'&&a.video_url&&<video className="market-seller-video" src={a.video_url} poster={a.image_url||undefined} controls muted playsInline preload="none" aria-label={ar?'فيديو المنتج من البائع':'Seller product video'}/>}
     <div className="tile-meta">{categoryNames[a.market_category]?.[locale]} · {a.city}{tab==='videos'&&<span className="seller-video-label">{ar?'فيديو البائع':'Seller video'}</span>}</div>
     <h2 dir="auto">{a.title}</h2><strong className="price">{money(a.price_piasters,locale)}</strong>

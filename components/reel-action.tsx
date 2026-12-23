@@ -14,6 +14,7 @@ export function ReelAction({listingId,imageUrl,onComplete}:{listingId:string;ima
    const response=await fetch('/api/ai/reel',{method:'POST',headers:{Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},
     body:JSON.stringify({listingId,imageUrls:[imageUrl],locale:ar?'ar':'en'}),signal:AbortSignal.timeout(55000)});
    if(!response.ok){setMessage(response.status===503?(ar?'توليد الفيديو غير متاح حالياً.':'Video generation is currently unavailable.'):(ar?'تعذر توليد الفيديو. حاول مجدداً.':'Could not generate the reel. Please retry.'));return;}
+   setMessage(ar?'الفيديو قيد التجهيز. حدّث الملف بعد قليل.':'Reel queued. Refresh the profile shortly.');
    await onComplete();
   }catch{setMessage(ar?'تعذر توليد الفيديو. حاول مجدداً.':'Could not generate the reel. Please retry.');}
   finally{setBusy(false);}

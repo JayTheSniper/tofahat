@@ -200,8 +200,8 @@ export function InstantLaunchpad(){
   for(let i=0;i<pending.length;i+=3)await Promise.all(pending.slice(i,i+3).map(publishOne));
   setBusy(false);
   if(failures){setFailedPublish(true);setMessage(ar?'نُشرت بعض المنتجات. أعد المحاولة للمنتجات المتبقية.':'Some products were published. Retry the remaining products.');return;}
-  const pendingIds=draftRef.current.filter(d=>d.mode==='auction'&&!d.auctionStarted).map(d=>d.listingId).filter(Boolean);
-  try{sessionStorage.setItem('fomo-launch-result',JSON.stringify({userId:session.user.id,count:draftRef.current.length,pendingIds}));}catch{}
+  const pendingIds=draftRef.current.filter(d=>d.mode!=='fixed'&&!d.auctionStarted).map(d=>d.listingId).filter(Boolean);
+  try{sessionStorage.setItem('fomo-launch-result',JSON.stringify({userId:session.user.id,count:draftRef.current.length,pendingIds,boostIds:draftRef.current.filter(d=>d.mode==='boost').map(d=>d.listingId).filter(Boolean)}));}catch{}
   router.push('/profile/'+session.user.id);
  }
  async function reset(){
@@ -269,8 +269,8 @@ export function InstantLaunchpad(){
     <button className="secondary" type="button" disabled={drafts.length>=launchLimit||busy} onClick={()=>gallery.current?.click()}><Images size={19}/>{ar?'اختر صوراً':'Choose photos'}</button>
    </div>
    <div className="launch-mode" role="group" aria-label={ar?'طريقة النشر للجميع':'Publish mode for all'}>
-    {(['auction','fixed'] as const).map(m=><button key={m} type="button" aria-pressed={mode===m} onClick={()=>{setMode(m);update(items=>items.map(d=>d.state==='published'?d:{...d,mode:m}));}}>
-     {m==='auction'?(ar?'مزاد سريع ٥ دقائق':'5-minute auction'):(ar?'بيع مباشر في السوق':'Fixed-price listing')}</button>)}
+    {(['fixed','auction','boost'] as const).map(m=><button key={m} type="button" aria-pressed={mode===m} onClick={()=>{setMode(m);update(items=>items.map(d=>d.state==='published'?d:{...d,mode:m}));}}>
+     {m==='auction'?(ar?'FOMO Live · عمولة عند البيع':'FOMO Live · sale commission'):m==='boost'?(ar?'FOMO Boost · ترويج مدفوع':'FOMO Boost · paid promotion'):(ar?'Deal · سعر ثابت مجاني':'Deal · free fixed price')}</button>)}
    </div>
    <div className="launch-draft-grid">{drafts.map((d,i)=><article className="launch-draft" key={d.id}>
     <div className="launch-draft-top"><Image src={d.preview} alt={ar?'صورة المنتج':'Product photo'} width={100} height={100} unoptimized/>
@@ -286,7 +286,7 @@ export function InstantLaunchpad(){
       {launchConditions.map(c=><option key={c} value={c}>{conditionLabels[c][locale]}</option>)}</select></label>
      <label>{ar?'الوصف':'Description'}<textarea className="field" value={d.notes} disabled={d.state==='published'} onChange={e=>edit(d.id,'notes',e.target.value)}/></label>
      <label>{ar?'طريقة النشر':'Listing type'}<select className="field" value={d.mode} disabled={d.state==='published'} onChange={e=>edit(d.id,'mode',e.target.value)}>
-      <option value="auction">{ar?'مزاد':'Auction'}</option><option value="fixed">{ar?'بيع مباشر':'Fixed price'}</option></select></label>
+      <option value="fixed">Deal</option><option value="auction">FOMO Live</option><option value="boost">FOMO Boost</option></select></label>
     </details>
    </article>)}</div>
    <button type="button" className="primary launch-main" disabled={!valid||busy||count===drafts.length} onClick={()=>void publish()}>

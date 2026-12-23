@@ -1,4 +1,5 @@
 import { after } from 'next/server';
+import { generateListingReel } from '@/lib/silent-reel';
 import { authenticatedSupabase, serviceSupabase } from '@/lib/supabase-request';
 import { launchItemDetails } from '@/lib/launchpad';
 import { imageTypes, maxImageBytes } from '@/lib/appraisal';
@@ -28,10 +29,17 @@ export async function POST(request:Request){
   if(upload.error)return Response.json({error:'Product image upload failed.'},{status:503});
   const url=db.storage.from('review-media').getPublicUrl(path).data.publicUrl;
   const id=crypto.randomUUID();
-  const {data:listing,error}=await db.from('listings').insert({id,owner_id:auth.user.id,merchant_id:merchant.id,merchant_sku:item.sku,
+  const listingPayload={id,owner_id:auth.user.id,merchant_id:merchant.id,merchant_sku:item.sku,
    seo_slug:'deal-'+id.replaceAll('-','').slice(0,12),title:item.title,brand:'',model:item.title,market_category:item.category,
    condition:item.condition,quantity:1,price_piasters:item.price,currency:'EGP',city,
-   description:item.notes,image_url:url,image_urls:[url],is_sample:false,seller_type:'merchant',status:'active'}).select('id').single();
+   description:item.notes,image_url:url,image_urls:[url],listing_tier:item.mode==='fixed'?'deal':'fomo_live',is_sample:false,seller_type:'merchant',status:'active'};
+  let result=await db.from('listings').insert(listingPayload).select('id').single();
+  if(result.error&&(result.error.code==='PGRST204'||result.error.code==='42703')){
+   const legacyPayload={...listingPayload} as Omit<typeof listingPayload,'listing_tier'> & {listing_tier?:string};
+   delete legacyPayload.listing_tier;
+   result=await db.from('listings').insert(legacyPayload).select('id').single();
+  }
+  const {data:listing,error}=result;
   if(error||!listing){
    const retry=await db.from('listings').select('id').eq('merchant_id',String(merchant.id)).eq('merchant_sku',item.sku).maybeSingle();
    if(typeof retry.data?.id!=='string')return Response.json({error:'Product could not be published.'},{status:503});
@@ -39,7 +47,7 @@ export async function POST(request:Request){
   }else listingId=String(listing.id);
  }
  let auctionStarted=false;
- if(item.mode==='auction'){
+ if(item.mode!=='fixed'){
   const previous=await db.from('live_bidding_auctions').select('id').eq('listing_id',listingId).eq('status','live').maybeSingle();
   if(previous.data)auctionStarted=true;
   else{
@@ -47,15 +55,6 @@ export async function POST(request:Request){
    auctionStarted=!started.error&&!!started.data;
   }
  }
- const videoConfigured=!!(process.env.AI_REEL_API_URL&&process.env.AI_REEL_API_KEY);
- if(videoConfigured){
-  const target=new URL('/api/ai/reel',request.url),authorization=request.headers.get('authorization')||'';
-  const row=await db.from('listings').select('image_url').eq('id',listingId).maybeSingle();
-  const imageUrl=typeof row.data?.image_url==='string'?row.data.image_url:'';
-  if(imageUrl)after(async()=>{
-   try{await fetch(target,{method:'POST',headers:{Authorization:authorization,'Content-Type':'application/json'},
-    body:JSON.stringify({listingId,imageUrls:[imageUrl],locale:form.get('locale')==='ar'?'ar':'en'}),signal:AbortSignal.timeout(50000)});}catch{}
-  });
- }
- return Response.json({listingId,auctionStarted,videoQueued:videoConfigured},{status:201,headers:{'Cache-Control':'no-store'}});
+ if(item.mode!=='fixed')after(async()=>{try{await generateListingReel(listingId,auth.user.id);}catch{console.error('Silent reel generation failed',{listingId});}});
+ return Response.json({listingId,auctionStarted,videoQueued:item.mode!=='fixed'},{status:201,headers:{'Cache-Control':'no-store'}});
 }

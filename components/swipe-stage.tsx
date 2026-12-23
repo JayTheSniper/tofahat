@@ -81,7 +81,7 @@ function StageShare({item,ar,active}:{item:StageItem;ar:boolean;active:boolean})
   </dialog>
  </>;
 }
-function StageSlide({item,active,near,offset,photos}:{item:StageItem;active:boolean;near:boolean;offset:number;photos:string[]}){
+function StageSlide({item,active,near,offset,photos,boosted,verified}:{item:StageItem;active:boolean;near:boolean;offset:number;photos:string[];boosted:boolean;verified:boolean}){
  const locale=useLocale(),ar=locale==='ar',open=useActionSheet(),{event,sequence,sound}=useMascotMotion();
  const [now,setNow]=useState(0),[photoIndex,setPhotoIndex]=useState(0),[showArt,setShowArt]=useState(false);
  const [videoFailed,setVideoFailed]=useState(false),videoRef=useRef<HTMLVideoElement>(null);
@@ -258,7 +258,7 @@ function StageSlide({item,active,near,offset,photos}:{item:StageItem;active:bool
   const next=(photoIndex+(showArt?photos.length:0)+delta+galleryCount)%galleryCount;
   setShowArt(next===photos.length);setPhotoIndex(next===photos.length?0:next);
  }
- return <article className={'stage-slide'+(active?' is-active':'')} aria-label={item.title} inert={!active}>
+ return <article className={'stage-slide'+(active?' is-active':'')+(boosted?' is-boosted':'')} aria-label={item.title} inert={!active}>
   <div className="stage-media" aria-hidden="true">
    {photo&&!showArt?<>
     <div className="stage-photo-blur" style={{backgroundImage:'url('+JSON.stringify(photo)+')'}}/>
@@ -270,7 +270,9 @@ function StageSlide({item,active,near,offset,photos}:{item:StageItem;active:bool
   </div>
   <div className="stage-shade" aria-hidden="true"/>
   <div className="stage-top-meta">
+   {boosted&&<span className="stage-chip stage-boost-chip">⚡ FOMO Boost</span>}
    <span className="stage-chip stage-live"><i/> {ar?'مباشر':'Live'}</span>
+   {verified&&<span className="stage-chip stage-boost-chip">✓ FOMO Verified</span>}
    {item.sellerId&&item.sellerName&&<Link className="stage-chip stage-seller-chip" href={'/profile/'+encodeURIComponent(item.sellerId)}><UserRound size={15}/><span>{item.sellerName}</span></Link>}
    <span className={'stage-chip stage-timer'+(secondsRemaining<=15?' is-urgent':'')} dir="ltr">⚡ {now?countdown(item.end,time):'--:--'} <span dir={ar?'rtl':'ltr'}>· {modeLabel}</span></span>
   </div>
@@ -359,6 +361,8 @@ function StageSlide({item,active,near,offset,photos}:{item:StageItem;active:bool
 export function SwipeStage(){
  const ar=useLocale()==='ar',region=useRegion(),scroll=useRef<HTMLElement>(null);
  const [live,setLive]=useState<ArenaAuction[]>([]);
+ const [featured,setFeatured]=useState<StockListing[]>([]),[localBoost,setLocalBoost]=useState<{id:string;title:string}|null>(null);
+ const [verified,setVerified]=useState<string[]>([]);
  const [stock,setStock]=useState<StockListing[]>([]),[intro,setIntro]=useState(false);
  const [status,setStatus]=useState<'loading'|'ready'>('loading');
  const [offset,setOffset]=useState(0),[index,setIndex]=useState(0);
@@ -439,12 +443,30 @@ export function SwipeStage(){
   }
   void load();return ()=>{active=false;};
  },[live]);
- const regionLive=live.filter(a=>matchesRegion(a.city,region));
+ useEffect(()=>{
+  let active=true;
+  const refresh=()=>{if(document.hidden)return;const city=region?.city||'';
+   void fetch('/api/monetization/featured?city='+encodeURIComponent(city),{cache:'no-store'}).then(r=>r.json())
+    .then((data:{featured:StockListing[];local:Array<{id:string;title:string}>;verified:string[]})=>{
+     if(active){setFeatured(data.featured||[]);setLocalBoost(data.local?.[0]||null);setVerified(data.verified||[]);}
+    }).catch(()=>{});
+  };
+  const db=getSupabase();
+  const channel=db?.channel('fomo-boost-updates').on('postgres_changes',{event:'UPDATE',schema:'public',table:'listings'},()=>refresh()).subscribe();
+  refresh();document.addEventListener('visibilitychange',refresh);
+  window.addEventListener('focus',refresh);
+  return ()=>{active=false;document.removeEventListener('visibilitychange',refresh);window.removeEventListener('focus',refresh);if(db&&channel)void db.removeChannel(channel);};
+ },[region?.city]);
+ const boostIds=new Set(featured.map(x=>x.id));
+ const regionLive=live.filter(a=>matchesRegion(a.city,region)).sort((a,b)=>Number(boostIds.has(b.listing_id))-Number(boostIds.has(a.listing_id))||Number(verified.includes(b.seller_id||''))-Number(verified.includes(a.seller_id||'')));
  const items=regionLive.map(toLive);
  const regionalStock=stock.filter(a=>matchesRegion(a.city,region)&&!!a.image_url);
- const fallbackStock=regionalStock.length?regionalStock:stock.filter(a=>!!a.image_url);
- const shownStock=items.length?[]:fallbackStock;
- const stageCount=items.length||shownStock.length;
+ const unfilteredStock=regionalStock.length?regionalStock:stock.filter(a=>!!a.image_url);
+ const extraFeatured=featured.filter(a=>!!a.image_url&&matchesRegion(a.city,region)&&!unfilteredStock.some(s=>s.id===a.id));
+ const fallbackStock=[...extraFeatured,...unfilteredStock].sort((a,b)=>Number(boostIds.has(b.id))-Number(boostIds.has(a.id)));
+ const featuredStock=items.length?fallbackStock.filter(a=>boostIds.has(a.id)&&!items.some(i=>i.live.listing_id===a.id)):[];
+ const shownStock=items.length?featuredStock:fallbackStock;
+ const stageCount=items.length+shownStock.length;
  const countRef=useRef(0);
  useEffect(()=>{countRef.current=stageCount;},[stageCount]);
  const go=useCallback((delta:number)=>{
@@ -479,6 +501,7 @@ export function SwipeStage(){
    aria-label={ar?'منصة المزادات بالتمرير':'Vertical auction stage'}>
    <div className="stage-stories-strip"><SellerStories/><Link className="stage-market-shortcut" href="/market"><Search size={14} aria-hidden="true"/>{ar?'تصفّح فئات السوق':'Browse market categories'}</Link></div>
    <NearestVenueBanner stage/>
+   {localBoost&&<Link className="stage-local-boost" href={'/listing/'+localBoost.id}>⚡ {ar?'عرض مميز قربك':'Featured near you'} · {localBoost.title}</Link>}
    {status==='loading'&&!stageCount&&<div className="stage-placeholder" role="status">
     <span className="stage-loading-word">FOMO</span>{ar?'جار جلب العروض…':'Finding offers…'}
     <FomoShieldBadge ar={ar}/>
@@ -492,8 +515,8 @@ export function SwipeStage(){
     <Link className="stage-bid" href="/sell"><Camera size={18} aria-hidden="true"/>{ar?'قدّر السعر بالصورة':'Estimate price from a photo'}</Link>
     <Link className="stage-secondary" href="/market">{ar?'استكشف السوق':'Explore the market'}</Link>
    </div>}
-   {shownStock.map((listing,i)=><StockStage key={listing.id} listing={listing} active={i===index}/>)}
-   {items.map((item,i)=><StageSlide key={item.id} item={item} active={i===index} near={Math.abs(i-index)<=1} offset={offset}
+   {shownStock.map((listing,i)=><StockStage key={listing.id} listing={listing} active={i===index} boosted={boostIds.has(listing.id)}/>)}
+   {items.map((item,i)=><StageSlide key={item.id} item={item} active={i+shownStock.length===index} near={Math.abs(i+shownStock.length-index)<=1} offset={offset} boosted={boostIds.has(item.live.listing_id)} verified={verified.includes(item.sellerId||'')}
     photos={photos[item.live.listing_id]||[]}/>)}
   </main>
   {intro&&<div className="stage-intro" aria-hidden="true"><span>3</span><span>2</span><span>1</span><strong>SOLD!</strong></div>}

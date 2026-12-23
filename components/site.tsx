@@ -28,12 +28,11 @@ export function Site({ children }: { children: React.ReactNode }) {
   useEffect(()=>{
     const media=window.matchMedia('(prefers-color-scheme: dark)');
     function apply(){
-      const mode=localStorage.getItem('tofahat-appearance')||'system',hour=new Date().getHours();
-      document.documentElement.dataset.theme=(mode==='dark'||(mode==='system'&&media.matches)||(mode==='auto'&&(hour<7||hour>=19)))?'dark':'light';
+      const mode=localStorage.getItem('tofahat-appearance')||'system';
+      document.documentElement.dataset.theme=(mode==='dark'||(mode!=='light'&&media.matches))?'dark':'light';
     }
     apply();media.addEventListener('change',apply);window.addEventListener('tofahat-theme',apply);
-    const timer=window.setInterval(apply,60000);
-    return ()=>{media.removeEventListener('change',apply);window.removeEventListener('tofahat-theme',apply);clearInterval(timer);};
+    return ()=>{media.removeEventListener('change',apply);window.removeEventListener('tofahat-theme',apply);};
   },[]);
   function toggle() {
     const next = locale === 'ar' ? 'en' : 'ar';

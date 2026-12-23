@@ -84,11 +84,45 @@ existing production schema before using store setup. `FOMO2027` is seeded as a
 the checkout total, so the campaign terms and funding must be approved before an
 operator activates it. The seed does not issue 5,000-piaster wallet credits.
 
-For generated reels, configure `AI_REEL_API_URL` and `AI_REEL_API_KEY` for a
-provider accepting `title`, `image_urls`, `duration_seconds: 4`, `aspect_ratio:
-"9:16"` and `locale`, and returning an HTTPS `video_url` or `url`. Generation after
-publication is best effort. Owners can retry from their profile. Without a provider,
-products remain available with their photos. Fomo Boost prepares a shareable link
-and a budget estimate, then opens Meta Ads Manager for campaign review and payment.
-It does not publish or charge for ads automatically. Instagram, TikTok and Snapchat
-sharing uses the device share sheet where supported.
+## Marketplace monetization and checkout
+
+Apply `supabase/migrations/20270103000000_monetization_tiers_and_kyc.sql`
+after the existing migrations. Configure the server-side `DATABASE_URL`,
+`FOMO_APP_URL`, a private `FOMO_KYC_BUCKET`, and the prices in minor units
+shown in `.env.example`. Keep `FOMO_GATEWAY_LIVE=false` until the relevant
+gateway and prices are ready. Preview checkout never moves money or grants
+benefits. Enable live mode only after testing with the merchant's actual
+provider account. The scheduled reconciliation endpoint requires `CRON_SECRET`
+and a hosting plan that supports the configured schedule.
+
+Deal is a fixed-price listing. The existing marketplace requires a device
+inspection or an active merchant account for public trading and auctions.
+FOMO Live starts an eligible auction and generates a
+silent, four-second product motion reel from the uploaded photo. Boost requires
+a separate confirmed payment and lasts 24 hours. Reels use FFmpeg and the
+`review-media` and `listing-videos` storage buckets. The generated motion
+is a photo animation, not a generative reconstruction. It has no audio track.
+A paid verification subscription and approved identity review are both required
+for the public badge. Stripe renews monthly. Paymob and Tap access lasts
+30 days and is renewed manually. Review applications in the admin dashboard.
+
+Partner percentages apply to the platform fee. Direct brackets are 15%,
+22% and 30% at 1–10, 11–30 and 31+ active attributions. Tier 2 rates are
+7%, 8.5% and 10%. Each reward is divided equally between cash and credits
+expiring after 60 days. Cash-out creates a request for processing; it does not
+send a bank transfer automatically.
+
+Stripe, Paymob and Tap hosted checkout adapters are available for Boost and
+Verified. Named Paymob installment options appear only for configured
+integration IDs. Gateway availability depends on the merchant's contracts.
+Ordinary marketplace FOMO Shield orders still use the existing Stripe
+authorization flow. Separate InstaPay, Moyasar, Mylerz, SMSA, Aramex, Quiqup,
+DHL and FedEx integrations remain unimplemented. Provider status reflects
+configuration and recorded payments, not a guarantee of live availability.
+
+Optional shipping uses OTO quotes or configured Bosta city rates. Set
+`FOMO_SHIPPING_LIVE=true`, package dimensions, and the relevant provider
+credentials. Bosta rates are a JSON object keyed by city with `amountMinor`
+and optional `etaHours`. The seller creates a shipment after verification.
+Carrier-specific rates, service availability and live transactions must be
+validated with the merchant account before rollout.

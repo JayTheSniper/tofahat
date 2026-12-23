@@ -1,6 +1,7 @@
 import { timingSafeEqual } from 'node:crypto';
 import { serviceSupabase } from '@/lib/supabase-request';
 import { stripeRequest } from '@/lib/fomo-shield';
+import { reconcileCommerce } from '@/lib/commerce-revenue';
 
 function authorized(value: string | null, secret: string) {
   const token = value?.match(/^Bearer\s+(.+)$/i)?.[1] || '';
@@ -33,5 +34,9 @@ export async function POST(request: Request) {
       retry++;
     }
   }
-  return Response.json({ scanned: rows.length, voided, retry }, { headers: { 'Cache-Control': 'no-store' } });
+  let commerce:{checked:number;paid:number}|null=null;
+  try{commerce=await reconcileCommerce();}catch{console.error('Commerce reconciliation deferred');}
+  return Response.json({ scanned: rows.length, voided, retry, commerce }, { headers: { 'Cache-Control': 'no-store' } });
 }
+
+export const GET=POST;

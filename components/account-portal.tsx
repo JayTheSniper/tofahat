@@ -10,6 +10,7 @@ import { Appearance } from './appearance';
 import { PasskeyAction } from './passkey-action';
 import { MarketSettings } from './market-settings';
 import { LegalConsent } from './legal-consent';
+import { VerifiedUpgrade } from './verified-upgrade';
 
 export function AccountPortal(){
  const ar=useLocale()==='ar',[user,setUser]=useState<string|null|undefined>(undefined),[consent,setConsent]=useState(false);
@@ -33,6 +34,8 @@ export function AccountPortal(){
    <section className="account-section"><div className="actions"><span>{ar?'المظهر':'Appearance'}</span><Appearance/></div>
     <PasskeyAction register/></section>
    <MarketSettings/>
+   <VerifiedUpgrade/>
+   <Link className="secondary" href="/partners">{ar?'مركز الشركاء':'Partner hub'}</Link>
    <button className="secondary" onClick={()=>void signOut()}>{ar?'تسجيل الخروج':'Sign out'}</button>
   </>:<section className="account-section"><LegalConsent checked={consent} onChange={setConsent}/><CompactSignIn consent={consent}/></section>}
   <nav className="account-legal" aria-label={ar?'المعلومات القانونية':'Legal information'}>

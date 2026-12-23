@@ -16,12 +16,14 @@ export function PublicProfile({id,byHandle=false}:{id:string;byHandle?:boolean})
  const ar=useLocale()==='ar';
  const [profile,setProfile]=useState<Reputation|null>(null),[posts,setPosts]=useState<Post[]>([]);
  const [tab,setTab]=useState<'posts'|'reviews'>('posts'),[loaded,setLoaded]=useState(false);
+ const [paidVerified,setPaidVerified]=useState(false);
  const [viewerId,setViewerId]=useState(''),[replyDrafts,setReplyDrafts]=useState<Record<string,string>>({}),[replyBusy,setReplyBusy]=useState(false),[message,setMessage]=useState('');
  const load=useCallback(async()=>{const db=getSupabase();if(!db){setLoaded(true);return;}
    const {data:{user}}=await db.auth.getUser();setViewerId(user?.id||'');
    const rep=await (byHandle?db.rpc('market_reputation_by_handle_v1',{p_handle:id}):db.rpc('market_reputation_v1',{p_id:id}));
    const reputation=(rep.data||null) as Reputation|null;
    const content=reputation?.id?await db.from('listings').select('id,title,image_url,video_url,created_at').eq('owner_id',reputation.id).eq('status','active').eq('is_sample',false).order('created_at',{ascending:false}).limit(60):null;
+   if(reputation?.id){try{const r=await fetch('/api/monetization/status?userId='+encodeURIComponent(reputation.id));const result=await r.json() as {verified:boolean};setPaidVerified(result.verified===true);}catch{setPaidVerified(false);}}
    setProfile(reputation);setPosts((content?.data||[]) as Post[]);setLoaded(true);
  },[id,byHandle]);
  useEffect(()=>{let active=true;queueMicrotask(()=>void load().catch(()=>{if(active)setLoaded(true);}));return()=>{active=false;};},[load]);
@@ -43,6 +45,7 @@ export function PublicProfile({id,byHandle=false}:{id:string;byHandle?:boolean})
    <div className="public-profile-summary">
     <h1 dir="auto">{profile.name}</h1>{profile.handle&&<p className="muted" dir="ltr">@{profile.handle}</p>}<p className="muted">{profile.city||''}</p>
     <p className="profile-rating"><strong>★ {profile.rating??'—'}</strong> <span>{ar?'من تسليمات موثقة':'from verified handovers'}</span></p>
+    {paidVerified&&<strong className="fomo-verified-badge">✓ FOMO Verified</strong>}
     {profile.community_verified&&<strong className="community-badge">✓ {ar?'موثوق بتقييمات العملاء':'Trusted by buyers'}</strong>}
    </div>
    <div className="public-profile-numbers"><div><strong>{profile.completed_deals??posts.length}</strong><span>{ar?'صفقات مكتملة':'Completed deals'}</span></div><div><strong>{profile.reviewers}</strong><span>{ar?'تقييمات موثقة':'Verified reviews'}</span></div>

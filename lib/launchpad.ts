@@ -6,7 +6,7 @@ export const launchPromoDefault='FOMO2027';
 export const launchLimit=10;
 export const launchConditions=['like_new','good','fair','unknown'] as const;
 export type LaunchCondition=typeof launchConditions[number];
-export type LaunchMode='auction'|'fixed';
+export type LaunchMode='auction'|'fixed'|'boost';
 
 export function launchCode(value:unknown):string{
  if(typeof value!=='string')return '';
@@ -25,6 +25,6 @@ export function launchItemDetails(value:Record<string,unknown>){
  const notes=typeof value.notes==='string'?value.notes.trim().slice(0,500):'';
  const sku=typeof value.sku==='string'?value.sku:'';
  if(title.length<2||title.length>120||!marketCategories.some(c=>c===category)||!launchConditions.some(c=>c===condition)||
-  !['auction','fixed'].includes(mode)||!Number.isFinite(price)||price<1||price>10000000||!/^[a-z0-9-]{12,64}$/i.test(sku))return null;
+  !['auction','fixed','boost'].includes(mode)||!Number.isFinite(price)||price<1||price>10000000||!/^[a-z0-9-]{12,64}$/i.test(sku))return null;
  return {title,category,condition,mode:mode as LaunchMode,price:Math.round(price*100),notes,sku};
 }
