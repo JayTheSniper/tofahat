@@ -5,7 +5,7 @@
       "path": "/api/cron/market-push",
       "schedule": "* * * * *",
       "requestMethod": "GET",
-      "jitter": 0
+      "jitter": 1
     },
     "fomo-shield-expire": {
       "path": "/api/cron/fomo-shield-expire",
