@@ -18,7 +18,7 @@ export function StockStage({listing,active,boosted=false}:{listing:StockListing;
     <Image src={listing.image_url} alt="" fill className="stage-product-photo" sizes="100vw" unoptimized/>}</div>
   </div>
   <div className="stage-shade" aria-hidden="true"/>
-  <div className="stage-top-meta">{boosted&&<span className="stage-chip stage-boost-chip">⚡ FOMO Boost</span>}<span className="stage-chip"><Package size={15}/>{ar?'متاح للشراء':'In stock'}</span></div>
+  <div className="stage-top-meta">{boosted&&<span className="stage-chip stage-boost-chip">⚡ FomoDeal Boost</span>}<span className="stage-chip"><Package size={15}/>{ar?'متاح للشراء':'In stock'}</span></div>
   <div className="stock-stage-content"><small>{listing.city}</small><h2>{listing.title}</h2><strong>{money(listing.price_piasters,locale)}</strong>
    <div><Link className="stage-bid" href={'/listing/'+listing.id}>{ar?'شاهد المنتج':'View item'} <ArrowUpRight size={18}/></Link>
     <ShareButton path={'/listing/'+listing.id} title={listing.title} shareText={ar?'شاهد هذا المنتج على فوموديل':'See this item on FomoDeal'}/></div>

@@ -20,5 +20,5 @@ export async function GET(){
    availability:'https://schema.org/InStock',validThrough:a.ends_at}
  }))};
  return Response.json({server_now:new Date(now).toISOString(),auctions,jsonld},
-  {headers:{'Cache-Control':'public, s-maxage=5, stale-while-revalidate=10'}});
+  {headers:{'Cache-Control':'public, s-maxage=10, stale-while-revalidate=59'}});
 }

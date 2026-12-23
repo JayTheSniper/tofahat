@@ -6,7 +6,7 @@ import { useLocale } from './site';
 import { useActionSheet } from './action-sheet';
 
 type Story={id:string;owner_id:string;video_url:string;caption:string;created_at:string};
-export function SellerStories(){
+export function SellerStories({allowAdd=true}:{allowAdd?:boolean}){
  const ar=useLocale()==='ar',openAction=useActionSheet();
  const [stories,setStories]=useState<Story[]>([]),[viewer,setViewer]=useState<Story|null>(null),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
  const fileInput=useRef<HTMLInputElement>(null),dialog=useRef<HTMLDialogElement>(null);
@@ -42,10 +42,10 @@ export function SellerStories(){
   finally{setBusy(false);}
  }
  return <><div className="seller-stories" aria-label={ar?'فيديوهات البائعين':'Seller stories'}>
-  <input className="story-file-input" ref={fileInput} type="file" accept="video/mp4,video/quicktime,video/webm" capture="environment" disabled={busy} tabIndex={-1} aria-hidden="true" onChange={e=>{void add(e.target.files?.[0]);e.currentTarget.value='';}}/>
-  <button className="story-bubble story-add" type="button" disabled={busy} onClick={()=>fileInput.current?.click()} aria-label={ar?'أضف ستوريك':'Add your story'}>
-   <span className="story-add-icon"><Plus size={19}/></span><small>{ar?'+ ستوريك':'+ Your story'}</small>
-  </button>
+  {allowAdd&&<><input className="story-file-input" ref={fileInput} type="file" accept="video/mp4,video/quicktime,video/webm" capture="environment" disabled={busy} tabIndex={-1} aria-hidden="true" onChange={e=>{void add(e.target.files?.[0]);e.currentTarget.value='';}}/>
+  <button className="story-bubble story-add" type="button" disabled={busy} onClick={()=>fileInput.current?.click()} aria-label={ar?'أضف قصة':'Add your story'}>
+   <span className="story-add-icon"><Plus size={19}/></span><small>{ar?'أضف قصة':'Add story'}</small>
+  </button></>}
   {stories.map(story=><button className="story-bubble" key={story.id} type="button" onClick={()=>setViewer(story)} aria-label={ar?'شاهد ستوري':'Watch story'}>
    <span className="story-ring">{story.owner_id===stories[0]?.owner_id?'ف':'•'}</span><small>{story.owner_id===stories[0]?.owner_id?(ar?'بائع':'Seller'):(ar?'متجر':'Shop')}</small>
   </button>)}

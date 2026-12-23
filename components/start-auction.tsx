@@ -39,17 +39,17 @@ export function StartAuction({listingId}:{listingId:string}){
   setBusy(true);
   try{
    const r=auctionType==='reverse'?await db.rpc('create_reverse_drop_v1',{p_listing:listingId,p_start:value,p_floor:floorValue,p_drop:dropValue,p_minutes:duration}):await db.rpc('create_live_bidding_v2',{p_listing:listingId,p_start:value,p_minutes:duration,p_delay:Number(delay)});
-   setMessage(r.error?(ar?'تعذر بدء المزاد. تحقق من ملكية الإعلان وحالة المزاد.':'Unable to start. Check listing ownership and auction status.'):
-     (ar?'تم بدء المزاد.':'Auction started.'));
+   setMessage(r.error?(ar?'تعذر بدء السوق. تحقق من ملكية الإعلان وحالة السوق.':'Unable to start. Check listing ownership and market status.'):
+     (ar?'تم بدء السوق.':'Market started.'));
   }finally{setBusy(false);}
  }
  if(!owner)return null;
- return <details className="panel"><summary>{ar?'بدء مزاد لهذا الإعلان':'Start an auction for this listing'}</summary>
-  <p className="muted">{ar?'لصاحب الإعلان فقط. اختر مزاداً تصاعدياً أو سعراً هابطاً؛ المطالبة تخضع لعربون التحقق.':'Listing owners only. Choose ascending bids or a reverse price drop; claiming requires a verified bidder hold.'}</p>
-  <label>{ar?'نوع المزاد':'Auction format'}<select className="field" value={auctionType} onChange={e=>setAuctionType(e.target.value as 'ascending'|'reverse')}><option value="ascending">{ar?'مزاد تصاعدي 🔥':'Ascending auction 🔥'}</option><option value="reverse">{ar?'سعر هابط ⚡':'Reverse price drop ⚡'}</option></select></label>
+ return <details className="panel"><summary>{ar?'بدء سوق لهذا الإعلان':'Start an market for this listing'}</summary>
+  <p className="muted">{ar?'لصاحب الإعلان فقط. اختر سوقاً تصاعدياً أو سعراً هابطاً؛ المطالبة تخضع لعربون التحقق.':'Listing owners only. Choose ascending bids or a reverse price drop; claiming requires a verified bidder hold.'}</p>
+  <label>{ar?'نوع السوق':'Market format'}<select className="field" value={auctionType} onChange={e=>setAuctionType(e.target.value as 'ascending'|'reverse')}><option value="ascending">{ar?'سوق تصاعدي 🔥':'Ascending market 🔥'}</option><option value="reverse">{ar?'سعر هابط ⚡':'Reverse price drop ⚡'}</option></select></label>
   <input className="field" type="number" min="1" placeholder={ar?'سعر البداية بالجنيه':'Starting price in EGP'} value={start} onChange={e=>setStart(e.target.value)}/>
   {auctionType==='reverse'&&<><input className="field" type="number" min="1" placeholder={ar?'السعر الأدنى بالجنيه':'Floor price in EGP'} value={floor} onChange={e=>setFloor(e.target.value)}/><input className="field" type="number" min="0.01" placeholder={ar?'مقدار الهبوط كل ثانية بالجنيه':'Price drop per second in EGP'} value={drop} onChange={e=>setDrop(e.target.value)}/></>}
-  <label>{ar?'وضع مدة المزاد':'Auction duration mode'}
+  <label>{ar?'وضع مدة السوق':'Market duration mode'}
    <select className="field" value={mode} onChange={e=>{setMode(e.target.value);if(e.target.value!=='auto')setMinutes(e.target.value);}}>
     <option value="auto">{ar?'اقتراح حسب النشاط':'Activity recommendation'} · {recommended} min</option>
     <option value="5">{ar?'وضع الذروة':'Rush'} · 5 min</option>
@@ -60,7 +60,7 @@ export function StartAuction({listingId}:{listingId:string}){
   <label>{ar?'البدء بعد دقائق، صفر للبدء فوراً':'Start delay in minutes, zero for now'}
    <input className="field" type="number" min="0" max="10080" value={delay} onChange={e=>setDelay(e.target.value)}/>
   </label>
-  <button className="primary" disabled={busy} onClick={()=>void create()}>{ar?'ابدأ المزاد':'Start auction'}</button>
-  {message&&<p role="status">{message} <Link href="/auctions">{ar?'ساحة المزادات':'Auction stage'}</Link></p>}
+  <button className="primary" disabled={busy} onClick={()=>void create()}>{ar?'ابدأ السوق':'Start market'}</button>
+  {message&&<p role="status">{message} <Link href="/auctions">{ar?'ساحة الأسواق':'Market stage'}</Link></p>}
  </details>;
 }

@@ -83,7 +83,7 @@ export function MascotCaption({ar}:{ar:boolean}){
  const {event,sequence}=useMascotMotion();
  if(!event)return null;
  const labels:Record<MascotEvent,[string,string]>={
-  start:['بدأ المزاد! 🔔','The auction is live! 🔔'],bid:['🔥 عاش! المزايدة ولعت!','🔥 The bidding is heating up!'],
+  start:['بدأ السوق! 🔔','The market is live! 🔔'],bid:['🔥 عاش! المزايدة ولعت!','🔥 The bidding is heating up!'],
   overtime:['⚡ زودنا 5 ثوانٍ!','⚡ 5 seconds added!'],end:['انتهت الجولة 🔔','Round ended 🔔'],
   win:['مبروك الفوز! 🎉','Congratulations! 🎉'],ring:['رن الجرس! 🔔','Bell ringing! 🔔'],
   countdown:['العدّ التنازلي!','Final countdown!']

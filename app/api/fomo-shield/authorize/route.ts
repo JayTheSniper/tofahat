@@ -20,7 +20,7 @@ export async function POST(request: Request) {
   const listing = listingRow as { title?: string | null; currency?: string | null } | null;
   if (!listing) return Response.json({ error: 'Listing unavailable.' }, { status: 404 });
   const currency = String(listing.currency || 'EGP').toUpperCase();
-  if (!['EGP', 'SAR'].includes(currency)) return Response.json({ error: 'Fomo Shield supports EGP and SAR orders.' }, { status: 409 });
+  if (!['EGP', 'SAR'].includes(currency)) return Response.json({ error: 'FomoDeal Shield supports EGP and SAR orders.' }, { status: 409 });
   const amount = Number(order.buyer_total_due_piasters);
   if (!Number.isSafeInteger(amount) || amount < 100 || amount > 50_000_000) return Response.json({ error: 'Order amount is outside the supported authorization range.' }, { status: 409 });
 
@@ -29,7 +29,7 @@ export async function POST(request: Request) {
     p_order: body.orderId, p_provider: provider, p_idempotency: randomUUID(),
   });
   const hold = holdValue as { hold_id?: string } | null;
-  if (holdError || !hold?.hold_id) return Response.json({ error: 'Could not prepare the authorization hold. Apply the Fomo Shield migration and check the order state.' }, { status: 409 });
+  if (holdError || !hold?.hold_id) return Response.json({ error: 'Could not prepare the authorization hold. Apply the FomoDeal Shield migration and check the order state.' }, { status: 409 });
 
   if (provider === 'sandbox') {
     if (process.env.FOMO_SHIELD_SANDBOX !== 'true') return Response.json({ error: 'Sandbox mode is disabled. Configure a payment provider.' }, { status: 503 });

@@ -58,7 +58,7 @@ export function RegionalProvider({children,ar}:{children:React.ReactNode;ar:bool
      </div>
      <p>{ar?'وسائل دفع شائعة محلياً':'Common local payment methods'} · {regions[selection.region].payments.join(' / ')}</p>
     </>}
-    <p className="muted">{ar?'الاختيار يفلتر المزادات حسب المدينة. تُعرض الأسعار بعملة الإعلان، دون تحويل تلقائي.':'Selection filters auctions by city. Prices retain their listing currency without automatic conversion.'}</p>
+    <p className="muted">{ar?'الاختيار يفلتر الأسواق حسب المدينة. تُعرض الأسعار بعملة الإعلان، دون تحويل تلقائي.':'Selection filters markets by city. Prices retain their listing currency without automatic conversion.'}</p>
     <button className="primary" onClick={()=>dialog.current?.close()}>{ar?'تم':'Done'}</button>
    </div>
   </dialog>

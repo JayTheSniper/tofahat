@@ -1,0 +1,5 @@
+'use client';
+import { ArrowDownToLine, BellRing } from 'lucide-react';
+import { useLocale } from '@/components/site';
+import Link from 'next/link';
+export default function DownloadPage(){const ar=useLocale()==='ar';return <main className="panel download-page" dir={ar?'rtl':'ltr'}><span className="download-icon"><BellRing size={24}/></span><h1>{ar?'تابع أسواقك من تطبيق فوموديل':'Follow markets in the FomoDeal app'}</h1><p>{ar?'فعّل التنبيهات التي تختارها لتعرف عند بدء سوق يطابق الفئات أو الكلمات التي تهمك. لن نرسل تنبيهات قبل موافقتك، ويمكنك إيقافها في أي وقت.':'Choose the categories and keywords you care about, then enable alerts for matching markets. Alerts require your permission and can be turned off at any time.'}</p><button className="primary" onClick={()=>window.dispatchEvent(new Event('fomodeal-install'))}><ArrowDownToLine size={18}/>{ar?'تثبيت التطبيق':'Install app'}</button><Link className="secondary" href="/market">{ar?'اختيار اهتمامات التنبيه':'Choose alert interests'}</Link><small>{ar?'على iPhone: افتح الصفحة في Safari ثم مشاركة ← إضافة إلى الشاشة الرئيسية.':'On iPhone, open in Safari and choose Share → Add to Home Screen.'}</small></main>}

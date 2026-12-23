@@ -1,7 +1,7 @@
 'use client';
 import { useRef } from 'react';
 import Link from 'next/link';
-import { Search, Gavel, MessageCircle, Wallet, Languages, X, ArrowDownToLine, Store, Users, ChevronDown } from 'lucide-react';
+import { Search, Gavel, MessageCircle, Wallet, Languages, X, ArrowDownToLine, Store, Users, ChevronDown, Repeat2 } from 'lucide-react';
 import { BrandLogo } from './brand-art';
 import { MarketNotifications } from './market-notifications';
 import type { Locale } from '@/lib/market';
@@ -11,8 +11,8 @@ export function HeaderMenu({locale,onToggle}:{locale:Locale;onToggle:()=>void}){
  const close=()=>dialog.current?.close();
  return <div className="header-brand-nav">
   <button type="button" className="brand brand-menu-trigger" aria-label={ar?'الملف والإعدادات':'Profile and settings'}
-   aria-haspopup="dialog" onClick={()=>dialog.current?.showModal()}><BrandLogo/></button>
-  <Link className="header-search" href="/market" aria-label={ar?'بحث في المنتجات والمزادات':'Search products and auctions'}>
+   aria-haspopup="dialog" onClick={()=>dialog.current?.showModal()}><BrandLogo/><span className="header-brand-lockup">{ar?'فوموديل':'FomoDeal'}</span></button>
+  <Link className="header-search" href="/market" aria-label={ar?'بحث في المنتجات والأسواق':'Search products and markets'}>
    <Search size={19}/><span>{ar?'بحث':'Search'}</span>
   </Link>
   <dialog ref={dialog} className="header-menu-dialog" onClick={e=>{if(e.target===e.currentTarget)close();}}>
@@ -22,7 +22,7 @@ export function HeaderMenu({locale,onToggle}:{locale:Locale;onToggle:()=>void}){
     </div>
     <div className="header-menu-notifications"><MarketNotifications/></div>
     <nav className="header-menu-links" aria-label={ar?'التنقل الرئيسي':'Main navigation'}>
-     <Link href="/" onClick={close}><Gavel size={19}/>{ar?'المزادات الحية':'Live auctions'}</Link>
+     <Link href="/" onClick={close}><Gavel size={19}/>{ar?'الأسواق الحية':'Live market'}</Link>
      <Link href="/offers" onClick={close}><MessageCircle size={19}/>{ar?'اطلبها الآن':'Request an item'}</Link>
      <Link href="/wallet" onClick={close}><Wallet size={19}/>{ar?'محفظتي والطلبات':'Wallet & orders'}</Link>
     </nav>
@@ -30,6 +30,8 @@ export function HeaderMenu({locale,onToggle}:{locale:Locale;onToggle:()=>void}){
      <summary><span>{ar?'خدمات فوموديل':'More from FomoDeal'}</span><ChevronDown size={17}/></summary>
      <nav className="header-menu-more-links" aria-label={ar?'خدمات أخرى':'More services'}>
       <Link href="/partners" onClick={close}><Users size={18}/>{ar?'مركز الشركاء':'Partner hub'}</Link>
+      <Link href="/exchange" onClick={close}><Repeat2 size={18}/>{ar?'مبادلة الأجهزة':'Device exchange'}</Link>
+      <Link href="/sell" onClick={close}><Store size={18}/>{ar?'بيع جهازك':'Sell a device'}</Link>
       <Link href="/merchants" onClick={close}><Store size={18}/>{ar?'بوابة التجار':'Merchant portal'}</Link>
       <Link className="header-join-link" href="/join" onClick={close}><Store size={18}/>{ar?'انضم كتاجر أو شريك ⚡':'Join as a merchant or partner ⚡'}</Link>
      </nav>

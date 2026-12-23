@@ -1,11 +1,13 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { Apple, Bell, Copy, RefreshCw, Share2, Wallet, Zap } from 'lucide-react';
 import { getSupabase } from '@/lib/supabase';
 import { useLocale } from './site';
 import { money } from '@/lib/market';
 import { PartnerBrackets, PartnerRevenuePanel } from './partner-revenue-panel';
+import { qrDataUrl } from '@/lib/venue-qr';
 
 type Tier='certified'|'gold'|'diamond';
 type Summary={referral_code:string;tier:Tier;valid_until:string;cash_piasters:number;credit_piasters:number;referrals:number};
@@ -72,8 +74,10 @@ export function PartnerHub(){
   return()=>{subscription.unsubscribe();clearInterval(timer);if(channel)void db.removeChannel(channel);};
  },[refresh]);
  const shareUrl=summary?`https://fomodeal.com/?ref=${encodeURIComponent(summary.referral_code)}`:'';
+ const referralQr=shareUrl?qrDataUrl(shareUrl):'';
  async function share(){if(!shareUrl)return;try{if(navigator.share)await navigator.share({title:'FomoDeal',url:shareUrl});else await copy();}catch{setMessage(ar?'تعذرت المشاركة.':'Sharing was cancelled or unavailable.');}}
  async function copy(){if(!shareUrl)return;try{await navigator.clipboard.writeText(shareUrl);setMessage(ar?'تم نسخ رابط الإحالة.':'Referral link copied.');}catch{setMessage(ar?'تعذر النسخ.':'Could not copy the link.');}}
+ function downloadReferralQr(){if(!referralQr)return;const link=document.createElement('a');link.href=referralQr;link.download='fomodeal-partner-qr.svg';document.body.append(link);link.click();link.remove();}
  const tierLabel=(tier:Tier)=>tier==='diamond'?(ar?'ماسي':'Diamond'):tier==='gold'?(ar?'ذهبي':'Gold'):(ar?'معتمد':'Certified');
  const bracketCount=summary?.referrals||0;
  const currentTier:Tier=bracketCount>30?'diamond':bracketCount>10?'gold':'certified';
@@ -83,7 +87,7 @@ export function PartnerHub(){
  const walletPassUrl=process.env.NEXT_PUBLIC_FOMODEAL_WALLET_PASS_URL;
  return <main className="partner-page">
   <header className="page-heading"><span className="merchant-icon"><Wallet size={22}/></span><div><p className="eyebrow">{ar?'شركاء فوموديل':'FOMODEAL PARTNERS'}</p><h1>{ar?'شارك واكسب مع فوموديل':'Share FomoDeal'}</h1></div></header>
-  <p className="muted">{ar?'تُسجّل العمولات بعد الدفع والتسليم المؤكد. يُقسّم الاستحقاق ٥٠٪ نقداً و٥٠٪ رصيد فوموديل صالحاً ٦٠ يوماً.':'Commissions post after payment and verified handover, split 50% cash and 50% Fomo credits valid for 60 days.'}</p>
+  <p className="muted">{ar?'تُسجّل العمولات بعد الدفع والتسليم المؤكد. يُقسّم الاستحقاق ٥٠٪ نقداً و٥٠٪ رصيد فوموديل صالحاً ٦٠ يوماً.':'Commissions post after payment and verified handover, split 50% cash and 50% FomoDeal credits valid for 60 days.'}</p>
   <PartnerBrackets/>
   {signedIn&&<PartnerRevenuePanel referral={summary?.referral_code||''}/>}
   {!signedIn&&<section className="panel"><h2>{ar?'سجّل الدخول لعرض محفظتك':'Sign in to view your partner wallet'}</h2><Link className="primary" href="/account">{ar?'فتح الحساب':'Open account'}</Link></section>}
@@ -91,14 +95,15 @@ export function PartnerHub(){
    {summary&&<>
     <section className="panel partner-balance-grid">
      <article><span>{ar?'الرصيد النقدي':'Cash balance'}</span><strong>{money(Math.max(0,cash-convertedCash),locale)}</strong></article>
-     <article><span>{ar?'رصيد فوموديل · صالح ٦٠ يوماً':'Fomo credits · 60 days'}</span><strong>{money(credits+convertedCredits,locale)}</strong></article>
+     <article><span>{ar?'رصيد فوموديل · صالح ٦٠ يوماً':'FomoDeal credits · 60 days'}</span><strong>{money(credits+convertedCredits,locale)}</strong></article>
      <article><span>{ar?'الإحالات':'Referrals'}</span><strong>{summary.referrals}</strong></article>
     </section>
-    <section className="panel fomo-convert"><div><p className="eyebrow"><Zap size={16}/>{ar?'زيادة فورية ١٠٪':'Instant +10% bonus'}</p><p className="muted">{ar?'حوّل الرصيد النقدي المؤهل إلى رصيد فوموديل مغلق، صالح ٦٠ يوماً.':'Convert eligible cash to closed-loop Fomo credit, valid for 60 days.'}</p></div><button className="primary" disabled={busy||cash<=convertedCash} onClick={()=>void convertCash()}>{ar?'حوّل الآن':'Convert cash +10%'}</button></section>
+    <section className="panel fomo-convert"><div><p className="eyebrow"><Zap size={16}/>{ar?'زيادة فورية ١٠٪':'Instant +10% bonus'}</p><p className="muted">{ar?'حوّل الرصيد النقدي المؤهل إلى رصيد فوموديل مغلق، صالح ٦٠ يوماً.':'Convert eligible cash to closed-loop FomoDeal credit, valid for 60 days.'}</p></div><button className="primary" disabled={busy||cash<=convertedCash} onClick={()=>void convertCash()}>{ar?'حوّل الآن':'Convert cash +10%'}</button></section>
     <section className="panel partner-share">
      <div><p className="eyebrow">{ar?'مستوى الشريك':'PARTNER TIER'}</p><h2>{tierLabel(currentTier)} · {rate}%</h2><p className="muted">{ar?'صالح حتى':'Valid until'} {new Date(summary.valid_until).toLocaleDateString(ar?'ar-EG':'en-US')}</p></div>
      <label>{ar?'رمز إحالتك':'Your referral code'}<input className="field" readOnly dir="ltr" value={summary.referral_code}/></label>
      <div className="actions"><button className="primary" onClick={()=>void share()}><Share2 size={17}/>{ar?'مشاركة الرابط':'Share link'}</button><button className="secondary" onClick={()=>void copy()}><Copy size={17}/>{ar?'نسخ':'Copy'}</button></div>
+     <div className="partner-referral-qr"><Image src={referralQr} width={160} height={160} alt={ar?'رمز QR لرابط الإحالة':'Referral link QR code'} unoptimized/><strong>{ar?'شريك معتمد لدى فوموديل':'Verified FomoDeal partner'}</strong><small>{ar?'الإحالة صالحة لمدة ١٢ شهراً':'12-month referral attribution'}</small><button type="button" className="secondary" onClick={downloadReferralQr}><Copy size={15}/>{ar?'تنزيل QR':'Download QR'}</button></div>
     </section>
     <section className="panel partner-tier-grid" aria-label={ar?'مستويات العمولة':'Commission tiers'}>
      {([['certified',15],['gold',22],['diamond',30]] as const).map(([tier,value])=><article className={currentTier===tier?'active':''} key={tier}><strong>{tierLabel(tier)}</strong><span>{value}%</span></article>)}
@@ -113,7 +118,7 @@ export function PartnerHub(){
     </section>
    </>}
    <section className="panel partner-earnings"><div className="section-heading"><h2>{ar?'الأرباح المباشرة':'Live earnings'}</h2><button className={soundEnabled?'primary':'secondary'} onClick={()=>setSoundEnabled(!soundEnabled)}><Bell size={16}/>{soundEnabled?(ar?'الصوت مفعّل':'Sound on'):(ar?'فعّل رنين Cha‑Ching':'Enable Cha‑Ching')}</button></div>
-    {!entries.length?<p className="muted">{ar?'ستظهر الأرباح بعد اكتمال طلب مؤهل.':'Earnings appear after an eligible order is completed.'}</p>:entries.map(entry=><article className="partner-earning-row" key={entry.id}><div><strong>{entry.bucket==='cash'?(ar?'نقدي':'Cash'):(ar?'رصيد فوموديل':'Fomo credit')}</strong><small className="muted">{entry.source==='team'?(ar?'متجر من الفريق':'Field team store'):entry.level===2?(ar?'المستوى الثاني':'Tier 2'):(ar?'إحالة':'Referral')} · {new Date(entry.created_at).toLocaleString(ar?'ar-EG':'en-US')}</small></div><strong className="price">+{money(entry.amount_piasters,locale)}</strong></article>)}
+    {!entries.length?<p className="muted">{ar?'ستظهر الأرباح بعد اكتمال طلب مؤهل.':'Earnings appear after an eligible order is completed.'}</p>:entries.map(entry=><article className="partner-earning-row" key={entry.id}><div><strong>{entry.bucket==='cash'?(ar?'نقدي':'Cash'):(ar?'رصيد فوموديل':'FomoDeal credit')}</strong><small className="muted">{entry.source==='team'?(ar?'متجر من الفريق':'Field team store'):entry.level===2?(ar?'المستوى الثاني':'Tier 2'):(ar?'إحالة':'Referral')} · {new Date(entry.created_at).toLocaleString(ar?'ar-EG':'en-US')}</small></div><strong className="price">+{money(entry.amount_piasters,locale)}</strong></article>)}
    </section>
    <button className="secondary" disabled={busy} onClick={()=>void refresh()}><RefreshCw size={16}/>{ar?'تحديث المحفظة':'Refresh wallet'}</button>
   </>}

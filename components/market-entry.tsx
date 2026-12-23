@@ -33,8 +33,8 @@ export function MarketEntry({children}:{children:React.ReactNode}){
  if(signed&&accepted===null)return <main aria-busy="true"/>;
  if(signed&&accepted)return <>{children}</>;
  if(signed)return <AgreementStep busy={busy} message={message} onAccept={()=>void accept()}/>;
- return <main className="market-entry"><h1>{ar?'أهلاً، أنا فوموديل':'Hi, I’m Fomo'}</h1>
-  <p className="market-entry-welcome">{ar?'كيف أساعدك؟ سجّل دخولك للمتابعة إلى المزاد.':'How can I help? Sign in to continue to the auction.'}</p>
+ return <main className="market-entry"><h1>{ar?'مساعد فوموديل':'FomoDeal assistant'}</h1>
+  <p className="market-entry-welcome">{ar?'كيف أساعدك؟ سجّل دخولك للمتابعة إلى السوق.':'How can I help? Sign in to continue to the market.'}</p>
   <label className="entry-consent"><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/>
    <span>{ar?'أوافق على الشروط وسياسة الاسترداد. تسري قواعد البيع والتسليم بعد تأكيد الاستلام وفق السياسات والقوانين المعمول بها.':'I agree to the terms and refund policy. Sale and handover rules apply after confirmed receipt, subject to policy and applicable law.'}
     <span><Link href="/terms" target="_blank">{ar?'الشروط':'Terms'}</Link> · <Link href="/refund-policy" target="_blank">{ar?'الاسترداد':'Refund policy'}</Link></span>

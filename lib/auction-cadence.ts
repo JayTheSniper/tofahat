@@ -12,8 +12,8 @@ export function auctionCadenceLabel(phase: AuctionCadencePhase, locale: string):
   switch (phase) {
     case 'once': return ar ? 'حراج · واحد' : 'Going once';
     case 'twice': return ar ? 'حراج · اثنين' : 'Going twice';
-    case 'ended': return ar ? 'انتهى المزاد' : 'Auction ended';
-    default: return ar ? 'المزاد مستمر' : 'Auction live';
+    case 'ended': return ar ? 'انتهى السوق' : 'Market ended';
+    default: return ar ? 'السوق مستمر' : 'Market live';
   }
 }
 

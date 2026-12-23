@@ -37,8 +37,8 @@ export function AuctionPreview(){
  }
  return <>
   <button className="pill" onClick={start}><Play size={16}/> {ar?'معاينة':'Preview'}</button>
-  <dialog className="auction-preview-dialog" ref={ref} onClose={()=>setRunning(false)}>
-   <div className="header"><strong>{ar?'معاينة المزاد':'Auction preview'}</strong>
+  <dialog className="market-preview-dialog" ref={ref} onClose={()=>setRunning(false)}>
+   <div className="header"><strong>{ar?'معاينة السوق':'Market preview'}</strong>
     <button className="pill" onClick={()=>ref.current?.close()} aria-label={ar?'إغلاق':'Close'}><X size={18}/></button></div>
    <div className="preview-stage"><CharacterArt pose={bids%2?'point':'rest'}/>
     <div><strong>{ar?'سعر المعاينة':'Preview price'}</strong><p className="price">{money(price,locale)}</p>

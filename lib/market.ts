@@ -6,7 +6,7 @@ export type Listing = {
 export const words = {
   ar: {
     brand: 'فوموديل', market: 'السوق', inspection: 'فحص ذكي', rewards: 'مكافآت', wallet: 'محفظتي',
-    heading: 'اكتشف عروض الإلكترونيات', intro: 'تابع المزادات وعروض الإلكترونيات والإكسسوارات.',
+    heading: 'اكتشف عروض الإلكترونيات', intro: 'تابع السوق وعروض الإلكترونيات والإكسسوارات.',
     sell: 'اعرض جهازك', search: 'ابحث عن موديل أو مدينة', all: 'الكل', latest: 'أحدث العروض',
     catalog: 'دليل الأجهزة', published: 'إعلان منشور', offer: 'تقديم عرض', buy: 'شراء الآن',
     noResults: 'لا توجد نتائج مطابقة.', loading: 'جار تحميل الإعلانات…', failed: 'تعذر تحميل الإعلانات.',
@@ -25,7 +25,7 @@ export const words = {
   },
   en: {
     brand: 'FomoDeal', market: 'Market', inspection: 'Smart inspection', rewards: 'Rewards', wallet: 'My wallet',
-    heading: 'Discover electronics offers', intro: 'Follow electronics and accessory auctions and listings.',
+    heading: 'Discover electronics offers', intro: 'Follow the market and electronics and accessory listings.',
     sell: 'List your device', search: 'Search by model or city', all: 'All', latest: 'Latest listings',
     catalog: 'Device guide', published: 'Published listing', offer: 'Make offer', buy: 'Buy now',
     noResults: 'No matching listings.', loading: 'Loading listings…', failed: 'Unable to load listings.',

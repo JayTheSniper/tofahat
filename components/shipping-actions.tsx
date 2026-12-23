@@ -14,7 +14,7 @@ export function ShippingAddressForm({orderId,listingId,onSaved}:{orderId:string;
  const ar=useLocale()==='ar',region=useRegion();
  const [address,setAddress]=useState<ShippingAddress>({name:'',phone:'',email:'',country:'',city:'',district:'',street:''});
  const [available,setAvailable]=useState(false),[saved,setSaved]=useState(false),[editing,setEditing]=useState(false),[remember,setRemember]=useState(true);
- const [quote,setQuote]=useState<{amountMinor:number;currency:string}|null>(null),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);
+ const [quote,setQuote]=useState<{amountMinor:number;currency:string}|null>(null),[tax,setTax]=useState<{amountMinor:number;currency:string;rateBasisPoints:number}|null>(null),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);
  useEffect(()=>{
   let active=true;
   void headers().then(async h=>{
@@ -26,12 +26,12 @@ export function ShippingAddressForm({orderId,listingId,onSaved}:{orderId:string;
   }).catch(()=>{});
   return ()=>{active=false;};
  },[orderId,region]);
- function change(key:keyof ShippingAddress,value:string){setAddress(a=>({...a,[key]:value}));setQuote(null);setMessage('');}
+ function change(key:keyof ShippingAddress,value:string){setAddress(a=>({...a,[key]:value}));setQuote(null);setTax(null);setMessage('');}
  async function check(){
   const h=await headers();if(!h)return;setBusy(true);setMessage('');
   try{const r=await fetch('/api/checkout/quote',{method:'POST',headers:h,body:JSON.stringify({listingId,address})});
-   const data=await r.json() as {shipping?:{amountMinor:number;currency:string}|null};
-   if(!r.ok||!data.shipping)throw Error();setQuote(data.shipping);
+   const data=await r.json() as {shipping?:{amountMinor:number;currency:string}|null;tax?:{amountMinor:number;currency:string;rateBasisPoints:number}|null};
+   if(!r.ok||!data.shipping)throw Error();setQuote(data.shipping);setTax(data.tax||null);
   }catch{setMessage(ar?'تعذر حساب الشحن لهذا العنوان.':'No shipping quote is available for this address.');}
   finally{setBusy(false);}
  }
@@ -53,6 +53,7 @@ export function ShippingAddressForm({orderId,listingId,onSaved}:{orderId:string;
     <label key={key}>{label}<input className="field" value={address[key]} onChange={e=>change(key,e.target.value)}/></label>)}
    <label><input type="checkbox" checked={remember} onChange={e=>setRemember(e.target.checked)}/> {ar?'احفظ لطلباتي القادمة':'Save for future orders'}</label>
    {quote?<><p>{ar?'تكلفة الشحن':'Shipping charge'} · {(quote.amountMinor/100).toFixed(2)} {quote.currency}</p>
+    {tax&&<p className="tax-estimate-note">{ar?`تقدير ضريبة القيمة المضافة المرجعي (${tax.rateBasisPoints/100}٪): ${(tax.amountMinor/100).toFixed(2)} ${tax.currency}. لا يُضاف إلى الإجمالي تلقائياً؛ يحدّد البائع المسجّل ضريبياً المبلغ النهائي في الفاتورة.`:`Indicative VAT reference (${tax.rateBasisPoints/100}%): ${(tax.amountMinor/100).toFixed(2)} ${tax.currency}. It is not added automatically; the registered seller confirms the final invoice amount.`}</p>}
     <button className="primary" disabled={busy} onClick={()=>void save()}>{ar?'أكد الشحن وأضفه للطلب':'Confirm shipping & add to order'}</button></>:
     <button className="secondary" disabled={busy} onClick={()=>void check()}>{ar?'احسب الشحن':'Calculate shipping'}</button>}
   </>}

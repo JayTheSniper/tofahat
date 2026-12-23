@@ -1,9 +1,9 @@
 'use client';
-import Image from 'next/image';
 import { useMascotMotion } from './mascot-motion';
+import { FomoBell } from './fomo-bell';
 
 export function BrandLogo(){
- return <span className="brand-art fomo-brand" aria-hidden="true"><span className="brand-symbol"/></span>;
+ return <span className="brand-art fomo-brand" aria-hidden="true"><FomoBell size={44}/></span>;
 }
 
 // Use the approved bell-holding artwork as a single image. Its identity and
@@ -11,7 +11,7 @@ export function BrandLogo(){
 export function CharacterArt({className='',pose='rest'}:{className?:string;pose?:'rest'|'point'}){
  const {event,sequence}=useMascotMotion();
  return <span key={sequence} className={'character-art '+className+(pose==='point'?' character-point':'')+(event?' mascot-react-'+event:'')} aria-hidden="true">
-  <Image src="/fomodeal-bell.svg" width={520} height={500} alt="" unoptimized/>
+  <FomoBell size={112} mode={event==='win'?'ring':'idle'}/>
  </span>;
 }
 

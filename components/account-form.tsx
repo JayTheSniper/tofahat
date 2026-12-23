@@ -259,8 +259,8 @@ export function AccountForm({mode}:{mode:'admin'|'sell'}){
     }catch{setMessage(ar?'نُشر الإعلان؛ تعذر الاتصال بمولّد الفيديو.':'Listing published. Could not reach the video generator.');}
    }
    if(listingMode!=='deal'&&!started){
-    setMessage(ar?'حُفظ الإعلان، لكن المزاد لم يبدأ. أكمل متطلبات الفحص ثم ابدأ المزاد.':
-     'Listing saved, but the auction did not start. Complete the inspection requirements before starting it.');
+    setMessage(ar?'حُفظ الإعلان، لكن السوق لم يبدأ. أكمل متطلبات الفحص ثم ابدأ السوق.':
+     'Listing saved, but the market did not start. Complete the inspection requirements before starting it.');
    }else if(listingMode==='fomo_boost')router.push('/billing?kind=boost&listingId='+encodeURIComponent(r.data.id));
   }catch{
    if(!listingSaved&&uploadedImagePaths.length)try{await db.storage.from('review-media').remove(uploadedImagePaths);}catch{}
@@ -295,7 +295,7 @@ export function AccountForm({mode}:{mode:'admin'|'sell'}){
     {(photos.length>0||title)&&<button type="button" className="sell-resume" onClick={showDraft}>{ar?'متابعة المسودة':'Resume draft'}</button>}
    </section>
    {publishedId&&<div className="sell-published" role="status"><CheckCircle2 size={21}/>
-    <span>{auctionStarted?(ar?'بدأ المزاد المباشر':'Your live auction has started'):(ar?'حُفظ الإعلان. تحقّق من حالة المزاد ومتطلبات الفحص.':'Listing saved. Check the auction status and inspection requirements.')}</span>
+    <span>{auctionStarted?(ar?'بدأ السوق المباشر':'Your live market has started'):(ar?'حُفظ الإعلان. تحقّق من حالة السوق ومتطلبات الفحص.':'Listing saved. Check the market status and inspection requirements.')}</span>
     <Link href={'/listing/'+encodeURIComponent(publishedId)}>{ar?'عرض الإعلان':'View listing'}</Link>
     {!auctionStarted&&<Link href="/inspection">{ar?'متطلبات الفحص':'Inspection details'}</Link>}
    </div>}
@@ -344,11 +344,11 @@ export function AccountForm({mode}:{mode:'admin'|'sell'}){
        </label>}
       </div>}
       <ListingTierSelector value={listingMode} onChange={setListingMode}/>
-      <p className="sell-auction-duration">{ar?'مدة المزاد ٥ دقائق ويبدأ فور النشر عند استيفاء متطلبات الفحص.':'The auction runs for 5 minutes and starts on publish when inspection requirements are met.'}</p>
+      <p className="sell-market-duration">{ar?'مدة السوق ٥ دقائق ويبدأ فور النشر عند استيفاء متطلبات الفحص.':'The market runs for 5 minutes and starts on publish when inspection requirements are met.'}</p>
       <LegalConsent checked={consent} onChange={setConsent}/>
       {message&&<p role="status">{message}</p>}
       <button type="button" className="primary sell-publish" disabled={busy||appraising} onClick={()=>void submit()}>
-       {busy?(ar?'جارٍ النشر…':'Publishing…'):(listingMode==='deal'?(ar?'انشر الديل':'Publish Deal'):listingMode==='fomo_boost'?(ar?'انشر وانتقل للترويج ⚡':'Publish & activate Boost ⚡'):(ar?'انشر المزاد الآن ⚡':'Publish Live Now ⚡'))}
+       {busy?(ar?'جارٍ النشر…':'Publishing…'):(listingMode==='deal'?(ar?'انشر الديل':'Publish Deal'):listingMode==='fomo_boost'?(ar?'انشر وانتقل للترويج ⚡':'Publish & activate Boost ⚡'):(ar?'انشر السوق الآن ⚡':'Publish Live Now ⚡'))}
       </button>
      </>}
     </div>

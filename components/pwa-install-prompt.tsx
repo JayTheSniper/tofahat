@@ -1,7 +1,9 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { ArrowDownToLine, X } from 'lucide-react';
+import { ArrowDownToLine, BellRing, X } from 'lucide-react';
 import { useLocale } from './site';
+import { getSupabase } from '@/lib/supabase';
+import { readInterestSignals } from '@/lib/interest-signals';
 
 type InstallPromptEvent=Event&{prompt:()=>Promise<void>;userChoice:Promise<{outcome:'accepted'|'dismissed'}>};
 const iosStore=process.env.NEXT_PUBLIC_FOMODEAL_IOS_STORE_URL?.trim()||'';
@@ -12,6 +14,7 @@ export function PwaInstallPrompt(){
  const [platform,setPlatform]=useState<'ios'|'android'|'other'>('other');
  const [installed,setInstalled]=useState(false);
  const [installEvent,setInstallEvent]=useState<InstallPromptEvent|null>(null);
+ const [alertStatus,setAlertStatus]=useState('');
  useEffect(()=>{
   if('serviceWorker' in navigator)void navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(()=>{});
   function onPrompt(event:Event){event.preventDefault();setInstallEvent(event as InstallPromptEvent);}
@@ -33,11 +36,31 @@ export function PwaInstallPrompt(){
   try{await installEvent.prompt();await installEvent.userChoice;}catch{}
   finally{setInstallEvent(null);dialog.current?.close();}
  }
+ async function enableAlerts(){
+  const publicKey=process.env.NEXT_PUBLIC_FOMO_VAPID_PUBLIC_KEY;
+  if(!('Notification' in window)||!('serviceWorker' in navigator)||!('PushManager' in window)||!publicKey){setAlertStatus(ar?'التنبيهات عند إغلاق التطبيق لم تُجهّز على الخادم بعد. يمكنك اختيار اهتماماتك الآن.':'Background alerts are not configured on the server yet. You can choose your interests now.');return;}
+  const permission=Notification.permission==='granted'?'granted':await Notification.requestPermission();
+  if(permission!=='granted'){setAlertStatus(ar?'لم يتم السماح بالإشعارات. يمكنك تغيير ذلك من إعدادات الجهاز.':'Notifications were not allowed. You can change this in device settings.');return;}
+  try{
+   const registration=await navigator.serviceWorker.ready;
+   const applicationServerKey=Uint8Array.from(atob(publicKey.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+   const subscription=await registration.pushManager.getSubscription()||await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey});
+   const raw=localStorage.getItem('tofahat-market-preferences'),prefs=raw?JSON.parse(raw):{};
+   localStorage.setItem('tofahat-market-preferences',JSON.stringify({...prefs,alerts:true}));
+   const db=getSupabase(),{data:{session}}=db?await db.auth.getSession():{data:{session:null}};
+   const saved=await fetch('/api/notifications/subscribe',{method:'POST',headers:{'Content-Type':'application/json',...(session?{Authorization:'Bearer '+session.access_token}:{})},body:JSON.stringify({subscription:subscription.toJSON(),preferences:{...prefs,alerts:true,signals:readInterestSignals()}})});
+   if(!saved.ok)throw Error();
+   setAlertStatus(ar?'تم تفعيل تنبيهات السوق حسب اهتماماتك.':'Market alerts are enabled for your interests.');
+  }catch{setAlertStatus(ar?'تعذر حفظ الاشتراك. حاول مجدداً.':'Could not save your subscription. Please try again.');}
+ }
  const nativeUrl=platform==='ios'?iosStore:platform==='android'?androidStore:'';
  return <dialog ref={dialog} className="action-sheet install-sheet" onClick={e=>{if(e.target===e.currentTarget)dialog.current?.close();}}>
   <div className="sheet-inner">
    <div className="sheet-header"><strong>{ar?'تطبيق فوموديل':'Get FomoDeal'}</strong>
     <button type="button" className="pill" onClick={()=>dialog.current?.close()} aria-label={ar?'إغلاق':'Close'}><X size={18}/></button></div>
+   <p className="install-alert-value"><BellRing size={17}/>{ar?'تنبيهات الأسواق التي تتابعها عند ظهور سوق مطابق لاهتماماتك.':'Alerts when a live market matches the interests you follow.'}</p>
+   <button className="secondary" type="button" onClick={()=>void enableAlerts()}><BellRing size={17}/>{ar?'تفعيل تنبيهات السوق':'Enable market alerts'}</button>
+   {alertStatus&&<p className="muted" role="status">{alertStatus}</p>}
    {installed?<p>{ar?'التطبيق مثبت على هذا الجهاز.':'FomoDeal is installed on this device.'}</p>:nativeUrl?
     <a className="primary install-store-link" href={nativeUrl}><ArrowDownToLine size={18}/>{platform==='ios'?'App Store':'Google Play'}</a>:<>
      {platform==='other'&&iosStore&&<a className="secondary install-store-link" href={iosStore}>App Store</a>}

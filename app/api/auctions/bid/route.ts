@@ -1,8 +1,11 @@
 import { authenticatedSupabase } from '@/lib/supabase-request';
+import { rateLimit } from '@/lib/rate-limit';
 
 export async function POST(request: Request) {
   const auth = await authenticatedSupabase(request);
   if (!auth) return Response.json({ error: 'Sign in required.' }, { status: 401 });
+  const gate=await rateLimit('bid:'+auth.user.id,20,60_000);
+  if(!gate.allowed)return Response.json({error:'Too many bids. Please wait a moment.'},{status:429,headers:{'Retry-After':String(Math.ceil(gate.retryAfter/1000))}});
   let input: { auctionId?: unknown; amountPiasters?: unknown; requestId?: unknown };
   try { input = await request.json(); } catch { return Response.json({ error: 'Invalid JSON.' }, { status: 400 }); }
   if (typeof input.auctionId !== 'string' || !/^[0-9a-f-]{36}$/i.test(input.auctionId) ||

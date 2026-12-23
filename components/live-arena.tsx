@@ -6,6 +6,7 @@ import { MascotStage } from './brand-art';
 import { MascotCaption, MascotSoundToggle } from './mascot-motion';
 import { openCopilot, reactMascot } from '@/lib/mascot-events';
 import { useLocale } from './site';
+import { FomoBell } from './fomo-bell';
 import { SheetButton, useActionSheet } from './action-sheet';
 import { ShareButton } from './share-button';
 import { LotArt } from './lot-art';
@@ -70,39 +71,39 @@ export function LiveArena(){
  return <>
   <section className={styles.hero} aria-labelledby="home-title">
    <div className={styles.copy}>
-    <span className={styles.eyebrow}><span/> {ar?'حلبة المزادات اللحظية':'Live Flash Auctions'}</span>
-    <h1 id="home-title">{ar?<>مزادات لحظية<br/><em>بأفضل الأسعار</em></>:<>Live auctions<br/><em>great prices</em></>}</h1>
+    <span className={styles.eyebrow}><span/> {ar?'حلبة الأسواق اللحظية':'Live Flash Markets'}</span>
+    <h1 id="home-title">{ar?<>أسواق لحظية<br/><em>بأفضل الأسعار</em></>:<>Live market<br/><em>great prices</em></>}</h1>
     <p>{ar?'آيفون • سيارات • وأكثر':'iPhone • Cars • More'}</p>
     <div className={styles.actions}>
-     <a className={styles.primary} href="#live-auctions">{ar?'شاهد المزادات ⚡':'Explore auctions ⚡'}</a>
+     <a className={styles.primary} href="#live-markets">{ar?'شاهد الأسواق ⚡':'Explore markets ⚡'}</a>
      <SheetButton className={styles.secondary} kind="sell">{ar?'اعرض سلعتك':'List an item'}</SheetButton>
     </div>
    </div>
    <div className={styles.art}>
-    {ending>0&&<p className="arena-bubble" role="status">{ar?'🔥 '+ending+' مزادات هتخلص خلال 4 دقائق':'🔥 '+ending+' auctions end within 4 minutes'}</p>}
+    {ending>0&&<p className="arena-bubble" role="status">{ar?'🔥 '+ending+' أسواق هتخلص خلال 4 دقائق':'🔥 '+ending+' markets end within 4 minutes'}</p>}
     <MascotCaption ar={ar}/>
-    <button type="button" className={styles.heroMascot} onClick={openCopilot} aria-label={ar?'افتح مساعد فوموديل':'Open Fomo Copilot'}>
+    <button type="button" className={styles.heroMascot} onClick={openCopilot} aria-label={ar?'افتح مساعد فوموديل':'Open FomoDeal assistant'}>
      <MascotStage base="square"/>
     </button>
     <MascotSoundToggle ar={ar}/>
    </div>
   </section>
-  <section id="live-auctions" className="arena-section" aria-labelledby="arena-title">
+  <section id="live-markets" className="arena-section" aria-labelledby="arena-title">
    <div className="arena-heading"><div><span className="arena-kicker"><Radio size={15}/> {ar?'السوق الآن':'Market now'}</span>
-    <h2 id="arena-title">{ar?'حلبة المزادات اللحظية':'Live Flash Auction Arena'}</h2></div>
+    <h2 id="arena-title">{ar?'حلبة الأسواق اللحظية':'Live Flash Market Arena'}</h2></div>
     {state==='ready'&&live.length>0&&<span className="arena-mode"><Activity size={16}/> {ar?'اقتراح النشاط':'Activity suggestion'} · {labels[mode][locale]}</span>}
    </div>
-   {state==='loading'&&<p role="status">{ar?'جار تحميل المزادات…':'Loading auctions…'}</p>}
+   {state==='loading'&&<p className="arena-loading" role="status"><FomoBell mode="loading" size={42}/>{ar?'جار تحميل الأسواق…':'Loading markets…'}</p>}
    {showingDemo&&<p className="arena-notice" role="status">{state==='error'
-    ?(ar?'تعذر الاتصال بالمزادات المباشرة. يمكنك تجربة المزادات محلياً.':'Live feed unavailable. Try the local auction sandbox.')
-    :(ar?'لا توجد مزادات نشطة الآن. يمكنك تجربة المزادات محلياً.':'No active auctions right now. Try the local auction sandbox.')}
+    ?(ar?'تعذر الاتصال بالأسواق المباشرة. يمكنك تجربة الأسواق محلياً.':'Live feed unavailable. Try the local market sandbox.')
+    :(ar?'لا توجد أسواق نشطة الآن. يمكنك تجربة الأسواق محلياً.':'No active markets right now. Try the local market sandbox.')}
     <button onClick={()=>void refresh()}>{ar?'تحديث':'Refresh'}</button></p>}
    {showingDemo&&<DemoArena/>}
-   {active.length>0&&!live.length&&<p className="arena-notice" role="status">{ar?'لا توجد مزادات نشطة في المنطقة المختارة. غيّر المنطقة من أعلى الصفحة.':'No active auctions in the selected region. Change the region in the header.'}</p>}
+   {active.length>0&&!live.length&&<p className="arena-notice" role="status">{ar?'لا توجد أسواق نشطة في المنطقة المختارة. غيّر المنطقة من أعلى الصفحة.':'No active markets in the selected region. Change the region in the header.'}</p>}
    {!showingDemo&&<div className="arena-grid">
     {state!=='loading'&&visibleCards.map(a=>{
      const mode=auctionMode(a.starts_at,a.ends_at);
-     return <article className="arena-card" id={'auction-'+a.id} key={a.id}>
+     return <article className="arena-card" id={'market-'+a.id} key={a.id}>
       <div className="arena-art"><LotArt title={a.title} category={a.category}/>
        <span className="lot-status">{ar?'مباشر':'Live'}</span>
        <span className="lot-clock" dir="ltr"><Clock3 size={14}/> {countdown(a.ends_at,now+offset)}</span>

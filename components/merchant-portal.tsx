@@ -7,6 +7,7 @@ import { getSupabase } from '@/lib/supabase';
 import { useLocale } from './site';
 import { LegalConsent } from './legal-consent';
 import { MerchantPos } from './merchant-pos';
+import { MerchantSales } from './merchant-sales';
 import { MerchantDailyServices } from './merchant-daily-services';
 
 type KeyRow={id:string;key_prefix:string;revoked_at:string|null;last_used_at:string|null;created_at:string};
@@ -55,8 +56,8 @@ export function MerchantPortal(){
  }
  if(!signedIn)return <main className="merchant-page"><header className="merchant-heading"><span className="merchant-icon"><Store size={22}/></span><div><p className="eyebrow">{ar?'بوابة التجار':'MERCHANT PORTAL'}</p><h1>{ar?'بوابة تصفيات المتاجر والمحلات':'Merchant clearance portal'}</h1></div></header><section className="account-section"><LegalConsent checked={consent} onChange={setConsent}/><CompactSignIn consent={consent}/></section></main>;
  return <main className="merchant-page">
-  <header className="merchant-heading"><span className="merchant-icon"><Store size={22}/></span><div><p className="eyebrow">{ar?'بوابة التجار':'MERCHANT PORTAL'}</p><h1>{ar?'صفِّ المخزون بمزاد سريع':'Move clearance stock with a flash auction'}</h1></div></header>
-  <p className="merchant-capability-note" role="note">{ar?'إدارة مخزون نقطة البيع متاحة بعملتك المحلية؛ مسح الباركود يعتمد دعم المتصفح وإذنه.':'POS inventory is available in local currency. Barcode scanning depends on browser support and permission.'}</p>
+  <header className="merchant-heading"><span className="merchant-icon"><Store size={22}/></span><div><p className="eyebrow">{ar?'بوابة التجار':'MERCHANT PORTAL'}</p><h1>{ar?'صفِّ المخزون بسوق سريع':'Move clearance stock with a flash market'}</h1></div></header>
+  <p className="merchant-capability-note" role="note">{ar?'FomoOS مجاني: مخزون ومبيعات مباشرة وإيصالات ضمان رقمية عبر واتساب.':'FomoOS is free: inventory, live sales, and digital WhatsApp warranty receipts.'}</p>
   <p className="muted">{ar?'اربط متجرك عبر مفتاح محدود الصلاحية، أو استورد ملف JSON/CSV عام. يُقبل حتى ٥٠ منتجاً في الطلب.':'Connect with a scoped key, or import a public JSON/CSV feed. Up to 50 products per request.'}</p>
   <section className="merchant-card">
    <h2>{ar?'إنشاء اتصال المتجر':'Create a store connection'}</h2>
@@ -77,7 +78,7 @@ export function MerchantPortal(){
    {account&&<p className="muted">{ar?'حالة المتجر':'Store status'}: {account.status}</p>}
    <Link className="pill" href="/terms">{ar?'شروط استخدام التجار':'Merchant terms'}</Link>
   </section>
-  {account&&<><MerchantPos merchantId={account.id}/><MerchantDailyServices merchantId={account.id} storeName={account.store_name}/></>}
+  {account&&<><MerchantPos merchantId={account.id}/><MerchantSales merchantId={account.id}/><MerchantDailyServices merchantId={account.id} storeName={account.store_name}/></>}
   {message&&<p role="status" className="panel">{message}</p>}
   <button type="button" className="pill" onClick={()=>void refresh()}><RefreshCw size={15}/>{ar?'تحديث الحالة':'Refresh status'}</button>
  </main>;

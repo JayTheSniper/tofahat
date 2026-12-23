@@ -6,5 +6,5 @@ export async function GET(){
  const db=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
  const {data,error}=await db.rpc('market_auction_feed_v2');
  if(error||!data)return Response.json({error:'Market unavailable'},{status:503});
- return Response.json(data,{headers:{'Cache-Control':'public, s-maxage=5, stale-while-revalidate=10','Access-Control-Allow-Origin':'*'}});
+ return Response.json(data,{headers:{'Cache-Control':'public, s-maxage=10, stale-while-revalidate=59','Access-Control-Allow-Origin':'*'}});
 }

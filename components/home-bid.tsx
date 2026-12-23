@@ -21,7 +21,7 @@ export function HomeBid({id,minimum,onBid,listingId,title,endsAt}:{id:string;min
    if(!session?.access_token){setMessage(ar?'انتهت الجلسة. سجّل الدخول مجدداً.':'Session expired. Sign in again.');return;}
    const response=await fetch('/api/auctions/bid',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},
     body:JSON.stringify({auctionId:id,amountPiasters:value,requestId:crypto.randomUUID()})});
-   if(!response.ok){setMessage(ar?'تعذر تسجيل المزايدة. حدّث السعر وتحقق من أن المزاد ما زال مفتوحاً.':'Bid failed. Refresh the price and confirm that the auction is still open.');return;}
+   if(!response.ok){setMessage(ar?'تعذر تسجيل المزايدة. حدّث السعر وتحقق من أن السوق ما زال مفتوحاً.':'Bid failed. Refresh the price and confirm that the market is still open.');return;}
    setAmount('');setSubmitted(true);reactMascot('bid');setMessage(ar?'تم تسجيل المزايدة.':'Bid recorded.');onBid();
   }finally{setBusy(false);}
  }

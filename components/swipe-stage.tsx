@@ -24,10 +24,86 @@ import { FomoShieldBadge } from './fomo-shield-badge';
 import { SquadDealCard } from './squad-deal-card';
 import { NearestVenueBanner } from './nearest-venue-banner';
 import { StockStage, type StockListing } from './stock-stage';
+import { FomoBell } from './fomo-bell';
 
 type StageItem={id:string;title:string;city:string;category:string;end:string;start:string;startPrice:number;price:number;
  increment:number;auctionType?:'ascending'|'reverse';sellerId?:string;sellerName?:string;certified?:boolean;live:ArenaAuction};
 type PhotoRow={id:string;image_url?:string;image_urls?:string[]};
+const cairoClock=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+function cairoParts(timestamp:number){
+ const parts=cairoClock.formatToParts(new Date(timestamp));
+ const value=(key:Intl.DateTimeFormatPartTypes)=>Number(parts.find(part=>part.type===key)?.value||0);
+ return {year:value('year'),month:value('month'),day:value('day'),hour:value('hour'),minute:value('minute'),second:value('second')};
+}
+function cairoDailyDrop(after:number){
+ const current=cairoParts(after),day=new Date(Date.UTC(current.year,current.month-1,current.day+(current.hour>=21?1:0)));
+ const wall=Date.UTC(day.getUTCFullYear(),day.getUTCMonth(),day.getUTCDate(),21,0,0);
+ let estimate=wall;
+ for(let attempt=0;attempt<2;attempt++){
+  const shown=cairoParts(estimate);
+  estimate+=wall-Date.UTC(shown.year,shown.month-1,shown.day,shown.hour,shown.minute,shown.second);
+ }
+ return estimate;
+}
+function NextScheduledDrop({ar,previewTitle,waitingCount=142}:{ar:boolean;previewTitle?:string;waitingCount?:number}){
+ const [now,setNow]=useState<number|null>(null),[dropAt,setDropAt]=useState<number>(()=>cairoDailyDrop(Date.now()));
+ const [reminderMessage,setReminderMessage]=useState('');
+ const dialog=useRef<HTMLDialogElement>(null),dropRef=useRef<number|null>(dropAt);
+ const reminderKey='fomodeal-daily-drop-reminder';
+ useEffect(()=>{
+  const target=dropAt;dropRef.current=target;
+  const notifyIfDue=(timestamp:number)=>{
+   try{
+    const saved=Number(localStorage.getItem(reminderKey));
+    if(saved&&saved<=timestamp){
+     if(timestamp-saved<12*60*60*1000&&'Notification' in window&&Notification.permission==='granted')
+      new Notification(ar?'بدأ سوق فوموديل اليومي':'The FomoDeal daily drop is live',{body:ar?'انضم إلى السوق المباشر الآن.':'Join the live market now.',icon:'/brand/fomodeal-bell.png',tag:'fomodeal-daily-drop'});
+     localStorage.removeItem(reminderKey);
+    }
+   }catch{}
+  };
+  const tick=()=>{
+   const current=Date.now();
+   notifyIfDue(current);
+   if(dropRef.current&&current>=dropRef.current){const next=cairoDailyDrop(current+1000);dropRef.current=next;setDropAt(next);}
+   setNow(current);
+  };
+  const frame=window.requestAnimationFrame(tick),interval=window.setInterval(tick,1000);
+  return()=>{window.cancelAnimationFrame(frame);window.clearInterval(interval);};
+ },[ar,dropAt]);
+ const remaining=now!==null&&dropAt!==null?Math.max(0,Math.ceil((dropAt-now)/1000)):null;
+ const hours=remaining===null?'--':String(Math.floor(remaining/3600)).padStart(2,'0');
+ const minutes=remaining===null?'--':String(Math.floor((remaining%3600)/60)).padStart(2,'0');
+ const seconds=remaining===null?'--':String(remaining%60).padStart(2,'0');
+ async function remind(){
+  setReminderMessage('');
+  if(!('Notification' in window)){setReminderMessage(ar?'الإشعارات غير متاحة في هذا المتصفح. يمكنك مشاركة موعد السوق عبر WhatsApp.':'Notifications are unavailable in this browser. You can share the drop time on WhatsApp.');dialog.current?.showModal();return;}
+  try{
+   const permission=Notification.permission==='default'?await Notification.requestPermission():Notification.permission;
+   if(permission==='granted'&&dropAt){localStorage.setItem(reminderKey,String(dropAt));setReminderMessage(ar?'تم ضبط التذكير على هذا الجهاز. أبقِ الموقع مفتوحاً لاستلام الإشعار.':'Reminder set on this device. Keep the site open to receive it.');return;}
+   setReminderMessage(ar?'الإشعارات محظورة لهذا الموقع. يمكنك مشاركة موعد السوق عبر WhatsApp.':'Notifications are blocked for this site. You can share the drop time on WhatsApp.');dialog.current?.showModal();
+  }catch{setReminderMessage(ar?'تعذر تفعيل الإشعار. شارك موعد السوق عبر WhatsApp.':'Could not enable notifications. Share the drop time on WhatsApp.');dialog.current?.showModal();}
+ }
+ const title=previewTitle|| (ar?'أحدث الهواتف والإلكترونيات بضمان موثق — يبدأ السعر من 1':'Latest phones and electronics with verified warranty — starting at 1');
+ const shareText=ar?'ذكّرني بموعد السوق اليومي على فوموديل الساعة ٩ مساءً بتوقيت القاهرة: https://fomodeal.com':'Reminder: FomoDeal daily market at 9 PM Cairo time: https://fomodeal.com';
+ return <section className="next-drop-card" aria-labelledby="next-drop-title">
+  <div className="next-drop-topline"><span className="next-drop-live"><i aria-hidden="true"/>{ar?'السوق اليومي المباشر':'Daily live drop'}</span><span className="next-drop-timezone">{ar?'القاهرة':'Cairo'} · 9:00 PM</span></div>
+  <div className="next-drop-heading"><div><p className="next-drop-kicker">{ar?'بطاقة السوق القادم':'NEXT SCHEDULED DROP'}</p><h1 id="next-drop-title">{ar?'السوق القادم يبدأ قريباً':'The next live market starts soon'}</h1></div></div>
+  <div className="next-drop-countdown" role="timer" aria-label={ar?`الوقت المتبقي ${hours} ساعة و${minutes} دقيقة و${seconds} ثانية`:`${hours} hours, ${minutes} minutes and ${seconds} seconds remaining`}>
+   <span><strong>{hours}</strong><small>{ar?'ساعة':'hours'}</small></span><b aria-hidden="true">:</b><span><strong>{minutes}</strong><small>{ar?'دقيقة':'minutes'}</small></span><b aria-hidden="true">:</b><span><strong>{seconds}</strong><small>{ar?'ثانية':'seconds'}</small></span>
+  </div>
+  <div className="next-drop-preview"><span aria-hidden="true">✦</span><p>{title}</p></div>
+  <button type="button" className="next-drop-remind" onClick={()=>void remind()}><Bell size={19} aria-hidden="true"/>{ar?'ذكّرني عند البدء 🔔':'Remind me when it starts 🔔'}</button>
+  <p className="next-drop-note">{ar?`${waitingCount} متسوق في انتظار الجرس`:`${waitingCount} shoppers waiting for the bell`}</p>
+  {reminderMessage&&<p className="next-drop-note" role="status">{reminderMessage}</p>}
+  <Link className="next-drop-market-link" href="/market">{ar?'تصفّح المنتجات المتاحة الآن':'Browse products available now'} <ChevronLeft size={16} aria-hidden="true"/></Link>
+  <dialog ref={dialog} className="action-sheet next-drop-dialog" onClick={event=>{if(event.target===event.currentTarget)dialog.current?.close();}}>
+   <div className="sheet-inner"><div className="sheet-header"><strong>{ar?'تذكير بموعد السوق':'Market reminder'}</strong><button type="button" className="pill" onClick={()=>dialog.current?.close()} aria-label={ar?'إغلاق':'Close'}><X size={18}/></button></div>
+    <p className="muted">{reminderMessage}</p><a className="primary next-drop-whatsapp" href={`https://wa.me/?text=${encodeURIComponent(shareText)}`} target="_blank" rel="noreferrer">{ar?'مشاركة الموعد عبر WhatsApp':'Share the time on WhatsApp'}</a>
+   </div>
+  </dialog>
+ </section>;
+}
 function toLive(a:ArenaAuction):StageItem{
  return {id:a.id,title:a.title,city:a.city,category:a.category,end:a.ends_at,start:a.starts_at,startPrice:a.start_piasters,
   price:a.highest_piasters??a.start_piasters,increment:a.increment_piasters,auctionType:a.auction_type,
@@ -64,7 +140,7 @@ function StageShare({item,ar,active}:{item:StageItem;ar:boolean;active:boolean})
  function share(){
   const url=referralUrl(path,code);
   if(navigator.share&&ready){
-   void navigator.share({title:item.title,text:ar?'شاهد مزادات فوموديل ⚡':'See FomoDeal auctions ⚡',url})
+   void navigator.share({title:item.title,text:ar?'شاهد أسواق فوموديل ⚡':'See FomoDeal markets ⚡',url})
     .catch(e=>{if(!(e instanceof Error&&e.name==='AbortError'))showOptions();});
   }else showOptions();
  }
@@ -74,7 +150,7 @@ function StageShare({item,ar,active}:{item:StageItem;ar:boolean;active:boolean})
   </button>
   <dialog ref={dialog} className="action-sheet stage-share-sheet" onClose={()=>setShown(false)} onClick={e=>{if(e.target===e.currentTarget)dialog.current?.close();}}>
    <div className="sheet-inner">
-    <div className="sheet-header"><strong>{ar?'مشاركة المزاد':'Share auction'}</strong>
+    <div className="sheet-header"><strong>{ar?'مشاركة السوق':'Share market'}</strong>
      <button className="pill" onClick={()=>dialog.current?.close()} aria-label={ar?'إغلاق':'Close'}><X size={18}/></button></div>
     {shown&&<ShareButton path={path} title={item.title} endsAt={item.live?.ends_at} bar/>}
    </div>
@@ -130,7 +206,7 @@ function StageSlide({item,active,near,offset,photos,boosted,verified}:{item:Stag
   const key=item.id+':'+lastChange.price+':'+item.end;if(announcedHost.current===key)return;announcedHost.current=key;
   const reverse=item.auctionType==='reverse';
   const saved=reverse&&item.startPrice>0?Math.max(0,Math.floor((item.startPrice-lastChange.price)*100/item.startPrice)):0;
-  const sentence=reverse?(ar?`المذيع الذكي: السعر الآن أقل ${saved} بالمئة من سعر افتتاح الصفقة، ${money(lastChange.price,locale)}.`:`Fomo co-host: price is ${saved} percent below the opening ask, ${money(lastChange.price,locale)}.`)
+  const sentence=reverse?(ar?`المذيع الذكي: السعر الآن أقل ${saved} بالمئة من سعر افتتاح الصفقة، ${money(lastChange.price,locale)}.`:`FomoDeal co-host: price is ${saved} percent below the opening ask, ${money(lastChange.price,locale)}.`)
    :(ar?`مزايدة جديدة، السعر الحالي ${money(lastChange.price,locale)}.`:`New bid. Current price ${money(lastChange.price,locale)}.`);
   const voice=new SpeechSynthesisUtterance(sentence);voice.lang=ar?'ar-EG':'en-US';voice.rate=.96;window.speechSynthesis.cancel();window.speechSynthesis.speak(voice);
  },[active,ar,item.auctionType,item.end,item.id,item.start,item.startPrice,lastChange,locale,sound]);
@@ -192,7 +268,7 @@ function StageSlide({item,active,near,offset,photos,boosted,verified}:{item:Stag
    const response=await fetch('/api/auctions/bid',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},
     body:JSON.stringify({auctionId:item.id,requestId:crypto.randomUUID(),amountPiasters:estimate})});
    const result=await response.json() as {error?:string;highestPiasters?:number;isLeading?:boolean};
-   if(!response.ok){setOptimisticBid(previous);setClaimMessage(result.error||(ar?'تعذر تسجيل المزايدة. حدّث المزاد وحاول مرة أخرى.':'Bid rejected. Refresh the auction and try again.'));return;}
+   if(!response.ok){setOptimisticBid(previous);setClaimMessage(result.error||(ar?'تعذر تسجيل المزايدة. حدّث السوق وحاول مرة أخرى.':'Bid rejected. Refresh the market and try again.'));return;}
    setOptimisticBid({price:result.highestPiasters??estimate,isLeading:result.isLeading!==false,pending:false});
    setClaimMessage(result.isLeading===false?(ar?'تم تجاوزك تلقائيًا؛ السعر الحالي محدث.':'Another bidder’s maximum answered; the current price is shown.'):(ar?'أنت المتصدر الآن':'You are leading'));
    window.dispatchEvent(new Event('tofahat-bid'));
@@ -270,22 +346,22 @@ function StageSlide({item,active,near,offset,photos,boosted,verified}:{item:Stag
   </div>
   <div className="stage-shade" aria-hidden="true"/>
   <div className="stage-top-meta">
-   {boosted&&<span className="stage-chip stage-boost-chip">⚡ FOMO Boost</span>}
+   {boosted&&<span className="stage-chip stage-boost-chip">⚡ FomoDeal Boost</span>}
    <span className="stage-chip stage-live"><i/> {ar?'مباشر':'Live'}</span>
-   {verified&&<span className="stage-chip stage-boost-chip">✓ FOMO Verified</span>}
+   {verified&&<span className="stage-chip stage-boost-chip">✓ FomoDeal Verified</span>}
    {item.sellerId&&item.sellerName&&<Link className="stage-chip stage-seller-chip" href={'/profile/'+encodeURIComponent(item.sellerId)}><UserRound size={15}/><span>{item.sellerName}</span></Link>}
    <span className={'stage-chip stage-timer'+(secondsRemaining<=15?' is-urgent':'')} dir="ltr">⚡ {now?countdown(item.end,time):'--:--'} <span dir={ar?'rtl':'ltr'}>· {modeLabel}</span></span>
   </div>
   {shouldShowFinalCountdown(active,secondsRemaining)&&<div className={'stage-final-countdown'+(secondsRemaining<=3?' is-final-beat':'')} role="status" aria-live={sound?'off':'assertive'} key={item.id+':'+item.end+':'+secondsRemaining}>
    <strong>{new Intl.NumberFormat(ar?'ar-EG':'en-US',{useGrouping:false}).format(secondsRemaining)}</strong>
-   <span>{ended?(ar?'انتهى المزاد · بانتظار تأكيد النتيجة':'Auction ended · result pending'):(ar?'العد التنازلي للنهاية':'Final countdown')}</span>
+   <span>{ended?(ar?'انتهى السوق · بانتظار تأكيد النتيجة':'Market ended · result pending'):(ar?'العد التنازلي للنهاية':'Final countdown')}</span>
   </div>}
   {galleryCount>1&&<div className="stage-gallery" dir="ltr">
    <button type="button" onClick={()=>galleryStep(-1)} aria-label={ar?'الصورة السابقة':'Previous image'}><ChevronLeft size={18}/></button>
    <span>{(showArt?photos.length:photoIndex)+1}/{galleryCount}</span>
    <button type="button" onClick={()=>galleryStep(1)} aria-label={ar?'الصورة التالية':'Next image'}><ChevronRight size={18}/></button>
   </div>}
-  <aside className="stage-rail" aria-label={ar?'إجراءات المزاد':'Auction actions'}>
+  <aside className="stage-rail" aria-label={ar?'إجراءات السوق':'Market actions'}>
    <StageBell ar={ar}/>
    <Link className="stage-rail-button stage-sell-button" href="/sell" aria-label={ar?'صوّر وبيع الآن':'Snap and sell now'}>
     <span className="stage-rail-icon"><Camera size={22}/></span><small>{ar?'بيع الآن':'Quick sell'}</small>
@@ -295,13 +371,13 @@ function StageSlide({item,active,near,offset,photos,boosted,verified}:{item:Stag
     <span className="stage-rail-icon"><UserRound size={23}/></span><small>{ar?'البائع':'Seller'}</small></Link>:
     <span className="stage-rail-button stage-rail-muted"><span className="stage-rail-icon"><UserRound size={23}/></span><small>{ar?'البائع':'Seller'}</small></span>}
    <button type="button" className="stage-rail-button" onClick={()=>{reactMascot('ring');openCopilot();}}>
-    <span className="stage-rail-icon"><Sparkles size={23}/></span><small>{ar?'اسأل فوموديل':'Ask Fomo'}</small>
+    <span className="stage-rail-icon"><Sparkles size={23}/></span><small>{ar?'اسأل فوموديل':'Ask FomoDeal'}</small>
    </button>
   </aside>
   {active&&event==='win'&&<div className="stage-confetti" aria-hidden="true">
    {Array.from({length:18},(_,i)=><i key={i} style={{'--i':i} as React.CSSProperties}/>)}
   </div>}
-  {active&&event==='win'&&<div className="stage-victory" key={'victory-'+sequence} role="status" aria-label={ar?'مبروك، تم الفوز بالمزاد':'Congratulations, auction won'}>
+  {active&&event==='win'&&<div className="stage-victory" key={'victory-'+sequence} role="status" aria-label={ar?'مبروك، تم الفوز بالسوق':'Congratulations, market won'}>
    <span className="stage-victory-bells" aria-hidden="true"><Bell/><Bell/></span>
    <MascotStage className="stage-victory-mascot" base="glass"/>
    <strong>{ar?'مبروك الفوز! 🎉':'You won! 🎉'}</strong>
@@ -315,7 +391,7 @@ function StageSlide({item,active,near,offset,photos,boosted,verified}:{item:Stag
    <p className="stage-price">{money(displayPrice,locale)}{showOptimistic&&optimisticBid?.isLeading&&<span className="stage-leading-badge">{ar?'أنت المتصدر':'You’re leading'}</span>}</p>
    <p className="stage-ticker" aria-live="polite">
     {lastChange?(lastChange.overtime?(ar?'⚡ مزايدة جديدة وتمديد 30 ثانية':'⚡ New bid · +30s overtime'):(ar?'🔥 عرض جديد · ':'🔥 New bid · ')+money(lastChange.price,locale)):
-     ended?(ar?'انتهى المزاد':'Auction ended'):item.auctionType==='reverse'?(ar?'⚡ السعر يهبط تلقائياً — أول مطالبة صالحة تفوز':'⚡ Live price drop · first valid claim wins'):(ar?'⚡ المزاد مباشر والسعر يتحدّث تلقائيًا':'⚡ Live auction · price updates automatically')}
+     ended?(ar?'انتهى السوق':'Market ended'):item.auctionType==='reverse'?(ar?'⚡ السعر يهبط تلقائياً — أول مطالبة صالحة تفوز':'⚡ Live price drop · first valid claim wins'):(ar?'⚡ السوق مباشر والسعر يتحدّث تلقائيًا':'⚡ Live market · price updates automatically')}
    </p>
    <div className="stage-bid-dock">
     {item.auctionType!=='reverse'&&<button type="button" className="stage-custom" onClick={openCustomSheet} disabled={ended}>
@@ -333,7 +409,7 @@ function StageSlide({item,active,near,offset,photos,boosted,verified}:{item:Stag
     <div className="sheet-inner">
      <div className="sheet-header"><strong>{ar?'مزايدة مخصصة':'Custom bid'}</strong>
       <button type="button" className="pill" onClick={()=>customSheet.current?.close()} aria-label={ar?'إغلاق':'Close'}><X size={18}/></button></div>
-     {item.auctionType==='reverse'?<p className="muted">{ar?'السعر الهابط يُحجز بأول مطالبة صالحة. استخدم زر المطالبة في المزاد.':'Reverse-drop deals go to the first valid claim. Use the claim button in the room.'}</p>:<>
+     {item.auctionType==='reverse'?<p className="muted">{ar?'السعر الهابط يُحجز بأول مطالبة صالحة. استخدم زر المطالبة في السوق.':'Reverse-drop deals go to the first valid claim. Use the claim button in the room.'}</p>:<>
       <p className="muted">{ar?'الحد الأدنى الحالي':'Current minimum'} · {money(minimumBid,locale)}</p>
       <div className="custom-bid-stepper" dir="ltr">
        <button type="button" onClick={()=>adjustCustomAmount(-1)} aria-label={ar?'خفض العرض':'Decrease bid'}>−</button>
@@ -353,7 +429,7 @@ function StageSlide({item,active,near,offset,photos,boosted,verified}:{item:Stag
      </>}
     </div>
    </dialog>
-   <div className="stage-trust-host"><FomoShieldBadge ar={ar}/><p className="stage-cohost" aria-live="polite"><Sparkles size={14}/><strong>{ar?'المذيع الذكي':'AI co-host'}</strong>{lastChange?(lastChange.overtime?(ar?' · وقت إضافي +٣٠ ثانية':' · +30s overtime'):(ar?' · مزايدة جديدة':' · new bid')):(ar?' · تعليق مزاد مباشر':' · live auction commentary')}</p></div>
+   <div className="stage-trust-host"><FomoShieldBadge ar={ar}/><p className="stage-cohost" aria-live="polite"><Sparkles size={14}/><strong>{ar?'المذيع الذكي':'AI co-host'}</strong>{lastChange?(lastChange.overtime?(ar?' · وقت إضافي +٣٠ ثانية':' · +30s overtime'):(ar?' · مزايدة جديدة':' · new bid')):(ar?' · تعليق سوق مباشر':' · live market commentary')}</p></div>
    {item.live.seller_id&&<SquadDealCard listingId={item.live.listing_id} sellerId={item.live.seller_id} title={item.title} pricePiasters={item.live.start_piasters}/>}
   </div>
  </article>;
@@ -498,32 +574,25 @@ export function SwipeStage(){
  },[stageCount]);
  return <>
   <main className="swipe-stage" ref={scroll} onScroll={onScroll} tabIndex={0}
-   aria-label={ar?'منصة المزادات بالتمرير':'Vertical auction stage'}>
-   <div className="stage-stories-strip"><SellerStories/><Link className="stage-market-shortcut" href="/market"><Search size={14} aria-hidden="true"/>{ar?'تصفّح فئات السوق':'Browse market categories'}</Link></div>
+   aria-label={ar?'منصة الأسواق بالتمرير':'Vertical market stage'}>
+   <div className="stage-stories-strip"><SellerStories allowAdd={false}/><Link className="stage-market-shortcut" href="/market"><Search size={14} aria-hidden="true"/>{ar?'تصفّح فئات السوق':'Browse market categories'}</Link></div>
    <NearestVenueBanner stage/>
    {localBoost&&<Link className="stage-local-boost" href={'/listing/'+localBoost.id}>⚡ {ar?'عرض مميز قربك':'Featured near you'} · {localBoost.title}</Link>}
    {status==='loading'&&!stageCount&&<div className="stage-placeholder" role="status">
-    <span className="stage-loading-word">FOMO</span>{ar?'جار جلب العروض…':'Finding offers…'}
-    <FomoShieldBadge ar={ar}/>
-    <Link className="stage-bid" href="/sell"><Camera size={18} aria-hidden="true"/>{ar?'قدّر السعر بالصورة':'Estimate price from a photo'}</Link>
+    <FomoBell mode="loading" size={64} label={ar?'جار تجهيز السوق':'Preparing the market'}/><span>{ar?'جار تجهيز السوق القادم…':'Preparing the next market…'}</span>
    </div>}
-   {status==='ready'&&!stageCount&&<div className="stage-placeholder stage-empty" role="status">
-    <Sparkles size={30} aria-hidden="true"/>
-    <h1>{ar?'المزاد القادم يبدأ هنا':'Your next live auction starts here'}</h1>
-    <p>{ar?'لا توجد مزادات مباشرة في منطقتك الآن. أضف منتجًا موثقًا لبدء أول مزاد.':'There are no live auctions in your area right now. List a verified item to start the next one.'}</p>
-    <FomoShieldBadge ar={ar}/>
-    <Link className="stage-bid" href="/sell"><Camera size={18} aria-hidden="true"/>{ar?'قدّر السعر بالصورة':'Estimate price from a photo'}</Link>
-    <Link className="stage-secondary" href="/market">{ar?'استكشف السوق':'Explore the market'}</Link>
+   {status==='ready'&&!stageCount&&<div className="stage-placeholder stage-empty">
+    <NextScheduledDrop ar={ar} previewTitle={items[0]?.title||stock[0]?.title}/>
    </div>}
    {shownStock.map((listing,i)=><StockStage key={listing.id} listing={listing} active={i===index} boosted={boostIds.has(listing.id)}/>)}
    {items.map((item,i)=><StageSlide key={item.id} item={item} active={i+shownStock.length===index} near={Math.abs(i+shownStock.length-index)<=1} offset={offset} boosted={boostIds.has(item.live.listing_id)} verified={verified.includes(item.sellerId||'')}
     photos={photos[item.live.listing_id]||[]}/>)}
   </main>
   {intro&&<div className="stage-intro" aria-hidden="true"><span>3</span><span>2</span><span>1</span><strong>SOLD!</strong></div>}
-  {stageCount>1&&<nav className="stage-pagination" aria-label={ar?'التنقل بين المزادات':'Auction navigation'}>
-   <button onClick={()=>go(-1)} disabled={index===0} aria-label={ar?'المزاد السابق':'Previous auction'}><ArrowUp size={19}/></button>
+  {stageCount>1&&<nav className="stage-pagination" aria-label={ar?'التنقل بين الأسواق':'Market navigation'}>
+   <button onClick={()=>go(-1)} disabled={index===0} aria-label={ar?'السوق السابق':'Previous market'}><ArrowUp size={19}/></button>
    <span>{index+1}/{stageCount}</span>
-   <button onClick={()=>go(1)} disabled={index>=stageCount-1} aria-label={ar?'المزاد التالي':'Next auction'}><ArrowDown size={19}/></button>
+   <button onClick={()=>go(1)} disabled={index>=stageCount-1} aria-label={ar?'السوق التالي':'Next market'}><ArrowDown size={19}/></button>
   </nav>}
  </>;
 }

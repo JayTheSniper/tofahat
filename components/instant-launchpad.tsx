@@ -225,7 +225,7 @@ export function InstantLaunchpad(){
  const count=drafts.filter(d=>d.state==='published').length;
  const steps=ar?['المتجر','الاتفاقية','المنتجات']:['Store','Agreement','Products'];
  return <main className="launchpad">
-  <header className="launch-hero"><span className="launch-kicker"><Sparkles size={16}/>{ar?'انطلاقة فوموديل':'Fomo Launchpad'}</span>
+  <header className="launch-hero"><span className="launch-kicker"><Sparkles size={16}/>{ar?'انطلاقة فوموديل':'FomoDeal Launchpad'}</span>
    <h1>{ar?'افتح متجرك في دقيقة':'Launch your store in a minute'}</h1>
    <p>{ar?'جهّز المتجر، صوّر منتجاتك، وانشرها دفعة واحدة.':'Set up your store, capture products and publish them together.'}</p>
    <ShareButton path="/join" shareText={ar?'انضم كتاجر إلى فوموديل ⚡':'Join FomoDeal as a merchant ⚡'}/>
@@ -270,7 +270,7 @@ export function InstantLaunchpad(){
    </div>
    <div className="launch-mode" role="group" aria-label={ar?'طريقة النشر للجميع':'Publish mode for all'}>
     {(['fixed','auction','boost'] as const).map(m=><button key={m} type="button" aria-pressed={mode===m} onClick={()=>{setMode(m);update(items=>items.map(d=>d.state==='published'?d:{...d,mode:m}));}}>
-     {m==='auction'?(ar?'FOMO Live · عمولة عند البيع':'FOMO Live · sale commission'):m==='boost'?(ar?'FOMO Boost · ترويج مدفوع':'FOMO Boost · paid promotion'):(ar?'Deal · سعر ثابت مجاني':'Deal · free fixed price')}</button>)}
+     {m==='auction'?(ar?'سوق فوموديل · عمولة عند البيع':'FomoDeal Live · sale commission'):m==='boost'?(ar?'ترويج فوموديل · مدفوع':'FomoDeal Boost · paid promotion'):(ar?'Deal · سعر ثابت مجاني':'Deal · free fixed price')}</button>)}
    </div>
    <div className="launch-draft-grid">{drafts.map((d,i)=><article className="launch-draft" key={d.id}>
     <div className="launch-draft-top"><Image src={d.preview} alt={ar?'صورة المنتج':'Product photo'} width={100} height={100} unoptimized/>
@@ -286,7 +286,7 @@ export function InstantLaunchpad(){
       {launchConditions.map(c=><option key={c} value={c}>{conditionLabels[c][locale]}</option>)}</select></label>
      <label>{ar?'الوصف':'Description'}<textarea className="field" value={d.notes} disabled={d.state==='published'} onChange={e=>edit(d.id,'notes',e.target.value)}/></label>
      <label>{ar?'طريقة النشر':'Listing type'}<select className="field" value={d.mode} disabled={d.state==='published'} onChange={e=>edit(d.id,'mode',e.target.value)}>
-      <option value="fixed">Deal</option><option value="auction">FOMO Live</option><option value="boost">FOMO Boost</option></select></label>
+      <option value="fixed">Deal</option><option value="auction">FomoDeal Live</option><option value="boost">FomoDeal Boost</option></select></label>
     </details>
    </article>)}</div>
    <button type="button" className="primary launch-main" disabled={!valid||busy||count===drafts.length} onClick={()=>void publish()}>

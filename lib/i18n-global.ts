@@ -5,14 +5,14 @@ export type GlobalCurrency = (typeof supportedCurrencies)[number];
 
 export const globalStrings = {
   ar: {
-    auctionLive: 'المزاد مباشر', goingOnce: 'حراج واحد', goingTwice: 'حراج اثنين',
-    sold: 'انتهى المزاد', placeBid: 'زايد الآن', signIn: 'سجّل الدخول',
-    voiceOnce: 'حراج على {price}، واحد', voiceTwice: 'حراج على {price}، اثنين',
+    auctionLive: 'السوق مباشر', goingOnce: 'الفرصة الأولى', goingTwice: 'الفرصة الثانية',
+    sold: 'انتهى السوق', placeBid: 'قدّم عرضك', signIn: 'سجّل الدخول',
+    voiceOnce: 'السعر {price}، الفرصة الأولى', voiceTwice: 'السعر {price}، الفرصة الثانية',
   },
   en: {
-    auctionLive: 'Live auction', goingOnce: 'Going once', goingTwice: 'Going twice',
-    sold: 'Auction ended', placeBid: 'Place bid', signIn: 'Sign in',
-    voiceOnce: '{price} going once', voiceTwice: '{price} going twice',
+    auctionLive: 'Live market', goingOnce: 'First call', goingTwice: 'Final call',
+    sold: 'Market ended', placeBid: 'Make an offer', signIn: 'Sign in',
+    voiceOnce: '{price}, first call', voiceTwice: '{price}, final call',
   },
   hi: {
     auctionLive: 'लाइव नीलामी', goingOnce: 'पहली बार', goingTwice: 'दूसरी बार',

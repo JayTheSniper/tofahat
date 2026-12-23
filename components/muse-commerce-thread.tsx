@@ -1,0 +1,177 @@
+'use client';
+
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { Camera, Check, Mic, Pause, Play, Send } from 'lucide-react';
+import { useLocale } from './site';
+
+export type MuseOfferCard = {
+  id: string;
+  title: string;
+  seller: string;
+  pricePiasters: number;
+  currency: string;
+  videoUrl: string;
+  durationSeconds?: number | null;
+  sellerKey?: string;
+};
+
+type RequestDetails = { title: string; city: string; budget: number; currency: 'EGP' | 'SAR' };
+type SpeechRecognitionLike = { lang: string; interimResults: boolean; onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null; onerror: (() => void) | null; onend: (() => void) | null; start: () => void; abort: () => void };
+type SpeechWindow = Window & { SpeechRecognition?: new () => SpeechRecognitionLike; webkitSpeechRecognition?: new () => SpeechRecognitionLike };
+type Props = {
+  mode: 'home' | 'offers';
+  initialDraft?: string;
+  offers?: MuseOfferCard[];
+  searching?: boolean;
+  onCreateRequest?: (details: RequestDetails) => Promise<boolean>;
+  onConfirmOffer?: (id: string) => Promise<boolean>;
+};
+
+export function MuseCommerceThread({ mode, initialDraft, offers = [], searching = false, onCreateRequest, onConfirmOffer }: Props) {
+  const ar = useLocale() === 'ar';
+  const router = useRouter();
+  const [draft, setDraft] = useState(initialDraft || '');
+  const [messages, setMessages] = useState<string[]>([]);
+  const [step, setStep] = useState<'item' | 'city' | 'budget' | 'done'>('item');
+  const [details, setDetails] = useState<Partial<RequestDetails>>({ currency: 'EGP' });
+  const [sending, setSending] = useState(false);
+  const [confirmed, setConfirmed] = useState<string | null>(null);
+  const [playing, setPlaying] = useState<string | null>(null);
+  const [notice, setNotice] = useState('');
+  const fileInput = useRef<HTMLInputElement>(null);
+  const videoRefs = useRef<Record<string, HTMLVideoElement | null>>({});
+  const stopTimers = useRef<Record<string, number>>({});
+  const speechRef = useRef<SpeechRecognitionLike | null>(null);
+  const sortedOffers = useMemo(() => [...offers].sort((a, b) => a.pricePiasters - b.pricePiasters).slice(0, 3), [offers]);
+  const storeCount = new Set(sortedOffers.map(offer => offer.sellerKey || offer.seller)).size;
+  const locale = ar ? 'ar-EG' : 'en-US';
+
+  useEffect(() => () => { Object.values(stopTimers.current).forEach(window.clearTimeout); speechRef.current?.abort(); }, []);
+
+  async function sendMessage() {
+    const text = draft.trim();
+    if (!text || sending) return;
+    setDraft('');
+    if (mode === 'home') {
+      try { sessionStorage.setItem('fomo-offer-draft', text); } catch {}
+      router.push('/offers');
+      return;
+    }
+    const nextMessages = [...messages, text];
+    setMessages(nextMessages);
+    setNotice('');
+    if (step === 'item') {
+      setDetails(current => ({ ...current, title: text }));
+      const budgetMatch = text.match(/(?:\d[\d,.]*\s*(?:جنيه|جنيهًا|ج.م|ريال|ر.س|EGP|SAR))|(?:\d[\d,.]*)/i);
+      const budget = budgetMatch ? Number(budgetMatch[0].replace(/[^\d.]/g, '')) : NaN;
+      const cityMatch = text.match(/(?:في|بمدينة|مدينة)\s+([\p{L}\s-]{2,30})/u);
+      const city = cityMatch?.[1]?.trim();
+      if (Number.isFinite(budget) && budget > 0 && city) {
+        const next = { title: text.replace(budgetMatch?.[0] || '', '').trim() || text, city, budget, currency: /SAR|ريال|ر\.س/i.test(text) ? 'SAR' as const : 'EGP' as const };
+        setDetails(next);
+        await publish(next);
+      } else if (Number.isFinite(budget)) {
+        setDetails({ title: text.replace(budgetMatch?.[0] || '', '').trim() || text, budget, currency: /SAR|ريال|ر\.س/i.test(text) ? 'SAR' : 'EGP' });
+        setStep('city');
+      } else {
+        setDetails({ title: text, currency: 'EGP' });
+        setStep('city');
+      }
+    } else if (step === 'city') {
+      const budgetMatch = text.match(/\d[\d,.]*/);
+      const budget = budgetMatch ? Number(budgetMatch[0].replace(/,/g, '')) : details.budget;
+      if (budget) await publish({ title: details.title || nextMessages[0], city: text, budget, currency: details.currency || 'EGP' });
+      else { setDetails(current => ({ ...current, city: text })); setStep('budget'); }
+    } else if (step === 'budget' && details.city) {
+      const budget = Number(text.replace(/[^\d.]/g, ''));
+      if (Number.isFinite(budget) && budget > 0) await publish({ title: details.title || nextMessages[0], city: details.city, budget, currency: /SAR|ريال|ر\.س/i.test(text) ? 'SAR' : 'EGP' });
+      else setNotice(ar ? 'أدخل الميزانية بالأرقام من فضلك.' : 'Enter your budget using numbers.');
+    }
+  }
+
+  async function publish(request: RequestDetails) {
+    if (!onCreateRequest) return;
+    setSending(true);
+    const success = await onCreateRequest(request);
+    setSending(false);
+    if (success) {
+      setStep('done');
+      setDetails(request);
+      setNotice(ar ? 'تم نشر طلبك. سنعرض عروض المتاجر هنا.' : 'Your request is live. Store offers will appear here.');
+    }
+  }
+
+  function playPreview(offer: MuseOfferCard) {
+    const video = videoRefs.current[offer.id];
+    if (!video) return;
+    Object.values(videoRefs.current).forEach(item => { if (item && item !== video) item.pause(); });
+    if (playing === offer.id) { video.pause(); setPlaying(null); return; }
+    video.currentTime = 0;
+    void video.play();
+    setPlaying(offer.id);
+    window.clearTimeout(stopTimers.current[offer.id]);
+    stopTimers.current[offer.id] = window.setTimeout(() => { video.pause(); setPlaying(null); }, 5000);
+  }
+
+  function startVoiceInput() {
+    const SpeechRecognition = (window as SpeechWindow).SpeechRecognition || (window as SpeechWindow).webkitSpeechRecognition;
+    if (!SpeechRecognition) { setNotice(ar ? 'الإملاء الصوتي غير متاح في هذا المتصفح. يمكنك استخدام الإملاء من لوحة المفاتيح.' : 'Voice input is unavailable in this browser. You can use keyboard dictation.'); return; }
+    try {
+      const recognition = new SpeechRecognition();
+      recognition.lang = ar ? 'ar-EG' : 'en-US';
+      recognition.interimResults = false;
+      recognition.onresult = event => { const transcript = event.results[0]?.[0]?.transcript?.trim(); if (transcript) setDraft(current => current ? `${current} ${transcript}` : transcript); };
+      recognition.onerror = () => setNotice(ar ? 'تعذر استخدام الميكروفون. تحقق من إذن المتصفح وحاول مجدداً.' : 'Microphone access failed. Check browser permission and try again.');
+      recognition.onend = () => { if (speechRef.current === recognition) speechRef.current = null; };
+      speechRef.current = recognition;
+      setNotice(ar ? 'استمع الآن. تحدث لإضافة طلبك.' : 'Listening. Speak to add your request.');
+      recognition.start();
+    } catch { setNotice(ar ? 'تعذر بدء الإملاء الصوتي.' : 'Could not start voice input.'); }
+  }
+
+  return <section className={`muse-thread muse-thread-${mode}`} dir="rtl" aria-label={ar ? 'محادثة التسوق' : 'Shopping conversation'}>
+    {mode === 'offers' && <>
+      <header className="muse-thread-heading">
+        <span className="muse-avatar">M</span>
+        <div><strong>{ar ? 'مساعد فوموديل' : 'FomoDeal assistant'}</strong><small>{ar ? 'أخبرنا بما تبحث عنه وسنساعدك في العثور عليه' : 'Tell us what you need and we will help you find it'}</small></div>
+      </header>
+      <div className="muse-messages" aria-live="polite">
+        <p className="muse-bubble muse-assistant">{ar ? 'مرحباً! ما الجهاز الذي تبحث عنه؟ اكتب اسم المنتج، ثم المدينة والميزانية.' : 'Hello! What device are you looking for? Share the item, then your city and budget.'}</p>
+        {messages.map((message, index) => <p className="muse-bubble muse-customer" key={`${index}-${message}`}>{message}</p>)}
+        {step === 'city' && <p className="muse-bubble muse-assistant">{ar ? 'في أي مدينة؟ ويمكنك كتابة الميزانية مع المدينة.' : 'Which city? You can include your budget too.'}</p>}
+        {step === 'budget' && <p className="muse-bubble muse-assistant">{ar ? 'ما الميزانية المناسبة لك؟' : 'What budget works for you?'}</p>}
+        {notice && <p className="muse-thread-notice" role="status">{notice}</p>}
+      </div>
+      <div className={`muse-search-card ${searching ? 'is-searching' : ''}`} role="status">
+        <span className="muse-search-dot" aria-hidden="true" />
+        <div><strong>{searching ? (ar ? 'جاري البحث في المتاجر المعتمدة...' : 'Searching trusted stores…') : sortedOffers.length ? (ar ? `مقارنة الأسعار عبر ${new Intl.NumberFormat('ar-EG').format(storeCount)} متاجر موثقة` : `Comparing prices across ${storeCount} verified stores`) : (ar ? 'سنبدأ مقارنة الأسعار عند وصول العروض' : 'Price comparison starts when offers arrive')}</strong>
+          <small>{ar ? 'تظهر العروض المتاحة هنا فور وصولها' : 'Available offers appear here as they arrive'}</small></div>
+        {!searching && sortedOffers.length > 0 && <span className="muse-search-check"><Check size={16}/></span>}
+      </div>
+      {sortedOffers.length > 0 && <>
+        <p className="muse-offers-intro">{ar ? 'لقيت لك خيارات ضمن ميزانيتك' : 'Here are options within your budget'}</p>
+        <div className="muse-offer-list">
+          {sortedOffers.map((offer, index) => <article className="muse-offer-card" key={offer.id}>
+            <div className="muse-offer-media">
+              <video ref={node => { videoRefs.current[offer.id] = node; }} src={offer.videoUrl} playsInline muted preload="metadata" onEnded={() => setPlaying(null)} aria-label={ar ? `فيديو ${offer.title}` : `${offer.title} video`} />
+              <button type="button" className="muse-preview-button" onClick={() => playPreview(offer)} aria-label={playing === offer.id ? (ar ? 'إيقاف معاينة الفيديو' : 'Pause video preview') : (ar ? 'تشغيل معاينة فيديو لمدة خمس ثوانٍ' : 'Play five-second video preview')}>
+                {playing === offer.id ? <Pause size={15} /> : <Play size={15} fill="currentColor" />}<span>{ar ? 'فيديو ٥ ثوانٍ' : '5-second video'}</span>
+              </button>
+              {index === 0 && <span className="muse-lowest-badge">{ar ? 'أقل سعر' : 'Lowest price'}</span>}
+            </div>
+            <div className="muse-offer-info"><h3>{offer.title}</h3><span>{offer.seller}</span><strong>{new Intl.NumberFormat(locale, { style: 'currency', currency: offer.currency, maximumFractionDigits: 2 }).format(offer.pricePiasters / 100)}</strong></div>
+            {confirmed === offer.id ? <div className="muse-confirmed"><Check size={16} />{ar ? 'تم تأكيد الطلب' : 'Order confirmed'}</div> : <div className="muse-confirm-actions"><button type="button" className="muse-cancel-button" onClick={() => setNotice(ar ? 'يمكنك اختيار عرض آخر متى شئت.' : 'You can choose another offer at any time.')}>{ar ? 'إلغاء' : 'Cancel'}</button><button type="button" className="muse-confirm-button" disabled={sending} onClick={async () => { setSending(true); const success = await onConfirmOffer?.(offer.id); if (success) setConfirmed(offer.id); setSending(false); }}>{ar ? 'تأكيد الطلب' : 'Confirm order'}</button></div>}
+          </article>)}
+        </div>
+      </>}
+    </>}
+    <form className="muse-composer" onSubmit={event => { event.preventDefault(); void sendMessage(); }}>
+      <input ref={fileInput} type="file" accept="image/*" capture="environment" hidden onChange={event => { if (event.currentTarget.files?.[0]) setNotice(ar ? 'تم اختيار صورة للمنتج. اكتب اسمه والمدينة والميزانية لإكمال الطلب.' : 'A product photo was selected. Add the item, city, and budget to continue.'); event.currentTarget.value = ''; }} />
+      <button type="button" className="muse-tool-button" onClick={() => fileInput.current?.click()} aria-label={ar ? 'إرفاق صورة' : 'Attach a photo'}><Camera size={19}/></button>
+      <button type="button" className="muse-tool-button" onClick={startVoiceInput} aria-label={ar ? 'الإدخال الصوتي' : 'Voice input'}><Mic size={19}/></button>
+      <input value={draft} onChange={event => setDraft(event.target.value)} maxLength={300} placeholder={ar ? 'اطلب جهازك وحدد ميزانيتك...' : 'Ask for a device and set your budget…'} aria-label={ar ? 'اكتب طلبك' : 'Write your request'} />
+      <button className="muse-send-button" type="submit" disabled={!draft.trim() || sending} aria-label={ar ? 'إرسال' : 'Send'}><Send size={18}/></button>
+    </form>
+  </section>;
+}

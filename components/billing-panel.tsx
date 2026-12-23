@@ -66,11 +66,11 @@ export function BillingPanel() {
  const change=(key:keyof typeof customer,value:string)=>setCustomer(c=>({...c,[key]:value}));
  return <main className="commerce-page">
   <header className="commerce-heading"><CreditCard size={24}/><div><p className="eyebrow">{ar?'فوموديل':'FOMODEAL'}</p>
-   <h1>{kind==='boost'?'FOMO Boost':'FOMO Verified'}</h1></div></header>
+   <h1>{kind==='boost'?'FomoDeal Boost':'FomoDeal Verified'}</h1></div></header>
   {sessionId?<section className="panel"><p role="status">{message||(ar?'سجّل الدخول لتأكيد الدفع.':'Sign in to confirm payment.')}</p>
    <Link className="primary" href={kind==='boost'?'/market':'/account'}>{ar?'متابعة':'Continue'}</Link></section>:<>
   <section className="panel commerce-checkout">
-   <p>{kind==='boost'?(ar?'ترويج المزاد في أعلى المنصة لمدة ٢٤ ساعة مع تنبيه محلي داخل الموقع.':'Feature your auction for 24 hours with an on-site local alert.'):
+   <p>{kind==='boost'?(ar?'ترويج السوق في أعلى المنصة لمدة ٢٤ ساعة مع تنبيه محلي داخل الموقع.':'Feature your market for 24 hours with an on-site local alert.'):
     (ar?'اشتراك توثيق شهري بعد مراجعة الهوية. تظهر الشارة بعد الموافقة وتأكيد الدفع.':'Monthly verification requires identity review. The badge appears after approval and payment.')}</p>
    <label>{ar?'العملة':'Currency'}<select className="field" value={currency} onChange={e=>{setCurrency(e.target.value as Currency);setMethod('');}}>
     {currencies.map(c=><option key={c}>{c}</option>)}</select></label>

@@ -15,7 +15,7 @@ export function LaunchResultNotice({userId}:{userId:string}){
  },[userId]);
  if(!result)return null;
  return <aside className="launch-result" role="status"><strong><Sparkles size={18}/>{ar?`تم نشر ${result.count} منتجات`:`${result.count} products published`}</strong>
-  {!!result.pendingIds.length&&<div><p>{ar?'بعض المزادات لم تبدأ. افتح الإعلان لإكمال البدء.':'Some auctions did not start. Open each listing to start it.'}</p>
+  {!!result.pendingIds.length&&<div><p>{ar?'بعض الأسواق لم تبدأ. افتح الإعلان لإكمال البدء.':'Some markets did not start. Open each listing to start it.'}</p>
    {result.pendingIds.map(id=><Link key={id} href={'/listing/'+id}>{ar?'فتح الإعلان':'Open listing'} · {id.slice(0,8)}</Link>)}</div>}
   {!!result.boostIds?.length&&<div><p>{ar?'فعّل الترويج لكل منتج بعد الدفع.':'Activate each promotion after payment.'}</p>
    {result.boostIds.map(id=><Link key={id} href={'/billing?kind=boost&listingId='+id}>{ar?'تفعيل Boost':'Activate Boost'} · {id.slice(0,8)}</Link>)}</div>}
@@ -28,8 +28,8 @@ export function FomoBoost({listings}:{listings:Listing[]}){
  const [selected,setSelected]=useState('');
  const current=listings.find(p=>p.id===selected)||listings[0];
  if(!current)return null;
- return <details className="fomo-boost"><summary><Megaphone size={19}/> FOMO Boost</summary>
-  <p>{ar?'روّج لمزاد منتجك لمدة ٢٤ ساعة بعد تأكيد الدفع.':'Feature your auction for 24 hours after payment is confirmed.'}</p>
+ return <details className="fomo-boost"><summary><Megaphone size={19}/> FomoDeal Boost</summary>
+  <p>{ar?'روّج لسوق منتجك لمدة ٢٤ ساعة بعد تأكيد الدفع.':'Feature your market for 24 hours after payment is confirmed.'}</p>
   <label>{ar?'المنتج':'Product'}<select className="field" value={current.id} onChange={e=>setSelected(e.target.value)}>
    {listings.map(p=><option key={p.id} value={p.id}>{p.title}</option>)}</select></label>
   <Link className="primary" href={'/billing?kind=boost&listingId='+encodeURIComponent(current.id)}>{ar?'متابعة لتفعيل Boost':'Continue to Boost checkout'}</Link>

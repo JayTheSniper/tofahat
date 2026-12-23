@@ -8,8 +8,8 @@ export function moveStage(index:number,delta:number,count:number):number{
 export function finalCountdownWord(seconds:number,locale:string):string{
  const n=Math.max(0,Math.min(10,Math.floor(seconds)));
  const ar=locale.toLowerCase().startsWith('ar');
- const words=ar?['انتهى المزاد','واحد','اثنان','ثلاثة','أربعة','خمسة','ستة','سبعة','ثمانية','تسعة','عشرة']:
-  ['Auction ended','one','two','three','four','five','six','seven','eight','nine','ten'];
+ const words=ar?['انتهى السوق','واحد','اثنان','ثلاثة','أربعة','خمسة','ستة','سبعة','ثمانية','تسعة','عشرة']:
+  ['Market ended','one','two','three','four','five','six','seven','eight','nine','ten'];
  return words[n];
 }
 export function shouldShowFinalCountdown(active:boolean,secondsRemaining:number):boolean{

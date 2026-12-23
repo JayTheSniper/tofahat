@@ -26,7 +26,7 @@ export function KycReviewQueue() {
   const r=await fetch('/api/monetization/kyc-review',{method:'POST',headers:{...h,'Content-Type':'application/json'},body:JSON.stringify({id,status})});
   if(r.ok)await load();else setMessage(ar?'تعذر حفظ المراجعة.':'Review could not be saved.');
  }
- return <section className="panel"><h2>{ar?'مراجعة FOMO Verified':'FOMO Verified review'}</h2>
+ return <section className="panel"><h2>{ar?'مراجعة توثيق فوموديل':'FomoDeal Verified review'}</h2>
   <button className="secondary" onClick={()=>void load()}>{ar?'افتح الطلبات':'Open review queue'}</button>
   {items?.map(item=><article key={item.id} className="commerce-review-row"><strong>{item.document_type} · {item.user_id.slice(0,8)}</strong>
    <button className="pill" onClick={()=>void view(item.id)}>{ar?'عرض المستند':'View document'}</button>

@@ -10,6 +10,7 @@ import { getSupabase } from '@/lib/supabase';
 import { money } from '@/lib/market';
 import { auctionCadenceLabel, auctionCadencePhase, auctionCadenceVoice, type AuctionCadencePhase } from '@/lib/auction-cadence';
 import { FomoShieldBadge } from './fomo-shield-badge';
+import { FomoBell } from './fomo-bell';
 
 type Event={amount_piasters:number;created_at:string;alias:string};
 type Auction={id:string;listing_id:string;title:string;ends_at:string;start_piasters:number;increment_piasters:number;highest_piasters:number|null;events:Event[]};
@@ -82,7 +83,7 @@ export function AuctionStage(){
   refresh();
   const poll=window.setInterval(refresh,10000),tick=window.setInterval(()=>setNow(Date.now()),1000);
   const db=getSupabase();
-  const channel=db?.channel('auction-room-live-updates').on('postgres_changes',
+  const channel=db?.channel('market-room-live-updates').on('postgres_changes',
    {event:'*',schema:'public',table:'live_auction_updates'},refresh).subscribe();
   document.addEventListener('visibilitychange',refresh);
   return ()=>{active.current=false;clearInterval(poll);clearInterval(tick);if(db&&channel)void db.removeChannel(channel);document.removeEventListener('visibilitychange',refresh);};
@@ -90,7 +91,7 @@ export function AuctionStage(){
  useEffect(()=>()=>{if('speechSynthesis' in window)window.speechSynthesis.cancel();},[]);
  function toggleSound(){
   const next=!sound;setSound(next);soundRef.current=next;
-  if(next){ring();say(ar?'أهلاً بكم في مزاد فوموديل!':'Welcome to the FomoDeal auction!',ar);}
+  if(next){ring();say(ar?'أهلاً بكم في سوق فوموديل!':'Welcome to the FomoDeal market!',ar);}
   else if('speechSynthesis' in window)window.speechSynthesis.cancel();
  }
  async function bid(a:Auction,claim=false){
@@ -108,18 +109,18 @@ export function AuctionStage(){
     body:JSON.stringify({auctionId:a.id,amountPiasters:value,requestId:crypto.randomUUID()})});
    const r=claim?await db.rpc('claim_live_bidding_v1',{p_auction:a.id}):{error:bidResponse?.ok?null:new Error('Bid unavailable')};
    setMessage(r.error?
-     (ar?'تعذر التنفيذ. حدّث المزاد وتحقق من الوقت والسعر.':'Unable to submit. Check the current price and time.'):
+     (ar?'تعذر التنفيذ. حدّث السوق وتحقق من الوقت والسعر.':'Unable to submit. Check the current price and time.'):
      claim?(ar?'تم إنشاء العرض. تابع من صفحة العروض.':'Offer created. Continue on the Offers page.'):(ar?'تم تسجيل المزايدة.':'Bid recorded.'));
    if(!r.error){setAmounts(v=>({...v,[a.id]:''}));setShared({lot:a,won:claim});reactMascot(claim?'win':'bid');}
    await load();
   }finally{setBusy('');}
  }
- return <main className="auction-stage">
-  <section className="panel auction-intro">
-   <MascotStage className="auction-mascot-stage" base="glass"/>
+ return <main className="market-stage">
+  <section className="panel market-intro">
+   <MascotStage className="market-mascot-stage" base="glass"/>
    <div><span className="hero-label">{ar?'استوديو فوموديل':'FomoDeal Studio'}</span>
-    <h1>{ar?'ساحة المزادات':'Auction stage'}</h1>
-    <p>{ar?'تابع المزايدات مع شخصية فوموديل وجرس المزاد.':'Follow bids with the FomoDeal character and auction bell.'}</p>
+    <h1>{ar?'ساحة الأسواق':'Market stage'}</h1>
+    <p>{ar?'تابع المزايدات مع شخصية فوموديل وجرس السوق.':'Follow the market with the FomoDeal character and market bell.'}</p>
     <p className="muted">{ar?'لا يوجد عربون مسبق للمزايدة. يبدأ التفويض بعد قبول البائع.':'No deposit is needed to bid. Authorization starts after seller acceptance.'}</p>
     <FomoShieldBadge ar={ar}/>
     <button className="secondary" onClick={toggleSound} aria-pressed={sound}>{sound?<Volume2 size={17}/>:<VolumeX size={17}/>} {sound?(ar?'إيقاف الصوت':'Mute voice'):(ar?'تشغيل الصوت':'Enable voice')}</button>
@@ -129,23 +130,23 @@ export function AuctionStage(){
   {message&&<p role="status" className="panel">{message} <Link href="/account">{ar?'حسابي':'Account'}</Link> · <Link href="/offers">{ar?'العروض':'Offers'}</Link></p>}
   {shared&&<section className="panel share-celebration"><h2>{shared.won?(ar?'تم تسجيل عرض الفوز ⚡':'Winning offer created ⚡'):(ar?'تم تسجيل مزايدتك ⚡':'Your bid was recorded ⚡')}</h2>
    <ShareButton path={'/listing/'+shared.lot.listing_id} title={shared.lot.title} endsAt={shared.lot.ends_at} celebration={shared.won} bar/></section>}
-  {error&&<p role="status" className="panel">{ar?'تعذر تحديث المزادات حالياً.':'Auction updates are currently unavailable.'} <button className="secondary" onClick={()=>void load()}>{ar?'إعادة المحاولة':'Retry'}</button></p>}
-  {!feed&&!error&&<p role="status">{ar?'جار تحميل المزادات…':'Loading auctions…'}</p>}
-  {feed&&!feed.auctions.length&&<section className="panel"><Bell size={24}/><h2>{ar?'الجرس ينتظر أول مزاد':'The bell is waiting for the first auction'}</h2>
-   <p>{ar?'لا توجد مزادات منشورة الآن. يمكنك بدء مزاد من صفحة إعلانك.':'There are no published auctions yet. Start one from your listing page.'}</p>
+  {error&&<p role="status" className="panel">{ar?'تعذر تحديث الأسواق حالياً.':'Market updates are currently unavailable.'} <button className="secondary" onClick={()=>void load()}>{ar?'إعادة المحاولة':'Retry'}</button></p>}
+  {!feed&&!error&&<p className="arena-loading" role="status"><FomoBell mode="loading" size={42}/>{ar?'جار تحميل الأسواق…':'Loading markets…'}</p>}
+  {feed&&!feed.auctions.length&&<section className="panel"><Bell size={24}/><h2>{ar?'الجرس ينتظر أول سوق':'The bell is waiting for the first market'}</h2>
+   <p>{ar?'لا توجد أسواق منشورة الآن. يمكنك بدء سوق من صفحة إعلانك.':'There are no published markets yet. Start one from your listing page.'}</p>
    <Link className="secondary" href="/">{ar?'تصفح السوق':'Browse market'}</Link></section>}
   {feed?.auctions.map(a=>{
    const seconds=(Date.parse(a.ends_at)-now-offset)/1000,ended=seconds<=0;
    const cadence=auctionCadencePhase(seconds);
    const next=a.highest_piasters===null?a.start_piasters:a.highest_piasters+a.increment_piasters;
-   return <article className="panel auction-card" id={'auction-'+a.id} key={a.id}>
+   return <article className="panel market-card" id={'market-'+a.id} key={a.id}>
     <div className="header"><Link href={'/listing/'+a.listing_id}><h2>{a.title}</h2></Link>
-     <span className="auction-clock">{ended?(ar?'انتهى':'Ended'):remaining(seconds)}</span></div>
-    <p className={'auction-cadence auction-cadence-'+cadence} aria-live="polite">{auctionCadenceLabel(cadence,locale)}</p>
+     <span className="market-clock">{ended?(ar?'انتهى':'Ended'):remaining(seconds)}</span></div>
+    <p className={'market-cadence market-cadence-'+cadence} aria-live="polite">{auctionCadenceLabel(cadence,locale)}</p>
     <p className="price">{money(a.highest_piasters??a.start_piasters,locale)}</p>
     <FomoShieldBadge ar={ar}/>
     <p className="muted">{a.highest_piasters===null?(ar?'سعر البداية':'Starting price'):(ar?'أعلى مزايدة':'Highest bid')}</p>
-    <div className="auction-events" aria-label={ar?'آخر المزايدات':'Recent bids'}>
+    <div className="market-events" aria-label={ar?'آخر المزايدات':'Recent bids'}>
      {a.events.length?a.events.map((e,i)=><p key={e.created_at+i}><Bell size={14}/> {ar?'المزايد':'Bidder'} <b dir="ltr">{e.alias}</b> · {money(e.amount_piasters,locale)}</p>):
        <p className="muted">{ar?'لم تُسجل مزايدات بعد.':'No bids recorded yet.'}</p>}
     </div>

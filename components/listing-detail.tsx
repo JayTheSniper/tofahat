@@ -8,6 +8,8 @@ import { money, words, type Listing } from '@/lib/market';
 import { useLocale } from './site';
 import { StartAuction } from './start-auction';
 import dynamic from 'next/dynamic';
+import { recordInterest } from '@/lib/interest-signals';
+import type { MarketCategory } from '@/lib/market-categories';
 const ActionDialog=dynamic(()=>import('./checkout-dialog').then(m=>m.ActionDialog));
 export function ListingDetail({id}:{id:string}) {
   const locale=useLocale(), w=words[locale];
@@ -21,6 +23,11 @@ export function ListingDetail({id}:{id:string}) {
     void (async()=>{
       const {data}=await db.from('listings').select('id,title,model,city,condition,price_piasters,image_url,is_sample,seller_type,certified_at').eq('id',id).eq('status','active').or('is_sample.eq.true,certified_at.not.is.null,seller_type.eq.merchant').maybeSingle();
       if(!active)return;
+      if(data?.title){
+       const raw=String(data.model||'').toLowerCase();
+       const category=(raw.includes('iphone')||raw.includes('phone')?'phones':raw.includes('ipad')||raw.includes('mac')||raw.includes('computer')?'computers':raw.includes('audio')||raw.includes('headphone')?'audio':'electronics') as MarketCategory;
+       recordInterest(category,String(data.title));
+      }
       setItem(data as Listing|null);setDone(true);
     })();
     return ()=>{active=false;};

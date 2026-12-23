@@ -2,7 +2,7 @@ export type TofahaTask = { href: string; label: string };
 export function resolveTofahaTask(input: string, ar: boolean): TofahaTask {
  const text=input.trim().slice(0,120);
  const normalized=text.toLowerCase();
- if(/مزاد|مزايد|auction|bidding/.test(normalized)) return {href:'/auctions',label:ar?'افتح ساحة المزادات':'Open auctions'};
+ if(/سوق|market|auction|bidding/.test(normalized)) return {href:'/auctions',label:ar?'افتح السوق':'Open market'};
  if(/فحص|certif|inspect|معتمد/.test(normalized)) return {href:'/inspection',label:ar?'افتح صفحة الفحص':'Open inspection'};
  if(/كيت|إكسسوار|اكسسوار|kit|accessor|حماية/.test(normalized)) return {href:'/kit',label:ar?'افتح فوموديل كيت':'Open FomoDeal Kit'};
  if(/محفظة|wallet|رصيد/.test(normalized)) return {href:'/wallet',label:ar?'افتح المحفظة':'Open wallet'};

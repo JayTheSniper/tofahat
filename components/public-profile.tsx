@@ -45,7 +45,7 @@ export function PublicProfile({id,byHandle=false}:{id:string;byHandle?:boolean})
    <div className="public-profile-summary">
     <h1 dir="auto">{profile.name}</h1>{profile.handle&&<p className="muted" dir="ltr">@{profile.handle}</p>}<p className="muted">{profile.city||''}</p>
     <p className="profile-rating"><strong>★ {profile.rating??'—'}</strong> <span>{ar?'من تسليمات موثقة':'from verified handovers'}</span></p>
-    {paidVerified&&<strong className="fomo-verified-badge">✓ FOMO Verified</strong>}
+    {paidVerified&&<strong className="fomo-verified-badge">✓ FomoDeal Verified</strong>}
     {profile.community_verified&&<strong className="community-badge">✓ {ar?'موثوق بتقييمات العملاء':'Trusted by buyers'}</strong>}
    </div>
    <div className="public-profile-numbers"><div><strong>{profile.completed_deals??posts.length}</strong><span>{ar?'صفقات مكتملة':'Completed deals'}</span></div><div><strong>{profile.reviewers}</strong><span>{ar?'تقييمات موثقة':'Verified reviews'}</span></div>

@@ -19,9 +19,9 @@ export function LivePreview(){
   void load();const timer=window.setInterval(()=>void load(),10000);
   return ()=>{active=false;clearInterval(timer);};
  },[]);
- return <section className="live-preview"><div className="header"><strong><span className="live-dot"/> {ar?'المزاد اللحظي':'Live auctions'}</strong>
- <Link className="pill" href="/welcome">{ar?'ادخل المزاد':'Enter auctions'}</Link></div>
+ return <section className="live-preview"><div className="header"><strong><span className="live-dot"/> {ar?'السوق اللحظي':'Live market'}</strong>
+ <Link className="pill" href="/welcome">{ar?'ادخل السوق':'Enter the market'}</Link></div>
  {items.length?items.map(a=><Link className="live-preview-row" key={a.id} href="/auctions"><span>{a.title}</span><strong>{money(a.highest_piasters??a.start_piasters,locale)}</strong></Link>):
- <p className="muted">{ar?'لا توجد مزايدات نشطة الآن. يمكنك متابعة ساحة المزادات.':'No active auctions right now. Visit the auction stage for updates.'}</p>}
+ <p className="muted">{ar?'لا توجد مزايدات نشطة الآن. يمكنك متابعة ساحة الأسواق.':'No active markets right now. Visit the market stage for updates.'}</p>}
  </section>;
 }

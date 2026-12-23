@@ -13,7 +13,7 @@ import { closeDemo, createDemoLots, demoMinimum, demoPhase, demoTime, handoverDe
  placeDemoBid, reviewDemo, type DemoActor, type DemoLot } from '@/lib/arena';
 
 const clock=()=>Date.now();
-const KEY='fomodeal-local-auction-sandbox-v1';
+const KEY='fomodeal-local-market-sandbox-v1';
 export function DemoArena(){
  const locale=useLocale(),ar=locale==='ar',region=useRegion();
  const [lots,setLots]=useState<DemoLot[]>([]),[now,setNow]=useState(0);
@@ -69,11 +69,11 @@ export function DemoArena(){
   const t=clock();ended.current.clear();setNow(t);setLots(createDemoLots(t));setMessage('');dialog.current?.close();reactMascot('start');
  }
  return <>
-  <div className="demo-toolbar"><span><FlaskConical size={16}/> {ar?'مختبر المزادات المحلي':'Local auction sandbox'}</span>
+  <div className="demo-toolbar"><span><FlaskConical size={16}/> {ar?'مختبر الأسواق المحلي':'Local market sandbox'}</span>
    <button className="pill" onClick={reset}><RotateCcw size={15}/> {ar?'إعادة التجربة':'Reset demo'}</button></div>
   {lots.length>0&&!lots.some(x=>matchesRegion(x.city,region))&&<p role="status" className="arena-notice">{ar?'لا توجد جولات تجريبية في المنطقة المختارة.':'No demo lots in the selected region.'}</p>}
   <div className="arena-grid">
-   {lots.filter(x=>matchesRegion(x.city,region)).map(x=><article className="arena-card" key={x.id} id={'auction-'+x.id}>
+   {lots.filter(x=>matchesRegion(x.city,region)).map(x=><article className="arena-card" key={x.id} id={'market-'+x.id}>
     <div className="arena-art"><LotArt title={x.title} category={x.category}/>
      <span className="lot-status">{ar?'تجريبي':'Demo'}</span>
      <span className="lot-clock" dir="ltr"><Clock3 size={14}/> {countdown(new Date(x.endsAt).toISOString(),demoTime(x,now))}</span>
@@ -81,15 +81,15 @@ export function DemoArena(){
     <div className="arena-card-body">
      <h3 dir="auto">{x.title}</h3><p className="lot-meta">{x.city} · {x.bidCount} {ar?'مزايدات تجريبية':'demo bids'}</p>
      <strong className="lot-price">{money(x.price,locale)}</strong>
-     <button className="primary" onClick={()=>open(x.id)}><Gavel size={15}/> {ar?'جرّب المزاد':'Try demo auction'}</button>
+     <button className="primary" onClick={()=>open(x.id)}><Gavel size={15}/> {ar?'جرّب السوق':'Try demo market'}</button>
     </div>
    </article>)}
   </div>
   <dialog className="action-sheet demo-dialog" ref={dialog} onClose={()=>setSelected('')} onClick={e=>{if(e.target===e.currentTarget)dialog.current?.close();}}>
    {lot&&<div className="sheet-inner">
-    <div className="sheet-header"><strong>{ar?'مزاد تجريبي':'Demo auction'}</strong>
+    <div className="sheet-header"><strong>{ar?'سوق تجريبي':'Demo market'}</strong>
      <button className="pill" onClick={()=>dialog.current?.close()} aria-label={ar?'إغلاق':'Close'}><X size={18}/></button></div>
-    <p className="arena-notice">{ar?'محاكاة على جهازك فقط. لا أموال أو مزادات حقيقية.':'Local simulation only. No real bids or payments.'}</p>
+    <p className="arena-notice">{ar?'محاكاة على جهازك فقط. لا أموال أو أسواق حقيقية.':'Local simulation only. No real bids or payments.'}</p>
     <h2 dir="auto">{lot.title}</h2><strong className="lot-price">{money(lot.price,locale)}</strong>
     <p><Clock3 size={16} className="inline"/> <b dir="ltr">{countdown(new Date(lot.endsAt).toISOString(),demoTime(lot,now))}</b>
      {lot.overtime>0&&<span className="lot-mode"> · +{lot.overtime*30}s ⚡</span>}</p>
@@ -108,7 +108,7 @@ export function DemoArena(){
     {phase==='won'&&<><WinnerShareCard ar={ar} demo/>
      <button className="primary" onClick={handover}>{ar?'تأكيد التسليم التجريبي':'Confirm simulated handover'}</button></>}
     {phase==='lost'&&<p>{ar?'فاز المزايد التجريبي الآخر. أعد التجربة للمحاولة مجدداً.':'The simulated bidder won. Reset to try again.'}</p>}
-    {phase==='ended'&&<p>{ar?'انتهى المزاد دون مزايدات.':'Auction ended without bids.'}</p>}
+    {phase==='ended'&&<p>{ar?'انتهى السوق دون مزايدات.':'Market ended without bids.'}</p>}
     {phase==='handed-over'&&<form className="agent-form" onSubmit={e=>{e.preventDefault();review();}}>
      <h3>{ar?'قيّم التجربة التجريبية':'Review the demo experience'}</h3>
      <div className="demo-stars" role="group" aria-label={ar?'التقييم':'Rating'}>

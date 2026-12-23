@@ -39,7 +39,7 @@ export function FomoAgent(){
   if(!query.trim())return;
   setBusy(true);setMessage('');setResults(null);
   try{setResults(scoutAuctions(await feed(),query,Date.now()).slice(0,5));}
-  catch{setMessage(ar?'تعذر تحميل المزادات المباشرة.':'Live auctions are unavailable.');}
+  catch{setMessage(ar?'تعذر تحميل الأسواق المباشرة.':'Live market are unavailable.');}
   finally{setBusy(false);}
  }
  async function valuation(){
@@ -89,20 +89,20 @@ export function FomoAgent(){
  }
  function switchTab(next:typeof tab){setTab(next);setMessage('');setResults(null);setEstimate(null);}
  return <aside className="fomo-agent">
- <button className="agent-launch" onClick={openAgent} aria-label={ar?'افتح فومو':'Ask Fomo'}>
+ <button className="agent-launch" onClick={openAgent} aria-label={ar?'افتح مساعد فوموديل':'Ask FomoDeal'}>
    <CharacterArt/><span><Sparkles size={13}/></span>
   </button>
   <dialog ref={dialog} className="action-sheet agent-sheet" onClick={e=>{if(e.target===e.currentTarget)dialog.current?.close();}}>
    <div className="sheet-inner">
-    <div className="sheet-header"><strong>{ar?'أهلاً، أنا فومو':'Hi, I’m Fomo'}</strong>
+    <div className="sheet-header"><strong>{ar?'مساعد فوموديل':'FomoDeal assistant'}</strong>
      <button className="pill" onClick={()=>dialog.current?.close()} aria-label={ar?'إغلاق':'Close'}><X size={18}/></button></div>
-    <div className="agent-intro"><MascotStage base="round"/><p>{ar?'كيف أساعدك؟ أقدر أبحث لك عن مزاد مباشر أو أساعدك في تقييم منتج.':'How can I help? I can find a live auction or help price an item.'}</p></div>
+    <div className="agent-intro"><MascotStage base="round"/><p>{ar?'كيف أساعدك؟ أقدر أبحث لك عن سوق مباشر أو أساعدك في تقييم منتج.':'How can I help? I can find a live market or help price an item.'}</p></div>
     <div className="agent-tabs" role="group" aria-label={ar?'مهام المساعد':'Agent tasks'}>
      {(['scout','photo','bid'] as const).map((t,i)=><button key={t} className={tab===t?'selected':''} onClick={()=>switchTab(t)}>
       {(ar?['البحث','تقييم سريع','مسودة مزايدة']:['Scout','Quick estimate','Bid draft'])[i]}</button>)}
     </div>
     {tab==='scout'&&<form className="agent-form" onSubmit={e=>{e.preventDefault();void scout();}}>
-     <label>{ar?'ابحث في المزادات اللحظية':'Search live auctions'}
+     <label>{ar?'ابحث في الأسواق اللحظية':'Search live market'}
       <input className="field" value={query} maxLength={120} onChange={e=>setQuery(e.target.value)} placeholder={ar?'أرخص آيفون في القاهرة':'Cheapest iPhone in Cairo'}/></label>
      <div className="actions"><button type="button" className="secondary" onClick={listen}><Mic size={16}/> {ar?'صوت':'Voice'}</button>
       <button className="primary" disabled={busy||!query.trim()}><Search size={16}/> {ar?'ابحث':'Search'}</button></div>
@@ -133,13 +133,13 @@ export function FomoAgent(){
      {estimate.source==='gemini'&&<p>{ar?'الحالة الظاهرية':'Visible condition'}: {estimate.grade}</p>}
      <p>{estimate.priceEgp!==null?money(estimate.priceEgp*100,locale):(ar?'لا يوجد تقدير بالجنيه':'No EGP estimate')}
       {estimate.priceSar!==null&&<> · {estimate.priceSar.toLocaleString(locale)} SAR</>}</p>
-     <p>{ar?'مدة المزاد المقترحة':'Suggested auction duration'} · {estimate.durationMinutes} {ar?'دقيقة':'min'}</p>
+     <p>{ar?'مدة السوق المقترحة':'Suggested market duration'} · {estimate.durationMinutes} {ar?'دقيقة':'min'}</p>
      {estimate.notes&&<p className="muted">{estimate.notes}</p>}
      {estimate.priceEgp!==null&&<button className="primary" onClick={useEstimate}>{ar?'استخدم كمسودة إعلان':'Use in listing draft'}</button>}
      <p className="muted">{ar?'راجع السعر والحالة قبل النشر. لا يثبت التقييم الأصالة أو سلامة الجهاز.':'Review price and condition before publishing. Appraisal cannot verify authenticity or functionality.'}</p>
     </div>}
     {results&&<div className="agent-results">{results.length?results.map(a=><Link key={a.id} href={'/#auction-'+a.id} onClick={()=>dialog.current?.close()}>
-     {a.title} · {money(a.highest_piasters??a.start_piasters,locale)}</Link>):<p>{ar?'لا توجد نتائج مطابقة.':'No matching auctions.'}</p>}</div>}
+     {a.title} · {money(a.highest_piasters??a.start_piasters,locale)}</Link>):<p>{ar?'لا توجد نتائج مطابقة.':'No matching markets.'}</p>}</div>}
    </div>
   </dialog>
  </aside>;

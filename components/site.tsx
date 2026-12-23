@@ -10,9 +10,20 @@ import { ReferralCapture } from './referral-capture';
 import { ActionSheetProvider } from './action-sheet';
 import { LegalConsentRecorder } from './legal-consent-recorder';
 import { PwaInstallPrompt } from './pwa-install-prompt';
+import { BellEntrySplash } from './fomo-bell';
+import { usePathname } from 'next/navigation';
+import { Sparkles, Zap, Wallet } from 'lucide-react';
 
 const LocaleContext = createContext<Locale>('ar');
 export function useLocale() { return useContext(LocaleContext); }
+function BottomTabs({locale}:{locale:Locale}){
+  const pathname=usePathname();
+  return <nav className="app-tab-bar" aria-label={locale==='ar'?'التنقل الرئيسي':'Main navigation'}>
+    <Link href="/offers" aria-current={pathname==='/offers'?'page':undefined}><Sparkles size={19}/><span>{locale==='ar'?'المساعد الذكي':'Shopping assistant'}</span></Link>
+    <Link href="/" aria-current={pathname==='/'||pathname==='/auctions'?'page':undefined}><Zap size={19}/><span>{locale==='ar'?'الأسواق الحية':'Live market'}</span></Link>
+    <Link href="/wallet" aria-current={pathname==='/wallet'?'page':undefined}><Wallet size={19}/><span>{locale==='ar'?'محفظتي والطلبات':'Wallet & orders'}</span></Link>
+  </nav>;
+}
 export function Site({ children }: { children: React.ReactNode }) {
   const [locale, setLocale] = useState<Locale>('ar');
   useEffect(() => {
@@ -43,9 +54,9 @@ export function Site({ children }: { children: React.ReactNode }) {
     <MascotProvider><RegionalProvider ar={locale==='ar'}><ActionSheetProvider ar={locale==='ar'}><Suspense fallback={null}><ReferralCapture/></Suspense><LegalConsentRecorder/><div className="shell">
       <header className="header"><HeaderMenu locale={locale} onToggle={toggle}/></header>
       {children}
-      <footer><Link href="/auctions">{locale==='ar'?'المزادات':'Auctions'}</Link><Link href="/offers">{locale==='ar'?'العروض':'Offers'}</Link></footer>
+      <Suspense fallback={null}><BottomTabs locale={locale}/></Suspense>
     </div>
-    <PwaInstallPrompt/>
+    <BellEntrySplash/><PwaInstallPrompt/>
     <Suspense fallback={null}><FomoAgent/></Suspense></ActionSheetProvider></RegionalProvider></MascotProvider>
   </LocaleContext.Provider>;
 }

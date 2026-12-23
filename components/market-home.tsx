@@ -47,7 +47,7 @@ export function MarketHome(){
   }
   void refresh();const timer=window.setInterval(()=>void refresh(),15000);
   const clock=window.setInterval(()=>setNow(Date.now()),1000);
-  const channel=db.channel('market-live-auction-updates').on('postgres_changes',
+  const channel=db.channel('market-live-market-updates').on('postgres_changes',
    {event:'*',schema:'public',table:'live_auction_updates'},()=>void refresh()).subscribe();
   document.addEventListener('visibilitychange',refresh);
   window.addEventListener('tofahat-bid',refresh);
@@ -78,21 +78,21 @@ export function MarketHome(){
  const videos=fixed.filter(a=>!!a.video_url);
  return <main className="market-home">
   <div className="market-welcome market-welcome-compact">
-   <div><span className="market-kicker"><span className="live-dot"/> {ar?'مزادات وتسوق مباشر':'Live auctions and shopping'}</span>
-    <h1>{ar?'مزادات مباشرة وعروض من البائعين':'Live auctions and seller offers'}</h1>
-    <p>{ar?'شاهد المنتجات، تابع البائعين، وشارك في المزاد عند جاهزيتك.':'Watch product clips, follow sellers, and join an auction when you are ready.'}</p>
+   <div><span className="market-kicker"><span className="live-dot"/> {ar?'أسواق وتسوق مباشر':'Live market and shopping'}</span>
+    <h1>{ar?'أسواق مباشرة وعروض من البائعين':'Live market and seller offers'}</h1>
+    <p>{ar?'شاهد المنتجات، تابع البائعين، وشارك في السوق عند جاهزيتك.':'Watch product clips, follow sellers, and join an market when you are ready.'}</p>
    </div>
    <Link className="primary" href="/sell">{ar?'اعرض منتجك':'List an item'}</Link>
   </div>
   <div className="market-discovery-head">
    <label className="market-search"><Search size={19} aria-hidden="true"/>
-    <input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder={ar?'ابحث عن منتج أو مزاد أو مدينة':'Search products, auctions, or cities'} aria-label={ar?'ابحث في السوق':'Search the market'}/>
+    <input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder={ar?'ابحث عن منتج أو سوق أو مدينة':'Search products, markets, or cities'} aria-label={ar?'ابحث في السوق':'Search the market'}/>
    </label>
    <div className="market-tabs" role="tablist" aria-label={ar?'نوع المحتوى':'Content type'}>
-    <button role="tab" aria-selected={tab==='live'} className={'pill '+(tab==='live'?'selected':'')} onClick={()=>setTab('live')}>{ar?'مزادات لايف':'Live auctions'}</button>
+    <button role="tab" aria-selected={tab==='live'} className={'pill '+(tab==='live'?'selected':'')} onClick={()=>setTab('live')}>{ar?'أسواق لايف':'Live market'}</button>
     <button role="tab" aria-selected={tab==='fixed'} className={'pill '+(tab==='fixed'?'selected':'')} onClick={()=>setTab('fixed')}><Store size={16}/>{ar?'متاح دائماً':'In stock'}</button>
     <button role="tab" aria-selected={tab==='videos'} className={'pill '+(tab==='videos'?'selected':'')} onClick={()=>setTab('videos')}><Video size={16}/>{ar?'فيديوهات البائعين':'Seller videos'}</button>
-    <Link className="primary" href="/auctions">{ar?'ساحة المزاد':'Auction room'}</Link>
+    <Link className="primary" href="/auctions">{ar?'ساحة السوق':'Market room'}</Link>
    </div>
   </div>
   <SellerStories/>
@@ -102,22 +102,22 @@ export function MarketHome(){
   {error&&<p role="status" className="panel">{ar?'تعذر تحديث السوق حالياً.':'Market updates are unavailable right now.'}</p>}
   {tab==='live'&&busy&&<p role="status">{ar?'جار التحميل…':'Loading…'}</p>}
   {tab==='live'&&!busy&&!error&&!live.length&&<section className="market-empty"><CharacterArt pose={pose}/><div>
-   <strong>{ar?'لا توجد مزايدات نشطة الآن':'No active auctions right now'}</strong>
-   <p>{ar?'ستظهر الفرص الجديدة هنا عند نشرها.':'New auctions appear here when published.'}</p>
+   <strong>{ar?'لا توجد مزايدات نشطة الآن':'No active markets right now'}</strong>
+   <p>{ar?'ستظهر الفرص الجديدة هنا عند نشرها.':'New markets appear here when published.'}</p>
    <Link className="pill" href="/sell">{ar?'اعرض للبيع':'Sell an item'}</Link></div></section>}
   {tab==='fixed'&&!fixed.length&&<p className="panel">{ar?'لا توجد منتجات متاحة مطابقة الآن.':'No matching in-stock products.'}</p>}
   {tab==='videos'&&!videos.length&&<p className="panel">{ar?'لا توجد فيديوهات بائعين مطابقة بعد.':'No matching seller videos yet.'}</p>}
   <div className="market-cards">
-  {tab==='live'&&live.map(a=><article className="market-tile market-live-tile" id={'auction-'+a.id} key={a.id}>
+  {tab==='live'&&live.map(a=><article className="market-tile market-live-tile" id={'market-'+a.id} key={a.id}>
     <div className="market-live-media">
      {a.video_url?<video src={a.video_url} poster={a.image_url||undefined} muted playsInline controls preload="none" aria-label={ar?'فيديو المنتج':'Product video'}/>:a.image_url?<Image src={a.image_url} alt="" fill sizes="(max-width: 600px) 48vw, (max-width: 1000px) 31vw, 24vw" unoptimized/>:<CharacterArt pose={pose}/>}
-     {promotions.includes(a.listing_id)&&<span className="stage-boost-chip">⚡ FOMO Boost</span>}
-     <span className="market-live-tag"><span className="live-dot"/> {ar?'مزاد مباشر':'Live auction'}</span>
+     {promotions.includes(a.listing_id)&&<span className="stage-boost-chip">⚡ FomoDeal Boost</span>}
+     <span className="market-live-tag"><span className="live-dot"/> {ar?'سوق مباشر':'Live market'}</span>
      <span className="market-live-clock" dir="ltr"><Clock3 size={14}/>{countdown(a.ends_at,now)}</span>
     </div>
     <div className="tile-meta">{categoryNames[a.category]?.[locale]} · {a.city}</div>
     <h2 dir="auto"><Link href={'/listing/'+a.listing_id}>{a.title}</Link></h2>
-    {verified.includes(a.seller_id)&&<span className="fomo-verified-badge">✓ FOMO Verified</span>}
+    {verified.includes(a.seller_id)&&<span className="fomo-verified-badge">✓ FomoDeal Verified</span>}
     {a.seller_id&&<Link className="seller-link" href={'/profile/'+a.seller_id}>{a.seller_name|| (ar?'البائع':'Seller')}</Link>}
     <strong className="price">{money(a.highest_piasters??a.start_piasters,locale)}</strong>
     <p className="muted">{a.bidder_count??0} {ar?'مزايد':'bidders'} · {ar?'الكمية':'Quantity'} {a.quantity}</p>
@@ -125,8 +125,8 @@ export function MarketHome(){
     <ShareButton path={'/listing/'+a.listing_id} title={a.title} endsAt={a.ends_at} bar/>
    </article>)}
    {(tab==='fixed'?fixed:videos).map(a=><article className={'market-tile '+(tab==='videos'?'market-video-tile':'')} id={'listing-'+a.id} key={a.id}>
-    {promotions.includes(a.id)&&<span className="stage-boost-chip">⚡ FOMO Boost</span>}
-    {verified.includes(a.owner_id||'')&&<span className="fomo-verified-badge">✓ FOMO Verified</span>}
+    {promotions.includes(a.id)&&<span className="stage-boost-chip">⚡ FomoDeal Boost</span>}
+    {verified.includes(a.owner_id||'')&&<span className="fomo-verified-badge">✓ FomoDeal Verified</span>}
     {tab==='videos'&&a.video_url&&<video className="market-seller-video" src={a.video_url} poster={a.image_url||undefined} controls muted playsInline preload="none" aria-label={ar?'فيديو المنتج من البائع':'Seller product video'}/>}
     <div className="tile-meta">{categoryNames[a.market_category]?.[locale]} · {a.city}{tab==='videos'&&<span className="seller-video-label">{ar?'فيديو البائع':'Seller video'}</span>}</div>
     <h2 dir="auto">{a.title}</h2><strong className="price">{money(a.price_piasters,locale)}</strong>

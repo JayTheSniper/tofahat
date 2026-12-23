@@ -32,7 +32,7 @@ export async function GET() {
       return Response.json({ error: 'Feed unavailable' }, { status: 503 });
     }
     return Response.json({ server_now: new Date().toISOString(), auctions: data || [] }, {
-      headers: { 'Cache-Control': 'public, s-maxage=3, stale-while-revalidate=5' },
+      headers: { 'Cache-Control': 'public, s-maxage=10, stale-while-revalidate=59' },
     });
   } catch (error) {
     console.error('[reverse-drop] feed_request_failed', safeDiagnostic(error));

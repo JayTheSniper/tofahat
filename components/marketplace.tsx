@@ -12,6 +12,8 @@ import { ActionDialog } from './checkout-dialog';
 import { getSupabase } from '@/lib/supabase';
 import { money, words, type Listing } from '@/lib/market';
 import { samples } from '@/lib/samples';
+import { recordInterest } from '@/lib/interest-signals';
+import type { MarketCategory } from '@/lib/market-categories';
 
 const cities: Record<string,string> = {Cairo:'القاهرة',Giza:'الجيزة',Alexandria:'الإسكندرية',Mansoura:'المنصورة'};
 export function Marketplace() {
@@ -45,19 +47,31 @@ export function Marketplace() {
     (category === 'all' || x.model.includes(category)) &&
     (x.title+' '+x.city+' '+(cities[x.city] || '')).toLowerCase().includes(query.toLowerCase().trim())
   ),[items,category,query]);
+  useEffect(()=>{
+    const term=query.trim();if(term.length<2)return;
+    const timer=window.setTimeout(()=>{
+      const matched=items.find(item=>(item.title+' '+item.model).toLowerCase().includes(term.toLowerCase()));
+      const categoryGuess=(matched?.model.toLowerCase().includes('iphone')||matched?.model.toLowerCase().includes('phone')?'phones':
+       matched?.model.toLowerCase().includes('ipad')||matched?.model.toLowerCase().includes('mac')?'computers':
+       matched?.model.toLowerCase().includes('audio')?'audio':'electronics') as MarketCategory;
+      recordInterest(categoryGuess,term);
+    },700);
+    return()=>window.clearTimeout(timer);
+  },[query,items]);
   return <main className="marketplace">
     <section className="hero mascot-hero">
       <div className="hero-content">
       <span className="hero-label">{w.market} · FomoDeal</span>
       <h1>{w.heading}</h1><p>{w.intro}</p>
-      <div className="hero-actions"><Link href="/sell" className="primary">{w.sell}</Link><Link href="/welcome" className="pill">{locale==='ar'?'ساحة المزادات':'Auction stage'}</Link><ShareButton /></div>
+      <div className="hero-actions"><Link href="/sell" className="primary">{w.sell}</Link><Link href="/welcome" className="pill">{locale==='ar'?'ساحة الأسواق':'Market stage'}</Link><ShareButton /></div>
       </div><Mascot />
     </section>
     <LivePreview/>
     <section className="quick-actions" aria-label={locale==='ar'?'وصول سريع':'Quick access'}>
-      <Link href="/auctions"><span>◉</span><strong>{locale==='ar'?'المزاد اللحظي':'Live auctions'}</strong><small>{locale==='ar'?'تابع المزايدات':'Follow bids'}</small></Link>
+      <Link href="/auctions"><span>◉</span><strong>{locale==='ar'?'السوق اللحظي':'Live market'}</strong><small>{locale==='ar'?'تابع المزايدات':'Follow the market'}</small></Link>
       <Link href="/#market-list"><span>↗</span><strong>{locale==='ar'?'المساومة':'Make an offer'}</strong><small>{locale==='ar'?'اختر جهازاً وقدّم عرضاً':'Choose a device to offer'}</small></Link>
       <Link href="/kit"><span>✦</span><strong>{locale==='ar'?'فوموديل كيت':'FomoDeal Kit'}</strong><small>{locale==='ar'?'الإكسسوارات والحماية':'Accessories and protection'}</small></Link>
+      <Link href="/exchange"><span>⇄</span><strong>{locale==='ar'?'مبادلة جهازك':'Exchange a device'}</strong><small>{locale==='ar'?'اعرض جهازك وابحث عن بديل':'Offer your device and find a swap'}</small></Link>
     </section>
     <input className="field" value={query} onChange={e=>setQuery(e.target.value)} placeholder={w.search} aria-label={w.search} />
     <div className="filters">{['all',...Array.from(new Set(items.map(item=>item.model)))].map(c=>

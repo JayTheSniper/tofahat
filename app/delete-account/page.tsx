@@ -1,0 +1,3 @@
+import Link from 'next/link';
+export const metadata={title:'حذف الحساب | فوموديل',description:'طريقة طلب حذف حساب فوموديل والبيانات المرتبطة به.'};
+export default function DeleteAccountPage(){return <main className="panel account-delete-info" dir="rtl"><h1>حذف حساب فوموديل</h1><p>يمكنك بدء حذف حسابك من صفحة المحفظة بعد تسجيل الدخول. سنحذف الحساب والبيانات التي لا يلزم الاحتفاظ بها قانونياً. قد تبقى سجلات المعاملات المطلوبة للامتثال أو حل النزاعات.</p><p>إذا تعذر حذف الحساب بسبب طلب أو سجل مالي مرتبط، تواصل مع الدعم من صفحة <Link href="/wallet">المحفظة والطلبات</Link> لمراجعة الطلب.</p><Link className="primary" href="/wallet">فتح المحفظة وطلب الحذف</Link></main>}

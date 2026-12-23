@@ -19,3 +19,18 @@ self.addEventListener('fetch',event=>{
   return response;
  })());
 });
+self.addEventListener('push',event=>{
+ let payload={title:'سوق جديد يهمك',body:'بدأ سوق يطابق اهتماماتك.',url:'/'};
+ try{if(event.data)payload={...payload,...event.data.json()};}catch{}
+ event.waitUntil(self.registration.showNotification(payload.title,{body:payload.body,icon:payload.icon||'/brand/fomodeal-bell.png',badge:'/brand/fomodeal-bell.png',tag:payload.tag||'fomodeal-market',renotify:false,data:{url:payload.url||'/'},vibrate:[80,40,120]}));
+});
+self.addEventListener('notificationclick',event=>{
+ event.notification.close();
+ const path=event.notification.data&&typeof event.notification.data.url==='string'?event.notification.data.url:'/';
+ const target=new URL(path,self.location.origin).href;
+ event.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(clients=>{
+  const client=clients.find(item=>new URL(item.url).origin===self.location.origin);
+  if(client){client.focus();if('navigate' in client)return client.navigate(target);return;}
+  return self.clients.openWindow(target);
+ }));
+});
