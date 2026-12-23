@@ -9,6 +9,7 @@ import { RegionalProvider } from './regional-settings';
 import { ReferralCapture } from './referral-capture';
 import { ActionSheetProvider } from './action-sheet';
 import { LegalConsentRecorder } from './legal-consent-recorder';
+import { PwaInstallPrompt } from './pwa-install-prompt';
 
 const LocaleContext = createContext<Locale>('ar');
 export function useLocale() { return useContext(LocaleContext); }
@@ -45,6 +46,7 @@ export function Site({ children }: { children: React.ReactNode }) {
       {children}
       <footer><Link href="/auctions">{locale==='ar'?'المزادات':'Auctions'}</Link><Link href="/offers">{locale==='ar'?'العروض':'Offers'}</Link></footer>
     </div>
+    <PwaInstallPrompt/>
     <Suspense fallback={null}><FomoAgent/></Suspense></ActionSheetProvider></RegionalProvider></MascotProvider>
   </LocaleContext.Provider>;
 }

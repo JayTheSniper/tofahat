@@ -83,11 +83,14 @@ function StageShare({item,ar,active}:{item:StageItem;ar:boolean;active:boolean})
 function StageSlide({item,active,near,offset,photos}:{item:StageItem;active:boolean;near:boolean;offset:number;photos:string[]}){
  const locale=useLocale(),ar=locale==='ar',open=useActionSheet(),{event,sequence,sound}=useMascotMotion();
  const [now,setNow]=useState(0),[photoIndex,setPhotoIndex]=useState(0),[showArt,setShowArt]=useState(false);
- const [claimMessage,setClaimMessage]=useState('');
+ const [claimMessage,setClaimMessage]=useState(''),[claimBusy,setClaimBusy]=useState(false);
  const [lastChange,setLastChange]=useState<{price:number;overtime:boolean}|null>(null);
  const [optimisticBid,setOptimisticBid]=useState<{price:number;isLeading:boolean;pending:boolean}|null>(null);
  const [bidBusy,setBidBusy]=useState(false),[autoBusy,setAutoBusy]=useState(false),[autoEnabled,setAutoEnabled]=useState(false);
  const [autoMaximum,setAutoMaximum]=useState(''),[autoMessage,setAutoMessage]=useState('');
+ const [autoExpanded,setAutoExpanded]=useState(false);
+ const [customAmount,setCustomAmount]=useState('');
+ const customSheet=useRef<HTMLDialogElement>(null);
  const bidBusyRef=useRef(false),gesture=useRef<{startX:number;timer:number;fired:boolean}|null>(null),swallowClick=useRef(false);
  const prior=useRef({price:item.price,end:item.end}),endedEvent=useRef(false);
  const announcedCountdown=useRef(''),announcedEnd=useRef('');
@@ -129,6 +132,7 @@ function StageSlide({item,active,near,offset,photos}:{item:StageItem;active:bool
   const voice=new SpeechSynthesisUtterance(sentence);voice.lang=ar?'ar-EG':'en-US';voice.rate=.96;window.speechSynthesis.cancel();window.speechSynthesis.speak(voice);
  },[active,ar,item.auctionType,item.end,item.id,item.start,item.startPrice,lastChange,locale,sound]);
  const time=now+offset,secondsRemaining=Math.max(0,Math.ceil((Date.parse(item.end)-time)/1000));
+ const minimumBid=item.live.highest_piasters==null?item.startPrice:Math.max(item.price+item.increment,item.startPrice);
  const showOptimistic=!!optimisticBid&&(optimisticBid.pending||item.price<=optimisticBid.price);
  const displayPrice=showOptimistic?optimisticBid!.price:item.price;
  const ended=secondsRemaining===0;
@@ -160,15 +164,20 @@ function StageSlide({item,active,near,offset,photos}:{item:StageItem;active:bool
   (ar?'تصاعدي':'Ascending')+' · '+(mode==='rush'?(ar?'الذروة':'Rush'):mode==='standard'?(ar?'سريع':'Standard'):(ar?'السهرانين':'Off-peak'));
  const photo=photos[photoIndex]||photos[0],galleryCount=photos.length+(photos.length?1:0);
  async function claimDrop(){
+  if(claimBusy||ended)return;
   const db=getSupabase();if(!db){open({kind:'account'});return;}
-  const {data:{user}}=await db.auth.getUser();if(!user){open({kind:'account'});return;}
-  const r=await fetch('/api/auctions/reverse-drop/claim',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({auctionId:item.id,requestId:crypto.randomUUID()})});
-  if(r.ok){reactMascot('win');setClaimMessage(ar?'تم حجز الصفقة! 🎉':'Deal claimed! 🎉');}
-  else setClaimMessage(ar?'تعذر المطالبة؛ قد تكون الصفقة انتهت أو لم تعد متاحة.':'Could not claim; this price may have expired or the deal is no longer available.');
+  setClaimBusy(true);setClaimMessage('');
+  try{
+   const {data:{session}}=await db.auth.getSession();if(!session?.access_token){open({kind:'account'});return;}
+   const r=await fetch('/api/auctions/reverse-drop/claim',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({auctionId:item.id,requestId:crypto.randomUUID()})});
+   if(r.ok){reactMascot('win');setClaimMessage(ar?'تم حجز الصفقة! 🎉':'Deal claimed! 🎉');window.dispatchEvent(new Event('tofahat-bid'));}
+   else setClaimMessage(ar?'تعذر المطالبة؛ قد تكون الصفقة انتهت أو لم تعد متاحة.':'Could not claim; the deal may no longer be available.');
+  }catch{setClaimMessage(ar?'تعذر الاتصال. حاول مرة أخرى.':'Connection failed. Please try again.');}
+  finally{setClaimBusy(false);}
  }
- async function quickBid(){
+ async function quickBid(customPiasters?:number){
   if(!active||ended||item.auctionType==='reverse'||bidBusyRef.current)return;
-  const previous=optimisticBid,estimate=Math.max(item.price+item.increment,item.startPrice);
+  const previous=optimisticBid,estimate=customPiasters??minimumBid;
   setOptimisticBid({price:estimate,isLeading:true,pending:true});setClaimMessage('');
   navigator.vibrate?.(12);reactMascot('bid');
   const db=getSupabase();
@@ -178,7 +187,7 @@ function StageSlide({item,active,near,offset,photos}:{item:StageItem;active:bool
    const {data:{session}}=await db.auth.getSession();
    if(!session?.access_token){setOptimisticBid(previous);open({kind:'account'});return;}
    const response=await fetch('/api/auctions/bid',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},
-    body:JSON.stringify({auctionId:item.id,requestId:crypto.randomUUID()})});
+    body:JSON.stringify({auctionId:item.id,requestId:crypto.randomUUID(),amountPiasters:estimate})});
    const result=await response.json() as {error?:string;highestPiasters?:number;isLeading?:boolean};
    if(!response.ok){setOptimisticBid(previous);setClaimMessage(result.error||(ar?'تعذر تسجيل المزايدة. حدّث المزاد وحاول مرة أخرى.':'Bid rejected. Refresh the auction and try again.'));return;}
    setOptimisticBid({price:result.highestPiasters??estimate,isLeading:result.isLeading!==false,pending:false});
@@ -202,6 +211,23 @@ function StageSlide({item,active,near,offset,photos}:{item:StageItem;active:bool
  }
  function bidPointerCancel(){const state=gesture.current;if(state)window.clearTimeout(state.timer);gesture.current=null;}
  function bidClick(){if(swallowClick.current){swallowClick.current=false;return;}void quickBid();}
+ function openCustomSheet(){
+  const minimum=minimumBid;
+  setCustomAmount((minimum/100).toFixed(2));setAutoMessage('');customSheet.current?.showModal();
+ }
+ function adjustCustomAmount(direction:number){
+  const minimum=minimumBid;
+  const current=Math.max(minimum,Math.round((Number(customAmount)||0)*100));
+  setCustomAmount((Math.max(minimum,current+direction*item.increment)/100).toFixed(2));
+ }
+ function submitCustomBid(){
+  const piasters=Math.round(Number(customAmount)*100);
+  const minimum=minimumBid;
+  if(!Number.isSafeInteger(piasters)||piasters<minimum||piasters>1_000_000_000){
+   setClaimMessage(ar?'يجب أن يساوي عرضك الحد الأدنى أو يتجاوزه.':'Your bid must meet or exceed the displayed minimum.');return;
+  }
+  customSheet.current?.close();void quickBid(piasters);
+ }
  async function saveAutoMax(enabled:boolean){
   if(autoBusy||item.auctionType==='reverse')return;
   const amount=Math.round(Number(autoMaximum)*100);
@@ -215,6 +241,7 @@ function StageSlide({item,active,near,offset,photos}:{item:StageItem;active:bool
    const result=await response.json() as {error?:string;enabled?:boolean;bidPlaced?:boolean;fundsReady?:boolean;isLeading?:boolean;highestPiasters?:number|null};
    if(!response.ok){setAutoMessage(result.error||(ar?'تعذر حفظ الحد الأقصى.':'Could not save the maximum.'));return;}
    setAutoEnabled(result.enabled===true);
+   setAutoExpanded(false);
    if(result.bidPlaced||result.isLeading)setOptimisticBid({price:result.highestPiasters??item.price,isLeading:true,pending:false});
    setAutoMessage(!enabled?(ar?'أُوقفت المزايدة التلقائية.':'Auto-max is off.'):
     result.bidPlaced?(ar?'فُعّلت وتم تقديم أقل مزايدة.':'Enabled and the current minimum bid was placed.'):
@@ -239,6 +266,7 @@ function StageSlide({item,active,near,offset,photos}:{item:StageItem;active:bool
   <div className="stage-shade" aria-hidden="true"/>
   <div className="stage-top-meta">
    <span className="stage-chip stage-live"><i/> {ar?'مباشر':'Live'}</span>
+   {item.sellerId&&item.sellerName&&<Link className="stage-chip stage-seller-chip" href={'/profile/'+encodeURIComponent(item.sellerId)}><UserRound size={15}/><span>{item.sellerName}</span></Link>}
    <span className={'stage-chip stage-timer'+(secondsRemaining<=15?' is-urgent':'')} dir="ltr">⚡ {now?countdown(item.end,time):'--:--'} <span dir={ar?'rtl':'ltr'}>· {modeLabel}</span></span>
   </div>
   {shouldShowFinalCountdown(active,secondsRemaining)&&<div className={'stage-final-countdown'+(secondsRemaining<=3?' is-final-beat':'')} role="status" aria-live={sound?'off':'assertive'} key={item.id+':'+item.end+':'+secondsRemaining}>
@@ -282,26 +310,42 @@ function StageSlide({item,active,near,offset,photos}:{item:StageItem;active:bool
     {lastChange?(lastChange.overtime?(ar?'⚡ مزايدة جديدة وتمديد 30 ثانية':'⚡ New bid · +30s overtime'):(ar?'🔥 عرض جديد · ':'🔥 New bid · ')+money(lastChange.price,locale)):
      ended?(ar?'انتهى المزاد':'Auction ended'):item.auctionType==='reverse'?(ar?'⚡ السعر يهبط تلقائياً — أول مطالبة صالحة تفوز':'⚡ Live price drop · first valid claim wins'):(ar?'⚡ المزاد مباشر والسعر يتحدّث تلقائيًا':'⚡ Live auction · price updates automatically')}
    </p>
-   <div className="stage-bid-actions">
-    <button className="stage-bid" disabled={ended||bidBusy} onPointerDown={item.auctionType==='reverse'?undefined:bidPointerDown}
+   <div className="stage-bid-dock">
+    {item.auctionType!=='reverse'&&<button type="button" className="stage-custom" onClick={openCustomSheet} disabled={ended}>
+     <Gavel size={17}/>{ar?'مخصص':'Custom'}
+    </button>}
+    <button className="stage-bid" disabled={ended||bidBusy||claimBusy} onPointerDown={item.auctionType==='reverse'?undefined:bidPointerDown}
      onPointerUp={item.auctionType==='reverse'?undefined:bidPointerUp} onPointerCancel={item.auctionType==='reverse'?undefined:bidPointerCancel}
      onPointerLeave={item.auctionType==='reverse'?undefined:bidPointerCancel} onClick={item.auctionType==='reverse'?()=>void claimDrop():bidClick}
      aria-label={item.auctionType==='reverse'?(ar?'اخطف السعر الآن':'Claim this price now'):(ar?'زايد بلمسة أو اسحب لليمين أو اضغط مطولًا':'Bid by tapping, swiping right, or holding')}>
      {item.auctionType==='reverse'?(ar?'اخطفها الآن ⚡':'Claim this price ⚡'):(ar?'زايد الآن ⚡':'Place bid ⚡')}
-     {item.auctionType!=='reverse'&&' · +'+money(item.increment,locale)}</button>
-    {claimMessage&&<p role="status" className="stage-ticker">{claimMessage}</p>}
-    {item.auctionType!=='reverse'&&active&&<details className="stage-auto-max">
-     <summary>{autoEnabled?(ar?'المزايدة التلقائية مفعّلة':'Auto-max enabled'):(ar?'مزايدة تلقائية ذكية · اختياري':'Smart auto-max · optional')}</summary>
-     <div className="stage-auto-max-body">
-      <input type="number" inputMode="decimal" min={Math.max(item.price+item.increment,item.startPrice)/100} step="0.01" value={autoMaximum}
-       onChange={e=>setAutoMaximum(e.target.value)} placeholder={ar?'أقصى سعر بالجنيه':'Maximum EGP'} aria-label={ar?'الحد الأقصى السري للمزايدة':'Private maximum bid in EGP'}/>
-      <button type="button" disabled={autoBusy} onClick={()=>void saveAutoMax(true)}>{autoBusy?(ar?'جارٍ الحفظ':'Saving…'):(ar?'فعّل':'Enable')}</button>
-      {autoEnabled&&<button type="button" disabled={autoBusy} onClick={()=>void saveAutoMax(false)}>{ar?'أوقف':'Turn off'}</button>}
-     </div>
-     <p className="stage-auto-max-status">{autoMessage|| (ar?'السقف محفوظ على الخادم ولا يظهر للمزايدين الآخرين.':'Your ceiling is stored privately and hidden from other bidders.')}</p>
-    </details>}
-    <Link className="stage-secondary" href="/offers"><Gavel size={16}/> {ar?'عروض البائع':'Seller offers'}</Link>
+     {item.auctionType!=='reverse'&&' · '+money(minimumBid,locale)} <span aria-hidden="true">»</span></button>
    </div>
+   {claimMessage&&<p role="status" className="stage-ticker">{claimMessage}</p>}
+   <dialog ref={customSheet} className="action-sheet stage-custom-sheet" onClick={e=>{if(e.target===e.currentTarget)customSheet.current?.close();}}>
+    <div className="sheet-inner">
+     <div className="sheet-header"><strong>{ar?'مزايدة مخصصة':'Custom bid'}</strong>
+      <button type="button" className="pill" onClick={()=>customSheet.current?.close()} aria-label={ar?'إغلاق':'Close'}><X size={18}/></button></div>
+     {item.auctionType==='reverse'?<p className="muted">{ar?'السعر الهابط يُحجز بأول مطالبة صالحة. استخدم زر المطالبة في المزاد.':'Reverse-drop deals go to the first valid claim. Use the claim button in the room.'}</p>:<>
+      <p className="muted">{ar?'الحد الأدنى الحالي':'Current minimum'} · {money(minimumBid,locale)}</p>
+      <div className="custom-bid-stepper" dir="ltr">
+       <button type="button" onClick={()=>adjustCustomAmount(-1)} aria-label={ar?'خفض العرض':'Decrease bid'}>−</button>
+       <label><span>{ar?'قيمة العرض':'Your bid'}</span><input value={customAmount} inputMode="decimal" type="number" min={minimumBid/100} step="0.01" onChange={e=>setCustomAmount(e.target.value)}/></label>
+       <button type="button" onClick={()=>adjustCustomAmount(1)} aria-label={ar?'زيادة العرض':'Increase bid'}>+</button>
+      </div>
+      <label className="custom-auto-toggle"><input type="checkbox" checked={autoEnabled||autoExpanded} onChange={e=>{if(e.target.checked){setAutoMaximum(customAmount);setAutoExpanded(true);}else if(autoEnabled)void saveAutoMax(false);else setAutoExpanded(false);}}/>
+       <span><strong>{ar?'مزايدة تلقائية ذكية':'Smart auto-bid'}</strong><small>{ar?'نزايد عنك بأقل زيادة حتى سقفك الخاص.':'We counter by the minimum increment up to your private ceiling.'}</small></span>
+      </label>
+      {(autoEnabled||autoExpanded)&&<div className="stage-auto-max-body custom-auto-max-body">
+       <input type="number" inputMode="decimal" min={minimumBid/100} step="0.01" value={autoMaximum} onChange={e=>setAutoMaximum(e.target.value)} placeholder={ar?'الحد الأقصى':'Maximum'} aria-label={ar?'سقف المزايدة الخاص':'Private bid ceiling'}/>
+       <button type="button" disabled={autoBusy} onClick={()=>void saveAutoMax(true)}>{autoBusy?(ar?'جارٍ الحفظ':'Saving…'):(ar?'حفظ السقف':'Save ceiling')}</button>
+      </div>}
+      {autoEnabled&&<button type="button" className="stage-auto-disable" disabled={autoBusy} onClick={()=>void saveAutoMax(false)}>{ar?'إيقاف المزايدة التلقائية':'Turn off auto-bid'}</button>}
+      {autoMessage&&<p role="status" className="stage-auto-max-status">{autoMessage}</p>}
+      <button type="button" className="stage-bid custom-bid-submit" onClick={submitCustomBid}>{ar?'أرسل المزايدة':'Place custom bid'} · {money(Math.round(Number(customAmount||0)*100),locale)}</button>
+     </>}
+    </div>
+   </dialog>
    <div className="stage-trust-host"><FomoShieldBadge ar={ar}/><p className="stage-cohost" aria-live="polite"><Sparkles size={14}/><strong>{ar?'المذيع الذكي':'AI co-host'}</strong>{lastChange?(lastChange.overtime?(ar?' · وقت إضافي +٣٠ ثانية':' · +30s overtime'):(ar?' · مزايدة جديدة':' · new bid')):(ar?' · تعليق مزاد مباشر':' · live auction commentary')}</p></div>
    {item.live.seller_id&&<SquadDealCard listingId={item.live.listing_id} sellerId={item.live.seller_id} title={item.title} pricePiasters={item.live.start_piasters}/>}
   </div>

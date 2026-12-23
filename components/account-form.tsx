@@ -39,8 +39,9 @@ async function videoFrame(file:File):Promise<File>{
 }
 export function AccountForm({mode}:{mode:'admin'|'sell'}){
  const locale=useLocale(),ar=locale==='ar';
- const region=useRegion(),currency=region?.region==='SA'?'SAR':'EGP';
- const listingCity=region?(region.city||(region.region==='SA'?'Riyadh':'Cairo')):'';
+ // Listing prices in the current marketplace ledger are denominated in EGP.
+ const region=useRegion(),currency='EGP';
+ const listingCity=region?.city||'';
  const [ready,setReady]=useState(false),[title,setTitle]=useState(''),[price,setPrice]=useState('');
  const [city,setCity]=useState(''),[description,setDescription]=useState(''),[photos,setPhotos]=useState<SelectedPhoto[]>([]);
  const photoPreviewUrls=useRef(new Set<string>());
@@ -49,12 +50,13 @@ export function AccountForm({mode}:{mode:'admin'|'sell'}){
  const [appraisalNote,setAppraisalNote]=useState('');
  const appraisalSequence=useRef(0),manualFields=useRef(new Set<string>());
  const speechRecognition=useRef<SpeechRecognitionLike|null>(null),speechTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
+ const audioRecorder=useRef<MediaRecorder|null>(null),audioStream=useRef<MediaStream|null>(null),audioChunks=useRef<Blob[]>([]),voicePressed=useRef(false);
  const [listening,setListening]=useState(false);
  const [consent,setConsent]=useState(false);
  const [showPublishAuth,setShowPublishAuth]=useState(false);
  const publishAuth=useRef<HTMLElement|null>(null);
  useEffect(()=>()=>{for(const url of photoPreviewUrls.current)URL.revokeObjectURL(url);},[]);
- useEffect(()=>()=>{if(speechTimer.current)clearTimeout(speechTimer.current);speechRecognition.current?.stop();},[]);
+ useEffect(()=>()=>{if(speechTimer.current)clearTimeout(speechTimer.current);speechRecognition.current?.stop();audioRecorder.current?.stop();audioStream.current?.getTracks().forEach(track=>track.stop());},[]);
  useEffect(()=>{
   if(mode!=='sell')return;
   const timer=window.setTimeout(()=>{
@@ -88,7 +90,7 @@ export function AccountForm({mode}:{mode:'admin'|'sell'}){
   if(request!==appraisalSequence.current)return;
   if(appraisal.title&&!manualFields.current.has('title'))setTitle(appraisal.title);
   if(!manualFields.current.has('price')){
-   const estimate=currency==='SAR'?appraisal.priceSar:appraisal.priceEgp;
+   const estimate=appraisal.priceEgp;
    if(estimate)setPrice(String(estimate));
   }
   if(!manualFields.current.has('category')&&marketCategories.some(value=>value===appraisal.category))setCategory(appraisal.category as MarketCategory);
@@ -118,7 +120,17 @@ export function AccountForm({mode}:{mode:'admin'|'sell'}){
    else if(request===appraisalSequence.current)setAppraisalNote(ar?'تعذر تحويل الصوت إلى مسودة. أعد المحاولة أو عدّل الحقول.':'Could not turn speech into a draft. Try again or edit the fields.');
   }catch{if(request===appraisalSequence.current)setAppraisalNote(ar?'تعذر الاتصال بمحلل الصوت.':'Could not reach the voice parser.');}
  }
- function startVoice(){
+ async function parseVoiceAudio(blob:Blob){
+  const request=++appraisalSequence.current;manualFields.current.clear();
+  try{
+   const body=new FormData();body.set('audio',blob,'voice-listing.'+(blob.type.includes('mp4')?'m4a':blob.type.includes('ogg')?'ogg':'webm'));body.set('locale',locale);
+   const response=await fetch('/api/agent/parse-listing',{method:'POST',body,signal:AbortSignal.timeout(12000)});
+   const result=await response.json() as {appraisal?:Appraisal};
+   if(response.ok&&result.appraisal)applyAppraisal(result.appraisal,request);
+   else if(request===appraisalSequence.current)setAppraisalNote(ar?'تعذر تحليل التسجيل؛ راجع الحقول أو جرّب الإملاء الصوتي.':'Audio could not be parsed. Review the fields or try speech dictation.');
+  }catch{if(request===appraisalSequence.current)setAppraisalNote(ar?'تعذر تحليل التسجيل الصوتي.':'Could not process the audio recording.');}
+ }
+ function startSpeechRecognition(){
   if(speechRecognition.current)return;
   const browser=window as typeof window&{SpeechRecognition?:SpeechRecognitionConstructor;webkitSpeechRecognition?:SpeechRecognitionConstructor};
   const Recognition=browser.SpeechRecognition||browser.webkitSpeechRecognition;
@@ -130,7 +142,31 @@ export function AccountForm({mode}:{mode:'admin'|'sell'}){
   speechRecognition.current=recognition;setListening(true);navigator.vibrate?.(10);
   try{recognition.start();speechTimer.current=setTimeout(()=>recognition.stop(),3000);}catch{speechRecognition.current=null;setListening(false);}
  }
- function stopVoice(){if(speechTimer.current){clearTimeout(speechTimer.current);speechTimer.current=null;}speechRecognition.current?.stop();}
+ async function startVoice(){
+  if(audioRecorder.current||speechRecognition.current)return;
+  voicePressed.current=true;setListening(true);navigator.vibrate?.(10);
+  if(typeof MediaRecorder==='undefined'||!navigator.mediaDevices?.getUserMedia){startSpeechRecognition();return;}
+  try{
+   const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+   if(!voicePressed.current){stream.getTracks().forEach(track=>track.stop());setListening(false);return;}
+   audioStream.current=stream;
+   const mimeType=['audio/webm;codecs=opus','audio/mp4','audio/webm'].find(type=>MediaRecorder.isTypeSupported(type));
+   const recorder=new MediaRecorder(stream,mimeType?{mimeType}:undefined);audioRecorder.current=recorder;audioChunks.current=[];
+   recorder.ondataavailable=event=>{if(event.data.size)audioChunks.current.push(event.data);};
+   recorder.onstop=()=>{
+    const blob=new Blob(audioChunks.current,{type:recorder.mimeType||'audio/webm'});
+    audioChunks.current=[];stream.getTracks().forEach(track=>track.stop());audioStream.current=null;audioRecorder.current=null;setListening(false);
+    if(blob.size>0)void parseVoiceAudio(blob);
+   };
+   recorder.start();speechTimer.current=setTimeout(()=>stopVoice(),3000);
+  }catch{voicePressed.current=false;setListening(false);startSpeechRecognition();}
+ }
+ function stopVoice(){
+  voicePressed.current=false;
+  if(speechTimer.current){clearTimeout(speechTimer.current);speechTimer.current=null;}
+  if(audioRecorder.current?.state==='recording'){audioRecorder.current.stop();return;}
+  speechRecognition.current?.stop();
+ }
  function addPhotos(files:FileList|null){
   if(!files?.length)return;
   const selected=Array.from(files);

@@ -1,24 +1,41 @@
 'use client';
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { Globe2, X } from 'lucide-react';
-import { regions, validRegion, type Region, type RegionSelection } from '@/lib/regions';
+import { regions, validRegion, regionFromCoordinates, type Region, type RegionSelection } from '@/lib/regions';
 
 const Context=createContext<{selection:RegionSelection;open:()=>void}>({selection:null,open:()=>{}});
 export const useRegion=()=>useContext(Context).selection;
 export function RegionalProvider({children,ar}:{children:React.ReactNode;ar:boolean}){
  const [selection,setSelection]=useState<RegionSelection>(null);
- const dialog=useRef<HTMLDialogElement>(null);
+ const dialog=useRef<HTMLDialogElement>(null),manualSelection=useRef(false),locationSelection=useRef<RegionSelection>(null);
  useEffect(()=>{
-  try{const saved=validRegion(JSON.parse(localStorage.getItem('fomodeal-region')||'null'));
-   if(saved){queueMicrotask(()=>setSelection(saved));return;}
+  let active=true;
+  try{const stored=localStorage.getItem('fomodeal-region');
+   if(stored!==null){const saved=validRegion(JSON.parse(stored));queueMicrotask(()=>setSelection(saved));return;}
    const zone=Intl.DateTimeFormat().resolvedOptions().timeZone;
    const inferred:RegionSelection=zone==='Africa/Cairo'?{region:'EG',city:''}:
-    ['Asia/Riyadh','Asia/Jeddah','Asia/Dammam'].includes(zone)?{region:'SA',city:''}:null;
-   if(inferred){queueMicrotask(()=>setSelection(inferred));localStorage.setItem('fomodeal-region',JSON.stringify(inferred));}
+    ['Asia/Riyadh','Asia/Jeddah','Asia/Dammam'].includes(zone)?{region:'SA',city:''}:
+    zone==='Asia/Dubai'?{region:'AE',city:''}:null;
+   // Request coordinates only when the browser has already granted permission.
+   if(navigator.permissions&&navigator.geolocation){
+    void navigator.permissions.query({name:'geolocation'}).then(permission=>{
+     if(!active||permission.state!=='granted')return;
+     navigator.geolocation.getCurrentPosition(position=>{
+      const match=regionFromCoordinates(position.coords.latitude,position.coords.longitude);
+      if(active&&!manualSelection.current&&match&&position.coords.accuracy<=25000){
+       locationSelection.current=match;setSelection(match);
+      }
+     },()=>{},{maximumAge:300000,timeout:5000,enableHighAccuracy:false});
+    }).catch(()=>{});
+   }
+   void fetch('/api/region',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(data=>{
+    if(active&&!manualSelection.current&&!locationSelection.current)setSelection(validRegion(data?.selection)||inferred);
+   }).catch(()=>{if(active&&!manualSelection.current&&!locationSelection.current)setSelection(inferred);});
   }catch{}
+  return ()=>{active=false;};
  },[]);
  function select(next:RegionSelection){
-  setSelection(next);
+  manualSelection.current=true;setSelection(next);
   try{localStorage.setItem('fomodeal-region',JSON.stringify(next));}catch{}
  }
  const locale=ar?'ar':'en';
@@ -31,7 +48,7 @@ export function RegionalProvider({children,ar}:{children:React.ReactNode;ar:bool
     <div className="market-chips">
      <button className={'pill '+(!selection?'selected':'')} onClick={()=>select(null)}>{ar?'كل المناطق':'All regions'}</button>
      {(Object.keys(regions) as Region[]).map(r=><button key={r} className={'pill '+(selection?.region===r?'selected':'')}
-      onClick={()=>select({region:r,city:''})}>{r==='EG'?'🇪🇬':'🇸🇦'} {regions[r].name[locale]} · {regions[r].currency}</button>)}
+      onClick={()=>select({region:r,city:''})}>{r==='EG'?'🇪🇬':r==='SA'?'🇸🇦':r==='AE'?'🇦🇪':'🇺🇸'} {regions[r].name[locale]} · {regions[r].currency}</button>)}
     </div>
     {selection&&<>
      <div className="market-chips">

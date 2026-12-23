@@ -774,9 +774,9 @@ html[data-theme=dark] .brand-symbol { background-image:url('/images/fomodeal-rib
 }
 .shell:has(.swipe-stage) > .header .brand-symbol {
  display:block; position:relative; width:40px; height:46px; flex:none;
- background:url('/images/fomodeal-ribbon-white.png') center/contain no-repeat;
- background-color:transparent; filter:brightness(0) invert(1); animation:none;
- border:0; border-radius:0; box-shadow:none;
+ background:url('/images/fomodeal-ribbon-black.png') center/contain no-repeat;
+ background-color:#ffed00; filter:none; animation:none;
+ border:0; border-radius:11px; box-shadow:0 5px 18px #0003;
 }
 .header .brand-symbol { --brand-direction:1; transition:transform 180ms cubic-bezier(.2,.8,.2,1); }
 html[dir="rtl"] .header .brand-symbol { --brand-direction:1; transform:none; }
@@ -876,13 +876,27 @@ body:has(.swipe-stage) .fomo-agent .agent-launch { display:none; }
 .stage-location,.stage-ticker { display:flex; align-items:center; gap:5px; margin:5px 0; color:#e0f4e6; font-size:clamp(12px,2vw,16px); }
 .stage-price { font-size:clamp(23px,4vw,38px); font-weight:850; margin:0 0 4px; color:#b7ffce; }
 .stage-ticker { min-height:22px; }
-.stage-bid-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+.stage-bid-dock { display:grid; grid-template-columns:minmax(88px,.38fr) minmax(0,1fr); gap:8px; margin-top:12px; }
 .stage-bid,.stage-secondary {
  display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:46px;
  border-radius:999px; padding:10px 16px; font-weight:800; text-decoration:none; text-shadow:none;
 }
 .stage-bid { background:linear-gradient(180deg,#70ff9f,#00c853 55%,#00a943); color:#082411; border:1px solid #a5ffbe; box-shadow:inset 0 1px 0 #ffffff80,0 6px 22px #00c85344; }
 .stage-bid:disabled,.stage-pagination button:disabled { opacity:.45; }
+.stage-custom { display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:46px; padding:10px 15px; border:1px solid #ffffff55; border-radius:999px; color:#fff; background:#101511d9; box-shadow:inset 0 1px 0 #ffffff25; font-weight:800; }
+.stage-custom:disabled { opacity:.45; }
+.stage-custom-sheet { width:min(430px,calc(100vw - 20px)); max-height:min(84dvh,680px); }
+.custom-bid-stepper { display:grid; grid-template-columns:48px minmax(0,1fr) 48px; gap:9px; align-items:center; margin:12px 0; }
+.custom-bid-stepper>button { height:48px; border:1px solid #343434; border-radius:15px; color:#0a0a0a; background:#ffed00; font-size:24px; font-weight:800; }
+.custom-bid-stepper label { display:grid; gap:4px; color:var(--muted,#777); font-size:12px; }
+.custom-bid-stepper input { min-width:0; width:100%; height:48px; border:1px solid var(--line,#ddd); border-radius:14px; padding:8px 12px; color:var(--text,#111); background:var(--surface,#fff); font-size:20px; font-weight:800; }
+.custom-auto-toggle { display:flex; align-items:center; gap:10px; padding:12px; border:1px solid var(--line,#ddd); border-radius:14px; }
+.custom-auto-toggle input { width:18px; height:18px; accent-color:#ffed00; }
+.custom-auto-toggle span { display:grid; gap:3px; }
+.custom-auto-toggle small { color:var(--muted,#777); font-size:12px; }
+.custom-auto-max-body { margin-top:10px; }
+.stage-auto-disable { margin:8px 10px; border:0; background:transparent; color:var(--muted,#777); text-decoration:underline; }
+.custom-bid-submit { width:100%; margin-top:12px; }
 .stage-leading-badge { display:inline-flex; align-items:center; gap:5px; margin-inline-start:8px; padding:4px 9px; border-radius:999px; background:#eaffef; color:#073b1d; font-size:12px; font-weight:850; text-shadow:none; }
 .stage-auto-max { flex:1 1 100%; max-width:min(100%,420px); border:1px solid #ffffff55; border-radius:16px; background:#07130dd9; color:#fff; text-shadow:none; overflow:hidden; }
 .stage-auto-max summary { cursor:pointer; list-style:none; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:9px 12px; font-size:12px; font-weight:750; }
@@ -895,6 +909,13 @@ body:has(.swipe-stage) .fomo-agent .agent-launch { display:none; }
 .stage-auto-max-status { margin:0; padding:0 11px 9px; font-size:11px; color:#def5e5; }
 .stage-secondary { background:#122019dd; border:1px solid #ffffff50; color:#fff; }
 .nearest-venue-banner { display:flex; align-items:center; gap:10px; padding:11px 12px; border:1px solid #12bb66aa; border-radius:18px; background:linear-gradient(135deg,#0b2116f2,#101810ed); color:#f5fff7; box-shadow:0 12px 34px #0004; }
+.pwa-install-prompt { position:fixed; z-index:60; inset-inline:12px; inset-block-end:calc(78px + env(safe-area-inset-bottom,0px)); display:flex; align-items:center; gap:10px; width:min(560px,calc(100% - 24px)); margin-inline:auto; padding:11px; border:1px solid #ffffff55; border-radius:18px; color:#f7f7f7; background:#101311ed; box-shadow:0 14px 42px #0006,inset 0 1px 0 #ffffff2b; backdrop-filter:blur(24px) saturate(1.4); -webkit-backdrop-filter:blur(24px) saturate(1.4); }
+.pwa-install-icon { display:grid; flex:none; place-items:center; width:38px; height:38px; border-radius:13px; color:#0a0a0a; background:#ffed00; }
+.pwa-install-copy { display:grid; min-width:0; flex:1; gap:3px; }
+.pwa-install-copy strong { font-size:13px; }
+.pwa-install-copy small { color:#c9c9c9; font-size:11px; line-height:1.4; }
+.pwa-install-action { flex:none; min-height:36px; padding:7px 12px; border:0; border-radius:999px; color:#0a0a0a; background:#ffed00; font-weight:850; }
+.pwa-install-close { display:grid; flex:none; place-items:center; width:32px; height:32px; border:1px solid #ffffff33; border-radius:50%; color:#fff; background:transparent; }
 .nearest-venue-banner.is-stage { position:fixed; z-index:7; top:calc(119px + env(safe-area-inset-top,0px)); inset-inline:14px; margin-inline:auto; width:min(560px,calc(100% - 28px)); }
 .nearest-venue-icon { flex:0 0 auto; display:grid; place-items:center; width:34px; height:34px; border-radius:50%; color:#061a0e; background:#75f5a3; }
 .nearest-venue-copy { display:grid; flex:1 1 auto; min-width:0; gap:2px; }
@@ -1012,9 +1033,15 @@ html[data-theme=dark] .action-sheet .secondary,html[data-theme=dark] .action-she
 .entry-consent > span,.entry-consent > span > span { display:grid; gap:4px; }
 .entry-consent a { color:inherit; font-weight:750; text-underline-offset:2px; }
 .email-auth { display:grid; gap:9px; }
+.email-auth-tabs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+.email-auth-tabs button { min-height:38px; border:1px solid var(--line,#ddd); border-radius:12px; color:var(--text,#111); background:var(--surface,#fff); font-weight:700; }
+.email-auth-tabs button.active { border-color:#0a0a0a; color:#ffed00; background:#0a0a0a; }
 .email-auth label { display:grid; gap:5px; font-size:13px; }
 .email-auth-submit { display:flex; align-items:center; justify-content:center; gap:8px; min-height:44px; }
 .email-auth-change { justify-self:start; }
+.phone-number-row { display:grid; grid-template-columns:105px minmax(0,1fr); gap:8px; }
+.phone-country-code { min-width:0; padding-inline:8px; }
+.phone-format-help { color:var(--muted,#777); font-size:12px; }
 html[data-theme=dark] .entry-consent { border-color:#ffffff32; }
 html[data-theme=dark] .market-entry-welcome { color:#c6cbc7; }
 .shell:has(.swipe-stage) > .header .pill { background:#101010e8; border-color:#ffffff45; color:#fff; }
@@ -1274,3 +1301,42 @@ html[data-theme=dark] .squad-deal-card{background:#201f0a;border-color:#706900;c
 html[data-theme=dark] .mayor-card{background:#201f0a;color:#f5f5f5}
 html[data-theme=dark] .mayor-coffee{color:#ffed00}
 @media(max-width:600px){.fomo-convert{align-items:flex-start}.fomo-convert>.primary{width:100%}.squad-progress{grid-template-columns:auto 1fr}.squad-progress small{grid-column:1/-1}.mayor-card{align-items:flex-start;flex-wrap:wrap}.mayor-coffee{width:100%}}
+
+/* Glossy auction controls and responsive install guidance */
+html[data-theme=dark] .header .brand-symbol {
+ background-color:#ffed00; background-image:url('/images/fomodeal-ribbon-black.png');
+ background-size:78% 82%; border-radius:11px;
+}
+.shell:has(.swipe-stage) > .header .brand-symbol,
+html[data-theme=light] .shell:has(.swipe-stage) > .header .brand-symbol {
+ background-color:#ffed00; background-image:url('/images/fomodeal-ribbon-black.png');
+ background-size:78% 82%; filter:none; border:1px solid #fff39b;
+}
+.stage-seller-chip { text-decoration:none; display:inline-flex; align-items:center; gap:5px; max-width: min(180px, 32vw); }
+.stage-seller-chip span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.stage-custom-sheet .sheet-inner { gap:14px; }
+.custom-bid-stepper { display:grid; grid-template-columns:42px minmax(0,1fr) 42px; gap:8px; align-items:center; }
+.custom-bid-stepper button { width:42px; height:42px; border-radius:50%; border:1px solid #7776; background:var(--surface-soft,#eee); color:var(--foreground,#111); font-size:22px; }
+.custom-bid-stepper label { display:grid; gap:4px; min-width:0; font-size:12px; }
+.custom-bid-stepper input { min-width:0; width:100%; padding:9px; border:1px solid #7778; border-radius:12px; background:var(--surface,#fff); color:var(--foreground,#111); font:inherit; font-size:18px; }
+.custom-auto-toggle { display:flex; align-items:flex-start; gap:10px; border:1px solid #7775; border-radius:15px; padding:12px; }
+.custom-auto-toggle input { width:19px; height:19px; flex:none; accent-color:#d9c900; }
+.custom-auto-toggle span { display:grid; gap:4px; }
+.custom-auto-toggle small { color:var(--muted,#777); line-height:1.45; }
+.custom-auto-max-body { padding:0; }
+.custom-auto-max-body input { background:var(--surface,#fff); color:var(--foreground,#111); border-color:#7778; }
+.custom-auto-max-body button,.custom-bid-submit { background:#ffed00; color:#0a0a0a; }
+.stage-custom-sheet .custom-bid-submit { display:flex; width:100%; justify-content:center; }
+.stage-bid-dock:has(> :only-child) { grid-template-columns:minmax(0,1fr); }
+@supports (backdrop-filter:blur(20px)) or (-webkit-backdrop-filter:blur(20px)) {
+ .stage-custom-sheet { backdrop-filter:blur(30px) saturate(1.5); -webkit-backdrop-filter:blur(30px) saturate(1.5); }
+}
+@media(max-width:600px) {
+ .pwa-install-prompt { inset-block-end:calc(82px + env(safe-area-inset-bottom,0px)); }
+ body:has(.swipe-stage) .pwa-install-prompt { inset-block-end:auto; inset-block-start:calc(115px + env(safe-area-inset-top,0px)); }
+ .stage-custom-sheet { width:100%; max-width:100%; max-height:85dvh; margin:auto 0 0; border-radius:24px 24px 0 0; padding-bottom:env(safe-area-inset-bottom,0px); }
+}
+@media(prefers-reduced-transparency:reduce) {
+ .pwa-install-prompt { background:#0a0a0a; backdrop-filter:none; -webkit-backdrop-filter:none; }
+ .stage-custom-sheet { backdrop-filter:none; -webkit-backdrop-filter:none; }
+}

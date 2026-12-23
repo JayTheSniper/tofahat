@@ -93,11 +93,25 @@ test('live stage bids optimistically and auto-max is backed by private Supabase 
   assert.match(stage, /setOptimisticBid\(\{price:estimate,isLeading:true,pending:true\}\)/);
   assert.match(stage, /navigator\.vibrate\?\.\(12\)/);
   assert.match(stage, /onPointerUp/);
+  assert.match(stage, /className="stage-bid-dock"/);
+  assert.match(stage, /Place custom bid/);
+  assert.match(stage, /amountPiasters:estimate/);
   assert.match(stage, /Smart auto-max|مزايدة تلقائية ذكية/);
   assert.match(api, /set_live_auto_bid_v1/);
   assert.match(migration, /private\.auction_auto_bid_limits/);
   assert.match(migration, /place_live_bid_minimum_v1/);
   assert.match(migration, /m\.max_amount_piasters>=p_amount\+a\.increment_piasters/);
+});
+
+test('PWA setup offers a native install prompt and a clear iOS home-screen path',()=>{
+  const prompt = readFileSync(new URL('../components/pwa-install-prompt.tsx', import.meta.url), 'utf8');
+  const worker = readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8');
+  const site = readFileSync(new URL('../components/site.tsx', import.meta.url), 'utf8');
+  assert.match(prompt, /beforeinstallprompt/);
+  assert.match(prompt, /Add to Home Screen/);
+  assert.match(prompt, /serviceWorker\.register\('\/sw\.js'/);
+  assert.match(worker, /startsWith\('\/_next\/static\/'\)/);
+  assert.match(site, /<PwaInstallPrompt\/>/);
 });
 
 test('nearest offer banner requires granted geolocation and limits offers to 300 metres', () => {
