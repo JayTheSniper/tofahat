@@ -26,10 +26,13 @@ export function PwaInstallPrompt(){
    setInstalled(window.matchMedia('(display-mode: standalone)').matches||('standalone' in navigator&&(navigator as Navigator&{standalone?:boolean}).standalone===true));
    dialog.current?.showModal();
   }
+  function postSignup(){sessionStorage.setItem('fomodeal-post-signup-install','1');open();}
+  if(sessionStorage.getItem('fomodeal-post-signup-install')==='1'){sessionStorage.removeItem('fomodeal-post-signup-install');open();}
   window.addEventListener('beforeinstallprompt',onPrompt);
   window.addEventListener('appinstalled',onInstalled);
   window.addEventListener('fomodeal-install',open);
-  return ()=>{window.removeEventListener('beforeinstallprompt',onPrompt);window.removeEventListener('appinstalled',onInstalled);window.removeEventListener('fomodeal-install',open);};
+  window.addEventListener('fomodeal-signup-complete',postSignup);
+  return ()=>{window.removeEventListener('beforeinstallprompt',onPrompt);window.removeEventListener('appinstalled',onInstalled);window.removeEventListener('fomodeal-install',open);window.removeEventListener('fomodeal-signup-complete',postSignup);};
  },[]);
  async function install(){
   if(!installEvent)return;
@@ -58,7 +61,7 @@ export function PwaInstallPrompt(){
   <div className="sheet-inner">
    <div className="sheet-header"><strong>{ar?'تطبيق فوموديل':'Get FomoDeal'}</strong>
     <button type="button" className="pill" onClick={()=>dialog.current?.close()} aria-label={ar?'إغلاق':'Close'}><X size={18}/></button></div>
-   <p className="install-alert-value"><BellRing size={17}/>{ar?'تنبيهات الأسواق التي تتابعها عند ظهور سوق مطابق لاهتماماتك.':'Alerts when a live market matches the interests you follow.'}</p>
+   <p className="install-alert-value"><BellRing size={17}/>{ar?'ثبّت تطبيق فوموديل على جهازك الآن لتصلك تنبيهات الأسواق التي تتابعها.':'Install FomoDeal to get alerts when markets you follow start.'}</p>
    <button className="secondary" type="button" onClick={()=>void enableAlerts()}><BellRing size={17}/>{ar?'تفعيل تنبيهات السوق':'Enable market alerts'}</button>
    {alertStatus&&<p className="muted" role="status">{alertStatus}</p>}
    {installed?<p>{ar?'التطبيق مثبت على هذا الجهاز.':'FomoDeal is installed on this device.'}</p>:nativeUrl?
@@ -66,9 +69,10 @@ export function PwaInstallPrompt(){
      {platform==='other'&&iosStore&&<a className="secondary install-store-link" href={iosStore}>App Store</a>}
      {platform==='other'&&androidStore&&<a className="secondary install-store-link" href={androidStore}>Google Play</a>}
      {installEvent?<button type="button" className="primary" onClick={()=>void install()}>{ar?'ثبّت تطبيق الويب':'Install web app'}</button>:
-      <p className="muted">{platform==='ios'?(ar?'في Safari، اضغط مشاركة ثم إضافة إلى الشاشة الرئيسية.':'In Safari, tap Share, then Add to Home Screen.'):
+      <p className="muted">{platform==='ios'?(ar?"اضغط على زر المشاركة ⬆️ ثم اختر «إضافة إلى الشاشة الرئيسية» لتفعيل التنبيهات الفورية.":'Tap Share ⬆️, then choose “Add to Home Screen” to enable alerts.'):
        (ar?'افتح قائمة المتصفح واختر تثبيت التطبيق أو الإضافة إلى الشاشة الرئيسية إن توفر الخيار.':'Open your browser menu and choose Install app or Add to Home Screen if available.')}</p>}
     </>}
   </div>
+  <button className="smart-install-pill" type="button" onClick={()=>window.dispatchEvent(new Event('fomodeal-install'))}>{ar?'تطبيق فوموديل 📲':'Get FomoDeal 📲'}</button>
  </dialog>;
 }
