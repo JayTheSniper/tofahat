@@ -56,12 +56,12 @@ export function MarketHome(){
   let active=true;
   async function load(){
    const result=await db!.from('listings').select('id,title,city,image_url,market_category,price_piasters,video_url')
-    .eq('status','active').eq('is_sample',false).not('certified_at','is',null).order('created_at',{ascending:false}).limit(80);
+    .eq('status','active').eq('is_sample',false).or('certified_at.not.is.null,seller_type.eq.merchant').order('created_at',{ascending:false}).limit(80);
    if(!active)return;
    if(!result.error){setListings((result.data||[]) as Listing[]);setError(false);return;}
    // Product browsing remains available before the optional video migration is applied.
    const fallback=await db!.from('listings').select('id,title,city,image_url,market_category,price_piasters')
-    .eq('status','active').eq('is_sample',false).not('certified_at','is',null).order('created_at',{ascending:false}).limit(80);
+    .eq('status','active').eq('is_sample',false).or('certified_at.not.is.null,seller_type.eq.merchant').order('created_at',{ascending:false}).limit(80);
    if(active){setError(!!fallback.error);setListings((fallback.data||[]) as Listing[]);}
   }
   void load();return ()=>{active=false;};

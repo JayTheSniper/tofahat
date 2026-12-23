@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 500" role="img" aria-labelledby="title desc">
-<title id="title">FOMODEAL mascot</title><desc id="desc">Charcoal ribbon character holding an emerald bell, with two sculpted ribbon legs and no shoes.</desc>
+<title id="title">FOMODEAL mascot</title><desc id="desc">Charcoal ribbon character holding an golden bell, with two sculpted ribbon legs and no shoes.</desc>
 <defs>
  <linearGradient id="body" x1="0" y1="0" x2="1" y2=".8" gradientUnits="objectBoundingBox"><stop stop-color="#555b5d"/><stop offset=".22" stop-color="#171b1d"/><stop offset=".47" stop-color="#41484a"/><stop offset=".66" stop-color="#080b0c"/><stop offset="1" stop-color="#272d2e"/></linearGradient>
  <linearGradient id="ribbon" x1="0" y1="0" x2=".85" y2="1"><stop stop-color="#73797a"/><stop offset=".26" stop-color="#303537"/><stop offset=".53" stop-color="#111516"/><stop offset=".7" stop-color="#515758"/><stop offset="1" stop-color="#15191a"/></linearGradient>
  <radialGradient id="rim" cx=".27" cy=".2" r=".9"><stop stop-color="#666d6e"/><stop offset=".35" stop-color="#303537"/><stop offset=".68" stop-color="#090c0d"/><stop offset="1" stop-color="#424849"/></radialGradient>
- <linearGradient id="green" x1="0" y1="0" x2="1" y2=".8"><stop stop-color="#b6ffd0"/><stop offset=".15" stop-color="#36ef83"/><stop offset=".37" stop-color="#00c853"/><stop offset=".56" stop-color="#008b3c"/><stop offset=".72" stop-color="#00e676"/><stop offset="1" stop-color="#006c32"/></linearGradient>
+ <linearGradient id="green" x1="0" y1="0" x2="1" y2=".8"><stop stop-color="#fff3b2"/><stop offset=".15" stop-color="#ffe465"/><stop offset=".37" stop-color="#ffc400"/><stop offset=".56" stop-color="#a76700"/><stop offset=".72" stop-color="#ffdb32"/><stop offset="1" stop-color="#825000"/></linearGradient>
  <radialGradient id="shadow"><stop stop-color="#111" stop-opacity=".22"/><stop offset="1" stop-color="#111" stop-opacity="0"/></radialGradient>
  <style>
-  @keyframes ring{0%,85%,100%{transform:rotate(0)}89%{transform:rotate(-9deg)}94%{transform:rotate(7deg)}}
+  @keyframes ring{0%,76%,100%{transform:rotate(0)}80%,88%{transform:rotate(-13deg)}84%,92%{transform:rotate(10deg)}96%{transform:rotate(-4deg)}}
   @keyframes wave{0%,100%{transform:rotate(0)}34%{transform:rotate(-5deg)}68%{transform:rotate(3deg)}}
   @keyframes hold{0%,100%{transform:rotate(0)}48%{transform:rotate(-2deg)}}
   @keyframes step-left{0%,100%{transform:rotate(0)}50%{transform:rotate(-1.7deg)}}
@@ -33,14 +33,14 @@
 <path d="M287 39 C333 39 367 65 369 104 C371 143 343 171 302 177 C264 182 231 160 229 125 C225 83 251 49 287 39Z" fill="url(#rim)"/>
 <path d="M293 74 C313 71 330 86 330 107 C330 128 314 144 294 145 C273 146 258 131 258 110 C258 93 272 77 293 74Z" fill="#fff" stroke="#121617" stroke-width="3"/>
 <path d="M176 114 C164 160 191 206 225 244 C248 268 258 286 249 310" fill="none" stroke="#a6adad" stroke-opacity=".33" stroke-width="2"/>
-<!-- Emerald bell and hand -->
+<!-- Golden bell and hand -->
 <g class="bell"><g transform="translate(0 -75) translate(358 201) scale(1.45) translate(-358 -201) rotate(-25 358 201)">
- <path d="M358 194 L358 219" stroke="#26332b" stroke-width="11" stroke-linecap="round"/>
- <path d="M344 219 Q345 208 358 208 Q372 208 374 220" fill="url(#green)" stroke="#008b3c" stroke-width="2"/>
- <path d="M331 240 C335 231 332 216 345 212 Q358 207 371 214 C384 222 379 234 387 243 L392 249 Q359 260 325 249Z" fill="url(#green)" stroke="#007a36" stroke-width="2"/>
- <ellipse cx="359" cy="249" rx="34" ry="8" fill="url(#green)" stroke="#007530" stroke-width="2"/>
- <circle cx="359" cy="258" r="7" fill="url(#green)" stroke="#007530"/>
- <path d="M398 222 Q409 227 413 237 M404 211 Q421 218 427 231" fill="none" stroke="#00c853" stroke-width="4" stroke-linecap="round"/>
+ <path d="M358 194 L358 219" stroke="#503a0b" stroke-width="11" stroke-linecap="round"/>
+ <path d="M344 219 Q345 208 358 208 Q372 208 374 220" fill="url(#green)" stroke="#a76700" stroke-width="2"/>
+ <path d="M331 240 C335 231 332 216 345 212 Q358 207 371 214 C384 222 379 234 387 243 L392 249 Q359 260 325 249Z" fill="url(#green)" stroke="#956000" stroke-width="2"/>
+ <ellipse cx="359" cy="249" rx="34" ry="8" fill="url(#green)" stroke="#825000" stroke-width="2"/>
+ <circle cx="359" cy="258" r="7" fill="url(#green)" stroke="#825000"/>
+ <path d="M398 222 Q409 227 413 237 M404 211 Q421 218 427 231" fill="none" stroke="#ffc400" stroke-width="4" stroke-linecap="round"/>
 </g></g>
 <path transform="translate(0 -75)" d="M341 194 C347 185 360 186 367 192 C375 199 370 211 360 215 L348 222 C336 221 330 207 341 194Z" fill="url(#body)" stroke="#141819" stroke-width="2"/>
 </g>

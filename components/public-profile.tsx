@@ -5,6 +5,9 @@ import Link from 'next/link';
 import { UserRound } from 'lucide-react';
 import { getSupabase } from '@/lib/supabase';
 import { useLocale } from './site';
+import { FomoBoost, LaunchResultNotice } from './fomo-boost';
+import { ShareButton } from './share-button';
+import { ReelAction } from './reel-action';
 type ReviewReply={id:string;body:string;created_at:string};
 type Review={id:string;rating:number;title:string;body:string;media_urls?:string[];is_verified_qr_purchase?:boolean;replies?:ReviewReply[]};
 type Reputation={id:string;handle?:string;name:string;city:string;avatar_url:string|null;reviewers:number;rating:number|null;community_verified:boolean;completed_deals?:number;partner_rank?:string;reviews:Review[]};
@@ -45,14 +48,16 @@ export function PublicProfile({id,byHandle=false}:{id:string;byHandle?:boolean})
    <div className="public-profile-numbers"><div><strong>{profile.completed_deals??posts.length}</strong><span>{ar?'صفقات مكتملة':'Completed deals'}</span></div><div><strong>{profile.reviewers}</strong><span>{ar?'تقييمات موثقة':'Verified reviews'}</span></div>
     {!!profile.partner_rank&&<div><strong>{profile.partner_rank}</strong><span>{ar?'مستوى الشريك':'Partner rank'}</span></div>}</div>
   </header>
+  {viewerId===profile.id&&<><LaunchResultNotice userId={profile.id}/>
+   <ShareButton path={'/profile/'+profile.id} title={profile.name} shareText={ar?'شاهد متجري على فومو ديل ⚡':'Visit my FomoDeal store ⚡'}/><FomoBoost listings={posts}/></>}
   <div className="profile-content-tabs" role="tablist">
    <button role="tab" aria-selected={tab==='posts'} className={tab==='posts'?'selected':''} onClick={()=>setTab('posts')}>{ar?'الفيديوهات والمنتجات':'Videos & listings'}</button>
    <button role="tab" aria-selected={tab==='reviews'} className={tab==='reviews'?'selected':''} onClick={()=>setTab('reviews')}>{ar?'التقييمات':'Reviews'} · ★ {profile.rating??'—'}</button>
   </div>
-  {tab==='posts'&&<div className="profile-post-grid">{posts.map(post=><Link className="profile-post" href={'/listing/'+post.id} key={post.id}>
+  {tab==='posts'&&<div className="profile-post-grid">{posts.map(post=><article className="profile-post-entry" key={post.id}><Link className="profile-post" href={'/listing/'+post.id} key={post.id}>
    {post.video_url?<video src={post.video_url} poster={post.image_url||undefined} muted playsInline preload="metadata" aria-label={post.title}/>:<Image src={post.image_url} alt={post.title} width={420} height={560} unoptimized/>}
    <span className="profile-post-title">{post.title}</span>
-  </Link>)}
+  </Link>{viewerId===profile.id&&!post.video_url&&<ReelAction listingId={post.id} imageUrl={post.image_url} onComplete={load}/>}</article>)}
    {!posts.length&&<p className="panel">{ar?'لا توجد منشورات منتجات حالياً.':'No product posts yet.'}</p>}
   </div>}
   {tab==='reviews'&&<div className="profile-reviews">{profile.reviews.map(review=><article className="profile-review" key={review.id}>

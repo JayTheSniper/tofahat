@@ -1,5 +1,7 @@
 import { authenticatedSupabase, serviceSupabase } from '@/lib/supabase-request';
 
+export const maxDuration=60;
+
 export async function POST(request:Request){
  const auth=await authenticatedSupabase(request);if(!auth)return Response.json({error:'Sign in required.'},{status:401});
  const endpoint=process.env.AI_REEL_API_URL,key=process.env.AI_REEL_API_KEY;
@@ -17,7 +19,7 @@ export async function POST(request:Request){
  if(provider.protocol!=='https:')return Response.json({error:'AI reel endpoint must use HTTPS.'},{status:503});
  try{
   const response=await fetch(provider,{method:'POST',headers:{authorization:'Bearer '+key,'content-type':'application/json'},
-   body:JSON.stringify({title:listing.title,image_urls:body.imageUrls,duration_seconds:5,aspect_ratio:'9:16',locale:body.locale==='ar'?'ar':'en'}),
+   body:JSON.stringify({title:listing.title,image_urls:body.imageUrls,duration_seconds:4,aspect_ratio:'9:16',locale:body.locale==='ar'?'ar':'en'}),
    signal:AbortSignal.timeout(45000)});
   if(!response.ok)return Response.json({error:'AI video provider could not generate a reel.'},{status:502});
   const data=await response.json() as {video_url?:unknown;url?:unknown};

@@ -23,6 +23,7 @@ import { SellerStories } from './seller-stories';
 import { FomoShieldBadge } from './fomo-shield-badge';
 import { SquadDealCard } from './squad-deal-card';
 import { NearestVenueBanner } from './nearest-venue-banner';
+import { StockStage, type StockListing } from './stock-stage';
 
 type StageItem={id:string;title:string;city:string;category:string;end:string;start:string;startPrice:number;price:number;
  increment:number;auctionType?:'ascending'|'reverse';sellerId?:string;sellerName?:string;certified?:boolean;live:ArenaAuction};
@@ -83,6 +84,8 @@ function StageShare({item,ar,active}:{item:StageItem;ar:boolean;active:boolean})
 function StageSlide({item,active,near,offset,photos}:{item:StageItem;active:boolean;near:boolean;offset:number;photos:string[]}){
  const locale=useLocale(),ar=locale==='ar',open=useActionSheet(),{event,sequence,sound}=useMascotMotion();
  const [now,setNow]=useState(0),[photoIndex,setPhotoIndex]=useState(0),[showArt,setShowArt]=useState(false);
+ const [videoFailed,setVideoFailed]=useState(false),videoRef=useRef<HTMLVideoElement>(null);
+ useEffect(()=>{const video=videoRef.current;if(!video)return;if(active)void video.play().catch(()=>{});else video.pause();},[active,item.live.video_url]);
  const [claimMessage,setClaimMessage]=useState(''),[claimBusy,setClaimBusy]=useState(false);
  const [lastChange,setLastChange]=useState<{price:number;overtime:boolean}|null>(null);
  const [optimisticBid,setOptimisticBid]=useState<{price:number;isLeading:boolean;pending:boolean}|null>(null);
@@ -259,7 +262,9 @@ function StageSlide({item,active,near,offset,photos}:{item:StageItem;active:bool
   <div className="stage-media" aria-hidden="true">
    {photo&&!showArt?<>
     <div className="stage-photo-blur" style={{backgroundImage:'url('+JSON.stringify(photo)+')'}}/>
-    <div className="stage-photo-motion" key={photo}><Image src={photo} alt="" fill sizes="100vw" unoptimized loading="eager" className="stage-product-photo"/></div>
+    <div className="stage-photo-motion" key={photo}>{item.live.video_url&&!videoFailed&&photoIndex===0?
+     <video ref={videoRef} className="stage-product-video" src={item.live.video_url} poster={photo} muted playsInline loop autoPlay={active} preload={active?'metadata':'none'} onError={()=>setVideoFailed(true)}/>:
+     <Image src={photo} alt="" fill sizes="100vw" unoptimized loading="eager" className="stage-product-photo"/>}</div>
    </>:<div className="stage-illustration">{['gaming','audio','computers','wearables'].includes(item.category)
     ?<StageProductArt title={item.title} category={item.category}/>:<LotArt title={item.title} category={item.category}/>}</div>}
   </div>
@@ -354,10 +359,34 @@ function StageSlide({item,active,near,offset,photos}:{item:StageItem;active:bool
 export function SwipeStage(){
  const ar=useLocale()==='ar',region=useRegion(),scroll=useRef<HTMLElement>(null);
  const [live,setLive]=useState<ArenaAuction[]>([]);
+ const [stock,setStock]=useState<StockListing[]>([]),[intro,setIntro]=useState(false);
  const [status,setStatus]=useState<'loading'|'ready'>('loading');
  const [offset,setOffset]=useState(0),[index,setIndex]=useState(0);
  const [photos,setPhotos]=useState<Record<string,string[]>>({});
  const photoCache=useRef<Record<string,string[]>>({}),indexRef=useRef(0);
+ useEffect(()=>{
+  try{if(!sessionStorage.getItem('fomo-stage-intro')){sessionStorage.setItem('fomo-stage-intro','1');queueMicrotask(()=>setIntro(true));}}
+  catch{}
+  const timer=window.setTimeout(()=>setIntro(false),1250);return ()=>clearTimeout(timer);
+ },[]);
+ useEffect(()=>{
+  const db=getSupabase();if(!db)return;
+  let active=true;
+  async function load(){
+   const query=()=>db!.from('listings').select('id,title,city,image_url,price_piasters,video_url')
+    .eq('status','active').eq('is_sample',false).or('certified_at.not.is.null,seller_type.eq.merchant')
+    .order('created_at',{ascending:false}).limit(60);
+   const result=await query();
+   if(result.error){const fallback=await db!.from('listings').select('id,title,city,image_url,price_piasters')
+    .eq('status','active').eq('is_sample',false).or('certified_at.not.is.null,seller_type.eq.merchant')
+    .order('created_at',{ascending:false}).limit(60);
+    if(active&&!fallback.error)setStock((fallback.data||[]) as StockListing[]);return;}
+   if(active)setStock((result.data||[]) as StockListing[]);
+  }
+  void load();const refresh=()=>{if(!document.hidden)void load();};
+  document.addEventListener('visibilitychange',refresh);
+  return ()=>{active=false;document.removeEventListener('visibilitychange',refresh);};
+ },[]);
  useEffect(()=>{
   let active=true;
   async function refresh(){
@@ -412,44 +441,50 @@ export function SwipeStage(){
  },[live]);
  const regionLive=live.filter(a=>matchesRegion(a.city,region));
  const items=regionLive.map(toLive);
+ const regionalStock=stock.filter(a=>matchesRegion(a.city,region)&&!!a.image_url);
+ const fallbackStock=regionalStock.length?regionalStock:stock.filter(a=>!!a.image_url);
+ const shownStock=items.length?[]:fallbackStock;
+ const stageCount=items.length||shownStock.length;
+ const countRef=useRef(0);
+ useEffect(()=>{countRef.current=stageCount;},[stageCount]);
  const go=useCallback((delta:number)=>{
   const el=scroll.current;if(!el)return;
-  const next=moveStage(indexRef.current,delta,items.length);
+  const next=moveStage(indexRef.current,delta,countRef.current);
   el.scrollTo({top:next*el.clientHeight,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
- },[items.length]);
+ },[]);
  useEffect(()=>{
   function key(e:KeyboardEvent){
    if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;
    if(document.querySelector('dialog[open]')||(e.target instanceof Element&&e.target.closest('input,textarea,select,[contenteditable]')))return;
-   if(!items.length)return;
+   if(!stageCount)return;
    e.preventDefault();go(e.key==='ArrowDown'?1:-1);
   }
   window.addEventListener('keydown',key);return ()=>window.removeEventListener('keydown',key);
- },[go,items.length]);
+ },[go,stageCount]);
  function onScroll(){
   const el=scroll.current;if(!el)return;
-  const next=stageIndex(el.scrollTop,el.clientHeight,items.length);
+  const next=stageIndex(el.scrollTop,el.clientHeight,stageCount);
   if(next!==indexRef.current){indexRef.current=next;setIndex(next);reactMascot('ring');}
  }
  useEffect(()=>{
   const frame=requestAnimationFrame(()=>{
    const el=scroll.current;if(!el)return;
-   const next=Math.min(indexRef.current,Math.max(0,items.length-1));
+   const next=Math.min(indexRef.current,Math.max(0,stageCount-1));
    if(next!==indexRef.current){indexRef.current=next;setIndex(next);el.scrollTo({top:next*el.clientHeight,behavior:'instant'});}
   });
   return ()=>cancelAnimationFrame(frame);
- },[items.length]);
+ },[stageCount]);
  return <>
   <main className="swipe-stage" ref={scroll} onScroll={onScroll} tabIndex={0}
    aria-label={ar?'منصة المزادات بالتمرير':'Vertical auction stage'}>
    <div className="stage-stories-strip"><SellerStories/><Link className="stage-market-shortcut" href="/market"><Search size={14} aria-hidden="true"/>{ar?'تصفّح فئات السوق':'Browse market categories'}</Link></div>
    <NearestVenueBanner stage/>
-   {status==='loading'&&!items.length&&<div className="stage-placeholder" role="status">
-    <span className="stage-loader"/>{ar?'جار تحميل المزادات…':'Loading auctions…'}
+   {status==='loading'&&!stageCount&&<div className="stage-placeholder" role="status">
+    <span className="stage-loading-word">FOMO</span>{ar?'جار جلب العروض…':'Finding offers…'}
     <FomoShieldBadge ar={ar}/>
     <Link className="stage-bid" href="/sell"><Camera size={18} aria-hidden="true"/>{ar?'قدّر السعر بالصورة':'Estimate price from a photo'}</Link>
    </div>}
-   {status==='ready'&&!items.length&&<div className="stage-placeholder stage-empty" role="status">
+   {status==='ready'&&!stageCount&&<div className="stage-placeholder stage-empty" role="status">
     <Sparkles size={30} aria-hidden="true"/>
     <h1>{ar?'المزاد القادم يبدأ هنا':'Your next live auction starts here'}</h1>
     <p>{ar?'لا توجد مزادات مباشرة في منطقتك الآن. أضف منتجًا موثقًا لبدء أول مزاد.':'There are no live auctions in your area right now. List a verified item to start the next one.'}</p>
@@ -457,13 +492,15 @@ export function SwipeStage(){
     <Link className="stage-bid" href="/sell"><Camera size={18} aria-hidden="true"/>{ar?'قدّر السعر بالصورة':'Estimate price from a photo'}</Link>
     <Link className="stage-secondary" href="/market">{ar?'استكشف السوق':'Explore the market'}</Link>
    </div>}
+   {shownStock.map((listing,i)=><StockStage key={listing.id} listing={listing} active={i===index}/>)}
    {items.map((item,i)=><StageSlide key={item.id} item={item} active={i===index} near={Math.abs(i-index)<=1} offset={offset}
     photos={photos[item.live.listing_id]||[]}/>)}
   </main>
-  {items.length>1&&<nav className="stage-pagination" aria-label={ar?'التنقل بين المزادات':'Auction navigation'}>
+  {intro&&<div className="stage-intro" aria-hidden="true"><span>3</span><span>2</span><span>1</span><strong>SOLD!</strong></div>}
+  {stageCount>1&&<nav className="stage-pagination" aria-label={ar?'التنقل بين المزادات':'Auction navigation'}>
    <button onClick={()=>go(-1)} disabled={index===0} aria-label={ar?'المزاد السابق':'Previous auction'}><ArrowUp size={19}/></button>
-   <span>{index+1}/{items.length}</span>
-   <button onClick={()=>go(1)} disabled={index>=items.length-1} aria-label={ar?'المزاد التالي':'Next auction'}><ArrowDown size={19}/></button>
+   <span>{index+1}/{stageCount}</span>
+   <button onClick={()=>go(1)} disabled={index>=stageCount-1} aria-label={ar?'المزاد التالي':'Next auction'}><ArrowDown size={19}/></button>
   </nav>}
  </>;
 }

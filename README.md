@@ -69,3 +69,26 @@ The white logo is a scalable SVG traced from the supplied artwork. The original 
 Records marked as samples appear as a device guide without prices or purchase actions. Published listings retain their transaction controls. Device previews provide an interactive, illustrative turntable for supported iPhones and link to the corresponding Apple specifications. Other products show an illustration without unverified measurements.
 
 The character uses the supplied seated Fomodeal artwork. Small movements respect reduced-motion preferences. The source images are raster artwork, so enlargement cannot add original detail.
+
+## Merchant launchpad
+
+Open `/join` to set up a store, record the agreement, and publish 3–10 products as
+5-minute auctions or fixed-price listings. Field representatives can open
+`/join?kiosk=1&ref=MEMBER_CODE` and reset the local session between stores. Field
+activation requires the existing phone-verified account and a sufficiently accurate
+location. Public links open the store profile after publishing.
+
+Apply `supabase/migrations/20270102000000_instant_launchpad_and_promo.sql` to the
+existing production schema before using store setup. `FOMO2027` is seeded as a
+**draft with zero budget**. The existing checkout applies percentage discounts to
+the checkout total, so the campaign terms and funding must be approved before an
+operator activates it. The seed does not issue 5,000-piaster wallet credits.
+
+For generated reels, configure `AI_REEL_API_URL` and `AI_REEL_API_KEY` for a
+provider accepting `title`, `image_urls`, `duration_seconds: 4`, `aspect_ratio:
+"9:16"` and `locale`, and returning an HTTPS `video_url` or `url`. Generation after
+publication is best effort. Owners can retry from their profile. Without a provider,
+products remain available with their photos. Fomo Boost prepares a shareable link
+and a budget estimate, then opens Meta Ads Manager for campaign review and payment.
+It does not publish or charge for ads automatically. Instagram, TikTok and Snapchat
+sharing uses the device share sheet where supported.

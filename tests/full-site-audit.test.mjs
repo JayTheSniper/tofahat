@@ -5,7 +5,7 @@ import { spawn } from 'node:child_process';
 import { createServer } from 'node:net';
 
 const routeFiles = [
-  ['/', 'app/page.tsx'], ['/market', 'app/market/page.tsx'], ['/sell', 'app/sell/page.tsx'],
+  ['/', 'app/page.tsx'], ['/join', 'app/join/page.tsx'], ['/market', 'app/market/page.tsx'], ['/sell', 'app/sell/page.tsx'],
   ['/auctions', 'app/auctions/page.tsx'], ['/offers', 'app/offers/page.tsx'], ['/wallet', 'app/wallet/page.tsx'],
   ['/merchants', 'app/merchants/page.tsx'], ['/rewards', 'app/rewards/page.tsx'], ['/account', 'app/account/page.tsx'],
   ['/admin', 'app/admin/page.tsx'], ['/terms', 'app/terms/page.tsx'], ['/privacy', 'app/privacy/page.tsx'],
@@ -15,7 +15,7 @@ const routeFiles = [
   ['/team/audit-member', 'app/team/[member]/page.tsx'],
 ];
 const apiRoutes = [
-  'app/api/market/route.ts', 'app/api/auctions/reverse-drop/route.ts', 'app/api/agent/valuate/route.ts',
+  'app/api/merchant/launch/route.ts', 'app/api/merchant/launch/items/route.ts', 'app/api/market/route.ts', 'app/api/auctions/reverse-drop/route.ts', 'app/api/agent/valuate/route.ts',
   'app/api/auctions/bid/route.ts', 'app/api/orders/handover/route.ts', 'app/api/reviews/route.ts',
   'app/api/reviews/reply/route.ts', 'app/api/team/activate/route.ts', 'app/api/admin/team-members/route.ts',
   'app/api/agent/local-blast/route.ts', 'app/api/fx/usd/route.ts', 'app/api/fomo-shield/authorize/route.ts',

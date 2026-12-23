@@ -1,7 +1,7 @@
 'use client';
 import { useRef } from 'react';
 import Link from 'next/link';
-import { Search, Gavel, Camera, Wallet, Languages, X, MapPin, ArrowDownToLine } from 'lucide-react';
+import { Search, Gavel, Camera, Wallet, Languages, X, MapPin, ArrowDownToLine, Store } from 'lucide-react';
 import { BrandLogo } from './brand-art';
 import { MarketNotifications } from './market-notifications';
 import type { Locale } from '@/lib/market';
@@ -27,6 +27,7 @@ export function HeaderMenu({locale,onToggle}:{locale:Locale;onToggle:()=>void}){
      <Link href="/sell" onClick={close}><Camera size={19}/>{ar?'بيع':'Sell'}</Link>
      <Link href="/nearby" onClick={close}><MapPin size={19}/>{ar?'عروض جنبك':'Nearby offers'}</Link>
      <Link href="/wallet" onClick={close}><Wallet size={19}/>{ar?'محفظتي والشركاء':'Wallet & partners'}</Link>
+     <Link className="header-join-link" href="/join" onClick={close}><Store size={19}/>{ar?'انضم كتاجر / شريك ⚡':'Join as a merchant or partner ⚡'}</Link>
     </nav>
     <button type="button" className="header-menu-install" onClick={()=>{close();window.dispatchEvent(new Event('fomodeal-install'));}}>
      <ArrowDownToLine size={18}/>{ar?'نزّل تطبيق فومو':'Get FomoDeal'}
