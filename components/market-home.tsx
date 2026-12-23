@@ -31,7 +31,7 @@ export function MarketHome(){
   .then((data:{featured:Array<{id:string}>;verified:string[]})=>{if(active){setPromotions(data.featured.map(x=>x.id));setVerified(data.verified||[]);}}).catch(()=>{});return ()=>{active=false;};},[]);
  const [now,setNow]=useState(0),[error,setError]=useState(false),[busy,setBusy]=useState(true);
 
- useEffect(()=>{queueMicrotask(()=>{const p=readPreferences(),requested=new URLSearchParams(window.location.search).get('category');setPrefs(p);setLoaded(true);if(requested&&isMarketQuickFilter(requested))setFilter(requested);});},[]);
+ useEffect(()=>{queueMicrotask(()=>{const params=new URLSearchParams(window.location.search),requested=params.get('category');setPrefs(readPreferences());setQuery(params.get('q')||'');setLoaded(true);if(requested&&isMarketQuickFilter(requested))setFilter(requested);});},[]);
  useEffect(()=>{
   if(!loaded)return;
   const db=getSupabase();if(!db){queueMicrotask(()=>{setError(true);setBusy(false);});return;}
@@ -86,7 +86,7 @@ export function MarketHome(){
   </div>
   <div className="market-discovery-head">
    <label className="market-search"><Search size={19} aria-hidden="true"/>
-    <input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder={ar?'ابحث عن منتج أو سوق أو مدينة':'Search products, markets, or cities'} aria-label={ar?'ابحث في السوق':'Search the market'}/>
+    <input type="search" value={query} onChange={e=>{const value=e.target.value;setQuery(value);const url=new URL(window.location.href);if(value.trim())url.searchParams.set('q',value.trim());else url.searchParams.delete('q');window.history.replaceState(null,'',url.pathname+url.search);}} placeholder={ar?'ابحث عن منتج أو سوق أو مدينة':'Search products, markets, or cities'} aria-label={ar?'ابحث في السوق':'Search the market'}/>
    </label>
    <div className="market-tabs" role="tablist" aria-label={ar?'نوع المحتوى':'Content type'}>
     <button role="tab" aria-selected={tab==='live'} className={'pill '+(tab==='live'?'selected':'')} onClick={()=>setTab('live')}>{ar?'أسواق لايف':'Live market'}</button>
