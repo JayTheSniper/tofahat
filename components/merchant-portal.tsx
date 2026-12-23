@@ -1,12 +1,10 @@
 'use client';
+import { CompactSignIn } from './compact-sign-in';
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Copy, KeyRound, RefreshCw, Store, Upload } from 'lucide-react';
 import { getSupabase } from '@/lib/supabase';
 import { useLocale } from './site';
-import { PhoneAuth } from './phone-auth';
-import { EmailAuth } from './email-auth';
-import { SocialSignIn } from './social-sign-in';
 import { LegalConsent } from './legal-consent';
 import { MerchantPos } from './merchant-pos';
 import { MerchantDailyServices } from './merchant-daily-services';
@@ -55,7 +53,7 @@ export function MerchantPortal(){
  async function copy(){
   try{await navigator.clipboard.writeText(secret);setMessage(ar?'تم نسخ المفتاح.':'API key copied.');}catch{setMessage(ar?'حدّد المفتاح وانسخه يدوياً.':'Select and copy the key manually.');}
  }
- if(!signedIn)return <main className="merchant-page"><header className="merchant-heading"><span className="merchant-icon"><Store size={22}/></span><div><p className="eyebrow">{ar?'بوابة التجار':'MERCHANT PORTAL'}</p><h1>{ar?'بوابة تصفيات المتاجر والمحلات':'Merchant clearance portal'}</h1></div></header><section className="account-section"><LegalConsent checked={consent} onChange={setConsent}/><PhoneAuth allowSignup={consent}/><EmailAuth canContinue={consent}/><SocialSignIn canContinue={consent}/></section></main>;
+ if(!signedIn)return <main className="merchant-page"><header className="merchant-heading"><span className="merchant-icon"><Store size={22}/></span><div><p className="eyebrow">{ar?'بوابة التجار':'MERCHANT PORTAL'}</p><h1>{ar?'بوابة تصفيات المتاجر والمحلات':'Merchant clearance portal'}</h1></div></header><section className="account-section"><LegalConsent checked={consent} onChange={setConsent}/><CompactSignIn consent={consent}/></section></main>;
  return <main className="merchant-page">
   <header className="merchant-heading"><span className="merchant-icon"><Store size={22}/></span><div><p className="eyebrow">{ar?'بوابة التجار':'MERCHANT PORTAL'}</p><h1>{ar?'صفِّ المخزون بمزاد سريع':'Move clearance stock with a flash auction'}</h1></div></header>
   <p className="merchant-capability-note" role="note">{ar?'إدارة مخزون نقطة البيع متاحة بعملتك المحلية؛ مسح الباركود يعتمد دعم المتصفح وإذنه.':'POS inventory is available in local currency. Barcode scanning depends on browser support and permission.'}</p>

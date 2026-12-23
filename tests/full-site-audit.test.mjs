@@ -64,20 +64,25 @@ test('all user-facing page files exist and are included in the built-route smoke
   for (const [, file] of routeFiles) assert.ok(existsSync(new URL(`../${file}`, import.meta.url)), `${file} exists`);
 });
 
-test('sell flow exposes camera appraisal before auth and hides unconfigured OAuth notices', () => {
+test('seller capture opens a review sheet before requesting sign-in', () => {
   const form = readFileSync(new URL('../components/account-form.tsx', import.meta.url), 'utf8');
-  const oauth = readFileSync(new URL('../components/social-sign-in.tsx', import.meta.url), 'utf8');
-  assert.match(form, /mode==='sell'\|\|ready/);
-  assert.match(form, /Take a product photo and estimate its price before signing in/);
-  assert.match(form, /Publish listing/);
-  assert.match(form, /<EmailAuth canContinue=\{consent\}\s*\/>/);
-  assert.match(form, /if\(added\[0\]\)void valuePhoto\(added\[0\]\.file,title\.trim\(\)\)/);
-  assert.match(form, /setCondition\(conditionForGrade\(appraisal\.grade\)\)/);
-  assert.match(form, /condition,price_piasters/);
-  assert.doesNotMatch(form, /Estimate from photo|قدّر السعر بالصورة/);
+  const signIn = readFileSync(new URL('../components/compact-sign-in.tsx', import.meta.url), 'utf8');
+  const camera = readFileSync(new URL('../components/camera-capture.tsx', import.meta.url), 'utf8');
+  assert.match(camera, /getUserMedia/);
+  assert.match(camera, /capture="environment"/);
+  assert.match(form, /<CameraCapture/);
+  assert.match(form, /showDraft\(\)/);
+  assert.match(form, /className="action-sheet sell-draft-sheet"/);
+  assert.match(form, /className="sell-draft-summary"/);
+  assert.match(form, /aria-expanded=\{detailsOpen\}/);
+  assert.match(form, /Publish Live Now/);
+  assert.match(form, /create_live_bidding_v2/);
+  assert.match(form, /\/api\/agent\/valuate/);
   assert.match(form, /\/api\/agent\/parse-listing/);
-  assert.doesNotMatch(oauth, /providers are awaiting configuration/i);
-  assert.match(oauth, /if\(!available\.length\)return null/);
+  assert.match(form, /<CompactSignIn consent=\{consent\}/);
+  assert.match(signIn, /<PasskeyAction canContinue=\{consent\}/);
+  assert.match(signIn, /method==='phone'\?/);
+  assert.doesNotMatch(form, /Estimate from photo|قدّر السعر بالصورة/);
 });
 
 test('legal consent links wrap naturally in the narrow sell form', () => {
@@ -103,15 +108,17 @@ test('live stage bids optimistically and auto-max is backed by private Supabase 
   assert.match(migration, /m\.max_amount_piasters>=p_amount\+a\.increment_piasters/);
 });
 
-test('PWA setup offers a native install prompt and a clear iOS home-screen path',()=>{
+test('app installation is user initiated and supports configured native stores',()=>{
   const prompt = readFileSync(new URL('../components/pwa-install-prompt.tsx', import.meta.url), 'utf8');
+  const menu = readFileSync(new URL('../components/header-menu.tsx', import.meta.url), 'utf8');
   const worker = readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8');
-  const site = readFileSync(new URL('../components/site.tsx', import.meta.url), 'utf8');
   assert.match(prompt, /beforeinstallprompt/);
   assert.match(prompt, /Add to Home Screen/);
+  assert.match(prompt, /FOMODEAL_IOS_STORE_URL/);
+  assert.match(prompt, /FOMODEAL_ANDROID_STORE_URL/);
   assert.match(prompt, /serviceWorker\.register\('\/sw\.js'/);
+  assert.match(menu, /new Event\('fomodeal-install'\)/);
   assert.match(worker, /startsWith\('\/_next\/static\/'\)/);
-  assert.match(site, /<PwaInstallPrompt\/>/);
 });
 
 test('nearest offer banner requires granted geolocation and limits offers to 300 metres', () => {

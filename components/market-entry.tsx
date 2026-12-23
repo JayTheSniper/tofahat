@@ -1,12 +1,9 @@
 'use client';
+import { CompactSignIn } from './compact-sign-in';
 import { useEffect, useState } from 'react';
 import { getSupabase } from '@/lib/supabase';
 import { useLocale } from './site';
-import { PasskeyAction } from './passkey-action';
-import { SocialSignIn } from './social-sign-in';
-import { PhoneAuth } from './phone-auth';
 import { AgreementStep } from './agreement-step';
-import { EmailAuth } from './email-auth';
 import Link from 'next/link';
 export function MarketEntry({children}:{children:React.ReactNode}){
  const ar=useLocale()==='ar';
@@ -43,7 +40,7 @@ export function MarketEntry({children}:{children:React.ReactNode}){
     <span><Link href="/terms" target="_blank">{ar?'الشروط':'Terms'}</Link> · <Link href="/refund-policy" target="_blank">{ar?'الاسترداد':'Refund policy'}</Link></span>
    </span>
   </label>
-  <div className="entry-auth-options"><SocialSignIn canContinue={consent}/><PhoneAuth allowSignup={consent}/><EmailAuth canContinue={consent}/><PasskeyAction canContinue={consent}/></div>
+  <div className="entry-auth-options"><CompactSignIn consent={consent}/></div>
   {message&&<p role="status">{message}</p>}
  </main>;
 }
