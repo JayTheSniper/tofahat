@@ -18,7 +18,7 @@ export function PwaInstallPrompt(){
  useEffect(()=>{
   if('serviceWorker' in navigator)void navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(()=>{});
   function onPrompt(event:Event){event.preventDefault();setInstallEvent(event as InstallPromptEvent);}
-  function onInstalled(){setInstalled(true);setInstallEvent(null);dialog.current?.close();}
+  function onInstalled(){setInstalled(true);setInstallEvent(null);setTimeout(()=>dialog.current?.showModal(),350);}
   function open(){
    const ua=navigator.userAgent;
    const ios=/iphone|ipad|ipod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -57,7 +57,7 @@ export function PwaInstallPrompt(){
   }catch{setAlertStatus(ar?'تعذر حفظ الاشتراك. حاول مجدداً.':'Could not save your subscription. Please try again.');}
  }
  const nativeUrl=platform==='ios'?iosStore:platform==='android'?androidStore:'';
- return <dialog ref={dialog} className="action-sheet install-sheet" onClick={e=>{if(e.target===e.currentTarget)dialog.current?.close();}}>
+ return <><button className="smart-install-pill" type="button" onClick={()=>window.dispatchEvent(new Event('fomodeal-install'))}>{ar?'تطبيق فوموديل 📲':'Get FomoDeal 📲'}</button><dialog ref={dialog} className="action-sheet install-sheet" onClick={e=>{if(e.target===e.currentTarget)dialog.current?.close();}}>
   <div className="sheet-inner">
    <div className="sheet-header"><strong>{ar?'تطبيق فوموديل':'Get FomoDeal'}</strong>
     <button type="button" className="pill" onClick={()=>dialog.current?.close()} aria-label={ar?'إغلاق':'Close'}><X size={18}/></button></div>
@@ -73,6 +73,5 @@ export function PwaInstallPrompt(){
        (ar?'افتح قائمة المتصفح واختر تثبيت التطبيق أو الإضافة إلى الشاشة الرئيسية إن توفر الخيار.':'Open your browser menu and choose Install app or Add to Home Screen if available.')}</p>}
     </>}
   </div>
-  <button className="smart-install-pill" type="button" onClick={()=>window.dispatchEvent(new Event('fomodeal-install'))}>{ar?'تطبيق فوموديل 📲':'Get FomoDeal 📲'}</button>
- </dialog>;
+ </dialog></>;
 }

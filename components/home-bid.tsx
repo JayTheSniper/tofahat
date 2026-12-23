@@ -22,7 +22,8 @@ export function HomeBid({id,minimum,onBid,listingId,title,endsAt}:{id:string;min
    const response=await fetch('/api/auctions/bid',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},
     body:JSON.stringify({auctionId:id,amountPiasters:value,requestId:crypto.randomUUID()})});
    if(!response.ok){setMessage(ar?'تعذر تسجيل المزايدة. حدّث السعر وتحقق من أن السوق ما زال مفتوحاً.':'Bid failed. Refresh the price and confirm that the market is still open.');return;}
-   setAmount('');setSubmitted(true);reactMascot('bid');setMessage(ar?'تم تسجيل المزايدة.':'Bid recorded.');onBid();
+   setAmount('');setSubmitted(true);reactMascot('bid');setMessage(ar?'تم تسجيل العرض.':'Offer recorded.');onBid();
+   if(!sessionStorage.getItem('fomodeal-first-bid-alert-prompted')){sessionStorage.setItem('fomodeal-first-bid-alert-prompted','1');window.dispatchEvent(new Event('fomodeal-install'));}
   }finally{setBusy(false);}
  }
  return <><form className="home-bid" onSubmit={e=>{e.preventDefault();void submit();}}>
