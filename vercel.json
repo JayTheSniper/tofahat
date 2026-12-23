@@ -1,17 +1,3 @@
 {
-  "$schema": "https://openapi.vercel.sh/vercel.json",
-  "schedules": {
-    "market-push": {
-      "path": "/api/cron/market-push",
-      "schedule": "* * * * *",
-      "requestMethod": "GET",
-      "jitter": 1
-    },
-    "fomo-shield-expire": {
-      "path": "/api/cron/fomo-shield-expire",
-      "schedule": "*/15 * * * *",
-      "requestMethod": "GET",
-      "jitter": 15
-    }
-  }
+  "$schema": "https://openapi.vercel.sh/vercel.json"
 }
