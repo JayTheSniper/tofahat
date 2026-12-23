@@ -1,4 +1,3 @@
-/opt/homebrew/Library/Homebrew/cmd/shellenv.sh: line 18: /bin/ps: Operation not permitted
 import { authenticatedSupabase } from '@/lib/supabase-request';
 
 export async function POST(request: Request) {

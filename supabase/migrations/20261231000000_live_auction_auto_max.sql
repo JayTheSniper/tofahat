@@ -1,4 +1,3 @@
-/opt/homebrew/Library/Homebrew/cmd/shellenv.sh: line 18: /bin/ps: Operation not permitted
 begin;
 
 -- Proxy bid ceilings are private to their owner. They are never exposed in
