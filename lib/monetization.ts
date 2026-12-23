@@ -24,7 +24,9 @@ export function allocateRevenue(feeMinor: number, directPercent: number, overrid
 }
 export function checkoutPrice(kind: BillingKind, currency: Currency, env: Record<string,string|undefined>) {
  const value = Number(env['FOMO_' + kind.toUpperCase() + '_PRICE_' + currency + '_MINOR']);
- return Number.isSafeInteger(value) && value > 0 && value <= 100000000 ? value : null;
+ if(Number.isSafeInteger(value) && value > 0 && value <= 100000000)return value;
+ if(currency==='EGP')return kind==='boost'?15000:25000;
+ return null;
 }
 export function currencyForCountry(country: string): Currency {
  return country === 'EG' ? 'EGP' : country === 'SA' ? 'SAR' : country === 'AE' ? 'AED' : 'USD';
