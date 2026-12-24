@@ -5,20 +5,54 @@ import { serviceSupabase } from '@/lib/supabase-request';
 const MCP_VERSION = '2026-07-28';
 const publicHeaders = { 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type, Accept, MCP-Protocol-Version, Mcp-Method, Mcp-Name' };
 
-type BenchmarkListing = { title: string; brand: string | null; model: string | null; price_piasters: number; currency: string };
-async function marketBenchmark(listingId: unknown, text = ''): Promise<MarketBenchmark | null> {
+type BenchmarkListing = { id: string; owner_id: string; title: string; brand: string | null; model: string | null; price_piasters: number; currency: string; city: string | null };
+type AgentBenchmark = MarketBenchmark & { basis?: 'retail_feed' | 'live_marketplace_listings' };
+
+function normalizedProductKey(value: string) {
+  return value.normalize('NFKC').toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+}
+
+function peerMarketBenchmark(listing: BenchmarkListing, candidates: BenchmarkListing[]): AgentBenchmark | null {
+  const targetModel = normalizedProductKey([listing.brand, listing.model || listing.title].filter(Boolean).join(' '));
+  if (!targetModel || !Number.isSafeInteger(Number(listing.price_piasters)) || Number(listing.price_piasters) <= 0) return null;
+  const peers = candidates.filter(candidate => {
+    if (candidate.id === listing.id || candidate.owner_id === listing.owner_id || candidate.currency !== listing.currency || Number(candidate.price_piasters) <= 0) return false;
+    if (listing.city && candidate.city !== listing.city) return false;
+    const candidateModel = normalizedProductKey([candidate.brand, candidate.model || candidate.title].filter(Boolean).join(' '));
+    return candidateModel === targetModel;
+  });
+  const sellerPrices = new Map<string, number>();
+  for (const peer of peers) {
+    const current = sellerPrices.get(peer.owner_id);
+    if (current === undefined || Number(peer.price_piasters) < current) sellerPrices.set(peer.owner_id, Number(peer.price_piasters));
+  }
+  if (sellerPrices.size < 2) return null;
+  const prices = [...sellerPrices.values()].sort((a, b) => a - b);
+  const middle = Math.floor(prices.length / 2);
+  const referencePriceMinor = prices.length % 2 ? prices[middle] : Math.round((prices[middle - 1] + prices[middle]) / 2);
+  const dealPriceMinor = Number(listing.price_piasters);
+  if (referencePriceMinor <= dealPriceMinor) return null;
+  return {
+    status: 'verified', basis: 'live_marketplace_listings', sources: ['FomoDeal marketplace listings'], currency: listing.currency as BenchmarkCurrency,
+    dealPriceMinor, referencePriceMinor,
+    savingsPercent: Math.round((1 - dealPriceMinor / referencePriceMinor) * 1000) / 10,
+    checkedAt: new Date().toISOString(),
+  };
+}
+
+async function marketBenchmark(listingId: unknown, text = ''): Promise<AgentBenchmark | null> {
   const db = serviceSupabase();
   if (!db) return null;
   let data: BenchmarkListing | null = null;
   if (typeof listingId === 'string' && /^[0-9a-f-]{36}$/i.test(listingId)) {
-    const result = await db.from('listings').select('title,brand,model,price_piasters,currency').eq('id', listingId).eq('status', 'active').eq('is_sample', false).maybeSingle();
+    const result = await db.from('listings').select('id,owner_id,title,brand,model,price_piasters,currency,city').eq('id', listingId).eq('status', 'active').eq('is_sample', false).maybeSingle();
     data = result.data as unknown as BenchmarkListing | null;
   } else if (text.trim()) {
     const stop = new Set(['buy','find','looking','for','want','cheapest','price','deal','please','order','need','iphone','phone','device','ابي','أبي','ابغى','عايز','عايزة','دور','ابحث','جهاز','سعر','اشتري','شراء','اريد','أريد','من','في','كم','على']);
     const terms = [...new Set(text.normalize('NFKC').toLocaleLowerCase().match(/[\p{L}\p{N}]+/gu) || [])].filter(term => term.length > 1 && !stop.has(term)).slice(0, 6);
     if (terms.length >= 2) {
       const filters = terms.flatMap(term => [`title.ilike.%${term}%`, `model.ilike.%${term}%`]).join(',');
-      const result = await db.from('listings').select('title,brand,model,price_piasters,currency').eq('status', 'active').eq('is_sample', false).or(filters).limit(100);
+      const result = await db.from('listings').select('id,owner_id,title,brand,model,price_piasters,currency,city').eq('status', 'active').eq('is_sample', false).or(filters).limit(100);
       const candidates = (result.data || []) as unknown as BenchmarkListing[];
       const matched = candidates.map(row => {
         const key = `${row.brand || ''} ${row.model || ''} ${row.title}`.normalize('NFKC').toLocaleLowerCase();
@@ -31,7 +65,16 @@ async function marketBenchmark(listingId: unknown, text = ''): Promise<MarketBen
   const currency = String(data.currency || '').toUpperCase();
   if (!['EGP', 'SAR', 'AED', 'USD'].includes(currency)) return null;
   const itemKey = [data.brand, data.model, data.title].filter(value => typeof value === 'string' && value.trim()).join(' ').slice(0, 180);
-  return benchmarkMarketPrice({ productKey: itemKey, dealPriceMinor: Number(data.price_piasters), currency: currency as BenchmarkCurrency });
+  const external = await benchmarkMarketPrice({ productKey: itemKey, dealPriceMinor: Number(data.price_piasters), currency: currency as BenchmarkCurrency });
+  if (external.status === 'verified') return { ...external, basis: 'retail_feed' };
+  if (externalPriceBenchmarkStatus.status === 'configured') return external;
+  let query = db.from('listings').select('id,owner_id,title,brand,model,price_piasters,currency,city').eq('status', 'active').eq('is_sample', false).eq('currency', currency);
+  if (data.city) query = query.eq('city', data.city);
+  const tokens = [...new Set(normalizedProductKey([data.brand, data.model || data.title].filter(Boolean).join(' ')).split(' '))].filter(token => token.length > 1).slice(0, 6);
+  if (tokens.length < 2) return null;
+  query = query.or(tokens.flatMap(token => [`title.ilike.%${token}%`, `model.ilike.%${token}%`]).join(','));
+  const peers = await query.limit(100);
+  return peerMarketBenchmark(data, (peers.data || []) as unknown as BenchmarkListing[]);
 }
 
 const mcpTools = [
@@ -50,7 +93,9 @@ function rpcError(id: unknown, code: number, message: string, data?: unknown) {
 function agentReply(text: string, benchmark: MarketBenchmark | null) {
   const action = runMostaTools(text);
   const benchmarkSummary = benchmark?.status === 'verified'
-    ? ` · Verified ${benchmark.savingsPercent}% below ${benchmark.sources.join(', ')} reference pricing`
+    ? ('basis' in benchmark && benchmark.basis === 'live_marketplace_listings'
+      ? ` · ${benchmark.savingsPercent}% below the median of matching live listings from ${benchmark.sources.join(', ')}`
+      : ` · Verified ${benchmark.savingsPercent}% below ${benchmark.sources.join(', ')} retail reference pricing`)
     : '';
   return { ...action, summary: action.summary + benchmarkSummary, market_benchmark: benchmark, external_price_benchmarks: externalPriceBenchmarkStatus };
 }

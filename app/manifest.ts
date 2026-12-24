@@ -5,8 +5,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description:'السوق المحلي وعروض فومو كاش للبيع والشراء بسرعة وأمان.',
     background_color:'#0a0a0a', theme_color:'#ffed00', lang:'ar', dir:'rtl',
     icons:[
-      {src:'/icon-192.png',sizes:'192x192',type:'image/png'},
-      {src:'/icon-512.png',sizes:'512x512',type:'image/png'},
+      {src:'/brand/app-icon-yellow.png?v=6',sizes:'any',type:'image/png',purpose:'any'},
+      {src:'/brand/app-icon-yellow.png?v=6',sizes:'any',type:'image/png',purpose:'maskable'},
     ]
   };
 }

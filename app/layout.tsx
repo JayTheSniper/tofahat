@@ -10,7 +10,11 @@ export const metadata: Metadata = {
   metadataBase: new URL('https://fomodeal.com'),
   alternates: {canonical: '/'},
   applicationName: 'FOMODEAL',
-  icons: { apple: '/apple-icon.png', icon: '/icon.png' },
+  icons: {
+    icon: [{ url: '/brand/app-icon-yellow.png?v=6', type: 'image/png' }],
+    shortcut: [{ url: '/brand/app-icon-yellow.png?v=6', type: 'image/png' }],
+    apple: [{ url: '/brand/app-icon-yellow.png?v=6', type: 'image/png' }],
+  },
   openGraph: { title: 'FOMODEAL | فوموديل', description: 'Live market, seller videos and verified marketplace deals from FomoDeal.', url: 'https://fomodeal.com', siteName: 'FomoDeal', images: ['https://fomodeal.com/brand/mosta-mascot.png'], locale: 'ar_EG', type: 'website' },
   twitter: { card: 'summary_large_image', title: 'FOMODEAL | فوموديل', description: 'Live market, seller videos and verified marketplace deals from FomoDeal.', images: ['https://fomodeal.com/brand/mosta-mascot.png'] },
   appleWebApp: { capable: true, title: 'FOMODEAL', statusBarStyle: 'default' },
