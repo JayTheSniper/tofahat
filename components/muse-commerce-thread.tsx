@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Camera, Check, Mic, Pause, Play, Send } from 'lucide-react';
 import { useLocale } from './site';
+import { MostaMascot } from './mosta-mascot';
 
 export type MuseOfferCard = {
   id: string;
@@ -131,16 +132,21 @@ export function MuseCommerceThread({ mode, initialDraft, offers = [], searching 
   }
 
   return <section className={`muse-thread muse-thread-${mode}`} dir="rtl" aria-label={ar ? 'محادثة التسوق' : 'Shopping conversation'}>
+    {mode === 'home' && <header style={{ position: 'fixed', zIndex: 1, top: '32%', left: '50%', transform: 'translate(-50%, -50%)', width: 'min(620px, calc(100% - 32px))', display: 'grid', justifyItems: 'center', textAlign: 'center', gap: 10, padding: '18px 16px 12px', color: 'var(--foreground, #161616)' }}>
+      <MostaMascot size="lg" />
+      <strong>{ar ? 'موستا · مساعد فوموديل الذكي' : 'Mosta.me · FomoDeal smart assistant'}</strong>
+      <span>{ar ? 'اكتب الجهاز وميزانيتك، وسأفاوض المتاجر الموثقة لأجلب لك أرخص سعر في ثوانٍ ⚡' : 'Tell me the device and budget. I’ll find the best price from trusted stores in seconds ⚡'}</span>
+    </header>}
     {mode === 'offers' && <>
       <header className="muse-thread-heading">
-        <span className="muse-avatar">M</span>
+        <MostaMascot size="sm" />
         <div><strong>{ar ? 'مساعد فوموديل' : 'FomoDeal assistant'}</strong><small>{ar ? 'أخبرنا بما تبحث عنه وسنساعدك في العثور عليه' : 'Tell us what you need and we will help you find it'}</small></div>
       </header>
       <div className="muse-messages" aria-live="polite">
-        <p className="muse-bubble muse-assistant">{ar ? 'مرحباً! ما الجهاز الذي تبحث عنه؟ اكتب اسم المنتج، ثم المدينة والميزانية.' : 'Hello! What device are you looking for? Share the item, then your city and budget.'}</p>
+        <p className="muse-bubble muse-assistant"><MostaMascot size="sm" />{ar ? 'مرحباً! ما الجهاز الذي تبحث عنه؟ اكتب اسم المنتج، ثم المدينة والميزانية.' : 'Hello! What device are you looking for? Share the item, then your city and budget.'}</p>
         {messages.map((message, index) => <p className="muse-bubble muse-customer" key={`${index}-${message}`}>{message}</p>)}
-        {step === 'city' && <p className="muse-bubble muse-assistant">{ar ? 'في أي مدينة؟ ويمكنك كتابة الميزانية مع المدينة.' : 'Which city? You can include your budget too.'}</p>}
-        {step === 'budget' && <p className="muse-bubble muse-assistant">{ar ? 'ما الميزانية المناسبة لك؟' : 'What budget works for you?'}</p>}
+        {step === 'city' && <p className="muse-bubble muse-assistant"><MostaMascot size="sm" />{ar ? 'في أي مدينة؟ ويمكنك كتابة الميزانية مع المدينة.' : 'Which city? You can include your budget too.'}</p>}
+        {step === 'budget' && <p className="muse-bubble muse-assistant"><MostaMascot size="sm" />{ar ? 'ما الميزانية المناسبة لك؟' : 'What budget works for you?'}</p>}
         {notice && <p className="muse-thread-notice" role="status">{notice}</p>}
       </div>
       <div className={`muse-search-card ${searching ? 'is-searching' : ''}`} role="status">
@@ -170,7 +176,7 @@ export function MuseCommerceThread({ mode, initialDraft, offers = [], searching 
       <input ref={fileInput} type="file" accept="image/*" capture="environment" hidden onChange={event => { if (event.currentTarget.files?.[0]) setNotice(ar ? 'تم اختيار صورة للمنتج. اكتب اسمه والمدينة والميزانية لإكمال الطلب.' : 'A product photo was selected. Add the item, city, and budget to continue.'); event.currentTarget.value = ''; }} />
       <button type="button" className="muse-tool-button" onClick={() => fileInput.current?.click()} aria-label={ar ? 'إرفاق صورة' : 'Attach a photo'}><Camera size={19}/></button>
       <button type="button" className="muse-tool-button" onClick={startVoiceInput} aria-label={ar ? 'الإدخال الصوتي' : 'Voice input'}><Mic size={19}/></button>
-      <input value={draft} onChange={event => setDraft(event.target.value)} maxLength={300} placeholder={ar ? 'اطلب جهازك وحدد ميزانيتك... مثال: آيفون 15 برو بـ 42,000' : 'Ask for a device and set your budget… e.g. iPhone 15 Pro for EGP 42,000'} aria-label={ar ? 'اكتب طلبك' : 'Write your request'} />
+      <input value={draft} onChange={event => setDraft(event.target.value)} maxLength={300} placeholder={ar ? 'اسأل موستا: آيفون 15 برو 256 جيجا بأقل سعر...' : 'Ask Mosta: iPhone 15 Pro 256GB at the best price…'} aria-label={ar ? 'اكتب طلبك' : 'Write your request'} />
       <button className="muse-send-button" type="submit" disabled={!draft.trim() || sending} aria-label={ar ? 'إرسال' : 'Send'}><Send size={18}/></button>
     </form>
   </section>;
