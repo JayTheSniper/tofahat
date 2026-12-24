@@ -1,8 +1,7 @@
 import { Suspense } from 'react';
-import { PublicProfile } from '@/components/public-profile';
+import { StoreRoute } from '@/components/store-route';
 
 export const instant=false;
-export default async function StorePage({params}:{params:Promise<{slug:string}>}){
- const {slug}=await params;
- return <main><Suspense fallback={<p role="status">جار تحميل المتجر…</p>}><PublicProfile id={slug} byHandle/></Suspense></main>;
+export default function StorePage(){
+ return <Suspense fallback={<main className="connected-page"><p role="status">جار تحميل المتجر…</p></main>}><StoreRoute/></Suspense>;
 }
