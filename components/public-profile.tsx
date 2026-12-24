@@ -28,7 +28,7 @@ export function PublicProfile({id,byHandle=false}:{id:string;byHandle?:boolean})
  },[id,byHandle]);
  useEffect(()=>{let active=true;queueMicrotask(()=>void load().catch(()=>{if(active)setLoaded(true);}));return()=>{active=false;};},[load]);
  if(!loaded)return <p role="status">{ar?'جار التحميل…':'Loading…'}</p>;
- if(!profile)return <p>{ar?'الملف غير متاح.':'Profile unavailable.'}</p>;
+ if(!profile)return <section className="panel wallet-instant-access"><div><p className="eyebrow">{ar?'وصول سريع':'INSTANT ACCESS'}</p><h1>{ar?'أهلاً بك في فوموديل':'Welcome to FomoDeal'}</h1><p className="muted">{ar?'هذا الملف غير متاح حالياً. يمكنك متابعة الطلبات أو بدء استخدام خدمات فوموديل.':'This profile is not available right now. You can track orders or get started with FomoDeal.'}</p></div><div className="wallet-access-actions"><Link className="primary" href="/merchants">{ar?'فعّل حساب متجرك · FomoOS 🏪':'Start your store · FomoOS 🏪'}</Link><Link className="secondary" href="/partner">{ar?'أنشئ بطاقة شريك لمدة ١٢ شهراً 🤝':'Create a 12-month partner card 🤝'}</Link><Link className="secondary" href="/wallet">{ar?'تابع طلباتك ورموز الاستلام':'Track orders and delivery codes'}</Link></div></section>;
  const db=getSupabase();
  function mediaUrl(path:string){return db?.storage.from('review-media').getPublicUrl(path).data.publicUrl||path;}
  async function reply(reviewId:string){

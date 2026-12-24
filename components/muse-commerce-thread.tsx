@@ -170,7 +170,7 @@ export function MuseCommerceThread({ mode, initialDraft, offers = [], searching 
       <input ref={fileInput} type="file" accept="image/*" capture="environment" hidden onChange={event => { if (event.currentTarget.files?.[0]) setNotice(ar ? 'تم اختيار صورة للمنتج. اكتب اسمه والمدينة والميزانية لإكمال الطلب.' : 'A product photo was selected. Add the item, city, and budget to continue.'); event.currentTarget.value = ''; }} />
       <button type="button" className="muse-tool-button" onClick={() => fileInput.current?.click()} aria-label={ar ? 'إرفاق صورة' : 'Attach a photo'}><Camera size={19}/></button>
       <button type="button" className="muse-tool-button" onClick={startVoiceInput} aria-label={ar ? 'الإدخال الصوتي' : 'Voice input'}><Mic size={19}/></button>
-      <input value={draft} onChange={event => setDraft(event.target.value)} maxLength={300} placeholder={ar ? 'اطلب جهازك وحدد ميزانيتك...' : 'Ask for a device and set your budget…'} aria-label={ar ? 'اكتب طلبك' : 'Write your request'} />
+      <input value={draft} onChange={event => setDraft(event.target.value)} maxLength={300} placeholder={ar ? 'اطلب جهازك وحدد ميزانيتك... مثال: آيفون 15 برو بـ 42,000' : 'Ask for a device and set your budget… e.g. iPhone 15 Pro for EGP 42,000'} aria-label={ar ? 'اكتب طلبك' : 'Write your request'} />
       <button className="muse-send-button" type="submit" disabled={!draft.trim() || sending} aria-label={ar ? 'إرسال' : 'Send'}><Send size={18}/></button>
     </form>
   </section>;
