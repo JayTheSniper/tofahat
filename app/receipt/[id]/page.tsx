@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { CheckCircle2, ShieldCheck, Store } from 'lucide-react';
 import { serviceSupabase } from '@/lib/supabase-request';
+import { ShareButton } from '@/components/share-button';
 
 export const metadata={title:'Digital warranty receipt | FomoDeal',robots:{index:false,follow:false}};
 
@@ -32,6 +33,7 @@ async function Receipt({params}:{params:Promise<{id:string}>}){
     <dl><div><dt>الكمية</dt><dd>{receipt.quantity}</dd></div><div><dt>سعر الوحدة</dt><dd>{money(receipt.unit_price_piasters)}</dd></div><div><dt>الإجمالي</dt><dd>{money(receipt.total_piasters)}</dd></div><div><dt>تاريخ التسجيل</dt><dd>{new Date(receipt.created_at).toLocaleString('ar-EG')}</dd></div></dl>
    </section>
    <p className="digital-receipt-policy"><ShieldCheck size={17}/> هذا سجل بيع وضمان لدى المتجر. تطبّق شروط الضمان والإرجاع المعروضة من المتجر، وتبقى حقوق المستهلك النظامية محفوظة.</p>
+   <ShareButton path={'/receipt/'+encodeURIComponent(id)} title={`إيصال فوموديل · ${receipt.store_name_snapshot}`} shareText="شارك إيصال الضمان الرقمي على فوموديل" />
    <Link className="primary" href="/market">تصفّح السوق</Link>
   </article>
  </main>;

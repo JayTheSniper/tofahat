@@ -2,11 +2,12 @@
 import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import { clearReferral, pendingReferral, rememberReferral } from '@/lib/referral';
+import { setReferralPartner } from '@/lib/user-memory';
 import { getSupabase } from '@/lib/supabase';
 export function ReferralCapture(){
  const path=usePathname();
  useEffect(()=>{
-  const capture=()=>rememberReferral(window.location.search);
+  const capture=()=>{const code=rememberReferral(window.location.search);if(code)setReferralPartner(code);};
   capture();window.addEventListener('popstate',capture);
   return ()=>window.removeEventListener('popstate',capture);
  },[path]);

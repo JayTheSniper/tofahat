@@ -37,7 +37,7 @@ export function PartnerRevenuePanel({referral}:{referral:string}){
   queueMicrotask(()=>void refresh());const focus=()=>void refresh();window.addEventListener('focus',focus);
   return ()=>window.removeEventListener('focus',focus);
  },[refresh]);
- const link=referral?'https://fomodeal.com/?ref='+encodeURIComponent(referral):'';
+ const link=referral?'https://fomodeal.com/join?ref='+encodeURIComponent(referral):'';
  useEffect(()=>{if(!link)return;try{const image=qrDataUrl(link);queueMicrotask(()=>setQr(image));}catch{}},[link]);
  const cash=Number(data?.entries.find(e=>e.currency===currency&&e.bucket==='cash')?.amount||0);
  const pending=Number(data?.pending.find(e=>e.currency===currency)?.amount||0);

@@ -73,14 +73,17 @@ export function PartnerHub(){
    .on('postgres_changes',{event:'INSERT',schema:'public',table:'field_team_commission_ledger',filter:'rep_user_id=eq.'+id},()=>void refresh()).subscribe();});
   return()=>{subscription.unsubscribe();clearInterval(timer);if(channel)void db.removeChannel(channel);};
  },[refresh]);
- const shareUrl=summary?`https://fomodeal.com/?ref=${encodeURIComponent(summary.referral_code)}`:'';
+ const shareUrl=summary?`https://fomodeal.com/join?ref=${encodeURIComponent(summary.referral_code)}`:'';
+ const mostaUrl=summary?`https://mosta.me/?ref=${encodeURIComponent(summary.referral_code)}`:'';
  const referralQr=shareUrl?qrDataUrl(shareUrl):'';
- async function share(){if(!shareUrl)return;try{if(navigator.share)await navigator.share({title:'FomoDeal',url:shareUrl});else await copy();}catch{setMessage(ar?'تعذرت المشاركة.':'Sharing was cancelled or unavailable.');}}
+ async function share(){if(!shareUrl)return;try{if(navigator.share)await navigator.share({title:'فوموديل · موستا',text:ar?'ابدأ التسوق مع موستا أو افتح متجرك في فوموديل.':'Shop with Mosta or start a store on FomoDeal.',url:shareUrl});else await copy();}catch{setMessage(ar?'تعذرت المشاركة.':'Sharing was cancelled or unavailable.');}}
  async function copy(){if(!shareUrl)return;try{await navigator.clipboard.writeText(shareUrl);setMessage(ar?'تم نسخ رابط الإحالة.':'Referral link copied.');}catch{setMessage(ar?'تعذر النسخ.':'Could not copy the link.');}}
+ async function copyMosta(){if(!mostaUrl)return;try{await navigator.clipboard.writeText(mostaUrl);setMessage(ar?'تم نسخ رابط موستا.':'Mosta link copied.');}catch{setMessage(ar?'تعذر النسخ.':'Could not copy the link.');}}
  function downloadReferralQr(){if(!referralQr)return;const link=document.createElement('a');link.href=referralQr;link.download='fomodeal-partner-qr.svg';document.body.append(link);link.click();link.remove();}
  const tierLabel=(tier:Tier)=>tier==='diamond'?(ar?'ماسي':'Diamond'):tier==='gold'?(ar?'ذهبي':'Gold'):(ar?'معتمد':'Certified');
  const bracketCount=summary?.referrals||0;
  const currentTier:Tier=bracketCount>30?'diamond':bracketCount>10?'gold':'certified';
+ const contractDaysRemaining=summary?Math.max(0,Math.ceil((Date.parse(summary.valid_until)-Date.now())/(24*60*60*1000))):0;
  const rate=currentTier==='diamond'?30:currentTier==='gold'?22:15;
  const cash=(summary?.cash_piasters||0)+(team?.cash_piasters||0),credits=(summary?.credit_piasters||0)+(team?.credit_piasters||0);
  async function convertCash(){const db=getSupabase();if(!db)return;setBusy(true);const {data,error}=await db.rpc('convert_partner_cash_to_fomo_v1');if(error)setMessage(ar?'لا يوجد رصيد نقدي مؤهل للتحويل.':'No eligible cash balance is available to convert.');else{const result=data as {credit_awarded_piasters?:number};setMessage((ar?'تمت إضافة ':'Added ')+money(Number(result.credit_awarded_piasters||0),locale)+' إلى رصيد فوموديل.');await refresh();}setBusy(false);}
@@ -100,10 +103,10 @@ export function PartnerHub(){
     </section>
     <section className="panel fomo-convert"><div><p className="eyebrow"><Zap size={16}/>{ar?'زيادة فورية ١٠٪':'Instant +10% bonus'}</p><p className="muted">{ar?'حوّل الرصيد النقدي المؤهل إلى رصيد فوموديل مغلق، صالح ٦٠ يوماً.':'Convert eligible cash to closed-loop FomoDeal credit, valid for 60 days.'}</p></div><button className="primary" disabled={busy||cash<=convertedCash} onClick={()=>void convertCash()}>{ar?'حوّل الآن':'Convert cash +10%'}</button></section>
     <section className="panel partner-share">
-     <div><p className="eyebrow">{ar?'مستوى الشريك':'PARTNER TIER'}</p><h2>{tierLabel(currentTier)} · {rate}%</h2><p className="muted">{ar?'صالح حتى':'Valid until'} {new Date(summary.valid_until).toLocaleDateString(ar?'ar-EG':'en-US')}</p></div>
+     <div><p className="eyebrow">{ar?'مستوى الشريك':'PARTNER TIER'}</p><h2>{tierLabel(currentTier)} · {rate}%</h2><p className="muted">{ar?'العقد':'Contract'} · {contractDaysRemaining>0?(ar?`نشط · متبقي ${new Intl.NumberFormat('ar-EG').format(contractDaysRemaining)} يوماً`:`Active · ${contractDaysRemaining} days remaining`):(ar?'انتهت المدة':'Expired')} · {ar?'صالح حتى':'valid until'} {new Date(summary.valid_until).toLocaleDateString(ar?'ar-EG':'en-US')}</p></div>
      <label>{ar?'رمز إحالتك':'Your referral code'}<input className="field" readOnly dir="ltr" value={summary.referral_code}/></label>
-     <div className="actions"><button className="primary" onClick={()=>void share()}><Share2 size={17}/>{ar?'مشاركة الرابط':'Share link'}</button><button className="secondary" onClick={()=>void copy()}><Copy size={17}/>{ar?'نسخ':'Copy'}</button></div>
-     <div className="partner-referral-qr"><Image src={referralQr} width={160} height={160} alt={ar?'رمز QR لرابط الإحالة':'Referral link QR code'} unoptimized/><strong>{ar?'شريك معتمد لدى فوموديل':'Verified FomoDeal partner'}</strong><small>{ar?'الإحالة صالحة لمدة ١٢ شهراً':'12-month referral attribution'}</small><button type="button" className="secondary" onClick={downloadReferralQr}><Copy size={15}/>{ar?'تنزيل QR':'Download QR'}</button></div>
+     <div className="actions"><button className="primary" onClick={()=>void share()}><Share2 size={17}/>{ar?'مشاركة رابط الانضمام':'Share join link'}</button><button className="secondary" onClick={()=>void copy()}><Copy size={17}/>{ar?'نسخ رابط الانضمام':'Copy join link'}</button><button className="secondary" onClick={()=>void copyMosta()}><Copy size={17}/>{ar?'نسخ رابط موستا':'Copy Mosta link'}</button></div>
+     <div className="partner-referral-qr"><Image src={referralQr} width={160} height={160} alt={ar?'رمز QR لرابط الانضمام مع الإحالة':'Referral join QR code'} unoptimized/><strong>{ar?'شريك معتمد لدى فوموديل':'Verified FomoDeal partner'}</strong><small>{ar?`الإحالة صالحة حتى ${new Date(summary.valid_until).toLocaleDateString('ar-EG')}`:`Attribution valid until ${new Date(summary.valid_until).toLocaleDateString('en-US')}`}</small><button type="button" className="secondary" onClick={downloadReferralQr}><Copy size={15}/>{ar?'تنزيل QR':'Download QR'}</button></div>
     </section>
     <section className="panel partner-tier-grid" aria-label={ar?'مستويات العمولة':'Commission tiers'}>
      {([['certified',15],['gold',22],['diamond',30]] as const).map(([tier,value])=><article className={currentTier===tier?'active':''} key={tier}><strong>{tierLabel(tier)}</strong><span>{value}%</span></article>)}

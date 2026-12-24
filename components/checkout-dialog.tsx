@@ -5,6 +5,7 @@ import { useLocale } from './site';
 import { getSupabase } from '@/lib/supabase';
 import { money, words, type Listing } from '@/lib/market';
 import { commerceEnabled } from '@/lib/features';
+import { recordCompletedOrder } from '@/lib/user-memory';
 
 export function ActionDialog({item,action,close}: {item:Listing; action:'offer'|'buy'; close:()=>void}) {
   const locale=useLocale(), w=words[locale];
@@ -56,7 +57,7 @@ export function ActionDialog({item,action,close}: {item:Listing; action:'offer'|
         ? await db.rpc('checkout_v4',{p_listing_id:item.id,p_request_id:requestId,p_code:promo.trim(),p_care_kit:care})
         : await db.from('offers').insert({listing_id:item.id,buyer_id:user.id,amount_piasters:Math.round(value*100),message:'',status:'pending'});
       setMessage(result.error?w.error:action==='buy'?w.order:w.offered);
-      if(!result.error) setFinished(true);
+      if(!result.error) {setFinished(true);if(action==='buy')recordCompletedOrder(String((result.data as {order_id?:string}|null)?.order_id||requestId));}
     } finally {setBusy(false);}
   }
   return <dialog ref={ref} className="dialog" onCancel={close} style={{position:'fixed',inset:0,margin:'auto',border:'none',color:'#101411'}}>

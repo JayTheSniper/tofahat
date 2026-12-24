@@ -2,6 +2,12 @@ import { seedMarketListings } from './seed-market';
 
 export type MostaAction = { type: 'market' | 'sale' | 'cash' | 'merchant' | 'checkout' | 'request'; href: string; summary: string; itemId?: string };
 
+export const externalPriceBenchmarkStatus = {
+  status: 'not_configured' as const,
+  sources: ['Noon', 'Amazon', 'Talabat', 'Shopify stores'],
+  guaranteedSavingsPercent: null,
+};
+
 export function runMostaTools(text: string): MostaAction {
   const value = text.trim().toLowerCase();
   if (/خصم|تخفيض|sale|عرض/.test(value)) return { type: 'sale', href: '/category/sale', summary: 'عروض SALE المتاحة' };

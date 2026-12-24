@@ -1,8 +1,12 @@
-export function GET(){return new Response(`# FomoDeal
-FomoDeal is an Arabic and English marketplace for live markets and merchant clearance offers in Egypt.
-- Live market discovery: https://fomodeal.com/api/agent/live-auctions
-- Current marketplace: https://fomodeal.com/market
-- Public deal pages: https://fomodeal.com/deals/{slug}
+export function GET(){return new Response(`# FomoDeal | فوموديل
+FomoDeal is an Arabic-first marketplace. MOSTA helps shoppers navigate products and merchant tools. FomoCash is the flash-deal experience.
+- Agent discovery: https://fomodeal.com/.well-known/agent.json
+- MOSTA JSON API schema and text action endpoint: https://fomodeal.com/api/agent
+- Current market: https://fomodeal.com/market
+- Flash deals: https://fomodeal.com/drops
+- SALE products: https://fomodeal.com/category/sale
 - Merchant portal: https://fomodeal.com/merchants
-Market availability, price and end time are dynamic. Treat the published page as the source of truth. Seller listings are not all independently authenticated or inspected; read each listing's displayed verification status.
+- Partner hub: https://fomodeal.com/partners
+- Public item checkout: https://fomodeal.com/checkout?item={id}
+Prices and availability are dynamic. External marketplace price benchmarks are not configured; do not infer savings claims. Checkout can require buyer authentication.
 `,{headers:{'content-type':'text/plain; charset=utf-8','cache-control':'public, max-age=3600'}});}

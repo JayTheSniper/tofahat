@@ -6,12 +6,13 @@ import { loadConnectedItem,type ConnectedItem } from '@/lib/marketplace-graph';
 import { useLocale } from './site';
 import { ShareButton } from './share-button';
 import { ProductAngleViewer } from './product-angle-viewer';
+import { recordViewedItem } from '@/lib/user-memory';
 const categoryLabel:Record<string,{ar:string;en:string}>={phones:{ar:'هواتف',en:'Phones'},audio:{ar:'صوتيات',en:'Audio'},electronics:{ar:'إلكترونيات',en:'Electronics'},computers:{ar:'أجهزة كمبيوتر',en:'Computers'},gaming:{ar:'ألعاب',en:'Gaming'},accessories:{ar:'إكسسوارات',en:'Accessories'},appliances:{ar:'أجهزة منزلية',en:'Home appliances'}};
 function price(value:number,currency:string,ar:boolean){return new Intl.NumberFormat(ar?'ar-EG':'en-US',{style:'currency',currency,maximumFractionDigits:0}).format(value/100);}
 
 export function ConnectedItemPage({id}:{id:string}){
  const ar=useLocale()==='ar';const [item,setItem]=useState<ConnectedItem|null>(null),[loaded,setLoaded]=useState(false);
- useEffect(()=>{let active=true;void loadConnectedItem(id).then(value=>{if(active){setItem(value);setLoaded(true);}}).catch(()=>{if(active)setLoaded(true);});return()=>{active=false;};},[id]);
+ useEffect(()=>{let active=true;void loadConnectedItem(id).then(value=>{if(active){setItem(value);setLoaded(true);if(value&&!value.demo)recordViewedItem(value.id);}}).catch(()=>{if(active)setLoaded(true);});return()=>{active=false;};},[id]);
  if(!loaded)return <main className="connected-page"><p role="status">{ar?'جار تحميل المنتج…':'Loading product…'}</p></main>;
  if(!item)return <main className="connected-page"><Link href="/market">{ar?'العودة إلى السوق':'Back to market'}</Link><section className="connected-empty"><h1>{ar?'المنتج غير متاح حالياً':'Product unavailable'}</h1><p>{ar?'قد يكون المنتج قد بيع أو أُزيل من السوق.':'This product may have sold or been removed from the market.'}</p><Link className="primary" href="/market">{ar?'استكشف السوق':'Browse the market'}</Link></section></main>;
  const storeHref='/store/'+encodeURIComponent(item.store_slug),checkoutHref='/checkout?item='+encodeURIComponent(item.id),sale=item.original_price_piasters!==null&&item.original_price_piasters>item.price_piasters;
