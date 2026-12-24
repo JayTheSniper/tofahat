@@ -12,8 +12,7 @@ export function FomoBell({mode='idle',size=48,className='',label}:{mode?:'idle'|
  },[mode]);
  useEffect(()=>{if(mode==='ring')vibrateForBell();},[mode]);
  return <span className={`fomo-bell fomo-bell-${mode} ${className}`} style={{width:size,height:size}} role={label?'img':undefined} aria-label={label} aria-live={mode==='countdown'?'polite':undefined}>
-  <Image className="fomo-bell-image bell-light-ring" src="/brand/fomodeal-bell-white.png" alt="" fill sizes={`${size}px`} priority unoptimized/>
-  <Image className="fomo-bell-image bell-dark-ring" src="/brand/fomodeal-bell.png" alt="" fill sizes={`${size}px`} priority unoptimized/>
+  <Image className="fomo-bell-image" src="/brand/mosta-mascot.png" alt="" fill sizes={`${size}px`} priority unoptimized onError={(event)=>{event.currentTarget.src='/brand/fomodeal-bell.png';}}/>
   {count!==null&&<strong className="fomo-bell-count">{count}</strong>}
  </span>;
 }

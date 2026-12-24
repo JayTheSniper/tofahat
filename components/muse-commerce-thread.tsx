@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Camera, Check, Mic, Pause, Play, Send } from 'lucide-react';
 import { useLocale } from './site';
 import { MostaMascot } from './mosta-mascot';
+import { detectMostaRegion, speakMosta, type MostaPersona, type MostaRegion } from '@/lib/mosta-voice';
 
 export type MuseOfferCard = {
   id: string;
@@ -40,6 +41,9 @@ export function MuseCommerceThread({ mode, initialDraft, offers = [], searching 
   const [confirmed, setConfirmed] = useState<string | null>(null);
   const [playing, setPlaying] = useState<string | null>(null);
   const [notice, setNotice] = useState('');
+  const [region, setRegion] = useState<MostaRegion>(() => detectMostaRegion());
+  const [persona, setPersona] = useState<MostaPersona>('auto');
+  const [speaking, setSpeaking] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
   const videoRefs = useRef<Record<string, HTMLVideoElement | null>>({});
   const stopTimers = useRef<Record<string, number>>({});
@@ -49,6 +53,14 @@ export function MuseCommerceThread({ mode, initialDraft, offers = [], searching 
   const locale = ar ? 'ar-EG' : 'en-US';
 
   useEffect(() => () => { Object.values(stopTimers.current).forEach(window.clearTimeout); speechRef.current?.abort(); }, []);
+  function say(text: string) {
+    const phrase = region === 'sa' && text.startsWith('السلام عليكم') ? 'يا هلا، سمّ وش تدور؟' : text;
+    setSpeaking(true);
+    const started = speakMosta(phrase, region, persona, () => setSpeaking(true));
+    if (!started) { setSpeaking(false); return; }
+    window.speechSynthesis.onvoiceschanged = () => {};
+    const check = window.setInterval(() => { if (!window.speechSynthesis.speaking) { setSpeaking(false); window.clearInterval(check); } }, 250);
+  }
 
   async function sendMessage() {
     const text = draft.trim();
@@ -133,7 +145,12 @@ export function MuseCommerceThread({ mode, initialDraft, offers = [], searching 
 
   return <section className={`muse-thread muse-thread-${mode}`} dir="rtl" aria-label={ar ? 'محادثة التسوق' : 'Shopping conversation'}>
     {mode === 'home' && <header style={{ position: 'fixed', zIndex: 1, top: '32%', left: '50%', transform: 'translate(-50%, -50%)', width: 'min(620px, calc(100% - 32px))', display: 'grid', justifyItems: 'center', textAlign: 'center', gap: 10, padding: '18px 16px 12px', color: 'var(--foreground, #161616)' }}>
-      <MostaMascot size="lg" />
+      <MostaMascot size="hero" isSpeaking={speaking} onClick={() => say('السلام عليكم، أنا موستا من فوموديل.. اكتب أو قل لي وش الجهاز اللي تبيه وميزانيتك، وأجيب لك أرخص سعر في السوق حالاً!')} />
+      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', justifyContent: 'center' }}>
+        <button type="button" onClick={() => setRegion(region === 'eg' ? 'sa' : region === 'sa' ? 'global' : 'eg')}>{region === 'eg' ? '🇪🇬 مصر' : region === 'sa' ? '🇸🇦 الخليج' : '🌍 عالمي'}</button>
+        <select aria-label="الصوت" value={persona} onChange={event => setPersona(event.target.value as MostaPersona)}><option value="auto">تلقائي ✨</option><option value="man">رجل 👨</option><option value="woman">امرأة 👩</option><option value="young">شبابي / طفل 🧒</option></select>
+      </div>
+      <button type="button" onClick={() => say('السلام عليكم، أنا موستا من فوموديل.. اكتب أو قل لي وش الجهاز اللي تبيه وميزانيتك، وأجيب لك أرخص سعر في السوق حالاً!')}>تحدث مع موستا 🎙️</button>
       <strong>{ar ? 'موستا · مساعد فوموديل الذكي' : 'Mosta.me · FomoDeal smart assistant'}</strong>
       <span>{ar ? 'اكتب الجهاز وميزانيتك، وسأفاوض المتاجر الموثقة لأجلب لك أرخص سعر في ثوانٍ ⚡' : 'Tell me the device and budget. I’ll find the best price from trusted stores in seconds ⚡'}</span>
     </header>}
