@@ -61,7 +61,7 @@ export function Marketplace() {
   return <main className="marketplace">
     <section className="hero mascot-hero">
       <div className="hero-content">
-      <span className="hero-label">{w.market} · FomoDeal</span>
+      <span className="hero-label">{w.market} · SBOBA</span>
       <h1>{w.heading}</h1><p>{w.intro}</p>
       <div className="hero-actions"><Link href="/sell" className="primary">{w.sell}</Link><Link href="/welcome" className="pill">{locale==='ar'?'ساحة الأسواق':'Market stage'}</Link><ShareButton /></div>
       </div><Mascot />
@@ -70,7 +70,7 @@ export function Marketplace() {
     <section className="quick-actions" aria-label={locale==='ar'?'وصول سريع':'Quick access'}>
       <Link href="/market"><span>◉</span><strong>{locale==='ar'?'السوق اللحظي':'Live market'}</strong><small>{locale==='ar'?'تابع أحدث الصفقات':'Follow the latest deals'}</small></Link>
       <Link href="/#market-list"><span>↗</span><strong>{locale==='ar'?'المساومة':'Make an offer'}</strong><small>{locale==='ar'?'اختر جهازاً وقدّم عرضاً':'Choose a device to offer'}</small></Link>
-      <Link href="/kit"><span>✦</span><strong>{locale==='ar'?'فوموديل كيت':'FomoDeal Kit'}</strong><small>{locale==='ar'?'الإكسسوارات والحماية':'Accessories and protection'}</small></Link>
+      <Link href="/kit"><span>✦</span><strong>{locale==='ar'?'سبوبة كيت':'SBOBA Kit'}</strong><small>{locale==='ar'?'الإكسسوارات والحماية':'Accessories and protection'}</small></Link>
       <Link href="/exchange"><span>⇄</span><strong>{locale==='ar'?'مبادلة جهازك':'Exchange a device'}</strong><small>{locale==='ar'?'اعرض جهازك وابحث عن بديل':'Offer your device and find a swap'}</small></Link>
     </section>
     <input className="field" value={query} onChange={e=>setQuery(e.target.value)} placeholder={w.search} aria-label={w.search} />

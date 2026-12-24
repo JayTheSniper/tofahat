@@ -99,7 +99,7 @@ export function MarketHome(){
   </div>
   <div className="market-discovery-tools">
    <div className="market-tabs" role="tablist" aria-label={ar?'نوع المحتوى':'Content type'}>
-    <button role="tab" aria-selected={tab==='live'} className={'pill '+(tab==='live'?'selected':'')} onClick={()=>setTab('live')}>{ar?'صفقات فوموديل':'FomoDeal deals'}</button>
+    <button role="tab" aria-selected={tab==='live'} className={'pill '+(tab==='live'?'selected':'')} onClick={()=>setTab('live')}>{ar?'صفقات سبوبة':'SBOBA deals'}</button>
     <button role="tab" aria-selected={tab==='fixed'} className={'pill '+(tab==='fixed'?'selected':'')} onClick={()=>setTab('fixed')}><Store size={16}/>{ar?'متاح دائماً':'In stock'}</button>
     <button role="tab" aria-selected={tab==='videos'} className={'pill '+(tab==='videos'?'selected':'')} onClick={()=>setTab('videos')}><Video size={16}/>{ar?'فيديوهات البائعين':'Seller videos'}</button>
     <Link className="primary" href="/sell">{ar?'بيع الآن':'Sell now'}</Link>
@@ -129,13 +129,13 @@ export function MarketHome(){
   {tab==='live'&&live.map(a=><article className="market-tile market-live-tile" id={'market-'+a.id} key={a.id}>
     <div className="market-live-media">
      {a.video_url?<video src={a.video_url} poster={a.image_url||undefined} muted playsInline controls preload="none" aria-label={ar?'فيديو المنتج':'Product video'}/>:a.image_url?<Image src={a.image_url} alt="" fill sizes="(max-width: 600px) 48vw, (max-width: 1000px) 31vw, 24vw" unoptimized/>:<CharacterArt pose={pose}/>}
-     {promotions.includes(a.listing_id)&&<span className="stage-boost-chip">⚡ FomoDeal Boost</span>}
+     {promotions.includes(a.listing_id)&&<span className="stage-boost-chip">⚡ SBOBA Boost</span>}
      <span className="market-live-tag"><span className="live-dot"/> {ar?'سوق مباشر':'Live market'}</span>
      <span className="market-live-clock" dir="ltr"><Clock3 size={14}/>{countdown(a.ends_at,now)}</span>
     </div>
     <div className="tile-meta">{categoryNames[a.category]?.[locale]} · {a.city}</div>
     <h2 dir="auto"><Link href={'/listing/'+a.listing_id}>{a.title}</Link></h2>
-    {verified.includes(a.seller_id)&&<span className="fomo-verified-badge">✓ FomoDeal Verified</span>}
+    {verified.includes(a.seller_id)&&<span className="fomo-verified-badge">✓ SBOBA Verified</span>}
     {a.seller_id&&<Link className="seller-link" href={'/profile/'+a.seller_id}>{a.seller_name|| (ar?'البائع':'Seller')}</Link>}
     <strong className="price">{money(a.highest_piasters??a.start_piasters,locale)}</strong>
     <p className="muted">{a.bidder_count??0} {ar?'مزايد':'bidders'} · {ar?'الكمية':'Quantity'} {a.quantity}</p>
@@ -143,8 +143,8 @@ export function MarketHome(){
     <ShareButton path={'/listing/'+a.listing_id} title={a.title} endsAt={a.ends_at} bar/>
    </article>)}
    {(tab==='fixed'?fixed:videos).map(a=><article className={'market-tile '+(tab==='videos'?'market-video-tile':'')} id={'listing-'+a.id} key={a.id}>
-    {promotions.includes(a.id)&&<span className="stage-boost-chip">⚡ FomoDeal Boost</span>}
-    {verified.includes(a.owner_id||'')&&<span className="fomo-verified-badge">✓ FomoDeal Verified</span>}
+    {promotions.includes(a.id)&&<span className="stage-boost-chip">⚡ SBOBA Boost</span>}
+    {verified.includes(a.owner_id||'')&&<span className="fomo-verified-badge">✓ SBOBA Verified</span>}
     {tab==='videos'&&a.video_url&&<video className="market-seller-video" src={a.video_url} poster={a.image_url||undefined} controls muted playsInline preload="none" aria-label={ar?'فيديو المنتج من البائع':'Seller product video'}/>}
     <div className="tile-meta">{categoryNames[a.market_category]?.[locale]} · {a.city}{tab==='videos'&&<span className="seller-video-label">{ar?'فيديو البائع':'Seller video'}</span>}</div>
     <h2 dir="auto">{a.title}</h2><strong className="price">{money(a.price_piasters,locale)}</strong>

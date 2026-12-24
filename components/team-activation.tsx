@@ -47,19 +47,19 @@ export function TeamActivationWizard({memberCode}:{memberCode:string}){
   }catch{setMessage(ar?'تعذر الاتصال بالخادم.':'Could not reach the server.');}
   finally{setBusy(false);}
  }
- const partnerReferralUrl=`https://fomodeal.com/?ref=${encodeURIComponent(memberCode)}`;
+ const partnerReferralUrl=`https://sboba.com/?ref=${encodeURIComponent(memberCode)}`;
  async function copyVenueCode(){if(!result)return;try{await navigator.clipboard.writeText(result.venue_code);setMessage(ar?'تم نسخ رمز QR.':'QR check-in code copied.');}catch{setMessage(result.venue_code);}}
  async function copyReferralLink(){try{await navigator.clipboard.writeText(partnerReferralUrl);setMessage(ar?'تم نسخ رابط الشريك.':'Partner referral link copied.');}catch{setMessage(partnerReferralUrl);}}
  async function shareReferralLink(){
-  try{if(navigator.share)await navigator.share({title:'FomoDeal partner link',url:partnerReferralUrl});else await copyReferralLink();}
+  try{if(navigator.share)await navigator.share({title:'SBOBA partner link',url:partnerReferralUrl});else await copyReferralLink();}
   catch{setMessage(ar?'تم إلغاء المشاركة أو تعذر فتحها.':'Sharing was cancelled or unavailable.');}
  }
  const phoneVerified=!!user?.phone_confirmed_at;
  return <main className="team-activation-page">
-  <header className="page-heading"><span className="merchant-icon"><Store size={22}/></span><div><p className="eyebrow">{ar?'تفعيل فريق فوموديل':'FOMODEAL FIELD TEAM'}</p><h1>{ar?'تفعيل المتجر':'Activate a store'}</h1></div></header>
-  <p className="muted">{ar?'مع ممثل فوموديل ورمز تحقق الهاتف، يستغرق الإعداد عادةً نحو دقيقة.':'With your FomoDeal representative and a verified phone, setup usually takes about a minute.'}</p>
+  <header className="page-heading"><span className="merchant-icon"><Store size={22}/></span><div><p className="eyebrow">{ar?'تفعيل فريق سبوبة':'SBOBA FIELD TEAM'}</p><h1>{ar?'تفعيل المتجر':'Activate a store'}</h1></div></header>
+  <p className="muted">{ar?'مع ممثل سبوبة ورمز تحقق الهاتف، يستغرق الإعداد عادةً نحو دقيقة.':'With your SBOBA representative and a verified phone, setup usually takes about a minute.'}</p>
   <section className="panel team-partner-referral">
-   <div><p className="eyebrow">{ar?'رابط الشريك المعتمد':'VERIFIED PARTNER LINK'}</p><h2>{ar?'شريك معتمد لدى فوموديل':'Verified FomoDeal partner'}</h2>
+   <div><p className="eyebrow">{ar?'رابط الشريك المعتمد':'VERIFIED PARTNER LINK'}</p><h2>{ar?'شريك معتمد لدى سبوبة':'Verified SBOBA partner'}</h2>
     <p className="muted">{ar?'إحالة المتجر صالحة لمدة ١٢ شهراً. تبدأ نافذة العمولة من أول طلب مدفوع ومؤكد التسليم.':'Store attribution is valid for 12 months. The commission window starts with the first paid, verified handover.'}</p>
     <code className="team-referral-url" dir="ltr">{partnerReferralUrl}</code>
     <div className="actions"><button type="button" className="secondary" onClick={()=>void copyReferralLink()}><Copy size={16}/>{ar?'نسخ الرابط':'Copy link'}</button><button type="button" className="primary" onClick={()=>void shareReferralLink()}>{ar?'مشاركة الرابط':'Share link'}</button></div>
@@ -80,7 +80,7 @@ export function TeamActivationWizard({memberCode}:{memberCode:string}){
     <p className="muted">{ar?'المتصفح لا يسمح بقراءة BSSID أو إثبات شبكة Wi‑Fi. نربط المتجر بموقع GPS ورمز QR آمن بدلاً من ذلك.':'Browsers cannot read Wi‑Fi BSSID. Store binding uses GPS plus a unique QR check-in code instead.'}</p>
    </section>
    <section className="panel team-step"><h2>{ar?'٢ · الاتفاقية الرقمية':'2 · Merchant digital agreement'}</h2>
-    <p>{ar?'يقر مالك المتجر بصحة بيانات النشاط والموقع، وبأن العروض والمخزون والأسعار دقيقة. يُربط ممثل فوموديل بالمتجر عند التفعيل؛ وتبدأ مدة العمولة البالغة ١٢ شهراً من أول معاملة مدفوعة ومؤكدة التسليم، ولا تُسجّل العمولة إلا بعد إتمام الدفع والتسليم. لا يغيّر هذا الاتفاق حقوق المستهلك الإلزامية.':'The merchant confirms the store and location details are accurate and that its offers, inventory, and prices are truthful. The FomoDeal representative is linked at activation; the 12-month commission period starts with the first paid, verified handover. Commissions post only after payment and handover are complete. Mandatory consumer rights remain in force.'}</p>
+    <p>{ar?'يقر مالك المتجر بصحة بيانات النشاط والموقع، وبأن العروض والمخزون والأسعار دقيقة. يُربط ممثل سبوبة بالمتجر عند التفعيل؛ وتبدأ مدة العمولة البالغة ١٢ شهراً من أول معاملة مدفوعة ومؤكدة التسليم، ولا تُسجّل العمولة إلا بعد إتمام الدفع والتسليم. لا يغيّر هذا الاتفاق حقوق المستهلك الإلزامية.':'The merchant confirms the store and location details are accurate and that its offers, inventory, and prices are truthful. The SBOBA representative is linked at activation; the 12-month commission period starts with the first paid, verified handover. Commissions post only after payment and handover are complete. Mandatory consumer rights remain in force.'}</p>
     <label className="team-agreement-check"><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/><span>{ar?'أوافق على اتفاقية التاجر وإخلاء المسؤولية، بعد التحقق من هاتفي برمز OTP.':'I accept the merchant agreement and disclaimer after verifying my phone by OTP.'}</span></label>
     <button className="primary" disabled={busy||!coords||!consent} onClick={()=>void activate()}><ShieldCheck size={17}/>{busy?(ar?'جارٍ التفعيل…':'Activating…'):(ar?'فعّل المتجر':'Activate store')}</button>
    </section>
@@ -88,7 +88,7 @@ export function TeamActivationWizard({memberCode}:{memberCode:string}){
   {result&&<section className="panel team-activation-success"><Check size={24}/><h2>{ar?'تم التفعيل':'Store activated'}</h2><p>{ar?'امسح QR لتسجيل الوصول قرب المتجر':'Scan this QR to check in at the store'}</p>
    <Image className="team-venue-qr" src={venueCheckInQrDataUrl(result.venue_code)} alt={ar?'رمز QR لتسجيل المتجر':'Store check-in QR code'} width={256} height={256} unoptimized/>
    <strong className="team-venue-code" dir="ltr">{result.venue_code}</strong><button className="secondary" onClick={()=>void copyVenueCode()}><Copy size={16}/>{ar?'نسخ رمز المتجر':'Copy store code'}</button>
-   <p className="muted">{ar?'شريك معتمد لدى فوموديل · يبدأ سجل العمولة من أول طلب مؤكد، وصلاحية الإحالة ١٢ شهراً.':'Verified FomoDeal partner · attribution is valid for 12 months from the first confirmed order.'}</p>
+   <p className="muted">{ar?'شريك معتمد لدى سبوبة · يبدأ سجل العمولة من أول طلب مؤكد، وصلاحية الإحالة ١٢ شهراً.':'Verified SBOBA partner · attribution is valid for 12 months from the first confirmed order.'}</p>
    <a className="pill" href={'/ambient?code='+encodeURIComponent(result.venue_code)}>{ar?'افتح صفحة العروض المحلية':'Open nearby offers'}</a>
   </section>}
   {message&&<p className="panel" role="status">{message}</p>}

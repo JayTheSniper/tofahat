@@ -43,7 +43,7 @@ export function MerchantDailyServices({merchantId,storeName}:{merchantId:string;
  }
  function shareReceipt(row:FaceWallRow){
   const value=new Intl.NumberFormat(ar?'ar-EG':'en-US',{style:'currency',currency:row.currency,maximumFractionDigits:2}).format(row.amount_piasters/100);
-  const text=ar?`إيصال FomoDeal · ${row.product_title} · ${value} · رقم الطلب ${row.order_id.slice(0,8)} · تم الدفع.`:`FomoDeal receipt · ${row.product_title} · ${value} · order ${row.order_id.slice(0,8)} · paid.`;
+  const text=ar?`إيصال SBOBA · ${row.product_title} · ${value} · رقم الطلب ${row.order_id.slice(0,8)} · تم الدفع.`:`SBOBA receipt · ${row.product_title} · ${value} · order ${row.order_id.slice(0,8)} · paid.`;
   window.open(`https://wa.me/?text=${encodeURIComponent(text)}`,'_blank','noopener,noreferrer');
  }
  async function createWholesale(){
@@ -63,7 +63,7 @@ export function MerchantDailyServices({merchantId,storeName}:{merchantId:string;
    const response=await fetch('/api/agent/local-blast',{method:'POST',headers:{Authorization:`Bearer ${session.access_token}`,'Content-Type':'application/json'},body:JSON.stringify({merchantId,city:city.trim()})});
    const data=await response.json() as {copy?:string;source?:string;error?:string};
    if(!response.ok||!data.copy){setMessage(data.error||(ar?'تعذر تجهيز الإعلان.':'Could not prepare the local update.'));return;}
-   setBlast(data.copy);setMessage(data.source==='gemini'?(ar?'جهّز مساعد فوموديل نصاً محلياً بالذكاء الاصطناعي.':'FomoDeal prepared a local AI update.'):(ar?'جهّز نصاً واقعياً من بيانات المخزون.':'Prepared a factual update from your inventory.'));
+   setBlast(data.copy);setMessage(data.source==='gemini'?(ar?'جهّز مساعد سبوبة نصاً محلياً بالذكاء الاصطناعي.':'SBOBA prepared a local AI update.'):(ar?'جهّز نصاً واقعياً من بيانات المخزون.':'Prepared a factual update from your inventory.'));
    try{if(navigator.share)await navigator.share({title:storeName,text:data.copy});else window.open(`https://wa.me/?text=${encodeURIComponent(data.copy)}`,'_blank','noopener,noreferrer');}catch{}
   }catch{setMessage(ar?'تعذر الاتصال.':'Could not connect.');}finally{setBusy(false);}
  }

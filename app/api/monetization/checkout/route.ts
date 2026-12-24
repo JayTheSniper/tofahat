@@ -42,7 +42,7 @@ export async function POST(request: Request) {
   await rows('insert into private.fomo_billing_sessions(id,user_id,listing_id,kind,provider,currency,amount_minor) values($1,$2,$3,$4,$5,$6,$7)',
    [id,auth.user.id,kind==='boost'?listingId:null,kind,provider,currency,amount]);
   const record:PaymentRecord={id,kind,provider,currency,amount_minor:amount,external_id:null,subscription_id:null};
-  const checkout=await createPayment(record,customer,process.env.FOMO_APP_URL||'https://fomodeal.com',method);
+  const checkout=await createPayment(record,customer,process.env.FOMO_APP_URL||'https://sboba.com',method);
   await rows('update private.fomo_billing_sessions set external_id=$2 where id=$1',[id,checkout.externalId]);
   return Response.json({url:checkout.url,session:id});
  } catch { return Response.json({error:'Checkout is temporarily unavailable.'},{status:503}); }

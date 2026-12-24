@@ -6,8 +6,8 @@ export function ListingTierSelector({value,onChange}:{value:ListingMode;onChange
  const ar=useLocale()==='ar';
  const items={
   deal:{icon:Tag,title:'Deal',text:ar?'سعر ثابت · نشر مجاني':'Fixed price · free listing'},
-  fomo_live:{icon:Gavel,title:'FomoDeal Live',text:ar?'سوق فوموديل المباشر · عمولة عند البيع':'Live market · commission on sale'},
-  fomo_boost:{icon:Megaphone,title:'FomoDeal Boost',text:ar?'ترويج فوموديل لمدة ٢٤ ساعة · دفع منفصل':'Featured market for 24h · paid promotion'}
+  fomo_live:{icon:Gavel,title:'SBOBA Live',text:ar?'سوق سبوبة المباشر · عمولة عند البيع':'Live market · commission on sale'},
+  fomo_boost:{icon:Megaphone,title:'SBOBA Boost',text:ar?'ترويج سبوبة لمدة ٢٤ ساعة · دفع منفصل':'Featured market for 24h · paid promotion'}
  };
  return <fieldset className="listing-tier-selector"><legend>{ar?'طريقة النشر':'Listing mode'}</legend>
   <div>{listingModes.map(mode=>{const {icon:Icon,title,text}=items[mode];return <button type="button" key={mode} aria-pressed={value===mode} onClick={()=>onChange(mode)}>

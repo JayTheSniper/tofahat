@@ -77,7 +77,7 @@ export function MuseCommerceThread({ mode, initialDraft, offers = [], searching 
   }, [mode, sortedOffers.length]);
   const say = useCallback((text: string) => {
     const salutation = memory.name && !text.includes(memory.name) ? `${region === 'sa' ? 'يا هلا' : 'أهلاً'} يا ${memory.name}، ` : '';
-    const phrase = region === 'sa' && text.startsWith('السلام عليكم') ? `${salutation}سمّ وش تدور؟` : region === 'eg' && persona === 'woman' && text.startsWith('السلام عليكم') ? `${salutation}موستا جابت لك أرخص سعر في مصر، قولي لي وش تحتاجين.` : text;
+    const phrase = region === 'sa' && text.startsWith('السلام عليكم') ? `${salutation}سمّ وش تدور؟` : region === 'eg' && persona === 'woman' && text.startsWith('السلام عليكم') ? `${salutation}سبوبة جابت لك أرخص سعر في مصر، قولي لي وش تحتاجين.` : text;
     setSpeaking(true);
     const started = speakMosta(phrase, region, persona, () => setSpeaking(true));
     if (!started) { setSpeaking(false); return; }
@@ -184,28 +184,28 @@ export function MuseCommerceThread({ mode, initialDraft, offers = [], searching 
   }
 
   const greeting = ar ? (memory.name ? `أهلاً ${memory.name}، إيه اللي بتدور عليه النهارده؟` : 'أهلاً، إيه اللي بتدور عليه النهارده؟') : (memory.name ? `Hi ${memory.name}, what are you looking for today?` : 'Welcome back. What are you looking for today?');
-  const introduction = ar ? 'السلام عليكم، أنا موستا من فوموديل. اكتب أو قل لي الجهاز اللي تبيه وميزانيتك، وأقارن لك عروض المتاجر المتاحة.' : 'Hi, I’m Mosta from FomoDeal. Tell me the device and budget, and I’ll compare available store offers.';
+  const introduction = ar ? 'السلام عليكم، أنا سبوبة من سبوبة. اكتب أو قل لي الجهاز اللي تبيه وميزانيتك، وأقارن لك عروض المتاجر المتاحة.' : 'Hi, I’m SBOBA from SBOBA. Tell me the device and budget, and I’ll compare available store offers.';
   return <section className={`muse-thread muse-thread-${mode}`} dir={ar ? 'rtl' : 'ltr'} aria-label={ar ? 'محادثة التسوق' : 'Shopping conversation'}>
     {mode === 'home' && !collapsed && !draft && <header style={{ position: 'fixed', zIndex: 1, top: '32%', left: '50%', transform: 'translate(-50%, -50%)', width: 'min(620px, calc(100% - 32px))', display: 'grid', justifyItems: 'center', textAlign: 'center', gap: 10, padding: '18px 16px 12px', color: 'var(--foreground, #161616)' }}>
-      <div className="home-market-strip"><Link href="/market"><span className="home-equalizer" aria-hidden="true"><i/><i/><i/></span>{ar?'السوق الحي ⚡':'Live market ⚡'}</Link><Link href="/drops"><BellRing size={15}/>{ar?'فومو كاش':'Fomo Cash'}</Link></div>
+      <div className="home-market-strip"><Link href="/market"><span className="home-equalizer" aria-hidden="true"><i/><i/><i/></span>{ar?'السوق الحي ⚡':'Live market ⚡'}</Link><Link href="/drops"><BellRing size={15}/>{ar?'حدث سبوبة':'SBOBA Flash'}</Link></div>
       <div className="home-mosta-greeting">{greeting}</div>
       <MostaMascot size="hero" isSpeaking={speaking} onClick={() => say(introduction)} />
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', justifyContent: 'center' }}>
         <select aria-label={ar?'الدولة':'Country'} value={memory.country || (region === 'sa' ? 'SA' : 'EG')} onChange={event => { const country = event.target.value as 'EG' | 'SA' | 'AE'; const nextRegion: MostaRegion = country === 'SA' ? 'sa' : country === 'EG' ? 'eg' : 'global'; setRegion(nextRegion); const updated = { ...memory, location: country, country }; setMemory(updated); saveUserMemory(updated); }}><option value="EG">🇪🇬 {ar?'مصر':'Egypt'}</option><option value="SA">🇸🇦 {ar?'السعودية':'Saudi Arabia'}</option><option value="AE">🇦🇪 {ar?'الإمارات':'UAE'}</option></select>
         <select aria-label={ar?'الصوت':'Voice'} value={persona} onChange={event => { const next = event.target.value as MostaPersona; setPersona(next); const updated = { ...memory, gender: next === 'man' || next === 'woman' ? next : memory.gender, ageGroup: next === 'young' ? 'young' as const : memory.ageGroup }; setMemory(updated); saveUserMemory(updated); }}><option value="auto">{ar?'تلقائي':'Auto'} ✨</option><option value="man">{ar?'رجل':'Man'} 👨</option><option value="woman">{ar?'امرأة':'Woman'} 👩</option><option value="young">{ar?'شبابي / طفل':'Youthful / child'} 🧒</option></select>
-        <input aria-label={ar?'الاسم الذي تناديك به موستا':'Name Mosta should use'} placeholder={ar?'اسمك (اختياري)':'Your name (optional)'} value={memory.name || ''} maxLength={60} onChange={event => { const updated = { ...memory, name: event.target.value }; setMemory(updated); saveUserMemory(updated); }} />
+        <input aria-label={ar?'الاسم الذي تناديك به سبوبة':'Name SBOBA should use'} placeholder={ar?'اسمك (اختياري)':'Your name (optional)'} value={memory.name || ''} maxLength={60} onChange={event => { const updated = { ...memory, name: event.target.value }; setMemory(updated); saveUserMemory(updated); }} />
         <select aria-label={ar?'الفئة العمرية':'Age group'} value={memory.ageGroup || 'adult'} onChange={event => { const updated = { ...memory, ageGroup: event.target.value as 'young' | 'adult' }; setMemory(updated); setPersona(current => updated.ageGroup === 'young' ? 'young' : current === 'young' ? 'auto' : current); saveUserMemory(updated); }}><option value="adult">{ar?'بالغ':'Adult'}</option><option value="young">{ar?'شبابي':'Youthful'}</option></select>
         <input aria-label={ar?'المدينة (اختياري)':'City (optional)'} placeholder={ar?'المدينة (اختياري)':'City (optional)'} value={memory.city || ''} maxLength={80} onChange={event => { const updated = { ...memory, city: event.target.value }; setMemory(updated); saveUserMemory(updated); }} />
       </div>
-      <button type="button" onClick={() => say(introduction)}>{ar?'تحدث مع موستا 🎙️':'Talk to Mosta 🎙️'}</button>
-      <strong>{ar ? 'موستا · مساعد فوموديل الذكي' : 'Mosta.me · FomoDeal smart assistant'}</strong>
+      <button type="button" onClick={() => say(introduction)}>{ar?'تحدث مع سبوبة 🎙️':'Talk to SBOBA 🎙️'}</button>
+      <strong>{ar ? 'سبوبة · مساعد سبوبة الذكي' : 'SBOBA.me · SBOBA smart assistant'}</strong>
       <span>{ar ? 'اكتب الجهاز وميزانيتك، وسأقارن لك عروض المتاجر المتاحة لتختار الأنسب ⚡' : 'Tell me the device and budget. I’ll compare current store offers so you can choose what fits ⚡'}</span>
       <Link className="muse-market-switch" href="/market">{ar ? 'قارن عروض المتاجر الآن ⚡' : 'Compare store offers ⚡'}</Link>
     </header>}
     {mode === 'offers' && <>
       <header className="muse-thread-heading">
         <MostaMascot size="sm" />
-        <div><strong>{ar ? 'مساعد فوموديل' : 'FomoDeal assistant'}</strong><small>{ar ? 'أخبرنا بما تبحث عنه وسنساعدك في العثور عليه' : 'Tell us what you need and we will help you find it'}</small></div>
+        <div><strong>{ar ? 'مساعد سبوبة' : 'SBOBA assistant'}</strong><small>{ar ? 'أخبرنا بما تبحث عنه وسنساعدك في العثور عليه' : 'Tell us what you need and we will help you find it'}</small></div>
       </header>
       <div className="muse-messages" aria-live="polite">
         <p className="muse-bubble muse-assistant"><MostaMascot size="sm" />{ar ? 'مرحباً! ما الجهاز الذي تبحث عنه؟ اكتب اسم المنتج، ثم المدينة والميزانية.' : 'Hello! What device are you looking for? Share the item, then your city and budget.'}</p>
@@ -222,11 +222,11 @@ export function MuseCommerceThread({ mode, initialDraft, offers = [], searching 
       </div>
       {sortedOffers.length > 0 && <div className="muse-live-stream" aria-live="polite"><strong>العروض الواردة من المتاجر</strong><span>تجميد السعر {`00:${String(priceLock).padStart(2, '0')}`} ⚡</span></div>}
       {sortedOffers.length > 0 && <section className="muse-comparison-card" aria-label={ar ? 'مقارنة الأسعار' : 'Price comparison'}>
-        <div className="muse-comparison-heading"><strong>{ar ? 'مقارنة الأسعار المتاحة' : 'Available price comparison'}</strong><span>{ar ? 'عروض المتاجر على فوموديل' : 'FomoDeal store offers'}</span></div>
+        <div className="muse-comparison-heading"><strong>{ar ? 'مقارنة الأسعار المتاحة' : 'Available price comparison'}</strong><span>{ar ? 'عروض المتاجر على سبوبة' : 'SBOBA store offers'}</span></div>
         <div className="muse-comparison-local"><span>{sortedOffers[0].verified ? (ar ? 'أفضل عرض من متجر موثق' : 'Best offer from a verified store') : (ar ? 'أقل عرض متاح حالياً' : 'Lowest offer currently available')}</span><strong>{new Intl.NumberFormat(locale, { style: 'currency', currency: sortedOffers[0].currency, maximumFractionDigits: 2 }).format(sortedOffers[0].pricePiasters / 100)}</strong><small>{sortedOffers[0].seller}</small></div>
         <div className="muse-comparison-sources">{externalPriceBenchmarkStatus.sources.map(source => <span key={source}><bdi>{source}</bdi><small>{ar ? 'مصدر الأسعار غير متصل' : 'Price feed not connected'}</small></span>)}</div>
         <small className="muse-comparison-note">{ar ? 'لا نعرض نسبة توفير مقارنةً بهذه المنصات حتى يتوفر سعر موثق ومحدّث منها.' : 'Savings versus these platforms are not shown until verified, current prices are connected.'}</small>
-        <ShareButton path="/offers" title={sortedOffers[0].title} shareText={ar ? 'قارن عروض المتاجر على فوموديل مع موستا' : 'Compare store offers on FomoDeal with Mosta'} />
+        <ShareButton path="/offers" title={sortedOffers[0].title} shareText={ar ? 'قارن عروض المتاجر على سبوبة مع سبوبة' : 'Compare store offers on SBOBA with SBOBA'} />
       </section>}
       {sortedOffers.length > 0 && <>
         <p className="muse-offers-intro">{ar ? 'لقيت لك خيارات ضمن ميزانيتك' : 'Here are options within your budget'}</p>
@@ -250,7 +250,7 @@ export function MuseCommerceThread({ mode, initialDraft, offers = [], searching 
       <input ref={fileInput} type="file" accept="image/*" capture="environment" hidden onChange={event => { if (event.currentTarget.files?.[0]) setNotice(ar ? 'تم اختيار صورة للمنتج. اكتب اسمه والمدينة والميزانية لإكمال الطلب.' : 'A product photo was selected. Add the item, city, and budget to continue.'); event.currentTarget.value = ''; }} />
       <button type="button" className="muse-tool-button" onClick={() => fileInput.current?.click()} aria-label={ar ? 'إرفاق صورة' : 'Attach a photo'}><Camera size={19}/></button>
       <button type="button" className="muse-tool-button" onClick={startVoiceInput} aria-label={ar ? 'الإدخال الصوتي' : 'Voice input'}><Mic size={19}/></button>
-      <input value={draft} onFocus={() => setCollapsed(true)} onChange={event => { setDraft(event.target.value); setCollapsed(Boolean(event.target.value)); if (event.target.value.trim().length > 4) rememberInterest(event.target.value.slice(0, 60)); }} maxLength={300} placeholder={ar ? 'اسأل موستا: آيفون 15 برو 256 جيجا بأقل سعر...' : 'Ask Mosta: iPhone 15 Pro 256GB at the best price…'} aria-label={ar ? 'اكتب طلبك' : 'Write your request'} />
+      <input value={draft} onFocus={() => setCollapsed(true)} onChange={event => { setDraft(event.target.value); setCollapsed(Boolean(event.target.value)); if (event.target.value.trim().length > 4) rememberInterest(event.target.value.slice(0, 60)); }} maxLength={300} placeholder={ar ? 'اسأل سبوبة: آيفون 15 برو 256 جيجا بأقل سعر...' : 'Ask SBOBA: iPhone 15 Pro 256GB at the best price…'} aria-label={ar ? 'اكتب طلبك' : 'Write your request'} />
       <button className="muse-send-button" type="submit" disabled={!draft.trim() || sending} aria-label={ar ? 'إرسال' : 'Send'}><Send size={18}/></button>
     </form>
   </section>;

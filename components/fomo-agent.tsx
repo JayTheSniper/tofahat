@@ -89,12 +89,12 @@ export function FomoAgent(){
  }
  function switchTab(next:typeof tab){setTab(next);setMessage('');setResults(null);setEstimate(null);}
  return <aside className="fomo-agent">
- <button className="agent-launch" onClick={openAgent} aria-label={ar?'افتح مساعد فوموديل':'Ask FomoDeal'}>
+ <button className="agent-launch" onClick={openAgent} aria-label={ar?'افتح مساعد سبوبة':'Ask SBOBA'}>
    <CharacterArt/><span><Sparkles size={13}/></span>
   </button>
   <dialog ref={dialog} className="action-sheet agent-sheet" onClick={e=>{if(e.target===e.currentTarget)dialog.current?.close();}}>
    <div className="sheet-inner">
-    <div className="sheet-header"><strong>{ar?'مساعد فوموديل':'FomoDeal assistant'}</strong>
+    <div className="sheet-header"><strong>{ar?'مساعد سبوبة':'SBOBA assistant'}</strong>
      <button className="pill" onClick={()=>dialog.current?.close()} aria-label={ar?'إغلاق':'Close'}><X size={18}/></button></div>
     <div className="agent-intro"><MascotStage base="round"/><p>{ar?'كيف أساعدك؟ أقدر أبحث لك عن سوق مباشر أو أساعدك في تقييم منتج.':'How can I help? I can find a live market or help price an item.'}</p></div>
     <div className="agent-tabs" role="group" aria-label={ar?'مهام المساعد':'Agent tasks'}>

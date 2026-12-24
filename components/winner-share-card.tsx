@@ -6,8 +6,8 @@ import { MascotStage } from './brand-art';
 export function WinnerShareCard({ar,demo=false}:{ar:boolean;demo?:boolean}){
  const [status,setStatus]=useState('');
  const message=ar
-  ?(demo?'فزت بالسوق التجريبي على فوموديل ⚡':'تم تسجيل عرض الفوز على فوموديل ⚡')
-  :(demo?'I won a FomoDeal demo market ⚡':'My winning offer was recorded on FomoDeal ⚡');
+  ?(demo?'فزت بالسوق التجريبي على سبوبة ⚡':'تم تسجيل عرض الفوز على سبوبة ⚡')
+  :(demo?'I won a SBOBA demo market ⚡':'My winning offer was recorded on SBOBA ⚡');
  async function share(){
   const url=window.location.origin+'/';
   try{

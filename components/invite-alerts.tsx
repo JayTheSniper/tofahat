@@ -14,9 +14,9 @@ export function InviteAlerts({ar}:{ar:boolean}){
  },[]);
  async function invite(){
   const url=new URL(referralUrl('/',code),window.location.origin).toString();
-  const text=ar?'انضم إلى أسواق فوموديل ⚡':'Join FomoDeal markets ⚡';
+  const text=ar?'انضم إلى أسواق سبوبة ⚡':'Join SBOBA markets ⚡';
   try{
-   if(navigator.share){await navigator.share({title:'FomoDeal',text,url});return;}
+   if(navigator.share){await navigator.share({title:'SBOBA',text,url});return;}
    await navigator.clipboard.writeText(text+' '+url);
    setStatus(ar?'تم نسخ رابط الدعوة':'Invitation link copied');
   }catch(e){if(!(e instanceof Error&&e.name==='AbortError'))setStatus(ar?'تعذرت المشاركة على هذا الجهاز.':'Sharing is unavailable on this device.');}

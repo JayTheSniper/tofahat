@@ -16,8 +16,8 @@ export function MascotGuide(){
  const {pose,changePose}=useCharacterPose('guide');
  const [request,setRequest]=useState(''),[task,setTask]=useState<TofahaTask|null>(null);
  const last=useRef<Record<string,number>>({});
- const tips=ar?['أهلاً، أنا مساعد فوموديل. كيف أساعدك؟','حين تصل مزايدة جديدة، أقرع الجرس وأعلن السعر.','راجع السعر والوقت قبل تأكيد المزايدة.']:
-  ['Hi, I’m your FomoDeal assistant. How can I help?','The bell announces new bids in the market stage.','Check the price and time before confirming a bid.'];
+ const tips=ar?['أهلاً، أنا مساعد سبوبة. كيف أساعدك؟','حين تصل مزايدة جديدة، أقرع الجرس وأعلن السعر.','راجع السعر والوقت قبل تأكيد المزايدة.']:
+  ['Hi, I’m your SBOBA assistant. How can I help?','The bell announces new bids in the market stage.','Check the price and time before confirming a bid.'];
  const speak=useCallback((text:string)=>{
   if(!('speechSynthesis' in window))return;
   window.speechSynthesis.cancel();
@@ -38,7 +38,7 @@ export function MascotGuide(){
     next[a.id]=a.highest_piasters;
     if(last.current[a.id]!==undefined && a.highest_piasters>last.current[a.id]){
      const amount=money(a.highest_piasters,locale),alias=a.events[0]?.alias||'';
-     speak(ar?'جرس فوموديل! المزايد '+alias+' قدّم '+amount:'FomoDeal bell! Bidder '+alias+' offered '+amount);
+     speak(ar?'جرس سبوبة! المزايد '+alias+' قدّم '+amount:'SBOBA bell! Bidder '+alias+' offered '+amount);
     }
    }
    last.current=next;
@@ -53,11 +53,11 @@ export function MascotGuide(){
   else if('speechSynthesis' in window)window.speechSynthesis.cancel();
  }
  return <aside className="mascot-guide">
-  {open&&<section className="guide-panel" aria-label={ar?'مساعد فوموديل':'FomoDeal assistant'}>
-   <div className="header"><strong>{ar?'مساعد فوموديل':'FomoDeal assistant'}</strong><button onClick={()=>setOpen(false)} aria-label={ar?'إغلاق':'Close'}><X size={18}/></button></div>
+  {open&&<section className="guide-panel" aria-label={ar?'مساعد سبوبة':'SBOBA assistant'}>
+   <div className="header"><strong>{ar?'مساعد سبوبة':'SBOBA assistant'}</strong><button onClick={()=>setOpen(false)} aria-label={ar?'إغلاق':'Close'}><X size={18}/></button></div>
    <div className="guide-scene">
     <CharacterArt pose={pose}/>
-    <div><strong>{ar?'فوموديل':'FomoDeal'}</strong><p role="status">{tips[step]}</p></div>
+    <div><strong>{ar?'سبوبة':'SBOBA'}</strong><p role="status">{tips[step]}</p></div>
    </div>
    <form className="guide-task" onSubmit={e=>{
     e.preventDefault();
@@ -65,7 +65,7 @@ export function MascotGuide(){
     setTask(resolveTofahaTask(request,ar));changePose();
    }}>
     <input value={request} maxLength={120} onChange={e=>setRequest(e.target.value)}
-      placeholder={ar?'اطلب مساعدة من فوموديل':'Ask FomoDeal for help'} aria-label={ar?'طلبك لمساعد فوموديل':'Your request for the FomoDeal assistant'}/>
+      placeholder={ar?'اطلب مساعدة من سبوبة':'Ask SBOBA for help'} aria-label={ar?'طلبك لمساعد سبوبة':'Your request for the SBOBA assistant'}/>
     <button className="primary" disabled={!request.trim()} aria-label={ar?'إرسال الطلب':'Submit task'}><Send size={16}/></button>
    </form>
    {task&&<a className="pill guide-result" href={task.href} onClick={()=>setOpen(false)}>{task.label} ↗</a>}
@@ -78,7 +78,7 @@ export function MascotGuide(){
     <Link className="primary" href="/auctions" onClick={()=>setOpen(false)}><Bell size={16}/> {ar?'الأسواق':'Markets'}</Link>
    </div>
   </section>}
-  <button className="guide-toggle" onClick={()=>{setOpen(!open);changePose();}} aria-expanded={open} aria-label={ar?'افتح مساعد فوموديل':'Open FomoDeal assistant'}>
+  <button className="guide-toggle" onClick={()=>{setOpen(!open);changePose();}} aria-expanded={open} aria-label={ar?'افتح مساعد سبوبة':'Open SBOBA assistant'}>
    <CharacterArt pose={pose}/>
   </button>
  </aside>;

@@ -28,7 +28,7 @@ export function PublicProfile({id,byHandle=false}:{id:string;byHandle?:boolean})
  },[id,byHandle]);
  useEffect(()=>{let active=true;queueMicrotask(()=>void load().catch(()=>{if(active)setLoaded(true);}));return()=>{active=false;};},[load]);
  if(!loaded)return <p role="status">{ar?'جار التحميل…':'Loading…'}</p>;
- if(!profile)return <section className="panel wallet-instant-access"><div><p className="eyebrow">{ar?'وصول سريع':'INSTANT ACCESS'}</p><h1>{ar?'أهلاً بك في فوموديل':'Welcome to FomoDeal'}</h1><p className="muted">{ar?'هذا الملف غير متاح حالياً. يمكنك متابعة الطلبات أو بدء استخدام خدمات فوموديل.':'This profile is not available right now. You can track orders or get started with FomoDeal.'}</p></div><div className="wallet-access-actions"><Link className="primary" href="/merchants">{ar?'فعّل حساب متجرك · FomoOS 🏪':'Start your store · FomoOS 🏪'}</Link><Link className="secondary" href="/partner">{ar?'أنشئ بطاقة شريك لمدة ١٢ شهراً 🤝':'Create a 12-month partner card 🤝'}</Link><Link className="secondary" href="/wallet">{ar?'تابع طلباتك ورموز الاستلام':'Track orders and delivery codes'}</Link></div></section>;
+ if(!profile)return <section className="panel wallet-instant-access"><div><p className="eyebrow">{ar?'وصول سريع':'INSTANT ACCESS'}</p><h1>{ar?'أهلاً بك في سبوبة':'Welcome to SBOBA'}</h1><p className="muted">{ar?'هذا الملف غير متاح حالياً. يمكنك متابعة الطلبات أو بدء استخدام خدمات سبوبة.':'This profile is not available right now. You can track orders or get started with SBOBA.'}</p></div><div className="wallet-access-actions"><Link className="primary" href="/merchants">{ar?'فعّل حساب متجرك · SBOBA 🏪':'Start your store · SBOBA 🏪'}</Link><Link className="secondary" href="/partner">{ar?'أنشئ بطاقة شريك لمدة ١٢ شهراً 🤝':'Create a 12-month partner card 🤝'}</Link><Link className="secondary" href="/wallet">{ar?'تابع طلباتك ورموز الاستلام':'Track orders and delivery codes'}</Link></div></section>;
  const db=getSupabase();
  function mediaUrl(path:string){return db?.storage.from('review-media').getPublicUrl(path).data.publicUrl||path;}
  async function reply(reviewId:string){
@@ -45,14 +45,14 @@ export function PublicProfile({id,byHandle=false}:{id:string;byHandle?:boolean})
    <div className="public-profile-summary">
     <h1 dir="auto">{profile.name}</h1>{profile.handle&&<p className="muted" dir="ltr">@{profile.handle}</p>}<p className="muted">{profile.city||''}</p>
     <p className="profile-rating"><strong>★ {profile.rating??'—'}</strong> <span>{ar?'من تسليمات موثقة':'from verified handovers'}</span></p>
-    {paidVerified&&<strong className="fomo-verified-badge">✓ FomoDeal Verified</strong>}
+    {paidVerified&&<strong className="fomo-verified-badge">✓ SBOBA Verified</strong>}
     {profile.community_verified&&<strong className="community-badge">✓ {ar?'موثوق بتقييمات العملاء':'Trusted by buyers'}</strong>}
    </div>
    <div className="public-profile-numbers"><div><strong>{profile.completed_deals??posts.length}</strong><span>{ar?'صفقات مكتملة':'Completed deals'}</span></div><div><strong>{profile.reviewers}</strong><span>{ar?'تقييمات موثقة':'Verified reviews'}</span></div>
     {!!profile.partner_rank&&<div><strong>{profile.partner_rank}</strong><span>{ar?'مستوى الشريك':'Partner rank'}</span></div>}</div>
   </header>
   {viewerId===profile.id&&<><LaunchResultNotice userId={profile.id}/>
-   <ShareButton path={'/profile/'+profile.id} title={profile.name} shareText={ar?'شاهد متجري على فوموديل ⚡':'Visit my FomoDeal store ⚡'}/><FomoBoost listings={posts}/></>}
+   <ShareButton path={'/profile/'+profile.id} title={profile.name} shareText={ar?'شاهد متجري على سبوبة ⚡':'Visit my SBOBA store ⚡'}/><FomoBoost listings={posts}/></>}
   <div className="profile-content-tabs" role="tablist">
    <button role="tab" aria-selected={tab==='posts'} className={tab==='posts'?'selected':''} onClick={()=>setTab('posts')}>{ar?'الفيديوهات والمنتجات':'Videos & listings'}</button>
    <button role="tab" aria-selected={tab==='reviews'} className={tab==='reviews'?'selected':''} onClick={()=>setTab('reviews')}>{ar?'التقييمات':'Reviews'} · ★ {profile.rating??'—'}</button>

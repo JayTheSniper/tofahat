@@ -137,14 +137,16 @@ function makeMatrix(value: string): boolean[][] {
 
 export function venueCheckInQrDataUrl(code: string): string {
   if (!/^[A-Z0-9]{12}$/.test(code)) throw new Error('Invalid venue code.');
-  const payload = `https://fomodeal.com/ambient?code=${code}`;
+  const payload = `https://sboba.com/ambient?code=${code}`;
   return qrDataUrl(payload);
 }
+
+const trustedQrOrigins = new Set(['https://sboba.com', 'https://fomodeal.com', 'https://mosta.me']);
 
 export function qrDataUrl(payload: string): string {
   let url: URL;
   try { url = new URL(payload); } catch { throw new Error('Invalid QR link.'); }
-  if (url.origin !== 'https://fomodeal.com' || url.username || url.password || url.hash) throw new Error('Invalid QR link.');
+  if (!trustedQrOrigins.has(url.origin) || url.username || url.password || url.hash) throw new Error('Invalid QR link.');
   const matrix = makeMatrix(payload);
   const quietZone = 4;
   const size = matrix.length + quietZone * 2;

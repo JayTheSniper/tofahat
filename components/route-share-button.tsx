@@ -5,5 +5,5 @@ import { ShareButton } from './share-button';
 
 export function RouteShareButton({locale}:{locale:Locale}){
  const pathname=usePathname()||'/';
- return <div className="route-share-button"><ShareButton path={pathname} shareText={locale==='ar'?'شارك فوموديل مع من تحب':'Share FomoDeal with someone'}/></div>;
+ return <div className="route-share-button"><ShareButton path={pathname} shareText={locale==='ar'?'شارك سبوبة مع من تحب':'Share SBOBA with someone'}/></div>;
 }

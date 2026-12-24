@@ -73,12 +73,12 @@ export function PartnerHub(){
    .on('postgres_changes',{event:'INSERT',schema:'public',table:'field_team_commission_ledger',filter:'rep_user_id=eq.'+id},()=>void refresh()).subscribe();});
   return()=>{subscription.unsubscribe();clearInterval(timer);if(channel)void db.removeChannel(channel);};
  },[refresh]);
- const shareUrl=summary?`https://fomodeal.com/join?ref=${encodeURIComponent(summary.referral_code)}`:'';
- const mostaUrl=summary?`https://mosta.me/?ref=${encodeURIComponent(summary.referral_code)}`:'';
+ const shareUrl=summary?`https://sboba.com/join?ref=${encodeURIComponent(summary.referral_code)}`:'';
+ const sbobaUrl=summary?`https://sboba.com/?ref=${encodeURIComponent(summary.referral_code)}`:'';
  const referralQr=shareUrl?qrDataUrl(shareUrl):'';
- async function share(){if(!shareUrl)return;try{if(navigator.share)await navigator.share({title:'فوموديل · موستا',text:ar?'ابدأ التسوق مع موستا أو افتح متجرك في فوموديل.':'Shop with Mosta or start a store on FomoDeal.',url:shareUrl});else await copy();}catch{setMessage(ar?'تعذرت المشاركة.':'Sharing was cancelled or unavailable.');}}
+ async function share(){if(!shareUrl)return;try{if(navigator.share)await navigator.share({title:'سبوبة · SBOBA',text:ar?'ابدأ التسوق مع سبوبة أو افتح متجرك في سبوبة.':'Shop with SBOBA or start a store on SBOBA.',url:shareUrl});else await copy();}catch{setMessage(ar?'تعذرت المشاركة.':'Sharing was cancelled or unavailable.');}}
  async function copy(){if(!shareUrl)return;try{await navigator.clipboard.writeText(shareUrl);setMessage(ar?'تم نسخ رابط الإحالة.':'Referral link copied.');}catch{setMessage(ar?'تعذر النسخ.':'Could not copy the link.');}}
- async function copyMosta(){if(!mostaUrl)return;try{await navigator.clipboard.writeText(mostaUrl);setMessage(ar?'تم نسخ رابط موستا.':'Mosta link copied.');}catch{setMessage(ar?'تعذر النسخ.':'Could not copy the link.');}}
+ async function copySboba(){if(!sbobaUrl)return;try{await navigator.clipboard.writeText(sbobaUrl);setMessage(ar?'تم نسخ رابط سبوبة.':'SBOBA link copied.');}catch{setMessage(ar?'تعذر النسخ.':'Could not copy the link.');}}
  function downloadReferralQr(){if(!referralQr)return;const link=document.createElement('a');link.href=referralQr;link.download='fomodeal-partner-qr.svg';document.body.append(link);link.click();link.remove();}
  const tierLabel=(tier:Tier)=>tier==='diamond'?(ar?'ماسي':'Diamond'):tier==='gold'?(ar?'ذهبي':'Gold'):(ar?'معتمد':'Certified');
  const bracketCount=summary?.referrals||0;
@@ -86,11 +86,11 @@ export function PartnerHub(){
  const contractDaysRemaining=summary?Math.max(0,Math.ceil((Date.parse(summary.valid_until)-Date.now())/(24*60*60*1000))):0;
  const rate=currentTier==='diamond'?30:currentTier==='gold'?22:15;
  const cash=(summary?.cash_piasters||0)+(team?.cash_piasters||0),credits=(summary?.credit_piasters||0)+(team?.credit_piasters||0);
- async function convertCash(){const db=getSupabase();if(!db)return;setBusy(true);const {data,error}=await db.rpc('convert_partner_cash_to_fomo_v1');if(error)setMessage(ar?'لا يوجد رصيد نقدي مؤهل للتحويل.':'No eligible cash balance is available to convert.');else{const result=data as {credit_awarded_piasters?:number};setMessage((ar?'تمت إضافة ':'Added ')+money(Number(result.credit_awarded_piasters||0),locale)+' إلى رصيد فوموديل.');await refresh();}setBusy(false);}
+ async function convertCash(){const db=getSupabase();if(!db)return;setBusy(true);const {data,error}=await db.rpc('convert_partner_cash_to_fomo_v1');if(error)setMessage(ar?'لا يوجد رصيد نقدي مؤهل للتحويل.':'No eligible cash balance is available to convert.');else{const result=data as {credit_awarded_piasters?:number};setMessage((ar?'تمت إضافة ':'Added ')+money(Number(result.credit_awarded_piasters||0),locale)+' إلى رصيد سبوبة.');await refresh();}setBusy(false);}
  const walletPassUrl=process.env.NEXT_PUBLIC_FOMODEAL_WALLET_PASS_URL;
  return <main className="partner-page">
-  <header className="page-heading"><span className="merchant-icon"><Wallet size={22}/></span><div><p className="eyebrow">{ar?'شركاء فوموديل':'FOMODEAL PARTNERS'}</p><h1>{ar?'شارك واكسب مع فوموديل':'Share FomoDeal'}</h1></div></header>
-  <p className="muted">{ar?'تُسجّل العمولات بعد الدفع والتسليم المؤكد. يُقسّم الاستحقاق ٥٠٪ نقداً و٥٠٪ رصيد فوموديل صالحاً ٦٠ يوماً.':'Commissions post after payment and verified handover, split 50% cash and 50% FomoDeal credits valid for 60 days.'}</p>
+  <header className="page-heading"><span className="merchant-icon"><Wallet size={22}/></span><div><p className="eyebrow">{ar?'شركاء سبوبة':'SBOBA PARTNERS'}</p><h1>{ar?'شارك واكسب مع سبوبة':'Share SBOBA'}</h1></div></header>
+  <p className="muted">{ar?'تُسجّل العمولات بعد الدفع والتسليم المؤكد. يُقسّم الاستحقاق ٥٠٪ نقداً و٥٠٪ رصيد سبوبة صالحاً ٦٠ يوماً.':'Commissions post after payment and verified handover, split 50% cash and 50% SBOBA credits valid for 60 days.'}</p>
   <PartnerBrackets/>
   {signedIn&&<PartnerRevenuePanel referral={summary?.referral_code||''}/>}
   {!signedIn&&<section className="panel"><h2>{ar?'سجّل الدخول لعرض محفظتك':'Sign in to view your partner wallet'}</h2><Link className="primary" href="/account">{ar?'فتح الحساب':'Open account'}</Link></section>}
@@ -98,22 +98,22 @@ export function PartnerHub(){
    {summary&&<>
     <section className="panel partner-balance-grid">
      <article><span>{ar?'الرصيد النقدي':'Cash balance'}</span><strong>{money(Math.max(0,cash-convertedCash),locale)}</strong></article>
-     <article><span>{ar?'رصيد فوموديل · صالح ٦٠ يوماً':'FomoDeal credits · 60 days'}</span><strong>{money(credits+convertedCredits,locale)}</strong></article>
+     <article><span>{ar?'رصيد سبوبة · صالح ٦٠ يوماً':'SBOBA credits · 60 days'}</span><strong>{money(credits+convertedCredits,locale)}</strong></article>
      <article><span>{ar?'الإحالات':'Referrals'}</span><strong>{summary.referrals}</strong></article>
     </section>
-    <section className="panel fomo-convert"><div><p className="eyebrow"><Zap size={16}/>{ar?'زيادة فورية ١٠٪':'Instant +10% bonus'}</p><p className="muted">{ar?'حوّل الرصيد النقدي المؤهل إلى رصيد فوموديل مغلق، صالح ٦٠ يوماً.':'Convert eligible cash to closed-loop FomoDeal credit, valid for 60 days.'}</p></div><button className="primary" disabled={busy||cash<=convertedCash} onClick={()=>void convertCash()}>{ar?'حوّل الآن':'Convert cash +10%'}</button></section>
+    <section className="panel fomo-convert"><div><p className="eyebrow"><Zap size={16}/>{ar?'زيادة فورية ١٠٪':'Instant +10% bonus'}</p><p className="muted">{ar?'حوّل الرصيد النقدي المؤهل إلى رصيد سبوبة مغلق، صالح ٦٠ يوماً.':'Convert eligible cash to closed-loop SBOBA credit, valid for 60 days.'}</p></div><button className="primary" disabled={busy||cash<=convertedCash} onClick={()=>void convertCash()}>{ar?'حوّل الآن':'Convert cash +10%'}</button></section>
     <section className="panel partner-share">
      <div><p className="eyebrow">{ar?'مستوى الشريك':'PARTNER TIER'}</p><h2>{tierLabel(currentTier)} · {rate}%</h2><p className="muted">{ar?'العقد':'Contract'} · {contractDaysRemaining>0?(ar?`نشط · متبقي ${new Intl.NumberFormat('ar-EG').format(contractDaysRemaining)} يوماً`:`Active · ${contractDaysRemaining} days remaining`):(ar?'انتهت المدة':'Expired')} · {ar?'صالح حتى':'valid until'} {new Date(summary.valid_until).toLocaleDateString(ar?'ar-EG':'en-US')}</p></div>
      <label>{ar?'رمز إحالتك':'Your referral code'}<input className="field" readOnly dir="ltr" value={summary.referral_code}/></label>
-     <div className="actions"><button className="primary" onClick={()=>void share()}><Share2 size={17}/>{ar?'مشاركة رابط الانضمام':'Share join link'}</button><button className="secondary" onClick={()=>void copy()}><Copy size={17}/>{ar?'نسخ رابط الانضمام':'Copy join link'}</button><button className="secondary" onClick={()=>void copyMosta()}><Copy size={17}/>{ar?'نسخ رابط موستا':'Copy Mosta link'}</button></div>
-     <div className="partner-referral-qr"><Image src={referralQr} width={160} height={160} alt={ar?'رمز QR لرابط الانضمام مع الإحالة':'Referral join QR code'} unoptimized/><strong>{ar?'شريك معتمد لدى فوموديل':'Verified FomoDeal partner'}</strong><small>{ar?`الإحالة صالحة حتى ${new Date(summary.valid_until).toLocaleDateString('ar-EG')}`:`Attribution valid until ${new Date(summary.valid_until).toLocaleDateString('en-US')}`}</small><button type="button" className="secondary" onClick={downloadReferralQr}><Copy size={15}/>{ar?'تنزيل QR':'Download QR'}</button></div>
+     <div className="actions"><button className="primary" onClick={()=>void share()}><Share2 size={17}/>{ar?'مشاركة رابط الانضمام':'Share join link'}</button><button className="secondary" onClick={()=>void copy()}><Copy size={17}/>{ar?'نسخ رابط الانضمام':'Copy join link'}</button><button className="secondary" onClick={()=>void copySboba()}><Copy size={17}/>{ar?'نسخ رابط سبوبة':'Copy SBOBA link'}</button></div>
+     <div className="partner-referral-qr"><Image src={referralQr} width={160} height={160} alt={ar?'رمز QR لرابط الانضمام مع الإحالة':'Referral join QR code'} unoptimized/><strong>{ar?'شريك معتمد لدى سبوبة':'Verified SBOBA partner'}</strong><small>{ar?`الإحالة صالحة حتى ${new Date(summary.valid_until).toLocaleDateString('ar-EG')}`:`Attribution valid until ${new Date(summary.valid_until).toLocaleDateString('en-US')}`}</small><button type="button" className="secondary" onClick={downloadReferralQr}><Copy size={15}/>{ar?'تنزيل QR':'Download QR'}</button></div>
     </section>
     <section className="panel partner-tier-grid" aria-label={ar?'مستويات العمولة':'Commission tiers'}>
      {([['certified',15],['gold',22],['diamond',30]] as const).map(([tier,value])=><article className={currentTier===tier?'active':''} key={tier}><strong>{tierLabel(tier)}</strong><span>{value}%</span></article>)}
 
     </section>
     {team?.is_team_member&&<section className="panel partner-team-card"><p className="eyebrow">{ar?'عمليات الفريق':'FIELD TEAM'}</p><h2>{team.active_stores} / {team.stores} {ar?'متجر مفعّل':'activated stores'}</h2>
-     {memberCode&&<><p className="muted">{ar?'رابط تفعيل المتجر':'Store activation link'}</p><code dir="ltr">https://fomodeal.com/team/{memberCode}</code><Link className="pill" href={'/team/'+memberCode}>{ar?'فتح معالج التفعيل':'Open activation wizard'}</Link></>}
+     {memberCode&&<><p className="muted">{ar?'رابط تفعيل المتجر':'Store activation link'}</p><code dir="ltr">https://sboba.com/team/{memberCode}</code><Link className="pill" href={'/team/'+memberCode}>{ar?'فتح معالج التفعيل':'Open activation wizard'}</Link></>}
     </section>}
     <section className="panel partner-share">
      <div><h2>{ar?'بطاقة المحفظة':'Wallet pass'}</h2><p className="muted">{walletPassUrl?(ar?'أضف بطاقة الشريك إلى محفظتك.':'Add your partner card to a digital wallet.'):(ar?'إصدار بطاقات Apple وGoogle Wallet يحتاج تهيئة مُصدِر بطاقات.':'Apple and Google Wallet passes need a configured pass issuer.')}</p></div>
@@ -121,7 +121,7 @@ export function PartnerHub(){
     </section>
    </>}
    <section className="panel partner-earnings"><div className="section-heading"><h2>{ar?'الأرباح المباشرة':'Live earnings'}</h2><button className={soundEnabled?'primary':'secondary'} onClick={()=>setSoundEnabled(!soundEnabled)}><Bell size={16}/>{soundEnabled?(ar?'الصوت مفعّل':'Sound on'):(ar?'فعّل رنين Cha‑Ching':'Enable Cha‑Ching')}</button></div>
-    {!entries.length?<p className="muted">{ar?'ستظهر الأرباح بعد اكتمال طلب مؤهل.':'Earnings appear after an eligible order is completed.'}</p>:entries.map(entry=><article className="partner-earning-row" key={entry.id}><div><strong>{entry.bucket==='cash'?(ar?'نقدي':'Cash'):(ar?'رصيد فوموديل':'FomoDeal credit')}</strong><small className="muted">{entry.source==='team'?(ar?'متجر من الفريق':'Field team store'):entry.level===2?(ar?'المستوى الثاني':'Tier 2'):(ar?'إحالة':'Referral')} · {new Date(entry.created_at).toLocaleString(ar?'ar-EG':'en-US')}</small></div><strong className="price">+{money(entry.amount_piasters,locale)}</strong></article>)}
+    {!entries.length?<p className="muted">{ar?'ستظهر الأرباح بعد اكتمال طلب مؤهل.':'Earnings appear after an eligible order is completed.'}</p>:entries.map(entry=><article className="partner-earning-row" key={entry.id}><div><strong>{entry.bucket==='cash'?(ar?'نقدي':'Cash'):(ar?'رصيد سبوبة':'SBOBA credit')}</strong><small className="muted">{entry.source==='team'?(ar?'متجر من الفريق':'Field team store'):entry.level===2?(ar?'المستوى الثاني':'Tier 2'):(ar?'إحالة':'Referral')} · {new Date(entry.created_at).toLocaleString(ar?'ar-EG':'en-US')}</small></div><strong className="price">+{money(entry.amount_piasters,locale)}</strong></article>)}
    </section>
    <button className="secondary" disabled={busy} onClick={()=>void refresh()}><RefreshCw size={16}/>{ar?'تحديث المحفظة':'Refresh wallet'}</button>
   </>}

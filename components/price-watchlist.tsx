@@ -79,7 +79,7 @@ export function PriceWatchlistPage() {
     if (!('Notification' in window)) { setMessage(ar ? 'إشعارات المتصفح غير مدعومة.' : 'Browser notifications are not supported.'); return; }
     const permission = Notification.permission === 'default' ? await Notification.requestPermission() : Notification.permission;
     setNotifications(permission === 'granted');
-    setMessage(permission === 'granted' ? (ar ? 'ستصلك تنبيهات السعر أثناء فتح فوموديل.' : 'Price alerts are on while FomoDeal is open.') : (ar ? 'لم يتم تفعيل التنبيهات.' : 'Notifications were not enabled.'));
+    setMessage(permission === 'granted' ? (ar ? 'ستصلك تنبيهات السعر أثناء فتح سبوبة.' : 'Price alerts are on while SBOBA is open.') : (ar ? 'لم يتم تفعيل التنبيهات.' : 'Notifications were not enabled.'));
   }
   const byId = new Map(current.map(row => [row.id, row]));
   return <main className="watchlist-page" dir={ar ? 'rtl' : 'ltr'}>

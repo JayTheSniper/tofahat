@@ -1,6 +1,4 @@
 'use client';
-import Link from 'next/link';
-import { HeaderMenu } from './header-menu';
 import { createContext, useContext, useEffect, useState, Suspense } from 'react';
 import type { Locale } from '@/lib/market';
 import { MascotProvider } from './mascot-motion';
@@ -8,30 +6,24 @@ import { RegionalProvider } from './regional-settings';
 import { ReferralCapture } from './referral-capture';
 import { ActionSheetProvider } from './action-sheet';
 import { LegalConsentRecorder } from './legal-consent-recorder';
-import { PwaInstallPrompt } from './pwa-install-prompt';
-import { BellEntrySplash } from './fomo-bell';
-import { usePathname } from 'next/navigation';
-import { Sparkles, Wallet, Store } from 'lucide-react';
-import { HomeCategoryLinks } from './market-top-switcher';
-import { RouteShareButton } from './route-share-button';
-import { SaleTagIcon } from './sale-tag-icon';
+import { SiteHeader } from './site-header';
+import { BottomNav } from './bottom-nav';
 
 const LocaleContext = createContext<Locale>('ar');
 export function useLocale() { return useContext(LocaleContext); }
-function BottomTabs({locale}:{locale:Locale}){
-  const pathname=usePathname();
-  return <nav className="app-tab-bar" aria-label={locale==='ar'?'التنقل الرئيسي':'Main navigation'}>
-    <Link href="/" aria-current={pathname==='/'?'page':undefined}><Sparkles size={19}/><span>{locale==='ar'?'المساعد الذكي ✨':'Smart assistant ✨'}</span></Link>
-    <Link href="/market" aria-current={pathname==='/market'||pathname.startsWith('/category/')?'page':undefined}><Store size={19}/><span>{locale==='ar'?'السوق':'Market'}</span></Link>
-    <Link href="/drops" aria-current={pathname==='/category/sale'||pathname==='/drops'?'page':undefined}><SaleTagIcon size={23}/><span>{locale==='ar'?'فومو كاش ⚡':'Fomo Cash ⚡'}</span></Link>
-    <Link href="/wallet" aria-current={pathname==='/wallet'?'page':undefined}><Wallet size={19}/><span>{locale==='ar'?'طلباتي':'My orders'}</span></Link>
-  </nav>;
-}
 export function Site({ children }: { children: React.ReactNode }) {
   const [locale, setLocale] = useState<Locale>('ar');
   useEffect(() => {
-    const saved = localStorage.getItem('tofahat-locale');
-    if (saved === 'en' || saved === 'ar') queueMicrotask(()=>setLocale(saved));
+    try {
+      const firstSessionLoad = !sessionStorage.getItem('sboba-session-boot-v1');
+      const saved = localStorage.getItem('tofahat-locale');
+      const next: Locale = firstSessionLoad ? 'ar' : saved === 'en' ? 'en' : 'ar';
+      if (firstSessionLoad) {
+        localStorage.setItem('tofahat-locale', 'ar');
+        sessionStorage.setItem('sboba-session-boot-v1', '1');
+      }
+      queueMicrotask(() => setLocale(next));
+    } catch { queueMicrotask(() => setLocale('ar')); }
   }, []);
   useEffect(() => {
     document.documentElement.lang = locale;
@@ -53,13 +45,10 @@ export function Site({ children }: { children: React.ReactNode }) {
   }
   return <LocaleContext.Provider value={locale}>
     <MascotProvider><RegionalProvider ar={locale==='ar'}><ActionSheetProvider ar={locale==='ar'}><Suspense fallback={null}><ReferralCapture/></Suspense><LegalConsentRecorder/><div className="shell">
-      <header className="header"><HeaderMenu locale={locale} onToggle={toggle}/><Suspense fallback={null}><RouteShareButton locale={locale}/></Suspense></header>
-      <PwaInstallPrompt/>
-      <Suspense fallback={null}><HomeCategoryLinks locale={locale}/></Suspense>
+      <SiteHeader locale={locale} onToggle={toggle}/>
       {children}
-      <Suspense fallback={null}><BottomTabs locale={locale}/></Suspense>
+      <Suspense fallback={null}><BottomNav locale={locale}/></Suspense>
     </div>
-    <BellEntrySplash/>
     </ActionSheetProvider></RegionalProvider></MascotProvider>
   </LocaleContext.Provider>;
 }

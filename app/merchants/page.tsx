@@ -1,90 +1,33 @@
 'use client';
 
-import Image from 'next/image';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
-import { Home, QrCode, Search, Store, UserRound } from 'lucide-react';
+import { Store } from 'lucide-react';
 import { InstantLaunchpad } from '@/components/instant-launchpad';
+import { useLocale } from '@/components/site';
 
 export default function MerchantPage() {
-  const pathname = usePathname();
-  const [language, setLanguage] = useState<'ar' | 'en'>('ar');
-  const ar = language === 'ar';
-
-  useEffect(() => {
-    let next: 'ar' | 'en' = 'ar';
-    try {
-      const bootKey = 'fomodeal-ar-first-load-v1';
-      const firstLoad = !window.sessionStorage.getItem(bootKey);
-      next = firstLoad ? 'ar' : window.localStorage.getItem('tofahat-locale') === 'en' ? 'en' : 'ar';
-      if (firstLoad) {
-        window.localStorage.setItem('tofahat-locale', 'ar');
-        window.sessionStorage.setItem(bootKey, '1');
-      }
-    } catch { next = 'ar'; }
-    const timer = window.setTimeout(() => {
-      const button = document.querySelector<HTMLButtonElement>('.locale-toggle-pill');
-      const currentIsEnglish = button?.getAttribute('aria-label') === 'التبديل إلى العربية';
-      if (button && currentIsEnglish !== (next === 'en')) button.click();
-      document.documentElement.lang = next;
-      document.documentElement.dir = next === 'ar' ? 'rtl' : 'ltr';
-      setLanguage(next);
-    }, 0);
-    return () => window.clearTimeout(timer);
-  }, []);
-
-  function toggleLanguage() {
-    const next: 'ar' | 'en' = ar ? 'en' : 'ar';
-    setLanguage(next);
-    try { window.localStorage.setItem('tofahat-locale', next); } catch { /* The page still switches when storage is unavailable. */ }
-    document.documentElement.lang = next;
-    document.documentElement.dir = next === 'ar' ? 'rtl' : 'ltr';
-    const button = document.querySelector<HTMLButtonElement>('.locale-toggle-pill');
-    const currentIsEnglish = button?.getAttribute('aria-label') === 'التبديل إلى العربية';
-    if (button && currentIsEnglish !== (next === 'en')) button.click();
-  }
+  const ar = useLocale() === 'ar';
 
   return <div className="wf-merchant" dir={ar ? 'rtl' : 'ltr'}>
-    <header className="wf-header">
-      <Link className="wf-brand" href="/" aria-label={ar ? 'فوموديل، الرئيسية' : 'FomoDeal home'}>
-        <Image src="/brand/app-icon-yellow.png" alt="" width={38} height={38} priority />
-        <span>{ar ? 'فوموديل' : 'FomoDeal'}</span>
-      </Link>
-      <div className="wf-header-actions">
-        <Link className="wf-header-partner" href="/partner"><QrCode size={17}/><span>{ar ? 'شريك' : 'Partner'}</span></Link>
-        <Link className="wf-header-sell" href="#wf-launch"><Store size={17}/><span>{ar ? 'ابدأ البيع' : 'Start selling'}</span></Link>
-        <button type="button" className="wf-language" onClick={toggleLanguage}>{ar ? 'EN' : 'ع'}</button>
-        <Link className="wf-profile" href="/profile" aria-label={ar ? 'الملف الشخصي' : 'Profile'}><UserRound size={19}/></Link>
-      </div>
-    </header>
-
     <div className="wf-merchant-content">
       <section className="wf-seller-hero">
         <div className="wf-seller-copy">
-          <p className="wf-seller-eyebrow">{ar ? 'فوموديل للبائعين' : 'FOMODEAL FOR SELLERS'}</p>
-          <h1>{ar ? <>بيع مباشر.<br/>نمو أسرع.</> : <>Sell live.<br/>Grow fast.</>}</h1>
-          <p>{ar ? 'قابل مجتمعاً جديداً من المشترين واعرض منتجاتك في لحظات.' : 'Meet a new community of shoppers and list your products in minutes.'}</p>
+          <p className="wf-seller-eyebrow">{ar ? 'سبوبة للتجار' : 'SBOBA FOR SELLERS'}</p>
+          <h1>{ar ? <>بيع بسهولة.<br/>من أول دقيقة.</> : <>Sell simply.<br/>From day one.</>}</h1>
+          <p>{ar ? 'نظام كاشير ومخزون وفواتير ضمان أوتوماتيك على واتساب وإيميل عميلك — مجاناً ١٠٠٪ للأبد 🧾📲' : 'Point of sale, inventory and automatic warranty invoices by WhatsApp and email — 100% free, forever 🧾📲'}</p>
           <a href="#wf-launch" className="wf-seller-cta">{ar ? 'ابدأ إضافة منتج' : 'Post your first product'}<span aria-hidden="true">››</span></a>
         </div>
-        <div className="wf-seller-preview" aria-hidden="true">
-          <div className="wf-parcel">📦</div>
-          <div className="wf-sales-card"><span>{ar ? 'مثال لواجهة متجرك' : 'Sample store dashboard'}</span><strong>12,000 <small>{ar ? 'ج.م' : 'EGP'}</small></strong><div><i/><i/><i/><i/><i/><i/><i/></div><b>{ar ? 'جاهز للبيع' : 'Ready to sell'} <span>✓</span></b></div>
+        <div className="wf-seller-preview">
+          <div className="wf-sales-card"><span>{ar ? 'عرض التاجر المؤسس' : 'Founding seller offer'}</span><strong>{ar ? '٠٪ عمولة' : '0% commission'}</strong><p>{ar ? 'لأول ٣٠ يوماً — ثم من ٥٪ إلى ٢.٥٪ فقط' : 'For the first 30 days — then only 5% down to 2.5%'}</p><b>{ar ? 'واتساب · إيميل · ضمان' : 'WhatsApp · Email · Warranty'} <span>✓</span></b></div>
         </div>
       </section>
 
+      <p className="wf-commission-line">{ar ? '0% عمولة للتجار المؤسسين لأول 30 يوماً — ثم من 5% إلى 2.5% فقط' : '0% commission for founding sellers for the first 30 days — then only 5% down to 2.5%'}</p>
+
       <section className="wf-launch-section" id="wf-launch" aria-labelledby="wf-launch-title">
-        <header className="wf-launch-heading"><span className="wf-launch-icon"><Store size={20}/></span><div><h2 id="wf-launch-title">{ar ? 'ابدأ بمنتجاتك' : 'Start with your products'}</h2><p>{ar ? 'أضف صوراً ومعلومات المنتج، ثم راجع إعلانك قبل النشر.' : 'Add product photos and details, then review your listing before publishing.'}</p></div></header>
+        <header className="wf-launch-heading"><span className="wf-launch-icon"><Store size={20}/></span><div><h2 id="wf-launch-title">{ar ? 'تفعيل عبر الهاتف والواتساب في ١٠ ثوانٍ' : 'Phone and WhatsApp setup in 10 seconds'}</h2><p>{ar ? 'أدخل رقم واتسابك، ثم أضف صورة المنتج وسعره وانشره.' : 'Add your WhatsApp number, then post a product photo and price.'}</p></div></header>
         <InstantLaunchpad />
       </section>
     </div>
-
-    <nav className="wf-bottom-nav" aria-label={ar ? 'التنقل الرئيسي' : 'Main navigation'}>
-      <Link href="/" aria-current={pathname === '/' ? 'page' : undefined}><Home size={20}/><span>{ar ? 'الرئيسية' : 'Home'}</span></Link>
-      <Link href="/market" aria-current={pathname === '/market' ? 'page' : undefined}><Search size={20}/><span>{ar ? 'تصفّح' : 'Browse'}</span></Link>
-      <Link href="/merchants" aria-current={pathname === '/merchants' ? 'page' : undefined}><Store size={20}/><span>{ar ? 'بيع' : 'Sell'}</span></Link>
-      <Link href="/profile" aria-current={pathname === '/profile' ? 'page' : undefined}><UserRound size={20}/><span>{ar ? 'حسابي' : 'Account'}</span></Link>
-    </nav>
 
     <style jsx global>{`
       body:has(.wf-merchant){background:#09090a;color:#f6f6f4}

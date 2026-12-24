@@ -26,7 +26,7 @@ export function VerifiedUpgrade() {
   }catch{setMessage(ar?'تعذر إرسال المستند.':'Could not submit the document.');}finally{setBusy(false);}
  }
  return <section className="panel commerce-checkout">
-  <h2><BadgeCheck size={21}/> FomoDeal Verified</h2>
+  <h2><BadgeCheck size={21}/> SBOBA Verified</h2>
   <p>{ar?'أرسل الهوية أو السجل التجاري للمراجعة ثم فعّل الاشتراك.':'Submit an ID or business license for review, then activate the subscription.'}</p>
   {status&&<p className="muted">{ar?'حالة المراجعة':'Review status'} · {status}</p>}
   {available?<><label>{ar?'نوع المستند':'Document type'}<select className="field" value={type} onChange={e=>setType(e.target.value)}>

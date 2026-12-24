@@ -160,7 +160,7 @@ export function BookingStyleExplorer({initialSort='rating',categoryPage,fomoCash
  }
  const featuredCashItem=fomoCash?visible.find(item=>!item.demo):undefined;
  return <main className={'booking-explorer'+(fomoCash?' booking-explorer-cash':'')}>
-  <header className={'booking-intro'+(fomoCash?' booking-cash-intro':'')}><div><span className="booking-kicker"><Store size={15}/>{fomoCash?(ar?'فومو كاش ⚡':'FOMO CASH ⚡'):(ar?'السوق':'Market')}</span>
+  <header className={'booking-intro'+(fomoCash?' booking-cash-intro':'')}><div><span className="booking-kicker"><Store size={15}/>{fomoCash?(ar?'حدث سبوبة ⚡':'FOMO CASH ⚡'):(ar?'السوق':'Market')}</span>
    <h1>{fomoCash?(ar?'سعر واضح. شراء أسرع.':'Clear prices. Faster checkout.'):(ar?'اكتشف منتجات المتاجر القريبة':'Find products from nearby stores')}</h1>
    <p>{fomoCash?(ar?'عروض متاحة الآن، مع السعر والمخزون والتفاعل المباشر حين تتوفر بياناته.':'Available offers with clear pricing, real stock, and live activity when available.'):(ar?'ابحث، قارن الأسعار، واختر المنتج والمتجر المناسبين.':'Search, compare prices, and choose the right product and store.')}</p>
   </div></header>
@@ -177,7 +177,7 @@ export function BookingStyleExplorer({initialSort='rating',categoryPage,fomoCash
     <div className="booking-pills">{sorts.map(item=><button type="button" key={item.id} className={'booking-pill '+(sort===item.id?'is-active':'')} aria-pressed={sort===item.id} onClick={()=>setSort(item.id)}>{item[locale]}</button>)}</div>
    </div>
   </section>
-  <div className="booking-results-heading"><h2>{ar?'منتجات السوق':'Market products'}</h2><span>{visible.length} {ar?'منتج':'products'}</span><ShareButton path={pathname||'/market'} shareText={ar?'اكتشف منتجات السوق على فوموديل':'Explore market products on FomoDeal'}/></div>
+  <div className="booking-results-heading"><h2>{ar?'منتجات السوق':'Market products'}</h2><span>{visible.length} {ar?'منتج':'products'}</span><ShareButton path={pathname||'/market'} shareText={ar?'اكتشف منتجات السوق على سبوبة':'Explore market products on SBOBA'}/></div>
   {visible.length?<div className="booking-product-grid">{visible.map(item=>{
    const sale=item.tier==='sale'||(item.original_price_piasters!==null&&item.original_price_piasters>item.price_piasters);
    const storeHref='/store/'+encodeURIComponent(item.store_slug);
@@ -202,7 +202,7 @@ export function BookingStyleExplorer({initialSort='rating',categoryPage,fomoCash
      {!item.demo&&<WatchPriceButton item={item}/>}
      <span className="booking-location">{item.distance_km!==null?<>{ar?'على بُعد':'About'} {new Intl.NumberFormat(locale==='ar'?'ar-EG':'en-US',{maximumFractionDigits:1}).format(item.distance_km)} {ar?'كم':'km'} · </>:''}{item.location||item.city}</span>
      {item.warranty&&<span className="booking-trust-pill">{item.demo?(ar?'ضمان توضيحي':'Illustrative warranty'):(ar?'ضمان المتجر':'Store warranty')} 🛡️</span>}
-     {item.boosted&&<span className="booking-boost-note">{ar?'فوموديل بوست':'FomoDeal Boost'}</span>}
+     {item.boosted&&<span className="booking-boost-note">{ar?'سبوبة بوست':'SBOBA Boost'}</span>}
      <Link className="primary booking-buy" href={checkoutHref}>{ar?'تابع الشراء':'Continue to checkout'}</Link>
     </div>
    </article>;

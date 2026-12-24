@@ -3,7 +3,7 @@ import { Suspense } from 'react';
 import { TeamActivationWizard } from '@/components/team-activation';
 import { serviceSupabase } from '@/lib/supabase-request';
 
-export const metadata={title:'Store activation | FomoDeal',description:'Activate a merchant store with a verified field team member.'};
+export const metadata={title:'Store activation | SBOBA',description:'Activate a merchant store with a verified field team member.'};
 
 export default function Page({params}:{params:Promise<{member:string}>}){
  return <Suspense fallback={<main className="team-activation-page"><p role="status">Loading store activation…</p></main>}><Activation params={params}/></Suspense>;

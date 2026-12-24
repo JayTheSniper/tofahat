@@ -20,7 +20,7 @@ export async function POST(request: Request) {
   const listing = listingRow as { title?: string | null; currency?: string | null } | null;
   if (!listing) return Response.json({ error: 'Listing unavailable.' }, { status: 404 });
   const currency = String(listing.currency || 'EGP').toUpperCase();
-  if (!['EGP', 'SAR'].includes(currency)) return Response.json({ error: 'FomoDeal Shield supports EGP and SAR orders.' }, { status: 409 });
+  if (!['EGP', 'SAR'].includes(currency)) return Response.json({ error: 'SBOBA Shield supports EGP and SAR orders.' }, { status: 409 });
   const amount = Number(order.buyer_total_due_piasters);
   if (!Number.isSafeInteger(amount) || amount < 100 || amount > 50_000_000) return Response.json({ error: 'Order amount is outside the supported authorization range.' }, { status: 409 });
 
@@ -29,7 +29,7 @@ export async function POST(request: Request) {
     p_order: body.orderId, p_provider: provider, p_idempotency: randomUUID(),
   });
   const hold = holdValue as { hold_id?: string } | null;
-  if (holdError || !hold?.hold_id) return Response.json({ error: 'Could not prepare the authorization hold. Apply the FomoDeal Shield migration and check the order state.' }, { status: 409 });
+  if (holdError || !hold?.hold_id) return Response.json({ error: 'Could not prepare the authorization hold. Apply the SBOBA Shield migration and check the order state.' }, { status: 409 });
 
   if (provider === 'sandbox') {
     if (process.env.FOMO_SHIELD_SANDBOX !== 'true') return Response.json({ error: 'Sandbox mode is disabled. Configure a payment provider.' }, { status: 503 });
@@ -46,7 +46,7 @@ export async function POST(request: Request) {
   if (!process.env.STRIPE_SECRET_KEY || !/^acct_[A-Za-z0-9]+$/.test(connectedAccount)) {
     return Response.json({ error: 'Stripe authorization requires a configured Stripe key and an eligible connected seller account.' }, { status: 503 });
   }
-  const origin = process.env.NEXT_PUBLIC_SITE_URL || 'https://fomodeal.com';
+  const origin = process.env.NEXT_PUBLIC_SITE_URL || 'https://sboba.com';
   const form = new URLSearchParams({
     mode: 'payment',
     success_url: `${origin}/wallet?shield=return&order=${encodeURIComponent(body.orderId)}`,
@@ -54,7 +54,7 @@ export async function POST(request: Request) {
     'line_items[0][quantity]': '1',
     'line_items[0][price_data][currency]': currency.toLowerCase(),
     'line_items[0][price_data][unit_amount]': String(amount),
-    'line_items[0][price_data][product_data][name]': String(listing.title || 'FomoDeal order').slice(0, 100),
+    'line_items[0][price_data][product_data][name]': String(listing.title || 'SBOBA order').slice(0, 100),
     'payment_intent_data[capture_method]': 'manual',
     'payment_intent_data[metadata][order_id]': body.orderId,
     'metadata[order_id]': body.orderId,

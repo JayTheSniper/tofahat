@@ -59,11 +59,11 @@ export function MerchantPortal(){
  async function copy(){
   try{await navigator.clipboard.writeText(secret);setMessage(ar?'تم نسخ المفتاح.':'API key copied.');}catch{setMessage(ar?'حدّد المفتاح وانسخه يدوياً.':'Select and copy the key manually.');}
  }
- if(!signedIn)return <main className="merchant-page"><MerchantGrowthPitch/><header className="merchant-heading"><span className="merchant-icon"><Store size={22}/></span><div><p className="eyebrow">{ar?'بوابة التجار':'MERCHANT PORTAL'}</p><h1>{ar?'بوابة المتاجر وFomoOS':'Storefront and FomoOS'}</h1></div></header><section className="account-section" id="merchant-account"><LegalConsent checked={consent} onChange={setConsent}/><CompactSignIn consent={consent}/></section></main>;
+ if(!signedIn)return <main className="merchant-page"><MerchantGrowthPitch/><header className="merchant-heading"><span className="merchant-icon"><Store size={22}/></span><div><p className="eyebrow">{ar?'بوابة التجار':'MERCHANT PORTAL'}</p><h1>{ar?'بوابة المتاجر وSBOBA':'Storefront and SBOBA'}</h1></div></header><section className="account-section" id="merchant-account"><LegalConsent checked={consent} onChange={setConsent}/><CompactSignIn consent={consent}/></section></main>;
  return <main className="merchant-page">
   <MerchantGrowthPitch/>
   <header className="merchant-heading"><span className="merchant-icon"><Store size={22}/></span><div><p className="eyebrow">{ar?'بوابة التجار':'MERCHANT PORTAL'}</p><h1>{ar?'صفِّ المخزون بسوق سريع':'Move clearance stock with a flash market'}</h1></div></header>
-  <p className="merchant-capability-note" role="note">{ar?'FomoOS مجاني: مخزون ومبيعات مباشرة وإيصالات ضمان رقمية عبر واتساب.':'FomoOS is free: inventory, live sales, and digital WhatsApp warranty receipts.'}</p>
+  <p className="merchant-capability-note" role="note">{ar?'SBOBA مجاني: مخزون ومبيعات مباشرة وإيصالات ضمان رقمية عبر واتساب.':'SBOBA is free: inventory, live sales, and digital WhatsApp warranty receipts.'}</p>
   <p className="muted">{ar?'اربط متجرك عبر مفتاح محدود الصلاحية، أو استورد ملف JSON/CSV عام. يُقبل حتى ٥٠ منتجاً في الطلب.':'Connect with a scoped key, or import a public JSON/CSV feed. Up to 50 products per request.'}</p>
   <section className="merchant-card" id="merchant-account">
    <h2>{ar?'إنشاء اتصال المتجر':'Create a store connection'}</h2>
@@ -84,7 +84,7 @@ export function MerchantPortal(){
    {account&&<p className="muted">{ar?'حالة المتجر':'Store status'}: {account.status}</p>}
    <Link className="pill" href="/terms">{ar?'شروط استخدام التجار':'Merchant terms'}</Link>
   </section>
-  <section className="merchant-card fomoos-pro-card"><h2><Crown size={20}/> {ar?'باقة FomoOS Pro 👑':'FomoOS Pro 👑'}</h2><strong className="price">299 EGP / 99 SAR {ar?'شهرياً':'/ month'}</strong><p>{ar?'رادار أسعار المنافسين بالذكاء الاصطناعي واستعادة السلات تلقائياً عبر واتساب.':'AI Competitor Price Radar and automated WhatsApp cart recovery.'}</p><p className="muted">{ar?'التفعيل متوقف حتى ربط مصدر أسعار موثوق وواجهة WhatsApp Business الرسمية.':'Activation is pending a trusted price feed and the official WhatsApp Business API connection.'}</p><button type="button" className="secondary" disabled>{ar?'التكاملات غير متصلة':'Integrations not connected'}</button></section>
+  <section className="merchant-card fomoos-pro-card"><h2><Crown size={20}/> {ar?'باقة SBOBA Pro 👑':'SBOBA Pro 👑'}</h2><strong className="price">299 EGP / 99 SAR {ar?'شهرياً':'/ month'}</strong><p>{ar?'رادار أسعار المنافسين بالذكاء الاصطناعي واستعادة السلات تلقائياً عبر واتساب.':'AI Competitor Price Radar and automated WhatsApp cart recovery.'}</p><p className="muted">{ar?'التفعيل متوقف حتى ربط مصدر أسعار موثوق وواجهة WhatsApp Business الرسمية.':'Activation is pending a trusted price feed and the official WhatsApp Business API connection.'}</p><button type="button" className="secondary" disabled>{ar?'التكاملات غير متصلة':'Integrations not connected'}</button></section>
   {account&&<><MerchantHubOverview merchantId={account.id} storeName={account.store_name}/><MerchantPos merchantId={account.id}/><MerchantSales merchantId={account.id}/><MerchantDailyServices merchantId={account.id} storeName={account.store_name}/><MerchantBoostBudget merchantId={account.id}/><MerchantTradeInCredits/><MerchantGiveawayManager/></>}
   {message&&<p role="status" className="panel">{message}</p>}
   <button type="button" className="pill" onClick={()=>void refresh()}><RefreshCw size={15}/>{ar?'تحديث الحالة':'Refresh status'}</button>

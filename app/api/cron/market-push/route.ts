@@ -35,7 +35,7 @@ export async function GET(request:Request){
   const results=await Promise.all(batch.map(async({raw,item})=>{
   const receipt=await db.from('market_push_deliveries').insert({subscription_id:raw.id,auction_id:item.id}).select('id').maybeSingle();
   if(receipt.error||!receipt.data)return 'skipped';
-  try{const response=await sendWebPush(raw.subscription,JSON.stringify({title:'بدأ سوق يهمك',body:item.title,url:item.listing_id?'/listing/'+item.listing_id:'/',tag:'market-start-'+item.id,icon:'/brand/fomodeal-bell.png'}));
+  try{const response=await sendWebPush(raw.subscription,JSON.stringify({title:'بدأ سوق يهمك',body:item.title,url:item.listing_id?'/listing/'+item.listing_id:'/',tag:'market-start-'+item.id,icon:'/brand/app-icon-yellow.png'}));
    if(response.ok)return 'sent';if(response.status===404||response.status===410)await db.from('market_push_subscriptions').update({active:false}).eq('id',raw.id);return 'failed';
   }catch{return 'failed';}
   }));

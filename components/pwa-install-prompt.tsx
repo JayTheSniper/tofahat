@@ -57,14 +57,14 @@ export function PwaInstallPrompt(){
   }catch{setAlertStatus(ar?'تعذر حفظ الاشتراك. حاول مجدداً.':'Could not save your subscription. Please try again.');}
  }
  const nativeUrl=platform==='ios'?iosStore:platform==='android'?androidStore:'';
- return <>{!pillHidden&&<div className="smart-install-banner"><button className="smart-install-pill" type="button" onClick={()=>window.dispatchEvent(new Event('fomodeal-install'))}><ArrowDownToLine size={16}/>{ar?'نزّل تطبيق فوموديل':'Get FomoDeal'}</button><button className="smart-install-dismiss" type="button" onClick={()=>setPillHidden(true)} aria-label={ar?'إخفاء':'Dismiss'}><X size={15}/></button></div>}<dialog ref={dialog} className="action-sheet install-sheet" onClick={e=>{if(e.target===e.currentTarget)dialog.current?.close();}}>
+ return <>{!pillHidden&&<div className="smart-install-banner"><button className="smart-install-pill" type="button" onClick={()=>window.dispatchEvent(new Event('fomodeal-install'))}><ArrowDownToLine size={16}/>{ar?'نزّل تطبيق سبوبة':'Get SBOBA'}</button><button className="smart-install-dismiss" type="button" onClick={()=>setPillHidden(true)} aria-label={ar?'إخفاء':'Dismiss'}><X size={15}/></button></div>}<dialog ref={dialog} className="action-sheet install-sheet" onClick={e=>{if(e.target===e.currentTarget)dialog.current?.close();}}>
   <div className="sheet-inner">
-   <div className="sheet-header"><strong>{ar?'تطبيق فوموديل':'Get FomoDeal'}</strong>
+   <div className="sheet-header"><strong>{ar?'تطبيق سبوبة':'Get SBOBA'}</strong>
     <button type="button" className="pill" onClick={()=>dialog.current?.close()} aria-label={ar?'إغلاق':'Close'}><X size={18}/></button></div>
-   <p className="install-alert-value"><BellRing size={17}/>{ar?'ثبّت تطبيق فوموديل على جهازك الآن لتصلك تنبيهات الأسواق التي تتابعها.':'Install FomoDeal to get alerts when markets you follow start.'}</p>
+   <p className="install-alert-value"><BellRing size={17}/>{ar?'ثبّت تطبيق سبوبة على جهازك الآن لتصلك تنبيهات الأسواق التي تتابعها.':'Install SBOBA to get alerts when markets you follow start.'}</p>
    <button className="secondary" type="button" onClick={()=>void enableAlerts()}><BellRing size={17}/>{ar?'تفعيل تنبيهات السوق':'Enable market alerts'}</button>
    {alertStatus&&<p className="muted" role="status">{alertStatus}</p>}
-   {installed?<p>{ar?'التطبيق مثبت على هذا الجهاز.':'FomoDeal is installed on this device.'}</p>:nativeUrl?
+   {installed?<p>{ar?'التطبيق مثبت على هذا الجهاز.':'SBOBA is installed on this device.'}</p>:nativeUrl?
     <a className="primary install-store-link" href={nativeUrl}><ArrowDownToLine size={18}/>{platform==='ios'?'App Store':'Google Play'}</a>:<>
      {platform==='other'&&iosStore&&<a className="secondary install-store-link" href={iosStore}>App Store</a>}
      {platform==='other'&&androidStore&&<a className="secondary install-store-link" href={androidStore}>Google Play</a>}

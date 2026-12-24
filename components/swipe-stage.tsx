@@ -57,7 +57,7 @@ function NextScheduledDrop({ar,previewTitle,waitingCount=142}:{ar:boolean;previe
     const saved=Number(localStorage.getItem(reminderKey));
     if(saved&&saved<=timestamp){
      if(timestamp-saved<12*60*60*1000&&'Notification' in window&&Notification.permission==='granted')
-      new Notification(ar?'بدأ سوق فوموديل اليومي':'The FomoDeal daily drop is live',{body:ar?'انضم إلى السوق المباشر الآن.':'Join the live market now.',icon:'/brand/fomodeal-bell.png',tag:'fomodeal-daily-drop'});
+      new Notification(ar?'بدأ سوق سبوبة اليومي':'The SBOBA daily drop is live',{body:ar?'انضم إلى السوق المباشر الآن.':'Join the live market now.',icon:'/brand/app-icon-yellow.png',tag:'fomodeal-daily-drop'});
      localStorage.removeItem(reminderKey);
     }
    }catch{}
@@ -85,7 +85,7 @@ function NextScheduledDrop({ar,previewTitle,waitingCount=142}:{ar:boolean;previe
   }catch{setReminderMessage(ar?'تعذر تفعيل الإشعار. شارك موعد السوق عبر WhatsApp.':'Could not enable notifications. Share the drop time on WhatsApp.');dialog.current?.showModal();}
  }
  const title=previewTitle|| (ar?'أحدث الهواتف والإلكترونيات بضمان موثق — يبدأ السعر من ١٬٠٠٠ ج.م':'Latest phones and electronics with verified warranty — from EGP 1,000');
- const shareText=ar?'ذكّرني بموعد السوق اليومي على فوموديل الساعة ٩ مساءً بتوقيت القاهرة: https://fomodeal.com':'Reminder: FomoDeal daily market at 9 PM Cairo time: https://fomodeal.com';
+ const shareText=ar?'ذكّرني بموعد السوق اليومي على سبوبة الساعة ٩ مساءً بتوقيت القاهرة: https://sboba.com':'Reminder: SBOBA daily market at 9 PM Cairo time: https://sboba.com';
  return <section className="next-drop-card" aria-labelledby="next-drop-title">
   <div className="next-drop-topline"><span className="next-drop-live"><i aria-hidden="true"/>{ar?'السوق اليومي المباشر':'Daily live drop'}</span><span className="next-drop-timezone">{ar?'القاهرة':'Cairo'} · 9:00 PM</span></div>
   <div className="next-drop-heading"><div><p className="next-drop-kicker">{ar?'بطاقة السوق القادم':'NEXT SCHEDULED DROP'}</p><h1 id="next-drop-title">{ar?'السوق القادم يبدأ قريباً':'The next live market starts soon'}</h1></div></div>
@@ -140,7 +140,7 @@ function StageShare({item,ar,active}:{item:StageItem;ar:boolean;active:boolean})
  function share(){
   const url=referralUrl(path,code);
   if(navigator.share&&ready){
-   void navigator.share({title:item.title,text:ar?'شاهد أسواق فوموديل ⚡':'See FomoDeal markets ⚡',url})
+   void navigator.share({title:item.title,text:ar?'شاهد أسواق سبوبة ⚡':'See SBOBA markets ⚡',url})
     .catch(e=>{if(!(e instanceof Error&&e.name==='AbortError'))showOptions();});
   }else showOptions();
  }
@@ -206,7 +206,7 @@ function StageSlide({item,active,near,offset,photos,boosted,verified}:{item:Stag
   const key=item.id+':'+lastChange.price+':'+item.end;if(announcedHost.current===key)return;announcedHost.current=key;
   const reverse=item.auctionType==='reverse';
   const saved=reverse&&item.startPrice>0?Math.max(0,Math.floor((item.startPrice-lastChange.price)*100/item.startPrice)):0;
-  const sentence=reverse?(ar?`المذيع الذكي: السعر الآن أقل ${saved} بالمئة من سعر افتتاح الصفقة، ${money(lastChange.price,locale)}.`:`FomoDeal co-host: price is ${saved} percent below the opening ask, ${money(lastChange.price,locale)}.`)
+  const sentence=reverse?(ar?`المذيع الذكي: السعر الآن أقل ${saved} بالمئة من سعر افتتاح الصفقة، ${money(lastChange.price,locale)}.`:`SBOBA co-host: price is ${saved} percent below the opening ask, ${money(lastChange.price,locale)}.`)
    :(ar?`مزايدة جديدة، السعر الحالي ${money(lastChange.price,locale)}.`:`New bid. Current price ${money(lastChange.price,locale)}.`);
   const voice=new SpeechSynthesisUtterance(sentence);voice.lang=ar?'ar-EG':'en-US';voice.rate=.96;window.speechSynthesis.cancel();window.speechSynthesis.speak(voice);
  },[active,ar,item.auctionType,item.end,item.id,item.start,item.startPrice,lastChange,locale,sound]);
@@ -346,9 +346,9 @@ function StageSlide({item,active,near,offset,photos,boosted,verified}:{item:Stag
   </div>
   <div className="stage-shade" aria-hidden="true"/>
   <div className="stage-top-meta">
-   {boosted&&<span className="stage-chip stage-boost-chip">⚡ FomoDeal Boost</span>}
+   {boosted&&<span className="stage-chip stage-boost-chip">⚡ SBOBA Boost</span>}
    <span className="stage-chip stage-live"><i/> {ar?'مباشر':'Live'}</span>
-   {verified&&<span className="stage-chip stage-boost-chip">✓ FomoDeal Verified</span>}
+   {verified&&<span className="stage-chip stage-boost-chip">✓ SBOBA Verified</span>}
    {item.sellerId&&item.sellerName&&<Link className="stage-chip stage-seller-chip" href={'/profile/'+encodeURIComponent(item.sellerId)}><UserRound size={15}/><span>{item.sellerName}</span></Link>}
    <span className={'stage-chip stage-timer'+(secondsRemaining<=15?' is-urgent':'')} dir="ltr">⚡ {now?countdown(item.end,time):'--:--'} <span dir={ar?'rtl':'ltr'}>· {modeLabel}</span></span>
   </div>
@@ -371,7 +371,7 @@ function StageSlide({item,active,near,offset,photos,boosted,verified}:{item:Stag
     <span className="stage-rail-icon"><UserRound size={23}/></span><small>{ar?'البائع':'Seller'}</small></Link>:
     <span className="stage-rail-button stage-rail-muted"><span className="stage-rail-icon"><UserRound size={23}/></span><small>{ar?'البائع':'Seller'}</small></span>}
    <button type="button" className="stage-rail-button" onClick={()=>{reactMascot('ring');openCopilot();}}>
-    <span className="stage-rail-icon"><Sparkles size={23}/></span><small>{ar?'اسأل فوموديل':'Ask FomoDeal'}</small>
+    <span className="stage-rail-icon"><Sparkles size={23}/></span><small>{ar?'اسأل سبوبة':'Ask SBOBA'}</small>
    </button>
   </aside>
   {active&&event==='win'&&<div className="stage-confetti" aria-hidden="true">

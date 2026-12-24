@@ -51,8 +51,8 @@ export function MerchantSales({merchantId}:{merchantId:string}){
  const selected=useMemo(()=>inventory.find(item=>item.id===itemId)||null,[inventory,itemId]);
  const normalizedPhone=phone.trim().replace(/[\s().-]/g,'');
  const phoneIsValid=!normalizedPhone||/^\+[1-9]\d{7,14}$/.test(normalizedPhone);
- const shareUrl=receiptId?`https://fomodeal.com/receipt/${receiptId}`:'';
- const whatsappUrl=receiptPhone&&shareUrl?`https://wa.me/${receiptPhone.replace(/\D/g,'')}?text=${encodeURIComponent((ar?'إيصال الضمان الرقمي من المتجر: ':'Digital warranty receipt from the store: ')+shareUrl+' '+(ar?'تابع الأسواق التي تهمك على فوموديل: ':'Follow markets you care about on FomoDeal: ')+'https://fomodeal.com/download')}`:'';
+ const shareUrl=receiptId?`https://sboba.com/receipt/${receiptId}`:'';
+ const whatsappUrl=receiptPhone&&shareUrl?`https://wa.me/${receiptPhone.replace(/\D/g,'')}?text=${encodeURIComponent((ar?'إيصال الضمان الرقمي من المتجر: ':'Digital warranty receipt from the store: ')+shareUrl+' '+(ar?'تابع الأسواق التي تهمك على سبوبة: ':'Follow markets you care about on SBOBA: ')+'https://sboba.com/download')}`:'';
 
  async function recordSale(){
   if(!selected){setMessage(ar?'أضف كمية للمخزون أولاً.':'Add stock before logging a sale.');return;}

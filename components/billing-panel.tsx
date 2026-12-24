@@ -69,8 +69,8 @@ export function BillingPanel() {
  const sandboxCheckout=!!options&&(options.sandbox||!ready.length||!amount);
  const change=(key:keyof typeof customer,value:string)=>setCustomer(c=>({...c,[key]:value}));
  return <main className="commerce-page">
-  <header className="commerce-heading"><CreditCard size={24}/><div><p className="eyebrow">{ar?'فوموديل':'FOMODEAL'}</p>
-   <h1>{kind==='boost'?'FomoDeal Boost':'FomoDeal Verified'}</h1></div></header>
+  <header className="commerce-heading"><CreditCard size={24}/><div><p className="eyebrow">{ar?'سبوبة':'SBOBA'}</p>
+   <h1>{kind==='boost'?'SBOBA Boost':'SBOBA Verified'}</h1></div></header>
   {sessionId?<section className="panel"><p role="status">{message||(ar?'سجّل الدخول لتأكيد الدفع.':'Sign in to confirm payment.')}</p>
    <Link className="primary" href={kind==='boost'?'/market':'/account'}>{ar?'متابعة':'Continue'}</Link></section>:<>
   <section className="panel commerce-checkout">

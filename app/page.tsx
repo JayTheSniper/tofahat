@@ -2,10 +2,11 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { BadgeCheck, Heart, Home as HomeIcon, MessageCircle, QrCode, Search, Store, UserRound, X } from 'lucide-react';
+import { BadgeCheck, Heart, MessageCircle, X } from 'lucide-react';
 import { MuseCommerceThread } from '@/components/muse-commerce-thread';
+import { useLocale } from '@/components/site';
 import { getSupabase } from '@/lib/supabase';
 
 type Category = 'all' | 'live' | 'phones' | 'watches' | 'perfume' | 'sale';
@@ -42,43 +43,28 @@ const products: Product[] = [
 ];
 
 const filterOptions: Array<{ id: Category; ar: string; en: string }> = [
-  { id: 'all', ar: 'الكل', en: 'All' }, { id: 'live', ar: 'مباشر', en: 'Live' },
-  { id: 'phones', ar: 'موبايلات', en: 'Phones' }, { id: 'watches', ar: 'ساعات', en: 'Watches' },
-  { id: 'perfume', ar: 'عطور', en: 'Perfume' }, { id: 'sale', ar: 'تخفيضات', en: 'Sale' },
+  { id: 'all', ar: 'الكل', en: 'All' }, { id: 'live', ar: 'مباشر ⚡', en: 'Live ⚡' },
+  { id: 'phones', ar: 'هواتف', en: 'Phones' }, { id: 'watches', ar: 'ساعات', en: 'Watches' },
+  { id: 'perfume', ar: 'عطور', en: 'Perfume' }, { id: 'sale', ar: 'تخفيض SALE', en: 'Sale' },
 ];
 
 export default function Home() {
   const router = useRouter();
-  const pathname = usePathname();
-  const [language, setLanguage] = useState<'ar' | 'en'>('ar');
+  const language = useLocale();
   const [category, setCategory] = useState<Category>('all');
   const [feedProducts, setFeedProducts] = useState(products);
   const [assistantOpen, setAssistantOpen] = useState(false);
   const [assistantNotice, setAssistantNotice] = useState('');
   const [liked, setLiked] = useState<string[]>([]);
+  const [clockNow, setClockNow] = useState<number | null>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   const ar = language === 'ar';
 
   useEffect(() => {
-    const bootKey = 'fomodeal-ar-first-load-v1';
-    let next: 'ar' | 'en' = 'ar';
-    try {
-      const firstLoad = !window.sessionStorage.getItem(bootKey);
-      next = firstLoad ? 'ar' : window.localStorage.getItem('tofahat-locale') === 'en' ? 'en' : 'ar';
-      if (firstLoad) {
-        window.localStorage.setItem('tofahat-locale', 'ar');
-        window.sessionStorage.setItem(bootKey, '1');
-      }
-    } catch { next = 'ar'; }
-    const timer = window.setTimeout(() => {
-      const button = document.querySelector<HTMLButtonElement>('.locale-toggle-pill');
-      const currentIsEnglish = button?.getAttribute('aria-label') === 'التبديل إلى العربية';
-      if (button && currentIsEnglish !== (next === 'en')) button.click();
-      document.documentElement.lang = next;
-      document.documentElement.dir = next === 'ar' ? 'rtl' : 'ltr';
-      setLanguage(next);
-    }, 0);
-    return () => window.clearTimeout(timer);
+    const updateClock = () => setClockNow(Date.now());
+    updateClock();
+    const timer = window.setInterval(updateClock, 1000);
+    return () => window.clearInterval(timer);
   }, []);
 
   useEffect(() => {
@@ -156,17 +142,6 @@ export default function Home() {
     return () => { active = false; };
   }, []);
 
-  function toggleLanguage() {
-    const next: 'ar' | 'en' = ar ? 'en' : 'ar';
-    setLanguage(next);
-    try { window.localStorage.setItem('tofahat-locale', next); } catch { /* The page still switches when storage is unavailable. */ }
-    document.documentElement.lang = next;
-    document.documentElement.dir = next === 'ar' ? 'rtl' : 'ltr';
-    const button = document.querySelector<HTMLButtonElement>('.locale-toggle-pill');
-    const currentIsEnglish = button?.getAttribute('aria-label') === 'التبديل إلى العربية';
-    if (button && currentIsEnglish !== (next === 'en')) button.click();
-  }
-
   async function createBuyerRequest(details: { title: string; city: string; budget: number; currency: 'EGP' | 'SAR' }): Promise<boolean> {
     setAssistantNotice('');
     const db = getSupabase();
@@ -203,28 +178,23 @@ export default function Home() {
     return product.category === category;
   });
   const money = (product: Product) => new Intl.NumberFormat(ar ? 'ar-EG' : 'en-US', { style: 'currency', currency: product.currency, maximumFractionDigits: 0 }).format(product.price);
+  const now = clockNow ?? 0;
+  const flashStart = new Date(now);
+  flashStart.setHours(21, 0, 0, 0);
+  const flashEnd = new Date(flashStart);
+  flashEnd.setMinutes(15);
+  const flashActive = clockNow !== null && now >= flashStart.getTime() && now < flashEnd.getTime();
+  if (clockNow !== null && now >= flashEnd.getTime()) flashStart.setDate(flashStart.getDate() + 1);
+  const flashTarget = flashActive ? flashEnd.getTime() : flashStart.getTime();
+  const flashSeconds = Math.max(0, Math.floor((flashTarget - now) / 1000));
+  const flashCountdown = clockNow === null ? '--:--:--' : [Math.floor(flashSeconds / 3600), Math.floor((flashSeconds % 3600) / 60), flashSeconds % 60].map(value => String(value).padStart(2, '0')).join(':');
 
   return <main className="wf-home" dir={ar ? 'rtl' : 'ltr'}>
-    <header className="wf-header">
-      <Link className="wf-brand" href="/" aria-label={ar ? 'فوموديل، الرئيسية' : 'FomoDeal home'}>
-        <Image src="/brand/app-icon-yellow.png" alt="" width={38} height={38} priority />
-        <span>{ar ? 'فوموديل' : 'FomoDeal'}</span>
-      </Link>
-      <div className="wf-header-actions">
-        <Link className="wf-header-partner" href="/partner"><QrCode size={17}/><span>{ar ? 'شريك' : 'Partner'}</span></Link>
-        <Link className="wf-header-sell" href="/merchants"><Store size={17}/><span>{ar ? 'ابدأ البيع' : 'Start selling'}</span></Link>
-        <button type="button" className="wf-language" onClick={toggleLanguage}>{ar ? 'EN' : 'ع'}</button>
-        <Link className="wf-profile" href="/profile" aria-label={ar ? 'الملف الشخصي' : 'Profile'}><UserRound size={19}/></Link>
-      </div>
-    </header>
-
-    <section className="wf-feed-head">
-      <div>
-        <p className="wf-eyebrow"><span className="wf-live-dot"/>{ar ? 'السوق المباشر' : 'LIVE MARKET'}</p>
-        <h1>{ar ? 'تسوّقها على الهواء' : 'Shop it live.'}</h1>
-        <p className="wf-feed-subtitle">{ar ? 'اكتشف منتجات مميزة، وتسوّق مع مجتمعك.' : 'Discover good finds and shop with your community.'}</p>
-      </div>
-      <Link className="wf-search-link" href="/market" aria-label={ar ? 'ابحث في السوق' : 'Search the market'}><Search size={19}/></Link>
+    <h1 className="wf-sr-only">{ar ? 'سبوبة · أرخص صفقة في السوق بضمان الاستلام OTP ⚡' : 'SBOBA · Find the best deal with OTP handover'}</h1>
+    <p className="wf-tagline">سبوبة · أرخص صفقة في السوق بضمان الاستلام OTP ⚡</p>
+    <section className={`wf-flash-event${flashActive ? ' is-live' : ''}`} aria-label={ar ? 'حدث سبوبة اليومي' : 'SBOBA daily flash event'}>
+      <div className="wf-flash-copy"><span className="wf-flash-mark" aria-hidden="true">⚡</span><div><strong>{ar ? 'حدث سبوبة اليومي ٩:٠٠ م ⚡' : 'SBOBA Daily Flash · 9:00 PM ⚡'}</strong><span>{flashActive ? (ar ? 'البث الخاطف مباشر الآن' : 'The 15-minute flash is live') : (ar ? 'بث خاطف لمدة ١٥ دقيقة' : 'A 15-minute live event')}</span></div></div>
+      <div className="wf-flash-action"><time dir="ltr" aria-label={ar ? 'الوقت المتبقي' : 'Time remaining'}>{flashCountdown}</time><Link href="/drops">{ar ? 'ادخل البث الخاطف' : 'Enter flash live'} <span aria-hidden="true">›</span></Link></div>
     </section>
 
     <nav className="wf-categories" aria-label={ar ? 'فئات السوق' : 'Market categories'}>
@@ -241,7 +211,7 @@ export default function Home() {
               {product.imageUrl ? <Image className="wf-product-photo" src={product.imageUrl} alt={ar ? product.titleAr : product.titleEn} fill unoptimized sizes="(max-width: 760px) 50vw, 480px" /> : <span className="wf-art-emoji" aria-hidden="true">{product.emoji}</span>}
               {product.demo !== false && <span className="wf-demo-tag">{ar ? 'عينة' : 'Sample'}</span>}
               <div className="wf-stream-top">
-                <span className={product.live ? 'wf-status-live' : 'wf-status-tag'}>{product.live && <i/>}{ar ? product.tagAr : product.tagEn}</span>
+                <span className={product.live ? 'wf-status-live' : 'wf-status-tag'}>{product.live && <i/>}{product.live ? (ar ? 'مباشر' : 'Live') : (ar ? '⚡ متوفر' : '⚡ Available')}</span>
                 {product.live && <span className="wf-viewers"><i aria-hidden="true">▮</i>{product.viewers}</span>}
               </div>
               <div className="wf-seller-chip"><span>{product.sellerMark}</span><strong>{ar ? product.sellerAr : product.sellerEn}</strong>{product.verified !== false && <BadgeCheck size={15} aria-label={ar ? 'متجر موثق' : 'Verified seller'}/>}</div>
@@ -251,7 +221,7 @@ export default function Home() {
             <div className="wf-product-info">
               <h3 dir="auto">{ar ? product.titleAr : product.titleEn}</h3>
               <p>{product.verified !== false && <span className="wf-verified-mark"><BadgeCheck size={13}/>{ar ? 'بائع موثق' : 'Verified seller'}</span>}<span>·</span>{product.viewers} {ar ? 'يتابعون' : 'watching'}</p>
-              <div className="wf-price-row"><strong>{money(product)}</strong><Link href={`/checkout?item=${encodeURIComponent(product.id)}`}>{product.live ? (ar ? 'شارك' : 'Shop') : (ar ? 'اشترِ' : 'Buy')} <span aria-hidden="true">››</span></Link></div>
+              <div className="wf-price-row"><strong>{money(product)}</strong><Link href={`/checkout?item=${encodeURIComponent(product.id)}`}>{ar ? 'اشترِ الآن ⚡' : 'Buy now ⚡'}</Link></div>
             </div>
           </article>;
         })}
@@ -259,21 +229,14 @@ export default function Home() {
       {visibleProducts.length === 0 && <p className="wf-no-results">{ar ? 'لا توجد منتجات في هذه الفئة حالياً.' : 'No listings in this category yet.'}</p>}
     </section>
 
-    <button className="wf-mosta-button" type="button" onClick={() => { setAssistantNotice(''); setAssistantOpen(true); }} aria-label={ar ? 'افتح مساعد موستا' : 'Open Mosta assistant'}>
-      <Image src="/brand/mosta-mascot.png" alt="" width={54} height={54} unoptimized />
-      <span>{ar ? 'موستا' : 'Mosta'}</span>
+    <button className="wf-sboba-button" type="button" onClick={() => { setAssistantNotice(''); setAssistantOpen(true); }} aria-label={ar ? 'اسأل سبوبة عن أرخص سعر' : 'Ask SBOBA for the best price'}>
+      <Image src="/brand/sboba-bell.png" alt="" width={31} height={31} unoptimized />
+      <span>{ar ? 'اسأل سبوبة عن أرخص سعر 🔍' : 'Ask SBOBA for the best price 🔍'}</span>
     </button>
-
-    <nav className="wf-bottom-nav" aria-label={ar ? 'التنقل الرئيسي' : 'Main navigation'}>
-      <Link href="/" aria-current={pathname === '/' ? 'page' : undefined}><HomeIcon size={20}/><span>{ar ? 'الرئيسية' : 'Home'}</span></Link>
-      <Link href="/market" aria-current={pathname === '/market' ? 'page' : undefined}><Search size={20}/><span>{ar ? 'تصفّح' : 'Browse'}</span></Link>
-      <Link href="/merchants" aria-current={pathname === '/merchants' ? 'page' : undefined}><Store size={20}/><span>{ar ? 'بيع' : 'Sell'}</span></Link>
-      <Link href="/profile" aria-current={pathname === '/profile' ? 'page' : undefined}><UserRound size={20}/><span>{ar ? 'حسابي' : 'Account'}</span></Link>
-    </nav>
 
     {assistantOpen && <div className="wf-drawer-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setAssistantOpen(false); }}>
       <section className="wf-assistant-drawer" role="dialog" aria-modal="true" aria-labelledby="wf-assistant-title" dir={ar ? 'rtl' : 'ltr'}>
-        <header><div><span className="wf-drawer-mascot"><Image src="/brand/mosta-mascot.png" alt="" width={36} height={36} unoptimized /></span><div><h2 id="wf-assistant-title">{ar ? 'اسأل موستا' : 'Ask Mosta'}</h2><p>{ar ? 'ابحث عن منتج وقارن العروض' : 'Find a product and compare offers'}</p></div></div><button ref={closeButton} type="button" onClick={() => setAssistantOpen(false)} aria-label={ar ? 'إغلاق' : 'Close'}><X size={20}/></button></header>
+        <header><div><span className="wf-drawer-mascot"><Image src="/brand/sboba-bell.png" alt="" width={36} height={36} unoptimized /></span><div><h2 id="wf-assistant-title">{ar ? 'اسأل سبوبة' : 'Ask SBOBA'}</h2><p>{ar ? 'ابحث عن منتج وقارن العروض' : 'Find a product and compare offers'}</p></div></div><button ref={closeButton} type="button" onClick={() => setAssistantOpen(false)} aria-label={ar ? 'إغلاق' : 'Close'}><X size={20}/></button></header>
         {assistantNotice && <p className="wf-assistant-notice" role="status">{assistantNotice}</p>}
         <MuseCommerceThread key={language} mode="offers" onCreateRequest={createBuyerRequest}/>
       </section>

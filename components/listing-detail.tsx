@@ -37,7 +37,7 @@ export function ListingDetail({id}:{id:string}) {
       {!item.is_sample&&item.image_url&&<Image src={item.image_url} width={480} height={360} alt={item.title} unoptimized style={{maxWidth:"100%",height:"auto",borderRadius:16}}/>}
       <h1 className="text-2xl font-black">{item.is_sample?item.model:item.title}</h1><p>{item.is_sample?w.catalog:w.published}</p>
       {!item.is_sample&&<p className="price">{money(item.price_piasters,locale)}</p>}
-      {!item.is_sample&&<ShareButton path={'/listing/'+item.id} title={item.title} shareText={locale==='ar'?'شاهد المنتج على فوموديل ⚡':'See this FomoDeal listing ⚡'}/>}
+      {!item.is_sample&&<ShareButton path={'/listing/'+item.id} title={item.title} shareText={locale==='ar'?'شاهد المنتج على سبوبة ⚡':'See this SBOBA listing ⚡'}/>}
       {!item.is_sample&&<div className="actions"><button className="primary" onClick={()=>setAction('buy')}>{w.buy}</button>
        <button className="secondary" onClick={()=>setAction('offer')}>{w.offer}</button></div>}
       {action&&<ActionDialog item={item} action={action} close={()=>setAction(null)}/>}

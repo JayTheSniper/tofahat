@@ -66,7 +66,7 @@ export function LiveArena(){
  const mode=recommendMode(live.length,new Date(now||0).getHours());
  const jsonld={'@context':'https://schema.org','@type':'ItemList',itemListElement:live.map((a,i)=>({
   '@type':'ListItem',position:i+1,item:{'@type':'Offer',name:a.title,price:(a.highest_piasters??a.start_piasters)/100,
-  priceCurrency:'EGP',url:'https://fomodeal.com/listing/'+encodeURIComponent(a.listing_id),validThrough:a.ends_at}
+  priceCurrency:'EGP',url:'https://sboba.com/listing/'+encodeURIComponent(a.listing_id),validThrough:a.ends_at}
  }))};
  return <>
   <section className={styles.hero} aria-labelledby="home-title">
@@ -82,7 +82,7 @@ export function LiveArena(){
    <div className={styles.art}>
     {ending>0&&<p className="arena-bubble" role="status">{ar?'🔥 '+ending+' أسواق هتخلص خلال 4 دقائق':'🔥 '+ending+' markets end within 4 minutes'}</p>}
     <MascotCaption ar={ar}/>
-    <button type="button" className={styles.heroMascot} onClick={openCopilot} aria-label={ar?'افتح مساعد فوموديل':'Open FomoDeal assistant'}>
+    <button type="button" className={styles.heroMascot} onClick={openCopilot} aria-label={ar?'افتح مساعد سبوبة':'Open SBOBA assistant'}>
      <MascotStage base="square"/>
     </button>
    </div>

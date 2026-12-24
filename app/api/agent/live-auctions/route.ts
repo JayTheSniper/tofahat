@@ -16,7 +16,7 @@ export async function GET(){
  const jsonld={'@context':'https://schema.org','@type':'ItemList',itemListElement:auctions.map((a,i)=>({
   '@type':'ListItem',position:i+1,item:{'@type':'Offer',name:a.title,
    price:(a.highest_piasters??a.start_piasters)/100,priceCurrency:'EGP',
-   url:'https://fomodeal.com/listing/'+encodeURIComponent(a.listing_id),
+   url:'https://sboba.com/listing/'+encodeURIComponent(a.listing_id),
    availability:'https://schema.org/InStock',validThrough:a.ends_at}
  }))};
  return Response.json({server_now:new Date(now).toISOString(),auctions,jsonld},

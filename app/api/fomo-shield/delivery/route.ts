@@ -20,7 +20,7 @@ export async function POST(request: Request) {
   const { data: checked, error: checkError } = await db.rpc('fomo_shield_check_delivery_v1', { p_order: body.orderId, p_otp_hash: hash });
   if (checkError || !checked) return Response.json({ error: 'The delivery code is unavailable or this shipment is not verified.' }, { status: 409 });
   const result = checked as { matched?: boolean; locked?: boolean; provider?: string; provider_reference?: string; provider_account_id?: string | null };
-  if (!result.matched) return Response.json({ error: result.locked ? 'Too many attempts. Contact FomoDeal support.' : 'Delivery code did not match.' }, { status: result.locked ? 429 : 422 });
+  if (!result.matched) return Response.json({ error: result.locked ? 'Too many attempts. Contact SBOBA support.' : 'Delivery code did not match.' }, { status: result.locked ? 429 : 422 });
   if (result.provider === 'stripe') {
     if (!result.provider_reference || !result.provider_account_id || !process.env.STRIPE_SECRET_KEY) {
       return Response.json({ error: 'The Stripe authorization reference is unavailable; no funds were captured.' }, { status: 503 });

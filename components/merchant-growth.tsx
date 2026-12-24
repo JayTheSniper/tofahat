@@ -10,7 +10,7 @@ import { regions } from '@/lib/regions';
 import { useRegion } from './regional-settings';
 import { useLocale } from './site';
 
-const merchantQr = qrDataUrl('https://fomodeal.com/merchants');
+const merchantQr = qrDataUrl('https://sboba.com/merchants');
 
 export function MerchantGrowthPitch() {
   const ar = useLocale() === 'ar';
@@ -35,12 +35,12 @@ export function MerchantGrowthPitch() {
           <Link className="merchant-growth-primary" href={nextHref}>{ar ? 'ابدأ البيع الآن' : 'Start selling'}<ArrowLeft size={18}/></Link>
           <Link className="merchant-growth-secondary" href="/merchants">{ar ? 'لوحة المتجر' : 'Merchant portal'}</Link>
         </div>
-        <div className="merchant-growth-trust"><span><ArrowDownRight size={16}/>{ar ? '0% لأول 30 يوماً، ثم من 5% إلى 2.5%' : '0% for 30 days, then 5% down to 2.5%'}</span><span><TrendingUp size={16}/>{ar ? 'FomoOS للمخزون والإيصالات الرقمية مجاني 100% للأبد' : 'FomoOS inventory and digital receipts are 100% free forever'}</span></div>
+        <div className="merchant-growth-trust"><span><ArrowDownRight size={16}/>{ar ? '0% لأول 30 يوماً، ثم من 5% إلى 2.5%' : '0% for 30 days, then 5% down to 2.5%'}</span><span><TrendingUp size={16}/>{ar ? 'SBOBA للمخزون والإيصالات الرقمية مجاني 100% للأبد' : 'SBOBA inventory and digital receipts are 100% free forever'}</span></div>
       </div>
       <aside className="merchant-growth-qr">
         <Image src={merchantQr} alt={ar ? 'رمز QR لفتح بوابة التاجر' : 'QR code to open the merchant portal'} width={148} height={148} unoptimized />
         <span className="merchant-growth-qr-caption"><QrCode size={16}/>{ar ? 'امسح الرمز لفتح بوابة المتجر' : 'Scan to open the merchant portal'}</span>
-        <small>{ar ? 'أو شارك fomodeal.com/merchants' : 'Or share fomodeal.com/merchants'}</small>
+        <small>{ar ? 'أو شارك sboba.com/merchants' : 'Or share sboba.com/merchants'}</small>
       </aside>
     </div>
 
@@ -62,7 +62,7 @@ export function MerchantGrowthPitch() {
       <div className="merchant-growth-volume">
         <span className="merchant-growth-volume-icon"><TrendingUp size={20}/></span>
         <h3>{ar ? 'مساحة أكبر لنمو متجرك' : 'More room for your store to grow'}</h3>
-        <p>{ar ? '0% عمولة لأول 30 يوماً. بعدها تبدأ العمولة من 5% وتنخفض 0.25 نقطة مئوية مع كل عملية بيع مكتملة حتى 2.5%. ويتضمن FomoOS إدارة المخزون والإيصالات الرقمية مجاناً 100% للأبد.' : 'Pay 0% commission for 30 days. After that, the rate starts at 5% and drops by 0.25 percentage points per completed sale to 2.5%. FomoOS inventory and digital receipts stay 100% free forever.'}</p>
+        <p>{ar ? '0% عمولة لأول 30 يوماً. بعدها تبدأ العمولة من 5% وتنخفض 0.25 نقطة مئوية مع كل عملية بيع مكتملة حتى 2.5%. ويتضمن SBOBA إدارة المخزون والإيصالات الرقمية مجاناً 100% للأبد.' : 'Pay 0% commission for 30 days. After that, the rate starts at 5% and drops by 0.25 percentage points per completed sale to 2.5%. SBOBA inventory and digital receipts stay 100% free forever.'}</p>
         <Link href="/merchants">{ar ? 'افتح لوحة التاجر' : 'Open merchant portal'}<ArrowLeft size={16}/></Link>
       </div>
     </div>

@@ -5,19 +5,19 @@ import { Site } from '@/components/site';
 export const viewport: Viewport = {width:'device-width',initialScale:1,maximumScale:1,userScalable:false,viewportFit:'cover'};
 
 export const metadata: Metadata = {
-  title: 'FOMODEAL | فوموديل',
-  description: 'Live market, seller videos and verified marketplace deals from FomoDeal.',
-  metadataBase: new URL('https://fomodeal.com'),
+  title: 'سبوبة | SBOBA',
+  description: 'سبوبة · أرخص صفقة في السوق بضمان الاستلام OTP ⚡',
+  metadataBase: new URL('https://sboba.com'),
   alternates: {canonical: '/'},
-  applicationName: 'FOMODEAL',
+  applicationName: 'SBOBA',
   icons: {
     icon: [{ url: '/brand/app-icon-yellow.png?v=6', type: 'image/png' }],
     shortcut: [{ url: '/brand/app-icon-yellow.png?v=6', type: 'image/png' }],
     apple: [{ url: '/brand/app-icon-yellow.png?v=6', type: 'image/png' }],
   },
-  openGraph: { title: 'FOMODEAL | فوموديل', description: 'Live market, seller videos and verified marketplace deals from FomoDeal.', url: 'https://fomodeal.com', siteName: 'FomoDeal', images: ['https://fomodeal.com/brand/mosta-mascot.png'], locale: 'ar_EG', type: 'website' },
-  twitter: { card: 'summary_large_image', title: 'FOMODEAL | فوموديل', description: 'Live market, seller videos and verified marketplace deals from FomoDeal.', images: ['https://fomodeal.com/brand/mosta-mascot.png'] },
-  appleWebApp: { capable: true, title: 'FOMODEAL', statusBarStyle: 'default' },
+  openGraph: { title: 'سبوبة | SBOBA', description: 'سبوبة · أرخص صفقة في السوق بضمان الاستلام OTP ⚡', url: 'https://sboba.com', siteName: 'SBOBA', images: ['https://sboba.com/brand/app-icon-yellow.png'], locale: 'ar_EG', type: 'website' },
+  twitter: { card: 'summary_large_image', title: 'سبوبة | SBOBA', description: 'سبوبة · أرخص صفقة في السوق بضمان الاستلام OTP ⚡', images: ['https://sboba.com/brand/app-icon-yellow.png'] },
+  appleWebApp: { capable: true, title: 'SBOBA', statusBarStyle: 'default' },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

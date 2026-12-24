@@ -13,7 +13,7 @@ export function HeaderMenu({locale,onToggle}:{locale:Locale;onToggle:()=>void}){
  const close=()=>dialog.current?.close();
  return <div className="header-brand-nav">
   <button type="button" className="brand brand-menu-trigger" aria-label={ar?'الملف والإعدادات':'Profile and settings'}
-   aria-haspopup="dialog" onClick={()=>dialog.current?.showModal()}><BrandLogo/><span className="header-brand-lockup">{ar?'فوموديل':'FomoDeal'}</span></button>
+   aria-haspopup="dialog" onClick={()=>dialog.current?.showModal()}><BrandLogo/><span className="header-brand-lockup">{ar?'سبوبة':'SBOBA'}</span></button>
   <button type="button" className="region-toggle-pill" onClick={openRegion}>{region?.region==='SA'?'🇸🇦 السعودية · SAR':region?.region==='EG'?'🇪🇬 مصر · EGP':'🌍 المنطقة · العملة'}</button>
   <Link className="header-search" href="/market" aria-label={ar?'بحث في المنتجات والأسواق':'Search products and markets'}>
    <Search size={19}/><span>{ar?'بحث':'Search'}</span>
@@ -22,7 +22,7 @@ export function HeaderMenu({locale,onToggle}:{locale:Locale;onToggle:()=>void}){
   <Link className="header-profile-pill" href="/profile" aria-label={ar?'حسابي':'My profile'}><CircleUserRound size={19}/></Link>
   <dialog ref={dialog} className="header-menu-dialog" onClick={e=>{if(e.target===e.currentTarget)close();}}>
    <section className="header-menu-card" aria-label={ar?'القائمة':'Menu'}>
-    <div className="header-menu-top"><strong>{ar?'فوموديل':'FomoDeal'}</strong>
+    <div className="header-menu-top"><strong>{ar?'سبوبة':'SBOBA'}</strong>
      <button type="button" className="pill header-menu-close" onClick={close} aria-label={ar?'إغلاق':'Close'}><X size={18}/></button>
     </div>
     <div className="header-menu-notifications"><MarketNotifications/></div>
@@ -33,7 +33,7 @@ export function HeaderMenu({locale,onToggle}:{locale:Locale;onToggle:()=>void}){
      <Link href="/watchlist" onClick={close}><BellRing size={19}/>{ar?'الأسعار التي أتابعها':'Price watchlist'}</Link>
     </nav>
     <details className="header-menu-more">
-     <summary><span>{ar?'خدمات فوموديل':'More from FomoDeal'}</span><ChevronDown size={17}/></summary>
+     <summary><span>{ar?'خدمات سبوبة':'More from SBOBA'}</span><ChevronDown size={17}/></summary>
      <nav className="header-menu-more-links" aria-label={ar?'خدمات أخرى':'More services'}>
       <Link href="/partners" onClick={close}><Users size={18}/>{ar?'مركز الشركاء':'Partner hub'}</Link>
       <Link href="/swap" onClick={close}><Repeat2 size={18}/>{ar?'استبدل جهازك':'Trade in a device'}</Link>
@@ -43,7 +43,7 @@ export function HeaderMenu({locale,onToggle}:{locale:Locale;onToggle:()=>void}){
      </nav>
     </details>
     <button type="button" className="header-menu-install" onClick={()=>{close();window.dispatchEvent(new Event('fomodeal-install'));}}>
-     <ArrowDownToLine size={18}/>{ar?'نزّل تطبيق فوموديل':'Get FomoDeal'}
+     <ArrowDownToLine size={18}/>{ar?'نزّل تطبيق سبوبة':'Get SBOBA'}
     </button>
     <div className="header-menu-legal">
      <Link href="/terms" onClick={close}>{ar?'الشروط':'Terms'}</Link>

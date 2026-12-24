@@ -28,7 +28,7 @@ export function FomoBoost({listings}:{listings:Listing[]}){
  const [selected,setSelected]=useState('');
  const current=listings.find(p=>p.id===selected)||listings[0];
  if(!current)return null;
- return <details className="fomo-boost"><summary><Megaphone size={19}/> FomoDeal Boost</summary>
+ return <details className="fomo-boost"><summary><Megaphone size={19}/> SBOBA Boost</summary>
   <p>{ar?'روّج لسوق منتجك لمدة ٢٤ ساعة بعد تأكيد الدفع.':'Feature your market for 24 hours after payment is confirmed.'}</p>
   <label>{ar?'المنتج':'Product'}<select className="field" value={current.id} onChange={e=>setSelected(e.target.value)}>
    {listings.map(p=><option key={p.id} value={p.id}>{p.title}</option>)}</select></label>
