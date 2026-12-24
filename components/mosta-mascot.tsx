@@ -8,7 +8,7 @@ type Props = { size?: 'sm' | 'lg' | 'hero'; isThinking?: boolean; isListening?: 
 export function MostaMascot({ size = 'sm', isThinking = false, isListening = false, isSpeaking = false, onClick }: Props) {
   const [source, setSource] = useState('/brand/sboba-bell.png');
   const active = isThinking || isListening || isSpeaking;
-  return <span className={`mosta-mascot mosta-mascot-${size}${active ? ' is-active' : ''}`} aria-label="سبوبة" role={onClick ? 'button' : 'img'} tabIndex={onClick ? 0 : undefined} onClick={onClick} onKeyDown={event => { if (onClick && (event.key === 'Enter' || event.key === ' ')) onClick(); }}>
+  return <span className={`mosta-mascot mosta-mascot-${size}${active ? ' is-active' : ''}`} aria-label="موستا، مساعد سبوبة" role={onClick ? 'button' : 'img'} tabIndex={onClick ? 0 : undefined} onClick={onClick} onKeyDown={event => { if (onClick && (event.key === 'Enter' || event.key === ' ')) onClick(); }}>
     <Image src={source} width={140} height={140} unoptimized alt="" onError={() => { if (source !== '/brand/app-icon-yellow.png') setSource('/brand/app-icon-yellow.png'); }} />
     <span className="mosta-equalizer" aria-hidden="true"><i/><i/><i/></span>
     <style jsx>{`

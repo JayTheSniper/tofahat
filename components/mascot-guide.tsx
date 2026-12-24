@@ -65,7 +65,7 @@ export function MascotGuide(){
     setTask(resolveTofahaTask(request,ar));changePose();
    }}>
     <input value={request} maxLength={120} onChange={e=>setRequest(e.target.value)}
-      placeholder={ar?'اطلب مساعدة من سبوبة':'Ask SBOBA for help'} aria-label={ar?'طلبك لمساعد سبوبة':'Your request for the SBOBA assistant'}/>
+      placeholder={ar?'اطلب مساعدة من موستا':'Ask Mosta for help'} aria-label={ar?'طلبك لموستا، مساعد سبوبة':'Your request for Mosta, the SBOBA assistant'}/>
     <button className="primary" disabled={!request.trim()} aria-label={ar?'إرسال الطلب':'Submit task'}><Send size={16}/></button>
    </form>
    {task&&<a className="pill guide-result" href={task.href} onClick={()=>setOpen(false)}>{task.label} ↗</a>}

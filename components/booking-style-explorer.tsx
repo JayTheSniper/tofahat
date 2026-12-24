@@ -160,7 +160,7 @@ export function BookingStyleExplorer({initialSort='rating',categoryPage,fomoCash
  }
  const featuredCashItem=fomoCash?visible.find(item=>!item.demo):undefined;
  return <main className={'booking-explorer'+(fomoCash?' booking-explorer-cash':'')}>
-  <header className={'booking-intro'+(fomoCash?' booking-cash-intro':'')}><div><span className="booking-kicker"><Store size={15}/>{fomoCash?(ar?'حدث سبوبة ⚡':'FOMO CASH ⚡'):(ar?'السوق':'Market')}</span>
+  <header className={'booking-intro'+(fomoCash?' booking-cash-intro':'')}><div><span className="booking-kicker"><Store size={15}/>{fomoCash?(ar?'حدث سبوبة ⚡':'SBOBA FLASH ⚡'):(ar?'السوق':'Market')}</span>
    <h1>{fomoCash?(ar?'سعر واضح. شراء أسرع.':'Clear prices. Faster checkout.'):(ar?'اكتشف منتجات المتاجر القريبة':'Find products from nearby stores')}</h1>
    <p>{fomoCash?(ar?'عروض متاحة الآن، مع السعر والمخزون والتفاعل المباشر حين تتوفر بياناته.':'Available offers with clear pricing, real stock, and live activity when available.'):(ar?'ابحث، قارن الأسعار، واختر المنتج والمتجر المناسبين.':'Search, compare prices, and choose the right product and store.')}</p>
   </div></header>

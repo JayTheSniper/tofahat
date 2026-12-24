@@ -89,7 +89,7 @@ export function FomoAgent(){
  }
  function switchTab(next:typeof tab){setTab(next);setMessage('');setResults(null);setEstimate(null);}
  return <aside className="fomo-agent">
- <button className="agent-launch" onClick={openAgent} aria-label={ar?'افتح مساعد سبوبة':'Ask SBOBA'}>
+ <button className="agent-launch" onClick={openAgent} aria-label={ar?'افتح موستا، مساعد سبوبة':'Ask Mosta, the SBOBA assistant'}>
    <CharacterArt/><span><Sparkles size={13}/></span>
   </button>
   <dialog ref={dialog} className="action-sheet agent-sheet" onClick={e=>{if(e.target===e.currentTarget)dialog.current?.close();}}>

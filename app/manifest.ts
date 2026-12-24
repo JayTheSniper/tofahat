@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next';
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name:'سبوبة | SBOBA', short_name:'سبوبة', start_url:'/', display:'standalone',
+    name:'SBOBA | سبوبة', short_name:'سبوبة', start_url:'/', display:'standalone',
     description:'سبوبة · أرخص صفقة في السوق بضمان الاستلام OTP ⚡',
     background_color:'#0a0a0a', theme_color:'#ffed00', lang:'ar', dir:'rtl',
     icons:[

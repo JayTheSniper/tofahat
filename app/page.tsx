@@ -229,14 +229,14 @@ export default function Home() {
       {visibleProducts.length === 0 && <p className="wf-no-results">{ar ? 'لا توجد منتجات في هذه الفئة حالياً.' : 'No listings in this category yet.'}</p>}
     </section>
 
-    <button className="wf-sboba-button" type="button" onClick={() => { setAssistantNotice(''); setAssistantOpen(true); }} aria-label={ar ? 'اسأل سبوبة عن أرخص سعر' : 'Ask SBOBA for the best price'}>
+    <button className="wf-sboba-button" type="button" onClick={() => { setAssistantNotice(''); setAssistantOpen(true); }} aria-label={ar ? 'اسأل موستا عن أرخص سعر' : 'Ask Mosta for the best price'}>
       <Image src="/brand/sboba-bell.png" alt="" width={31} height={31} unoptimized />
-      <span>{ar ? 'اسأل سبوبة عن أرخص سعر 🔍' : 'Ask SBOBA for the best price 🔍'}</span>
+      <span>{ar ? 'اسأل موستا عن أرخص سعر 🔍' : 'Ask Mosta for the best price 🔍'}</span>
     </button>
 
     {assistantOpen && <div className="wf-drawer-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setAssistantOpen(false); }}>
       <section className="wf-assistant-drawer" role="dialog" aria-modal="true" aria-labelledby="wf-assistant-title" dir={ar ? 'rtl' : 'ltr'}>
-        <header><div><span className="wf-drawer-mascot"><Image src="/brand/sboba-bell.png" alt="" width={36} height={36} unoptimized /></span><div><h2 id="wf-assistant-title">{ar ? 'اسأل سبوبة' : 'Ask SBOBA'}</h2><p>{ar ? 'ابحث عن منتج وقارن العروض' : 'Find a product and compare offers'}</p></div></div><button ref={closeButton} type="button" onClick={() => setAssistantOpen(false)} aria-label={ar ? 'إغلاق' : 'Close'}><X size={20}/></button></header>
+        <header><div><span className="wf-drawer-mascot"><Image src="/brand/sboba-bell.png" alt="موستا، مساعد سبوبة" width={36} height={36} unoptimized /></span><div><h2 id="wf-assistant-title">{ar ? 'اسأل موستا' : 'Ask Mosta'}</h2><p>{ar ? 'مساعد سبوبة الذكي للبحث عن المنتجات ومقارنة العروض' : 'SBOBA’s smart deal finder'}</p></div></div><button ref={closeButton} type="button" onClick={() => setAssistantOpen(false)} aria-label={ar ? 'إغلاق' : 'Close'}><X size={20}/></button></header>
         {assistantNotice && <p className="wf-assistant-notice" role="status">{assistantNotice}</p>}
         <MuseCommerceThread key={language} mode="offers" onCreateRequest={createBuyerRequest}/>
       </section>

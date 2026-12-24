@@ -371,7 +371,7 @@ function StageSlide({item,active,near,offset,photos,boosted,verified}:{item:Stag
     <span className="stage-rail-icon"><UserRound size={23}/></span><small>{ar?'البائع':'Seller'}</small></Link>:
     <span className="stage-rail-button stage-rail-muted"><span className="stage-rail-icon"><UserRound size={23}/></span><small>{ar?'البائع':'Seller'}</small></span>}
    <button type="button" className="stage-rail-button" onClick={()=>{reactMascot('ring');openCopilot();}}>
-    <span className="stage-rail-icon"><Sparkles size={23}/></span><small>{ar?'اسأل سبوبة':'Ask SBOBA'}</small>
+    <span className="stage-rail-icon"><Sparkles size={23}/></span><small>{ar?'اسأل موستا':'Ask Mosta'}</small>
    </button>
   </aside>
   {active&&event==='win'&&<div className="stage-confetti" aria-hidden="true">

@@ -1,5 +1,5 @@
 export function GET(){return new Response(`# SBOBA | سبوبة
-SBOBA is an Arabic-first marketplace. SBOBA helps shoppers navigate products and merchant tools. FomoCash is the flash-deal experience.
+SBOBA is an Arabic-first marketplace. SBOBA helps shoppers navigate products and merchant tools. SBOBA Flash is the flash-deal experience.
 - Agent discovery: https://sboba.com/.well-known/agent.json
 - SBOBA JSON API schema and text action endpoint: https://sboba.com/api/agent
 - Current market: https://sboba.com/market
