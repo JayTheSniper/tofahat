@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
-import { Clock3, Search, Store, Video } from 'lucide-react';
+import { Clock3, Headphones, PackageCheck, Search, Smartphone, Store, Video } from 'lucide-react';
 import { CharacterArt } from './brand-art';
 import { ShareButton } from './share-button';
 import { HomeBid } from './home-bid';
@@ -18,6 +18,12 @@ import { categoryNames, defaultPreferences, isMarketQuickFilter, matchesInterest
 
 type Auction={starts_at:string;quantity:number;seller_id:string;seller_name:string;increment_piasters:number;id:string;listing_id:string;title:string;category:MarketCategory;city:string;image_url:string;video_url?:string|null;ends_at:string;start_piasters:number;highest_piasters:number|null;bidder_count?:number};
 type Listing={id:string;owner_id?:string;title:string;city:string;image_url:string;market_category:MarketCategory;price_piasters:number;video_url?:string|null};
+type SampleProduct={id:string;title:string;city:string;store:string;distance:string;price_piasters:number;category:MarketCategory;tier:'instant'|'sale';icon:'phone'|'audio'|'accessory'};
+const sampleProducts:SampleProduct[]=[
+ {id:'sample-iphone-15-pro',title:'iPhone 15 Pro · سعة 256 جيجابايت',city:'القاهرة · مول البستان',store:'TechMart',distance:'على بُعد 1.2 كم',price_piasters:4199000,category:'phones',tier:'instant',icon:'phone'},
+ {id:'sample-airpods-pro',title:'AirPods Pro · الجيل الثاني',city:'القاهرة · مول البستان',store:'Apple Corner',distance:'على بُعد 1.8 كم',price_piasters:799000,category:'audio',tier:'instant',icon:'audio'},
+ {id:'sample-anker-bundle',title:'باقة Anker للشحن السريع',city:'مدينتي',store:'Smart Choice',distance:'على بُعد 3.4 كم',price_piasters:109900,category:'electronics',tier:'sale',icon:'accessory'},
+];
 export function MarketHome(){
  const locale=useLocale(),ar=locale==='ar';
  const {pose}=useCharacterPose('market-home');
@@ -29,18 +35,18 @@ export function MarketHome(){
  const [promotions,setPromotions]=useState<string[]>([]),[verified,setVerified]=useState<string[]>([]);
  useEffect(()=>{let active=true;void fetch('/api/monetization/featured',{cache:'no-store'}).then(r=>r.json())
   .then((data:{featured:Array<{id:string}>;verified:string[]})=>{if(active){setPromotions(data.featured.map(x=>x.id));setVerified(data.verified||[]);}}).catch(()=>{});return ()=>{active=false;};},[]);
- const [now,setNow]=useState(0),[error,setError]=useState(false),[busy,setBusy]=useState(true);
+ const [now,setNow]=useState(0),[error,setError]=useState(false);
 
  useEffect(()=>{queueMicrotask(()=>{const params=new URLSearchParams(window.location.search),requested=params.get('category');setPrefs(readPreferences());setQuery(params.get('q')||'');setLoaded(true);if(requested&&isMarketQuickFilter(requested))setFilter(requested);});},[]);
  useEffect(()=>{
   if(!loaded)return;
-  const db=getSupabase();if(!db){queueMicrotask(()=>{setError(true);setBusy(false);});return;}
+  const db=getSupabase();if(!db){queueMicrotask(()=>setError(true));return;}
   let active=true;
   async function refresh(){
    if(document.hidden)return;
    const {data,error:err}=await db!.rpc('market_auction_feed_v2');
    if(!active)return;
-   setBusy(false);setError(!!err);
+   setError(!!err);
    if(err||!data)return;
    const rows=data.auctions as Auction[];
    setAuctions(rows);setNow(Date.now());
@@ -76,38 +82,50 @@ export function MarketHome(){
  const live=auctions.filter(a=>Date.parse(a.ends_at)>now&&matches(a.category,a.title,a.city)&&matchesSearch(a.title,a.city,a.category)).sort((a,b)=>Number(promotions.includes(b.listing_id))-Number(promotions.includes(a.listing_id))||Number(verified.includes(b.seller_id))-Number(verified.includes(a.seller_id)));
  const fixed=listings.filter(a=>matches(a.market_category,a.title,a.city)&&matchesSearch(a.title,a.city,a.market_category)).sort((a,b)=>Number(promotions.includes(b.id))-Number(promotions.includes(a.id))||Number(verified.includes(b.owner_id||''))-Number(verified.includes(a.owner_id||'')));
  const videos=fixed.filter(a=>!!a.video_url);
+ const sampleMatches=sampleProducts.filter(a=>matchesMarketQuickFilter(filter,a.category,a.title)&&matchesSearch(a.title,a.city,a.category));
+ const marketSamples=sampleMatches;
  return <main className="market-home">
+  <div className="market-discovery-head">
+   <label className="market-search"><Search size={19} aria-hidden="true"/>
+    <input type="search" value={query} onChange={e=>{const value=e.target.value;setQuery(value);const url=new URL(window.location.href);if(value.trim())url.searchParams.set('q',value.trim());else url.searchParams.delete('q');window.history.replaceState(null,'',url.pathname+url.search);}} placeholder={ar?'ابحث عن آيفون، إلكترونيات، أو متاجر قريبة...':'Search phones, electronics, or nearby stores...'} aria-label={ar?'ابحث في السوق':'Search the market'}/>
+   </label>
+  </div>
   <div className="market-welcome market-welcome-compact">
    <div><span className="market-kicker"><span className="live-dot"/> {ar?'أسواق وتسوق مباشر':'Live market and shopping'}</span>
     <h1>{ar?'أسواق مباشرة وعروض من البائعين':'Live market and seller offers'}</h1>
-    <p>{ar?'شاهد المنتجات، تابع البائعين، وشارك في السوق عند جاهزيتك.':'Watch product clips, follow sellers, and join an market when you are ready.'}</p>
+    <p>{ar?'هواتف وإلكترونيات بضمان موثّق، تبدأ أسعارها من ١٬٠٠٠ ج.م.':'Verified-warranty phones and electronics from EGP 1,000.'}</p>
    </div>
    <Link className="primary" href="/sell">{ar?'اعرض منتجك':'List an item'}</Link>
   </div>
-  <div className="market-discovery-head">
-   <label className="market-search"><Search size={19} aria-hidden="true"/>
-    <input type="search" value={query} onChange={e=>{const value=e.target.value;setQuery(value);const url=new URL(window.location.href);if(value.trim())url.searchParams.set('q',value.trim());else url.searchParams.delete('q');window.history.replaceState(null,'',url.pathname+url.search);}} placeholder={ar?'ابحث عن منتج أو سوق أو مدينة':'Search products, markets, or cities'} aria-label={ar?'ابحث في السوق':'Search the market'}/>
-   </label>
+  <div className="market-discovery-tools">
    <div className="market-tabs" role="tablist" aria-label={ar?'نوع المحتوى':'Content type'}>
-    <button role="tab" aria-selected={tab==='live'} className={'pill '+(tab==='live'?'selected':'')} onClick={()=>setTab('live')}>{ar?'أسواق لايف':'Live market'}</button>
+    <button role="tab" aria-selected={tab==='live'} className={'pill '+(tab==='live'?'selected':'')} onClick={()=>setTab('live')}>{ar?'صفقات فوموديل':'FomoDeal deals'}</button>
     <button role="tab" aria-selected={tab==='fixed'} className={'pill '+(tab==='fixed'?'selected':'')} onClick={()=>setTab('fixed')}><Store size={16}/>{ar?'متاح دائماً':'In stock'}</button>
     <button role="tab" aria-selected={tab==='videos'} className={'pill '+(tab==='videos'?'selected':'')} onClick={()=>setTab('videos')}><Video size={16}/>{ar?'فيديوهات البائعين':'Seller videos'}</button>
-    <Link className="primary" href="/auctions">{ar?'ساحة السوق':'Market room'}</Link>
+    <Link className="primary" href="/sell">{ar?'بيع الآن':'Sell now'}</Link>
    </div>
   </div>
-  <SellerStories/>
+  <SellerStories allowAdd={false}/>
   <div className="market-chips" role="group" aria-label={ar?'تصفية حسب الفئة':'Filter by category'}>
    {marketQuickFilters.map(c=><button key={c} type="button" aria-pressed={filter===c} className={'pill '+(filter===c?'selected':'')} onClick={()=>setFilter(c)}>{marketQuickFilterNames[c][locale]}</button>)}
   </div>
   {error&&<p role="status" className="panel">{ar?'تعذر تحديث السوق حالياً.':'Market updates are unavailable right now.'}</p>}
-  {tab==='live'&&busy&&<p role="status">{ar?'جار التحميل…':'Loading…'}</p>}
-  {tab==='live'&&!busy&&!error&&!live.length&&<section className="market-empty"><CharacterArt pose={pose}/><div>
-   <strong>{ar?'لا توجد مزايدات نشطة الآن':'No active markets right now'}</strong>
-   <p>{ar?'ستظهر الفرص الجديدة هنا عند نشرها.':'New markets appear here when published.'}</p>
-   <Link className="pill" href="/sell">{ar?'اعرض للبيع':'Sell an item'}</Link></div></section>}
+  {tab==='live'&&!live.length&&!marketSamples.length&&<p className="panel" role="status">{ar?'لا توجد نتائج مطابقة. جرّب كلمة بحث أخرى أو اعرض كل الفئات.':'No matching results. Try another search or view all categories.'}</p>}
   {tab==='fixed'&&!fixed.length&&<p className="panel">{ar?'لا توجد منتجات متاحة مطابقة الآن.':'No matching in-stock products.'}</p>}
   {tab==='videos'&&!videos.length&&<p className="panel">{ar?'لا توجد فيديوهات بائعين مطابقة بعد.':'No matching seller videos yet.'}</p>}
   <div className="market-cards">
+  {tab==='live'&&!live.length&&marketSamples.map(product=><article className="market-tile market-sample-tile" id={product.id} key={product.id}>
+    <div className={'market-sample-media market-sample-'+product.icon} aria-hidden="true">
+     {product.icon==='phone'?<Smartphone size={68}/>:product.icon==='audio'?<Headphones size={68}/>:<PackageCheck size={68}/>}
+     <span className="market-sample-note">{ar?'عينة توضيحية':'Sample listing'}</span>
+    </div>
+    <div className="market-sample-meta"><span className={'market-sample-tier '+(product.tier==='sale'?'is-sale':'')}>{product.tier==='sale'?'SALE':ar?'الماركت الفوري':'Instant market'}</span><span>⭐ 4.9</span></div>
+    <h2 dir="auto">{product.title}</h2>
+    <strong className="price">{money(product.price_piasters,locale)}</strong>
+    <p className="market-sample-store"><strong>{product.store} · {ar?'متجر موثق ✓':'Verified store ✓'}</strong><span>{product.distance}</span></p>
+    <p className="market-sample-location">{product.city} · {ar?'ضمان موثق':'Verified warranty'}</p>
+    <Link className="primary market-sample-buy" href="/offers">{ar?'اطلب الآن':'Buy now'}</Link>
+   </article>)}
   {tab==='live'&&live.map(a=><article className="market-tile market-live-tile" id={'market-'+a.id} key={a.id}>
     <div className="market-live-media">
      {a.video_url?<video src={a.video_url} poster={a.image_url||undefined} muted playsInline controls preload="none" aria-label={ar?'فيديو المنتج':'Product video'}/>:a.image_url?<Image src={a.image_url} alt="" fill sizes="(max-width: 600px) 48vw, (max-width: 1000px) 31vw, 24vw" unoptimized/>:<CharacterArt pose={pose}/>}

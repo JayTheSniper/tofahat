@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Activity, ArrowUpRight, BadgeCheck, Clock3, Gavel, Radio, Users } from 'lucide-react';
 import { MascotStage } from './brand-art';
-import { MascotCaption, MascotSoundToggle } from './mascot-motion';
+import { MascotCaption } from './mascot-motion';
 import { openCopilot, reactMascot } from '@/lib/mascot-events';
 import { useLocale } from './site';
 import { FomoBell } from './fomo-bell';
@@ -85,7 +85,6 @@ export function LiveArena(){
     <button type="button" className={styles.heroMascot} onClick={openCopilot} aria-label={ar?'افتح مساعد فوموديل':'Open FomoDeal assistant'}>
      <MascotStage base="square"/>
     </button>
-    <MascotSoundToggle ar={ar}/>
    </div>
   </section>
   <section id="live-markets" className="arena-section" aria-labelledby="arena-title">
@@ -95,11 +94,11 @@ export function LiveArena(){
    </div>
    {state==='loading'&&<p className="arena-loading" role="status"><FomoBell mode="loading" size={42}/>{ar?'جار تحميل الأسواق…':'Loading markets…'}</p>}
    {showingDemo&&<p className="arena-notice" role="status">{state==='error'
-    ?(ar?'تعذر الاتصال بالأسواق المباشرة. يمكنك تجربة الأسواق محلياً.':'Live feed unavailable. Try the local market sandbox.')
-    :(ar?'لا توجد أسواق نشطة الآن. يمكنك تجربة الأسواق محلياً.':'No active markets right now. Try the local market sandbox.')}
+    ?(ar?'تعذر تحديث الصفقات المباشرة. نعرض لك أمثلة توضيحية الآن.':'Live deals could not refresh. Sample listings are shown for now.')
+    :(ar?'نعرض لك أمثلة توضيحية إلى أن تتوفر صفقات مباشرة.':'Sample listings are shown until live deals become available.')}
     <button onClick={()=>void refresh()}>{ar?'تحديث':'Refresh'}</button></p>}
    {showingDemo&&<DemoArena/>}
-   {active.length>0&&!live.length&&<p className="arena-notice" role="status">{ar?'لا توجد أسواق نشطة في المنطقة المختارة. غيّر المنطقة من أعلى الصفحة.':'No active markets in the selected region. Change the region in the header.'}</p>}
+   {active.length>0&&!live.length&&<p className="arena-notice" role="status">{ar?'لا توجد صفقات مطابقة للمنطقة المختارة. غيّر المنطقة من أعلى الصفحة.':'No matching deals in the selected region. Change the region in the header.'}</p>}
    {!showingDemo&&<div className="arena-grid">
     {state!=='loading'&&visibleCards.map(a=>{
      const mode=auctionMode(a.starts_at,a.ends_at);

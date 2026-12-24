@@ -20,8 +20,8 @@ export function LivePreview(){
   return ()=>{active=false;clearInterval(timer);};
  },[]);
  return <section className="live-preview"><div className="header"><strong><span className="live-dot"/> {ar?'السوق اللحظي':'Live market'}</strong>
- <Link className="pill" href="/welcome">{ar?'ادخل السوق':'Enter the market'}</Link></div>
- {items.length?items.map(a=><Link className="live-preview-row" key={a.id} href="/auctions"><span>{a.title}</span><strong>{money(a.highest_piasters??a.start_piasters,locale)}</strong></Link>):
- <p className="muted">{ar?'لا توجد مزايدات نشطة الآن. يمكنك متابعة ساحة الأسواق.':'No active markets right now. Visit the market stage for updates.'}</p>}
+ <Link className="pill" href="/market">{ar?'تصفّح السوق':'Explore the market'}</Link></div>
+ {items.length?items.map(a=><Link className="live-preview-row" key={a.id} href="/market"><span>{a.title}</span><strong>{money(a.highest_piasters??a.start_piasters,locale)}</strong></Link>):
+ <p className="muted">{ar?'اكتشف أحدث المنتجات والصفقات في السوق.':'Discover the latest products and deals in the market.'}</p>}
  </section>;
 }

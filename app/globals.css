@@ -1689,3 +1689,69 @@ html[data-theme=light] .app-tab-bar a[aria-current=page] { color:#111; backgroun
 .danger-button:disabled{opacity:.6;cursor:wait}
 .tax-estimate-note{padding:10px 12px;border-radius:12px;background:#e9f3ec;color:#34513b;font-size:12px;line-height:1.7}
 html[data-theme=dark] .tax-estimate-note{background:#17241b;color:#d5e8d9}
+
+/* Clear, full-width market search and honest launch samples. */
+.market-discovery-head {
+  width:min(100%,1320px);
+  margin-inline:auto;
+  padding:10px 0;
+  background:color-mix(in srgb,var(--bg,#f7faf8) 72%,transparent);
+  -webkit-backdrop-filter:blur(24px) saturate(160%);
+  backdrop-filter:blur(24px) saturate(160%);
+}
+.market-search {
+  width:min(100%,36rem);
+  min-height:48px;
+  margin-inline:auto;
+  border:1px solid color-mix(in srgb,var(--ink,#101411) 12%,transparent);
+  border-radius:16px;
+  background:color-mix(in srgb,var(--surface,#fff) 78%,transparent);
+  box-shadow:0 8px 24px #10141112,inset 0 1px 0 #ffffffa8;
+  -webkit-backdrop-filter:blur(20px) saturate(155%);
+  backdrop-filter:blur(20px) saturate(155%);
+}
+.market-search:focus-within {border-color:#d5b900;box-shadow:0 0 0 3px #ffd60026,0 8px 24px #10141112}
+.market-search input {min-height:46px;font-size:14px}
+.market-discovery-tools {display:grid;gap:10px;min-width:0}
+.market-sample-tile {min-width:0;gap:9px;padding:12px}
+.market-sample-media {
+  position:relative;
+  display:grid;
+  place-items:center;
+  aspect-ratio:4/3;
+  overflow:hidden;
+  border:1px solid #1717170c;
+  border-radius:17px;
+  background:radial-gradient(ellipse at 45% 22%,#fff 0%,#f2f1ec 52%,#dfded8 100%);
+  color:#242424;
+}
+.market-sample-media svg {stroke-width:1.45;filter:drop-shadow(0 8px 12px #0002)}
+.market-sample-phone {background:radial-gradient(ellipse at 45% 25%,#fff,#ececf0 58%,#d9d9df)}
+.market-sample-audio {background:radial-gradient(ellipse at 45% 25%,#fff,#f5f1e8 58%,#e3dfd5)}
+.market-sample-accessory {background:radial-gradient(ellipse at 45% 25%,#fff,#f4f0df 58%,#ded8be)}
+.market-sample-note {position:absolute;top:9px;inset-inline-start:9px;padding:5px 8px;border:1px solid #00000010;border-radius:999px;background:#ffffffd9;color:#343434;font-size:10px;font-weight:750}
+.market-sample-meta {display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;font-weight:750}
+.market-sample-tier {padding:5px 8px;border-radius:999px;background:#fff1a8;color:#272000;font-size:10px;font-weight:850}
+.market-sample-tier.is-sale {background:#c9182b;color:#fff}
+.market-sample-tile h2 {margin:0;font-size:15px;line-height:1.45}
+.market-sample-tile .price {font-size:19px;font-weight:900;color:var(--ink,#101411)}
+.market-sample-store {display:grid;gap:3px;margin:0;font-size:11px;line-height:1.45}
+.market-sample-store strong {font-size:12px}
+.market-sample-store span,.market-sample-location {color:var(--muted,#64746a);font-size:11px}
+.market-sample-location {margin:0}
+.market-sample-buy {width:100%;min-height:43px}
+.primary,html[data-theme=light] .primary,html[data-theme=dark] .primary {
+  color:#0a0a0a;
+  background:linear-gradient(180deg,#ffe767,#ffd600 52%,#e9b900);
+  border:1px solid #e6c000;
+  box-shadow:inset 0 1px 0 #ffffffa8,0 5px 16px #ffd60030;
+  font-weight:800;
+}
+.primary:hover,.primary:focus-visible {color:#0a0a0a}
+@media(max-width:600px) {
+  .market-discovery-head {top:calc(56px + env(safe-area-inset-top,0px));padding:8px 10px}
+  .market-sample-tile {padding:9px}
+  .market-sample-media {aspect-ratio:1/1;border-radius:14px}
+  .market-sample-tile h2 {font-size:13px}
+  .market-sample-tile .price {font-size:16px}
+}

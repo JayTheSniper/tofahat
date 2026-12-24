@@ -68,7 +68,7 @@ export function Marketplace() {
     </section>
     <LivePreview/>
     <section className="quick-actions" aria-label={locale==='ar'?'وصول سريع':'Quick access'}>
-      <Link href="/auctions"><span>◉</span><strong>{locale==='ar'?'السوق اللحظي':'Live market'}</strong><small>{locale==='ar'?'تابع المزايدات':'Follow the market'}</small></Link>
+      <Link href="/market"><span>◉</span><strong>{locale==='ar'?'السوق اللحظي':'Live market'}</strong><small>{locale==='ar'?'تابع أحدث الصفقات':'Follow the latest deals'}</small></Link>
       <Link href="/#market-list"><span>↗</span><strong>{locale==='ar'?'المساومة':'Make an offer'}</strong><small>{locale==='ar'?'اختر جهازاً وقدّم عرضاً':'Choose a device to offer'}</small></Link>
       <Link href="/kit"><span>✦</span><strong>{locale==='ar'?'فوموديل كيت':'FomoDeal Kit'}</strong><small>{locale==='ar'?'الإكسسوارات والحماية':'Accessories and protection'}</small></Link>
       <Link href="/exchange"><span>⇄</span><strong>{locale==='ar'?'مبادلة جهازك':'Exchange a device'}</strong><small>{locale==='ar'?'اعرض جهازك وابحث عن بديل':'Offer your device and find a swap'}</small></Link>
