@@ -1,183 +1,102 @@
 'use client';
 
+import Image from 'next/image';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { Crown, ExternalLink } from 'lucide-react';
-import { MerchantPortal } from '@/components/merchant-portal';
-import { getSupabase } from '@/lib/supabase';
-import { useLocale } from '@/components/site';
+import { Home, QrCode, Search, Store, UserRound } from 'lucide-react';
+import { InstantLaunchpad } from '@/components/instant-launchpad';
 
-const PRO_KEY_PREFIX = 'fomoos-pro-active:v2:';
-const connectorPlatforms = [
-  { id: 'salla', label: 'سلة' },
-  { id: 'zid', label: 'زد' },
-  { id: 'shopify', label: 'Shopify' },
-  { id: 'tradeling', label: 'Tradeling' },
-] as const;
-
-export default function Page() {
-  const ar = useLocale() === 'ar';
-  const recoveryTemplates = ar ? [
-    'يا هلا! سلتك لسه محفوظة في فوموديل. تحب أساعدك تكمل طلبك؟',
-    'تذكير ودي: المنتجات اللي اخترتها ما زالت في سلتك. لو تحتاج تفاصيل أو مساعدة، إحنا جاهزين.',
-  ] : [
-    'Hi! Your cart is still saved on FomoDeal. Would you like help finishing your order?',
-    'A quick reminder: the items you picked are still in your cart. Reply if you need any details or help.',
-  ];
-  const [storageKey, setStorageKey] = useState(`${PRO_KEY_PREFIX}visitor`);
-  const [accessToken, setAccessToken] = useState('');
-  const [active, setActive] = useState(false);
-  const [proStatus, setProStatus] = useState('');
-  const [connectorStatus, setConnectorStatus] = useState('');
-  const [connectorBusy, setConnectorBusy] = useState(false);
-  const [whatsAppStatus, setWhatsAppStatus] = useState('');
+export default function MerchantPage() {
+  const pathname = usePathname();
+  const [language, setLanguage] = useState<'ar' | 'en'>('ar');
+  const ar = language === 'ar';
 
   useEffect(() => {
-    let mounted = true;
-    const db = getSupabase();
-    const sync = async (token?: string, userId?: string) => {
-      const key = `${PRO_KEY_PREFIX}${userId || 'visitor'}`;
-      setStorageKey(key);
-      setAccessToken(token || '');
-      let fallback = false;
-      try { fallback = window.localStorage.getItem(key) === 'active'; } catch { /* Storage is optional. */ }
-      setActive(fallback);
-      if (!token) return;
-      try {
-        const response = await fetch('/api/merchants', { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store' });
-        if (!response.ok) return;
-        const data = await response.json() as { proActive?: boolean; connectorRequest?: string | null };
-        if (!mounted) return;
-        setActive(data.proActive === true);
-        try {
-          if (data.proActive) window.localStorage.setItem(key, 'active');
-          else window.localStorage.removeItem(key);
-        } catch { /* Supabase remains the durable source when available. */ }
-        if (data.connectorRequest) setConnectorStatus(ar ? `طلب الربط المحفوظ: ${data.connectorRequest}` : `Saved connector request: ${data.connectorRequest}`);
-      } catch { /* localStorage is the requested fallback when Supabase is unavailable. */ }
-    };
-    if (!db) {
-      void sync();
-      return;
-    }
-    void db.auth.getSession().then(({ data }) => {
-      if (mounted) void sync(data.session?.access_token, data.session?.user.id);
-    });
-    const { data: { subscription } } = db.auth.onAuthStateChange((_event, session) => {
-      void sync(session?.access_token, session?.user.id);
-    });
-    return () => {
-      mounted = false;
-      subscription.unsubscribe();
-    };
-  }, [ar]);
-
-  async function activatePro() {
-    const nextActive = !active;
-    setActive(nextActive);
+    let next: 'ar' | 'en' = 'ar';
     try {
-      if (nextActive) window.localStorage.setItem(storageKey, 'active');
-      else window.localStorage.removeItem(storageKey);
-    } catch { /* Keep the current page state when storage is unavailable. */ }
-    setProStatus(nextActive
-      ? (ar ? 'تم التفعيل. لا يتم تحصيل اشتراك من هذا الزر.' : 'Activated. This button does not charge a subscription.')
-      : (ar ? 'تم إيقاف التفعيل.' : 'Activation turned off.'));
-    if (!accessToken) return;
-    try {
-      const response = await fetch('/api/merchants', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'pro', active: nextActive }),
-      });
-      if (!response.ok) setProStatus(ar ? 'تعذر حفظ الحالة في حسابك؛ تم الاحتفاظ بها محلياً.' : 'Could not save to your account; kept locally on this device.');
-    } catch {
-      setProStatus(ar ? 'تعذر الاتصال؛ تم الاحتفاظ بالحالة محلياً.' : 'Connection failed; kept the status locally.');
-    }
-  }
-
-  async function requestConnector(platform: string) {
-    if (connectorBusy) return;
-    setConnectorBusy(true);
-    setConnectorStatus('');
-    try {
-      if (!accessToken) {
-        setConnectorStatus(ar ? 'سجّل الدخول لحفظ طلب الربط. يلزم إعداد موافقة المزود قبل مزامنة المنتجات.' : 'Sign in to save the connector request. Provider authorization must be configured before products can sync.');
-        return;
+      const bootKey = 'fomodeal-ar-first-load-v1';
+      const firstLoad = !window.sessionStorage.getItem(bootKey);
+      next = firstLoad ? 'ar' : window.localStorage.getItem('tofahat-locale') === 'en' ? 'en' : 'ar';
+      if (firstLoad) {
+        window.localStorage.setItem('tofahat-locale', 'ar');
+        window.sessionStorage.setItem(bootKey, '1');
       }
-      const response = await fetch('/api/merchants', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'connector', platform }),
-      });
-      const data = await response.json() as { error?: string };
-      if (!response.ok && response.status !== 202) throw new Error(data.error || 'Connector request failed.');
-      const label = connectorPlatforms.find(item => item.id === platform)?.label || platform;
-      setConnectorStatus(ar
-        ? `تم حفظ طلب ربط ${label}. يلزم إعداد OAuth من المزود قبل استيراد المنتجات.`
-        : `${label} connector request saved. Provider OAuth must be configured before products can import.`);
-    } catch (error) {
-      setConnectorStatus(error instanceof Error ? error.message : (ar ? 'تعذر حفظ طلب الربط.' : 'Could not save connector request.'));
-    } finally {
-      setConnectorBusy(false);
-    }
+    } catch { next = 'ar'; }
+    const timer = window.setTimeout(() => {
+      const button = document.querySelector<HTMLButtonElement>('.locale-toggle-pill');
+      const currentIsEnglish = button?.getAttribute('aria-label') === 'التبديل إلى العربية';
+      if (button && currentIsEnglish !== (next === 'en')) button.click();
+      document.documentElement.lang = next;
+      document.documentElement.dir = next === 'ar' ? 'rtl' : 'ltr';
+      setLanguage(next);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  function toggleLanguage() {
+    const next: 'ar' | 'en' = ar ? 'en' : 'ar';
+    setLanguage(next);
+    try { window.localStorage.setItem('tofahat-locale', next); } catch { /* The page still switches when storage is unavailable. */ }
+    document.documentElement.lang = next;
+    document.documentElement.dir = next === 'ar' ? 'rtl' : 'ltr';
+    const button = document.querySelector<HTMLButtonElement>('.locale-toggle-pill');
+    const currentIsEnglish = button?.getAttribute('aria-label') === 'التبديل إلى العربية';
+    if (button && currentIsEnglish !== (next === 'en')) button.click();
   }
 
-  function sendWhatsAppTemplate(index: number) {
-    const text = recoveryTemplates[index];
-    const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
-    window.open(url, '_blank', 'noopener,noreferrer');
-    setWhatsAppStatus(ar ? 'تم فتح واتساب بالرسالة؛ أكّد الإرسال من التطبيق.' : 'WhatsApp opened with the message. Confirm sending in the app.');
-  }
+  return <div className="wf-merchant" dir={ar ? 'rtl' : 'ltr'}>
+    <header className="wf-header">
+      <Link className="wf-brand" href="/" aria-label={ar ? 'فوموديل، الرئيسية' : 'FomoDeal home'}>
+        <Image src="/brand/app-icon-yellow.png" alt="" width={38} height={38} priority />
+        <span>{ar ? 'فوموديل' : 'FomoDeal'}</span>
+      </Link>
+      <div className="wf-header-actions">
+        <Link className="wf-header-partner" href="/partner"><QrCode size={17}/><span>{ar ? 'شريك' : 'Partner'}</span></Link>
+        <Link className="wf-header-sell" href="#wf-launch"><Store size={17}/><span>{ar ? 'ابدأ البيع' : 'Start selling'}</span></Link>
+        <button type="button" className="wf-language" onClick={toggleLanguage}>{ar ? 'EN' : 'ع'}</button>
+        <Link className="wf-profile" href="/profile" aria-label={ar ? 'الملف الشخصي' : 'Profile'}><UserRound size={19}/></Link>
+      </div>
+    </header>
 
-  return <>
-    <section className="merchant-card pro-activation-card" aria-labelledby="fomoos-pro-title">
-      <h2 id="fomoos-pro-title"><Crown size={20} aria-hidden="true"/> {ar ? 'باقة FomoOS Pro 👑' : 'FomoOS Pro 👑'}</h2>
-      <strong className="price">299 EGP / 99 SAR {ar ? 'شهرياً' : '/ month'}</strong>
-      <p>{ar ? 'رادار أسعار المنافسين بالذكاء الاصطناعي وقوالب جاهزة لاستعادة السلات عبر واتساب.' : 'AI Competitor Price Radar and ready-to-send WhatsApp cart recovery templates.'}</p>
-      <button type="button" className={active ? 'secondary' : 'primary'} onClick={() => void activatePro()} aria-pressed={active}>
-        {active ? (ar ? 'مفعّل ✅' : 'Active ✅') : (ar ? 'تفعيل FomoOS Pro' : 'Activate FomoOS Pro')}
-      </button>
-      <p className="muted" role="status">{proStatus || (active
-        ? (ar ? 'حالة التفعيل محفوظة لحسابك أو محلياً.' : 'Activation is saved to your account or locally.')
-        : (ar ? 'التفعيل لا يخصم رسوم الاشتراك تلقائياً.' : 'Activation does not automatically charge the subscription fee.'))}</p>
-      {active && <div className="pro-unlocked-features">
-        <section className="merchant-card pro-feature-card" aria-labelledby="competitor-radar-title">
-          <h3 id="competitor-radar-title">{ar ? 'رادار أسعار المنافسين' : 'AI Competitor Price Radar'}</h3>
-          <p className="muted">{ar ? 'تظهر المقارنة عند توفر عروض مطابقة حديثة من السوق؛ لن تُعرض وفورات بلا بيانات داعمة.' : 'Comparisons appear when recent matching market listings exist; savings are withheld when supporting data is missing.'}</p>
-        </section>
-        <section className="merchant-card pro-feature-card" aria-labelledby="cart-recovery-title">
-          <h3 id="cart-recovery-title">{ar ? 'قوالب استعادة السلة عبر واتساب' : 'WhatsApp cart recovery templates'}</h3>
-          {recoveryTemplates.map((template, index) => <div className="pro-template" key={template}>
-            <p dir="auto">{template}</p>
-            <button type="button" className="pill whatsapp-action" onClick={() => sendWhatsAppTemplate(index)} aria-label={ar ? 'إرسال القالب عبر واتساب' : 'Send template with WhatsApp'}>
-              <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16.02 3.2A12.72 12.72 0 0 0 5.1 22.43L3.3 29l6.74-1.77A12.73 12.73 0 1 0 16.02 3.2Zm0 23.13c-1.95 0-3.87-.52-5.55-1.5l-.4-.23-4 .99 1.06-3.88-.26-.41a10.42 10.42 0 1 1 9.15 5.03Zm5.72-7.8c-.31-.16-1.84-.91-2.13-1.01-.29-.1-.5-.16-.7.16-.21.31-.81 1.01-.99 1.22-.18.2-.36.23-.67.08-.31-.16-1.32-.49-2.52-1.56-.93-.83-1.56-1.85-1.74-2.16-.18-.31-.02-.48.14-.64.14-.14.31-.36.47-.54.16-.18.21-.31.31-.52.1-.2.05-.39-.03-.54-.08-.16-.7-1.68-.96-2.3-.25-.61-.51-.53-.7-.54h-.6c-.21 0-.54.08-.83.39-.28.31-1.09 1.07-1.09 2.6 0 1.54 1.12 3.02 1.27 3.23.15.2 2.2 3.36 5.33 4.71.74.32 1.32.51 1.77.65.74.24 1.42.2 1.96.12.6-.09 1.84-.75 2.1-1.48.26-.72.26-1.34.18-1.47-.08-.13-.28-.2-.6-.36Z"/></svg>
-              {ar ? 'فتح واتساب' : 'Open WhatsApp'}
-            </button>
-          </div>)}
-          <p className="muted" role="status">{whatsAppStatus}</p>
-        </section>
-      </div>}
-    </section>
+    <div className="wf-merchant-content">
+      <section className="wf-seller-hero">
+        <div className="wf-seller-copy">
+          <p className="wf-seller-eyebrow">{ar ? 'فوموديل للبائعين' : 'FOMODEAL FOR SELLERS'}</p>
+          <h1>{ar ? <>بيع مباشر.<br/>نمو أسرع.</> : <>Sell live.<br/>Grow fast.</>}</h1>
+          <p>{ar ? 'قابل مجتمعاً جديداً من المشترين واعرض منتجاتك في لحظات.' : 'Meet a new community of shoppers and list your products in minutes.'}</p>
+          <a href="#wf-launch" className="wf-seller-cta">{ar ? 'ابدأ إضافة منتج' : 'Post your first product'}<span aria-hidden="true">››</span></a>
+        </div>
+        <div className="wf-seller-preview" aria-hidden="true">
+          <div className="wf-parcel">📦</div>
+          <div className="wf-sales-card"><span>{ar ? 'مثال لواجهة متجرك' : 'Sample store dashboard'}</span><strong>12,000 <small>{ar ? 'ج.م' : 'EGP'}</small></strong><div><i/><i/><i/><i/><i/><i/><i/></div><b>{ar ? 'جاهز للبيع' : 'Ready to sell'} <span>✓</span></b></div>
+        </div>
+      </section>
 
-    <section className="merchant-card connector-card" aria-labelledby="wholesale-connect-title">
-      <h2 id="wholesale-connect-title">{ar ? 'ربط مخزون الجملة والمتاجر (سلة · زد · Shopify · Tradeling) ⚡' : 'Connect wholesale and store inventory (Salla · Zid · Shopify · Tradeling) ⚡'}</h2>
-      <p className="muted">{ar ? 'اختر مزوداً لحفظ طلب الربط. استيراد المنتجات يبدأ بعد تفعيل OAuth وتفويض حساب المتجر؛ لا نعلن مزامنة قبل إتمامها.' : 'Choose a provider to save a connection request. Product import starts after OAuth is configured and the store account is authorized; no sync is reported before that.'}</p>
-      <div className="connector-options">{connectorPlatforms.map(platform => <button key={platform.id} type="button" className="secondary" disabled={connectorBusy} onClick={() => void requestConnector(platform.id)}>
-        <ExternalLink size={16} aria-hidden="true"/>{ar ? `ربط ${platform.label}` : `Connect ${platform.label}`}
-      </button>)}</div>
-      {connectorStatus && <p className="muted" role="status">{connectorStatus}</p>}
-    </section>
+      <section className="wf-launch-section" id="wf-launch" aria-labelledby="wf-launch-title">
+        <header className="wf-launch-heading"><span className="wf-launch-icon"><Store size={20}/></span><div><h2 id="wf-launch-title">{ar ? 'ابدأ بمنتجاتك' : 'Start with your products'}</h2><p>{ar ? 'أضف صوراً ومعلومات المنتج، ثم راجع إعلانك قبل النشر.' : 'Add product photos and details, then review your listing before publishing.'}</p></div></header>
+        <InstantLaunchpad />
+      </section>
+    </div>
 
-    <MerchantPortal />
+    <nav className="wf-bottom-nav" aria-label={ar ? 'التنقل الرئيسي' : 'Main navigation'}>
+      <Link href="/" aria-current={pathname === '/' ? 'page' : undefined}><Home size={20}/><span>{ar ? 'الرئيسية' : 'Home'}</span></Link>
+      <Link href="/market" aria-current={pathname === '/market' ? 'page' : undefined}><Search size={20}/><span>{ar ? 'تصفّح' : 'Browse'}</span></Link>
+      <Link href="/merchants" aria-current={pathname === '/merchants' ? 'page' : undefined}><Store size={20}/><span>{ar ? 'بيع' : 'Sell'}</span></Link>
+      <Link href="/profile" aria-current={pathname === '/profile' ? 'page' : undefined}><UserRound size={20}/><span>{ar ? 'حسابي' : 'Account'}</span></Link>
+    </nav>
+
     <style jsx global>{`
-      main.merchant-page > section.fomoos-pro-card{display:none}
-      .pro-activation-card>.price{display:block;margin:.75rem 0}
-      .pro-unlocked-features{display:grid;gap:1rem;margin-top:1rem}
-      .pro-feature-card{margin:0}
-      .pro-template{display:grid;gap:.55rem;padding:.75rem 0;border-top:1px solid #ffffff18}
-      .pro-template p{margin:0}
-      .connector-options{display:flex;gap:.75rem;flex-wrap:wrap;margin-top:1rem}
-      .whatsapp-action{display:inline-flex;align-items:center;justify-content:center;gap:.5rem}
-      .whatsapp-action svg{width:18px;height:18px}
+      body:has(.wf-merchant){background:#09090a;color:#f6f6f4}
+      .shell:has(.wf-merchant){width:100%;max-width:none;min-height:100dvh;margin:0;padding:0 0 calc(96px + env(safe-area-inset-bottom,0px));background:#09090a;color:#f6f6f4}
+      .shell:has(.wf-merchant)>.header,.shell:has(.wf-merchant)>.home-category-links,.shell:has(.wf-merchant)>.smart-install-banner,.shell:has(.wf-merchant)>.app-tab-bar,body:has(.wf-merchant) .bell-entry-splash{display:none!important}
+      .wf-merchant{width:min(980px,100%);min-height:100vh;margin:0 auto;padding:calc(10px + env(safe-area-inset-top,0px)) clamp(14px,3vw,28px) 34px;color:#f6f6f4;font-family:inherit}
+      .wf-header,.wf-header-actions,.wf-brand,.wf-header-partner,.wf-header-sell{display:flex;align-items:center}.wf-header{justify-content:space-between;gap:12px;min-height:48px}.wf-brand{gap:9px;color:#f7f7f5;text-decoration:none;font-size:19px;font-weight:950;white-space:nowrap}.wf-brand img{border-radius:13px}.wf-header-actions{gap:8px}.wf-header-partner,.wf-header-sell{min-height:38px;justify-content:center;gap:6px;padding:0 11px;border:1px solid #ffffff1c;border-radius:999px;color:#e7e7e8;text-decoration:none;font-size:12px;font-weight:800;white-space:nowrap;background:#ffffff08}.wf-header-sell{border-color:#f8e342;background:#f8e342;color:#171611}.wf-language,.wf-profile{display:grid;place-items:center;flex:none;width:38px;height:38px;border:1px solid #ffffff1f;border-radius:50%;background:#141416;color:#fff;font:inherit;font-size:12px;font-weight:900;text-decoration:none}
+      .wf-merchant-content{padding-bottom:26px}.wf-seller-hero{position:relative;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(220px,.85fr);align-items:center;gap:10px;min-height:300px;overflow:hidden;margin:27px 0 20px;padding:clamp(22px,5vw,42px);border:1px solid #f8e342;border-radius:28px;background:radial-gradient(ellipse at 93% 2%,#fff7a14d,transparent 45%),linear-gradient(135deg,#f7e53e,#f6df35 65%,#f8e947);color:#15140e}.wf-seller-copy{position:relative;z-index:1;max-width:550px}.wf-seller-eyebrow{margin:0 0 10px;color:#554d0e;font-size:11px;font-weight:950;letter-spacing:.1em}.wf-seller-copy h1{margin:0;font-size:clamp(36px,7.2vw,60px);line-height:.98;font-weight:1000;letter-spacing:-.045em}.wf-seller-copy>p:not(.wf-seller-eyebrow){max-width:440px;margin:13px 0 18px;color:#292713;font-size:15px;line-height:1.55;font-weight:650}.wf-seller-cta{display:inline-flex;align-items:center;justify-content:center;gap:14px;min-height:43px;padding:0 15px;border:1px solid #14130f;border-radius:999px;background:#15140f;color:#f8e342;text-decoration:none;font-size:12px;font-weight:900}.wf-seller-preview{position:relative;display:grid;place-items:center;min-height:230px}.wf-parcel{position:absolute;z-index:1;top:4px;inset-inline-end:10%;display:grid;place-items:center;width:110px;height:110px;border:8px solid #fff9;border-radius:24px;background:linear-gradient(135deg,#c98839,#825026);box-shadow:0 22px 40px #6d4f114d;font-size:67px;transform:rotate(9deg)}.wf-sales-card{position:absolute;inset-inline-start:0;bottom:0;display:grid;gap:5px;width:min(280px,100%);padding:17px;border:1px solid #ffffffbd;border-radius:22px;background:#fff;color:#171717;box-shadow:0 15px 35px #604c1038}.wf-sales-card>span{color:#777;font-size:10px;font-weight:800}.wf-sales-card>strong{font-size:25px;font-weight:950}.wf-sales-card>strong small{font-size:11px}.wf-sales-card>div{display:flex;align-items:end;gap:6px;height:33px;padding:3px 0}.wf-sales-card>div i{flex:1;border-radius:5px 5px 2px 2px;background:#42a66b}.wf-sales-card>div i:nth-child(1){height:35%}.wf-sales-card>div i:nth-child(2){height:57%}.wf-sales-card>div i:nth-child(3){height:43%}.wf-sales-card>div i:nth-child(4){height:75%}.wf-sales-card>div i:nth-child(5){height:62%}.wf-sales-card>div i:nth-child(6){height:88%}.wf-sales-card>div i:nth-child(7){height:100%}.wf-sales-card>b{display:flex;align-items:center;gap:5px;color:#278450;font-size:10px}.wf-sales-card>b span{display:grid;place-items:center;width:15px;height:15px;border-radius:50%;background:#dff5e7}
+      .wf-launch-section{padding:clamp(16px,3vw,24px);border:1px solid #ffffff17;border-radius:25px;background:#111113}.wf-launch-heading{display:flex;align-items:center;gap:11px;margin-bottom:13px}.wf-launch-icon{display:grid;place-items:center;width:42px;height:42px;flex:none;border-radius:14px;background:#f8e342;color:#171611}.wf-launch-heading h2{margin:0;color:#f7f7f5;font-size:19px;font-weight:900}.wf-launch-heading p{margin:4px 0 0;color:#a9a9ae;font-size:12px;line-height:1.5}.wf-launch-section>.launchpad{width:100%;max-width:none;margin:0;padding:0;border:0;background:transparent;box-shadow:none;gap:14px}.wf-launch-section .launch-hero{display:none}.wf-launch-section .launch-steps{margin-inline:0}.wf-launch-section .launch-card{border-color:#ffffff18;background:#171719;color:#f7f7f5}.wf-launch-section .launch-card .muted{color:#b3b3b8}
+      .wf-bottom-nav{position:fixed;z-index:70;inset-inline:0;bottom:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:min(700px,calc(100% - 20px));margin:0 auto calc(8px + env(safe-area-inset-bottom,0px));padding:6px;border:1px solid #ffffff1e;border-radius:22px;background:#1b1b1deF;box-shadow:0 12px 36px #0008;backdrop-filter:blur(18px)}.wf-bottom-nav>a{display:grid;justify-items:center;align-content:center;gap:4px;min-height:53px;border-radius:17px;color:#c9c9ce;text-decoration:none}.wf-bottom-nav>a span{font-size:10px;font-weight:800}.wf-bottom-nav>a[aria-current=page]{background:#2a2a2c;color:#f8e342}
+      @media(max-width:680px){.wf-merchant{padding-bottom:22px}.wf-seller-hero{grid-template-columns:1fr;min-height:unset;gap:5px;margin-top:19px;padding:25px 20px;border-radius:23px}.wf-seller-copy h1{font-size:clamp(38px,11vw,52px)}.wf-seller-copy>p:not(.wf-seller-eyebrow){max-width:330px;font-size:13px}.wf-seller-preview{min-height:150px;margin-top:4px}.wf-parcel{top:-2px;inset-inline-end:12%;width:82px;height:82px;border-width:6px;border-radius:19px;font-size:48px}.wf-sales-card{inset-inline-start:0;bottom:0;width:min(250px,78%);padding:12px;border-radius:17px}.wf-sales-card>strong{font-size:21px}.wf-launch-section{padding:14px;border-radius:21px}.wf-header-partner span{display:none}.wf-header-partner{width:38px;padding:0}.wf-header-actions{gap:6px}.wf-brand{font-size:17px}}
+      @media(prefers-reduced-motion:reduce){.wf-merchant *{scroll-behavior:auto!important}}
     `}</style>
-  </>;
+  </div>;
 }
