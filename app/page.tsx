@@ -2,10 +2,8 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
-import { BadgeCheck, Heart, MessageCircle, X } from 'lucide-react';
-import { MuseCommerceThread } from '@/components/muse-commerce-thread';
+import { useEffect, useState } from 'react';
+import { BadgeCheck, Heart, MessageCircle } from 'lucide-react';
 import { useLocale } from '@/components/site';
 import { getSupabase } from '@/lib/supabase';
 
@@ -43,39 +41,17 @@ const products: Product[] = [
 ];
 
 const filterOptions: Array<{ id: Category; ar: string; en: string }> = [
-  { id: 'all', ar: 'الكل', en: 'All' }, { id: 'live', ar: 'مباشر ⚡', en: 'Live ⚡' },
-  { id: 'phones', ar: 'هواتف', en: 'Phones' }, { id: 'watches', ar: 'ساعات', en: 'Watches' },
+  { id: 'all', ar: 'مفصّل ليك 🔥', en: 'Picked for you 🔥' }, { id: 'live', ar: 'لايف الآن 🔴', en: 'Live now 🔴' },
+  { id: 'phones', ar: 'موبايلات', en: 'Phones' }, { id: 'watches', ar: 'ساعات', en: 'Watches' },
   { id: 'perfume', ar: 'عطور', en: 'Perfume' }, { id: 'sale', ar: 'تخفيض SALE', en: 'Sale' },
 ];
 
 export default function Home() {
-  const router = useRouter();
   const language = useLocale();
   const [category, setCategory] = useState<Category>('all');
   const [feedProducts, setFeedProducts] = useState(products);
-  const [assistantOpen, setAssistantOpen] = useState(false);
-  const [assistantNotice, setAssistantNotice] = useState('');
   const [liked, setLiked] = useState<string[]>([]);
-  const [clockNow, setClockNow] = useState<number | null>(null);
-  const closeButton = useRef<HTMLButtonElement>(null);
   const ar = language === 'ar';
-
-  useEffect(() => {
-    const updateClock = () => setClockNow(Date.now());
-    updateClock();
-    const timer = window.setInterval(updateClock, 1000);
-    return () => window.clearInterval(timer);
-  }, []);
-
-  useEffect(() => {
-    if (!assistantOpen) return;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    closeButton.current?.focus();
-    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === 'Escape') setAssistantOpen(false); };
-    window.addEventListener('keydown', closeOnEscape);
-    return () => { document.body.style.overflow = previousOverflow; window.removeEventListener('keydown', closeOnEscape); };
-  }, [assistantOpen]);
 
   useEffect(() => {
     const db = getSupabase();
@@ -142,60 +118,22 @@ export default function Home() {
     return () => { active = false; };
   }, []);
 
-  async function createBuyerRequest(details: { title: string; city: string; budget: number; currency: 'EGP' | 'SAR' }): Promise<boolean> {
-    setAssistantNotice('');
-    const db = getSupabase();
-    const sessionResult = db ? await db.auth.getSession() : null;
-    const session = sessionResult?.data.session;
-    if (!session) {
-      try { window.sessionStorage.setItem('fomo-offer-draft', details.title); } catch { /* Continue to the request form. */ }
-      setAssistantOpen(false);
-      router.push('/offers?product=' + encodeURIComponent(details.title));
-      return false;
-    }
-    try {
-      const response = await fetch('/api/requests', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${session.access_token}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ title: details.title.trim(), city: details.city.trim(), budget: details.budget, currency: details.currency }),
-      });
-      if (!response.ok) {
-        setAssistantNotice(ar ? 'تعذر نشر طلبك الآن. راجع المدينة والميزانية وحاول مرة أخرى.' : 'Your request could not be posted. Check the city and budget, then try again.');
-        return false;
-      }
-      setAssistantOpen(false);
-      router.push('/offers');
-      return true;
-    } catch {
-      setAssistantNotice(ar ? 'تعذر الاتصال. حاول مرة أخرى.' : 'Connection failed. Please try again.');
-      return false;
-    }
-  }
-
   const visibleProducts = feedProducts.filter(product => {
     if (category === 'all') return true;
     if (category === 'live') return product.live;
     return product.category === category;
   });
   const money = (product: Product) => new Intl.NumberFormat(ar ? 'ar-EG' : 'en-US', { style: 'currency', currency: product.currency, maximumFractionDigits: 0 }).format(product.price);
-  const now = clockNow ?? 0;
-  const flashStart = new Date(now);
-  flashStart.setHours(21, 0, 0, 0);
-  const flashEnd = new Date(flashStart);
-  flashEnd.setMinutes(15);
-  const flashActive = clockNow !== null && now >= flashStart.getTime() && now < flashEnd.getTime();
-  if (clockNow !== null && now >= flashEnd.getTime()) flashStart.setDate(flashStart.getDate() + 1);
-  const flashTarget = flashActive ? flashEnd.getTime() : flashStart.getTime();
-  const flashSeconds = Math.max(0, Math.floor((flashTarget - now) / 1000));
-  const flashCountdown = clockNow === null ? '--:--:--' : [Math.floor(flashSeconds / 3600), Math.floor((flashSeconds % 3600) / 60), flashSeconds % 60].map(value => String(value).padStart(2, '0')).join(':');
 
   return <main className="wf-home" dir={ar ? 'rtl' : 'ltr'}>
-    <h1 className="wf-sr-only">{ar ? 'سبوبة · أرخص صفقة في السوق بضمان الاستلام OTP ⚡' : 'SBOBA · Find the best deal with OTP handover'}</h1>
-    <p className="wf-tagline">سبوبة · أرخص صفقة في السوق بضمان الاستلام OTP ⚡</p>
-    <section className={`wf-flash-event${flashActive ? ' is-live' : ''}`} aria-label={ar ? 'حدث سبوبة اليومي' : 'SBOBA daily flash event'}>
-      <div className="wf-flash-copy"><span className="wf-flash-mark" aria-hidden="true">⚡</span><div><strong>{ar ? 'حدث سبوبة اليومي ٩:٠٠ م ⚡' : 'SBOBA Daily Flash · 9:00 PM ⚡'}</strong><span>{flashActive ? (ar ? 'البث الخاطف مباشر الآن' : 'The 15-minute flash is live') : (ar ? 'بث خاطف لمدة ١٥ دقيقة' : 'A 15-minute live event')}</span></div></div>
-      <div className="wf-flash-action"><time dir="ltr" aria-label={ar ? 'الوقت المتبقي' : 'Time remaining'}>{flashCountdown}</time><Link href="/drops">{ar ? 'ادخل البث الخاطف' : 'Enter flash live'} <span aria-hidden="true">›</span></Link></div>
+    <section className="wf-feed-head" aria-labelledby="wf-home-title">
+      <div><h1 id="wf-home-title">{ar ? 'لقطات لايف. أسعار نار. ⚡' : 'Live drops. Hot prices. ⚡'}</h1><p className="wf-feed-subtitle">{ar ? 'اكتشف عروض حية ومزادات سريعة من تجار موثقين.' : 'Find live deals and quick auctions from verified sellers.'}</p></div>
     </section>
+    <section className="wf-flash-event" aria-label={ar ? 'مزاد سبوبة اليومي' : 'SBOBA daily auction'}>
+      <div className="wf-flash-copy"><span className="wf-flash-mark" aria-hidden="true">⚡</span><div><strong>{ar ? 'مزاد سبوبة اليومي ٩:٠٠ م ⚡' : 'SBOBA Daily Auction · 9:00 PM ⚡'}</strong></div></div>
+      <div className="wf-flash-action"><Link href="/drops">{ar ? 'ادخل الآن »' : 'Join now »'}</Link></div>
+    </section>
+    <aside className="wf-trust-strip" aria-label={ar ? 'حماية المشتري' : 'Buyer protection'}>{ar ? 'حماية المشتري 🛡️ · فحص قبل الدفع OTP' : 'Buyer protection 🛡️ · OTP check before payment'}</aside>
 
     <nav className="wf-categories" aria-label={ar ? 'فئات السوق' : 'Market categories'}>
       {filterOptions.map(option => <button key={option.id} type="button" className={category === option.id ? 'is-active' : ''} aria-pressed={category === option.id} onClick={() => setCategory(option.id)}>{ar ? option.ar : option.en}</button>)}
@@ -221,26 +159,13 @@ export default function Home() {
             <div className="wf-product-info">
               <h3 dir="auto">{ar ? product.titleAr : product.titleEn}</h3>
               <p>{product.verified !== false && <span className="wf-verified-mark"><BadgeCheck size={13}/>{ar ? 'بائع موثق' : 'Verified seller'}</span>}<span>·</span>{product.viewers} {ar ? 'يتابعون' : 'watching'}</p>
-              <div className="wf-price-row"><strong>{money(product)}</strong><Link href={`/checkout?item=${encodeURIComponent(product.id)}`}>{ar ? 'اشترِ الآن ⚡' : 'Buy now ⚡'}</Link></div>
+              <div className="wf-price-row"><strong>{money(product)}</strong><Link href={product.live ? `/drops?listing=${encodeURIComponent(product.id)}` : `/checkout?item=${encodeURIComponent(product.id)}`}>{product.live ? (ar ? 'زايد الآن »' : 'Bid now »') : (ar ? 'اشتري الآن ⚡' : 'Buy now ⚡')}</Link></div>
             </div>
           </article>;
         })}
       </div>
       {visibleProducts.length === 0 && <p className="wf-no-results">{ar ? 'لا توجد منتجات في هذه الفئة حالياً.' : 'No listings in this category yet.'}</p>}
     </section>
-
-    <button className="wf-sboba-button" type="button" onClick={() => { setAssistantNotice(''); setAssistantOpen(true); }} aria-label={ar ? 'اسأل موستا عن أرخص سعر' : 'Ask Mosta for the best price'}>
-      <Image src="/brand/sboba-bell.png" alt="" width={31} height={31} unoptimized />
-      <span>{ar ? 'اسأل موستا عن أرخص سعر 🔍' : 'Ask Mosta for the best price 🔍'}</span>
-    </button>
-
-    {assistantOpen && <div className="wf-drawer-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setAssistantOpen(false); }}>
-      <section className="wf-assistant-drawer" role="dialog" aria-modal="true" aria-labelledby="wf-assistant-title" dir={ar ? 'rtl' : 'ltr'}>
-        <header><div><span className="wf-drawer-mascot"><Image src="/brand/sboba-bell.png" alt="موستا، مساعد سبوبة" width={36} height={36} unoptimized /></span><div><h2 id="wf-assistant-title">{ar ? 'اسأل موستا' : 'Ask Mosta'}</h2><p>{ar ? 'مساعد سبوبة الذكي للبحث عن المنتجات ومقارنة العروض' : 'SBOBA’s smart deal finder'}</p></div></div><button ref={closeButton} type="button" onClick={() => setAssistantOpen(false)} aria-label={ar ? 'إغلاق' : 'Close'}><X size={20}/></button></header>
-        {assistantNotice && <p className="wf-assistant-notice" role="status">{assistantNotice}</p>}
-        <MuseCommerceThread key={language} mode="offers" onCreateRequest={createBuyerRequest}/>
-      </section>
-    </div>}
 
     <style jsx global>{`
       body:has(.wf-home){background:#09090a;color:#f6f6f4}
@@ -252,16 +177,15 @@ export default function Home() {
       .wf-brand{gap:9px;color:#f7f7f5;text-decoration:none;font-size:19px;font-weight:950;white-space:nowrap}.wf-brand img{border-radius:13px}
       .wf-header-actions{gap:8px}.wf-header-partner,.wf-header-sell{min-height:38px;justify-content:center;gap:6px;padding:0 11px;border:1px solid #ffffff1c;border-radius:999px;color:#e7e7e8;text-decoration:none;font-size:12px;font-weight:800;white-space:nowrap;background:#ffffff08}
       .wf-header-sell{border-color:#f8e342;background:#f8e342;color:#171611}.wf-language,.wf-profile{display:grid;place-items:center;flex:none;width:38px;height:38px;border:1px solid #ffffff1f;border-radius:50%;background:#141416;color:#fff;font:inherit;font-size:12px;font-weight:900;text-decoration:none}
-      .wf-feed-head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin:34px 0 18px}.wf-feed-head>div{min-width:0}.wf-eyebrow{display:flex;align-items:center;gap:7px;margin:0 0 8px;color:#b8b8bd;font-size:11px;font-weight:900;letter-spacing:.11em}.wf-live-dot,.wf-status-live i{width:8px;height:8px;border-radius:50%;background:#f24451;box-shadow:0 0 0 4px #f2445122}.wf-feed-head h1{margin:0;color:#fff;font-size:clamp(27px,6vw,40px);line-height:1.08;font-weight:950;letter-spacing:-.035em}.wf-feed-subtitle{margin:8px 0 0;color:#aaaab0;font-size:14px;line-height:1.5}.wf-search-link{display:grid;place-items:center;flex:none;width:43px;height:43px;border:1px solid #ffffff20;border-radius:50%;color:#fff;background:#171719}
+      .wf-feed-head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin:20px 0 16px}.wf-feed-head>div{min-width:0}.wf-feed-head h1{margin:0;color:#fff;font-size:clamp(27px,6vw,40px);line-height:1.08;font-weight:950;letter-spacing:-.035em}.wf-feed-subtitle{margin:8px 0 0;color:#aaaab0;font-size:14px;line-height:1.5}
+      .wf-trust-strip{margin:0 0 18px;padding:10px 13px;border:1px solid #f8e34238;border-radius:14px;background:#161612;color:#f8e342;font-size:12px;font-weight:850;line-height:1.5}
       .wf-categories{display:flex;gap:8px;overflow:auto;margin:0 -2px 24px;padding:3px 2px 8px;scrollbar-width:none}.wf-categories::-webkit-scrollbar{display:none}.wf-categories button{min-height:37px;flex:none;padding:0 15px;border:1px solid #ffffff20;border-radius:999px;background:#151518;color:#d4d4d7;font:inherit;font-size:12px;font-weight:800}.wf-categories button.is-active{border-color:#f8e342;background:#f8e342;color:#171611}
       .wf-listings-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}.wf-listings-heading>div{display:flex;align-items:center;gap:9px}.wf-listings-heading h2{margin:0;font-size:18px;font-weight:900}.wf-listings-heading>div>span{padding:4px 7px;border:1px solid #ffffff17;border-radius:999px;color:#9c9ca3;font-size:9px;font-weight:750}.wf-listings-heading>a{color:#f8e342;text-decoration:none;font-size:12px;font-weight:850;white-space:nowrap}.wf-product-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
       .wf-product-photo{object-fit:cover}
-      .wf-product-card{min-width:0;overflow:hidden;border:1px solid #ffffff13;border-radius:19px;background:#111113;box-shadow:0 12px 30px #0003}.wf-product-art{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:.92;overflow:hidden;isolation:isolate}.wf-product-art:after{position:absolute;z-index:-1;inset:35% -30% -45%;content:'';background:radial-gradient(ellipse,#fff5,transparent 68%);filter:blur(14px)}.wf-art-emoji{font-size:clamp(75px,20vw,150px);line-height:1;filter:drop-shadow(0 20px 20px #0004);transform:rotate(-7deg)}.wf-demo-tag{position:absolute;top:9px;inset-inline-end:9px;padding:4px 7px;border:1px solid #fff7;border-radius:999px;background:#09090ab3;color:#fff;font-size:9px;font-weight:800;backdrop-filter:blur(10px)}.wf-stream-top{position:absolute;top:9px;inset-inline-start:9px;display:flex;align-items:center;gap:6px;max-width:calc(100% - 54px)}.wf-status-live,.wf-status-tag,.wf-viewers{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:6px 8px;border-radius:999px;background:#09090acc;color:#fff;font-size:9px;font-weight:850;backdrop-filter:blur(10px)}.wf-status-live{background:#e83e4b;color:#fff}.wf-status-live i{width:6px;height:6px;background:#fff;box-shadow:none}.wf-viewers{background:#09090ad9;font-variant-numeric:tabular-nums}.wf-viewers i{color:#f24753;font-size:9px}.wf-seller-chip{position:absolute;inset-inline-start:9px;bottom:10px;display:flex;align-items:center;gap:5px;max-width:calc(100% - 50px);padding:5px 8px 5px 5px;border:1px solid #ffffff33;border-radius:999px;background:#09090abf;color:#fff;backdrop-filter:blur(10px)}.wf-seller-chip>span{display:grid;place-items:center;width:23px;height:23px;flex:none;border-radius:50%;background:#f8e342;color:#171611;font-size:11px;font-weight:950}.wf-seller-chip strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px}.wf-seller-chip>svg{flex:none;color:#f8e342}.wf-like{position:absolute;inset-inline-end:9px;bottom:10px;display:grid;place-items:center;width:32px;height:32px;border:1px solid #ffffff33;border-radius:50%;background:#09090abf;color:#fff}.wf-like.is-liked{color:#ff6b7a}.wf-chat-pill{position:absolute;inset-inline-end:8px;bottom:49px;display:flex;align-items:center;gap:5px;padding:6px 8px;border-radius:999px;background:#09090acc;color:#fff;font-size:9px;font-weight:800;backdrop-filter:blur(10px)}
+      .wf-product-card{min-width:0;overflow:hidden;border:1px solid #ffffff13;border-radius:19px;background:#111113;box-shadow:0 12px 30px #0003}.wf-product-art{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:4/5;overflow:hidden;isolation:isolate}.wf-product-art:after{position:absolute;z-index:-1;inset:35% -30% -45%;content:'';background:radial-gradient(ellipse,#fff5,transparent 68%);filter:blur(14px)}.wf-art-emoji{font-size:clamp(75px,20vw,150px);line-height:1;filter:drop-shadow(0 20px 20px #0004);transform:rotate(-7deg)}.wf-demo-tag{position:absolute;top:9px;inset-inline-end:9px;padding:4px 7px;border:1px solid #fff7;border-radius:999px;background:#09090ab3;color:#fff;font-size:9px;font-weight:800;backdrop-filter:blur(10px)}.wf-stream-top{position:absolute;top:9px;inset-inline-start:9px;display:flex;align-items:center;gap:6px;max-width:calc(100% - 54px)}.wf-status-live,.wf-status-tag,.wf-viewers{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:6px 8px;border-radius:999px;background:#09090acc;color:#fff;font-size:9px;font-weight:850;backdrop-filter:blur(10px)}.wf-status-live{background:#e83e4b;color:#fff}.wf-status-live i{width:6px;height:6px;background:#fff;box-shadow:none}.wf-viewers{background:#09090ad9;font-variant-numeric:tabular-nums}.wf-viewers i{color:#f24753;font-size:9px}.wf-seller-chip{position:absolute;inset-inline-start:9px;bottom:10px;display:flex;align-items:center;gap:5px;max-width:calc(100% - 50px);padding:5px 8px 5px 5px;border:1px solid #ffffff33;border-radius:999px;background:#09090abf;color:#fff;backdrop-filter:blur(10px)}.wf-seller-chip>span{display:grid;place-items:center;width:23px;height:23px;flex:none;border-radius:50%;background:#f8e342;color:#171611;font-size:11px;font-weight:950}.wf-seller-chip strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px}.wf-seller-chip>svg{flex:none;color:#f8e342}.wf-like{position:absolute;inset-inline-end:9px;bottom:10px;display:grid;place-items:center;width:32px;height:32px;border:1px solid #ffffff33;border-radius:50%;background:#09090abf;color:#fff}.wf-like.is-liked{color:#ff6b7a}.wf-chat-pill{position:absolute;inset-inline-end:8px;bottom:49px;display:flex;align-items:center;gap:5px;padding:6px 8px;border-radius:999px;background:#09090acc;color:#fff;font-size:9px;font-weight:800;backdrop-filter:blur(10px)}
       .wf-product-info{padding:10px 10px 11px}.wf-product-info h3{overflow:hidden;margin:0 0 6px;color:#fff;font-size:clamp(11px,2.7vw,14px);font-weight:850;line-height:1.4;text-overflow:ellipsis;white-space:nowrap}.wf-product-info>p{display:flex;align-items:center;gap:5px;overflow:hidden;margin:0;color:#96969c;font-size:9px;white-space:nowrap}.wf-verified-mark{display:flex;align-items:center;gap:3px;color:#c9c9ce}.wf-verified-mark svg{color:#f8e342}.wf-price-row{display:flex;align-items:center;justify-content:space-between;gap:7px;margin-top:10px}.wf-price-row>strong{overflow:hidden;color:#fff;font-size:clamp(14px,3.7vw,18px);font-weight:950;text-overflow:ellipsis;white-space:nowrap}.wf-price-row>a{display:flex;align-items:center;justify-content:center;gap:5px;min-height:32px;flex:none;padding:0 9px;border-radius:999px;background:#f8e342;color:#171611;text-decoration:none;font-size:10px;font-weight:950}.wf-no-results{padding:30px 16px;border:1px dashed #ffffff2a;border-radius:16px;color:#aaa;text-align:center}
-      .wf-mosta-button{position:fixed;z-index:80;inset-inline-start:max(14px,calc((100vw - 980px)/2 + 20px));bottom:calc(88px + env(safe-area-inset-bottom,0px));display:grid;place-items:center;gap:0;width:57px;height:57px;padding:0;border:1px solid #f8e3429c;border-radius:19px;background:#f8e342;box-shadow:0 8px 24px #0007;color:#161512}.wf-mosta-button img{width:46px;height:46px;object-fit:contain}.wf-mosta-button>span{position:absolute;top:-8px;inset-inline-end:-9px;padding:3px 6px;border:1px solid #27251a;border-radius:999px;background:#131314;color:#f8e342;font-size:9px;font-weight:900}
-      .wf-bottom-nav{position:fixed;z-index:70;inset-inline:0;bottom:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:min(700px,calc(100% - 20px));margin:0 auto calc(8px + env(safe-area-inset-bottom,0px));padding:6px;border:1px solid #ffffff1e;border-radius:22px;background:#1b1b1deF;box-shadow:0 12px 36px #0008;backdrop-filter:blur(18px)}.wf-bottom-nav>a{display:grid;justify-items:center;align-content:center;gap:4px;min-height:53px;border-radius:17px;color:#c9c9ce;text-decoration:none}.wf-bottom-nav>a span{font-size:10px;font-weight:800}.wf-bottom-nav>a[aria-current=page]{background:#2a2a2c;color:#f8e342}
-      .wf-drawer-backdrop{position:fixed;z-index:200;inset:0;display:flex;align-items:flex-end;justify-content:center;padding:12px;background:#0009;backdrop-filter:blur(5px)}.wf-assistant-drawer{display:flex;flex-direction:column;width:min(620px,100%);max-height:min(86dvh,860px);overflow:hidden;border:1px solid #ffffff20;border-radius:25px 25px 18px 18px;background:#111113;color:#f5f5f5;box-shadow:0 20px 80px #0009}.wf-assistant-drawer>header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 15px;border-bottom:1px solid #ffffff13;background:#151517}.wf-assistant-drawer>header>div{display:flex;align-items:center;gap:9px}.wf-drawer-mascot{display:grid;place-items:center;width:39px;height:39px;border-radius:13px;background:#f8e342}.wf-drawer-mascot img{width:34px;height:34px;object-fit:contain}.wf-assistant-drawer h2{margin:0;font-size:16px;font-weight:900}.wf-assistant-drawer>header p{margin:2px 0 0;color:#a9a9ae;font-size:11px}.wf-assistant-drawer>header>button{display:grid;place-items:center;width:37px;height:37px;border:1px solid #ffffff20;border-radius:50%;background:#202023;color:#fff}.wf-assistant-notice{margin:10px 14px 0;padding:9px 11px;border-radius:12px;background:#3b2d10;color:#ffe37a;font-size:12px}.wf-assistant-drawer>.muse-thread-offers{width:100%;min-height:0;max-height:calc(86dvh - 72px);overflow:auto;padding:12px;border:0;border-radius:0;background:#111113;box-shadow:none}.wf-assistant-drawer .muse-thread-heading{margin-bottom:9px}.wf-assistant-drawer .muse-messages{max-height:25dvh;overflow:auto}.wf-assistant-drawer .muse-composer{position:sticky;bottom:0;background:#161619}
-      @media(min-width:760px){.wf-home{padding-top:20px}.wf-product-grid{gap:17px}.wf-product-art{aspect-ratio:1.04}.wf-product-info{padding:13px}.wf-product-info h3{font-size:14px}.wf-price-row>a{min-height:36px;padding-inline:13px;font-size:11px}.wf-drawer-backdrop{align-items:center}.wf-assistant-drawer{max-height:82dvh;border-radius:25px}.wf-assistant-drawer>.muse-thread-offers{max-height:calc(82dvh - 72px)}}
+      .wf-bottom-nav{position:fixed;z-index:70;inset-inline:0;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:min(700px,calc(100% - 20px));margin:0 auto calc(8px + env(safe-area-inset-bottom,0px));padding:6px;border:1px solid #ffffff1e;border-radius:22px;background:#1b1b1deF;box-shadow:0 12px 36px #0008;backdrop-filter:blur(18px)}.wf-bottom-nav>a{display:grid;justify-items:center;align-content:center;gap:4px;min-height:53px;border-radius:17px;color:#c9c9ce;text-decoration:none}.wf-bottom-nav>a span{font-size:10px;font-weight:800}.wf-bottom-nav>a[aria-current=page]{background:#2a2a2c;color:#f8e342}
+      @media(min-width:760px){.wf-home{padding-top:20px}.wf-product-grid{gap:17px}.wf-product-art{aspect-ratio:4/5}.wf-product-info{padding:13px}.wf-product-info h3{font-size:14px}.wf-price-row>a{min-height:36px;padding-inline:13px;font-size:11px}}
       @media(max-width:420px){.wf-header-partner span{display:none}.wf-header-partner{width:38px;padding:0}.wf-header-actions{gap:6px}.wf-brand{font-size:17px}.wf-product-grid{gap:9px}.wf-product-card{border-radius:15px}.wf-product-info{padding:9px 8px}.wf-product-info h3{font-size:11px}.wf-product-info>p{font-size:8px}.wf-price-row>a{padding-inline:7px;font-size:9px}}
       @media(prefers-reduced-motion:reduce){.wf-home *{scroll-behavior:auto!important}}
     `}</style>

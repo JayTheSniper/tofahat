@@ -12,16 +12,16 @@ export default function MerchantPage() {
       <section className="wf-seller-hero">
         <div className="wf-seller-copy">
           <p className="wf-seller-eyebrow">{ar ? 'سبوبة للتجار' : 'SBOBA FOR SELLERS'}</p>
-          <h1>{ar ? <>بيع بسهولة.<br/>من أول دقيقة.</> : <>Sell simply.<br/>From day one.</>}</h1>
-          <p>{ar ? 'نظام كاشير ومخزون وفواتير ضمان أوتوماتيك على واتساب وإيميل عميلك — مجاناً ١٠٠٪ للأبد 🧾📲' : 'Point of sale, inventory and automatic warranty invoices by WhatsApp and email — 100% free, forever 🧾📲'}</p>
-          <a href="#wf-launch" className="wf-seller-cta">{ar ? 'ابدأ إضافة منتج' : 'Post your first product'}<span aria-hidden="true">››</span></a>
+          <h1>{ar ? <>بيع لايف.<br/>اكسب أسرع. ⚡</> : <>Sell live.<br/>Earn faster. ⚡</>}</h1>
+          <p>{ar ? 'اعرض بضاعتك لآلاف المشترين، واطبع فواتير ضمان واتساب مجاناً.' : 'Show your products to thousands of buyers and print warranty invoices for free.'}</p>
+          <a href="#wf-launch" className="wf-seller-cta">{ar ? 'ابدأ البيع في ١٠ ثوانٍ »' : 'Start selling in 10 seconds »'}</a>
         </div>
         <div className="wf-seller-preview">
-          <div className="wf-sales-card"><span>{ar ? 'عرض التاجر المؤسس' : 'Founding seller offer'}</span><strong>{ar ? '٠٪ عمولة' : '0% commission'}</strong><p>{ar ? 'لأول ٣٠ يوماً — ثم من ٥٪ إلى ٢.٥٪ فقط' : 'For the first 30 days — then only 5% down to 2.5%'}</p><b>{ar ? 'واتساب · إيميل · ضمان' : 'WhatsApp · Email · Warranty'} <span>✓</span></b></div>
+          <div className="wf-sales-card"><span>{ar ? 'عرض سبوبة للتجار' : 'SBOBA seller offer'}</span><strong>{ar ? '٠٪ عمولة' : '0% commission'}</strong><p>{ar ? 'لأول ٣٠ يوماً' : 'For the first 30 days'}</p><b>{ar ? 'واتساب · ضمان' : 'WhatsApp · Warranty'} <span>✓</span></b></div>
         </div>
       </section>
 
-      <p className="wf-commission-line">{ar ? '0% عمولة للتجار المؤسسين لأول 30 يوماً — ثم من 5% إلى 2.5% فقط' : '0% commission for founding sellers for the first 30 days — then only 5% down to 2.5%'}</p>
+      <p className="wf-commission-line">{ar ? '0% عمولة لأول 30 يوماً' : '0% commission for the first 30 days'}</p>
 
       <section className="wf-launch-section" id="wf-launch" aria-labelledby="wf-launch-title">
         <header className="wf-launch-heading"><span className="wf-launch-icon"><Store size={20}/></span><div><h2 id="wf-launch-title">{ar ? 'تفعيل عبر الهاتف والواتساب في ١٠ ثوانٍ' : 'Phone and WhatsApp setup in 10 seconds'}</h2><p>{ar ? 'أدخل رقم واتسابك، ثم أضف صورة المنتج وسعره وانشره.' : 'Add your WhatsApp number, then post a product photo and price.'}</p></div></header>
