@@ -7,6 +7,7 @@ import { loadConnectedStore,type ConnectedStore,type ConnectedItem } from '@/lib
 import { useLocale } from './site';
 import { ShareButton } from './share-button';
 import { SaleTagIcon } from './sale-tag-icon';
+import { WatchPriceButton } from './price-watchlist';
 type Tier='store'|'instant'|'sale';
 function format(value:number,currency:string,ar:boolean){return new Intl.NumberFormat(ar?'ar-EG':'en-US',{style:'currency',currency,maximumFractionDigits:0}).format(value/100);}
 const tabs:[Tier,string,string][]=[['store','المتجر','Store'],['instant','الماركت الفوري','Instant market'],['sale','SALE','SALE']];
@@ -18,6 +19,7 @@ function ProductCard({item,ar}:{item:ConnectedItem;ar:boolean}){
    {(item.tier==='sale'||(item.original_price_piasters!==null&&item.original_price_piasters>item.price_piasters))&&<SaleTagIcon className="connected-sale-tag" size={56}/>}{item.boosted&&<span className="connected-boost">مُروَّج ⚡</span>}
   </Link>
   <div><h3><Link href={itemHref}><bdi dir="auto">{item.title}</bdi></Link></h3><strong>{format(item.price_piasters,item.currency,ar)}</strong><p>{item.location||item.city}{item.demo&&<span className="connected-sample-tag"> · {ar?'بيانات توضيحية':'Sample data'}</span>}</p>
+   {!item.demo&&<WatchPriceButton item={{id:item.id,title:item.title,price_piasters:item.price_piasters,currency:item.currency,image_url:item.image_url}}/>}
    <div className="connected-store-product-actions"><Link className="secondary" href={itemHref}>{ar?'تفاصيل المنتج':'Details'}</Link><Link className="primary" href={checkoutHref}>{ar?'اطلب الآن':'Order now'}</Link></div>
   </div>
  </article>;

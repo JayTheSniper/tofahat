@@ -72,7 +72,7 @@ export function MerchantPos({merchantId}:{merchantId:string}){
   setBusy(false);
  }
  async function remove(row:InventoryRow){const db=getSupabase();if(!db)return;const result=await db.from('pos_inventory').delete().eq('id',row.id).eq('merchant_id',merchantId);if(result.error)setMessage(ar?'تعذر حذف المنتج.':'Could not remove item.');else await refresh();}
- return <section className="merchant-card merchant-pos">
+ return <section id="merchant-pos" className="merchant-card merchant-pos">
   <header className="section-heading"><div><h2>{ar?'مخزون نقطة البيع':'POS inventory'}</h2><p className="muted">{currency==='SAR'?(ar?'المخزون محفوظ للمتجر؛ يمكن تحديث أسعار الريال تلقائياً.':'Inventory is stored for your shop; SAR prices can use automatic updates.'):(ar?'المخزون والأسعار المحلية محفوظة للمتجر.':'Inventory and local prices are stored for your shop.')}</p></div><button className="pill" type="button" disabled={busy} onClick={()=>void refresh()}><RefreshCw size={15}/>{ar?'تحديث':'Refresh'}</button></header>
   {currency==='SAR'&&fxUpdated&&<p className="muted">{ar?'آخر تحديث للأسعار':'Price source updated'}: {new Date(fxUpdated).toLocaleString(ar?'ar-EG':'en-US')}</p>}
   <form onSubmit={save} className="merchant-pos-form">

@@ -10,6 +10,7 @@ import { seedMarketListings, type MarketCurrency, type MarketTier } from '@/lib/
 import { useLocale } from './site';
 import { ShareButton } from './share-button';
 import { SaleTagIcon } from './sale-tag-icon';
+import { WatchPriceButton } from './price-watchlist';
 
 type MarketItem={
  id:string;owner_id:string;store_slug:string;store_name:string;store_rating:number|null;store_review_count:number;
@@ -198,6 +199,7 @@ export function BookingStyleExplorer({initialSort='rating',categoryPage,fomoCash
      {fomoCash&&item.original_price_piasters&&item.original_price_piasters>item.price_piasters&&<span className="booking-cash-drop">{ar?'السعر انخفض':'Price reduced'} · {formatPrice(item.original_price_piasters-item.price_piasters,item.currency,locale)} {ar?'أقل':'off'}</span>}
      {fomoCash&&!item.demo&&item.quantity!==null&&<span className={'booking-stock'+(item.quantity<=3?' is-low':'')}>{item.quantity>0?(ar?'المتبقي '+item.quantity+' قطع':'Only '+item.quantity+' left'):(ar?'نفد المخزون':'Out of stock')}</span>}
      <Link className="booking-store-link" href={storeHref}><span>{item.store_name}</span>{item.store_verified&&<BadgeCheck size={16} aria-label={ar?'متجر موثق':'Verified store'}/>}</Link>
+     {!item.demo&&<WatchPriceButton item={item}/>}
      <span className="booking-location">{item.distance_km!==null?<>{ar?'على بُعد':'About'} {new Intl.NumberFormat(locale==='ar'?'ar-EG':'en-US',{maximumFractionDigits:1}).format(item.distance_km)} {ar?'كم':'km'} · </>:''}{item.location||item.city}</span>
      {item.warranty&&<span className="booking-trust-pill">{item.demo?(ar?'ضمان توضيحي':'Illustrative warranty'):(ar?'ضمان المتجر':'Store warranty')} 🛡️</span>}
      {item.boosted&&<span className="booking-boost-note">{ar?'فوموديل بوست':'FomoDeal Boost'}</span>}

@@ -10,6 +10,8 @@ import { MerchantPos } from './merchant-pos';
 import { MerchantSales } from './merchant-sales';
 import { MerchantDailyServices } from './merchant-daily-services';
 import { MerchantGrowthPitch } from './merchant-growth';
+import { MerchantGiveawayManager } from './merchant-giveaway-manager';
+import { MerchantHubOverview } from './merchant-hub-overview';
 
 type KeyRow={id:string;key_prefix:string;revoked_at:string|null;last_used_at:string|null;created_at:string};
 type Account={id:string;store_name:string;platform:string;status:string};
@@ -80,7 +82,7 @@ export function MerchantPortal(){
    {account&&<p className="muted">{ar?'حالة المتجر':'Store status'}: {account.status}</p>}
    <Link className="pill" href="/terms">{ar?'شروط استخدام التجار':'Merchant terms'}</Link>
   </section>
-  {account&&<><MerchantPos merchantId={account.id}/><MerchantSales merchantId={account.id}/><MerchantDailyServices merchantId={account.id} storeName={account.store_name}/></>}
+  {account&&<><MerchantHubOverview merchantId={account.id} storeName={account.store_name}/><MerchantPos merchantId={account.id}/><MerchantSales merchantId={account.id}/><MerchantDailyServices merchantId={account.id} storeName={account.store_name}/><MerchantGiveawayManager/></>}
   {message&&<p role="status" className="panel">{message}</p>}
   <button type="button" className="pill" onClick={()=>void refresh()}><RefreshCw size={15}/>{ar?'تحديث الحالة':'Refresh status'}</button>
  </main>;

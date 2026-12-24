@@ -86,7 +86,7 @@ export function MerchantSales({merchantId}:{merchantId:string}){
   setMessage(permission==='granted'?(ar?'تم تفعيل تنبيهات المبيعات.':'Sale notifications enabled.'):(ar?'لم يتم تفعيل التنبيهات.':'Notifications were not enabled.'));
  }
 
- return <section className="merchant-card merchant-sales">
+ return <section id="merchant-sales" className="merchant-card merchant-sales">
   <header className="section-heading"><div><h2>{ar?'مبيعات وإيصالات المتجر':'Store sales and receipts'}</h2><p className="muted">{ar?'سجّل البيع وشارك إيصال الضمان عبر واتساب مجاناً. تحديث سجل المبيعات لحظي.':'Log a sale and share a free WhatsApp warranty receipt. The sales feed updates in real time.'}</p></div>
    <div className="merchant-sales-tools"><span className={live?'merchant-live-status live':'merchant-live-status'}>{live?'● '+(ar?'مباشر':'Live'):(ar?'جار الاتصال':'Connecting')}</span><button type="button" className="pill" onClick={()=>void enableNotifications()}><Bell size={15}/>{notifications?(ar?'التنبيهات مفعّلة':'Alerts on'):(ar?'فعّل تنبيهات البيع':'Enable sale alerts')}</button></div>
   </header>

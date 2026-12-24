@@ -7,6 +7,7 @@ import { useLocale } from './site';
 import { ShareButton } from './share-button';
 import { ProductAngleViewer } from './product-angle-viewer';
 import { recordViewedItem } from '@/lib/user-memory';
+import { WatchPriceButton } from './price-watchlist';
 const categoryLabel:Record<string,{ar:string;en:string}>={phones:{ar:'هواتف',en:'Phones'},audio:{ar:'صوتيات',en:'Audio'},electronics:{ar:'إلكترونيات',en:'Electronics'},computers:{ar:'أجهزة كمبيوتر',en:'Computers'},gaming:{ar:'ألعاب',en:'Gaming'},accessories:{ar:'إكسسوارات',en:'Accessories'},appliances:{ar:'أجهزة منزلية',en:'Home appliances'}};
 function price(value:number,currency:string,ar:boolean){return new Intl.NumberFormat(ar?'ar-EG':'en-US',{style:'currency',currency,maximumFractionDigits:0}).format(value/100);}
 
@@ -24,6 +25,7 @@ export function ConnectedItemPage({id}:{id:string}){
     {item.demo&&<p className="connected-demo-note">{ar?'بيانات توضيحية للتصميم؛ السعر والمخزون والضمان والتقييمات ليست عروضاً فعلية.':'Design sample only; price, stock, warranty, and ratings are not live offers.'}</p>}
     <section className="connected-section"><div className="connected-title-row"><div><p className="connected-eyebrow">{categoryLabel[item.market_category]?.[ar?'ar':'en']||item.market_category}</p><h1>{item.title}</h1><p className="connected-muted">{[item.brand,item.model,item.condition].filter(Boolean).join(' · ')}</p></div>{sale&&<span className="connected-sale">SALE</span>}</div><ShareButton path={'/item/'+encodeURIComponent(item.id)} title={item.title} shareText={ar?'شارك تفاصيل المنتج':'Share product details'}/>
      <div className="connected-price-line"><strong>{price(item.price_piasters,item.currency,ar)}</strong>{sale&&item.original_price_piasters&&<del>{price(item.original_price_piasters,item.currency,ar)}</del>}{item.boosted&&<span className="connected-boost">مُروَّج ⚡</span>}</div>
+     {!item.demo&&<WatchPriceButton item={{id:item.id,title:item.title,price_piasters:item.price_piasters,currency:item.currency,image_url:item.image_url}}/>}
      <p className="connected-description">{item.description|| (ar?'تفاصيل المنتج ومواصفاته متاحة من المتجر.':'Product details and specifications are available from the store.')}</p>
     </section>
     <section className="connected-section"><h2>{ar?'المواصفات':'Specifications'}</h2><dl className="connected-specs">{item.specs.map(spec=><div key={spec.label}><dt>{spec.label}</dt><dd>{spec.value}</dd></div>)}{!item.specs.length&&<p className="connected-muted">{ar?'سيضيف المتجر تفاصيل المنتج.':'The store will add product details.'}</p>}</dl></section>

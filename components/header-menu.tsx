@@ -1,7 +1,7 @@
 'use client';
 import { useRef } from 'react';
 import Link from 'next/link';
-import { Search, Gavel, MessageCircle, Wallet, Languages, X, ArrowDownToLine, Store, Users, ChevronDown, Repeat2, CircleUserRound } from 'lucide-react';
+import { Search, Gavel, MessageCircle, Wallet, Languages, X, ArrowDownToLine, Store, Users, ChevronDown, Repeat2, CircleUserRound, BellRing } from 'lucide-react';
 import { BrandLogo } from './brand-art';
 import { MarketNotifications } from './market-notifications';
 import type { Locale } from '@/lib/market';
@@ -30,12 +30,13 @@ export function HeaderMenu({locale,onToggle}:{locale:Locale;onToggle:()=>void}){
      <Link href="/" onClick={close}><Gavel size={19}/>{ar?'الأسواق الحية':'Live market'}</Link>
      <Link href="/offers" onClick={close}><MessageCircle size={19}/>{ar?'اطلبها الآن':'Request an item'}</Link>
      <Link href="/wallet" onClick={close}><Wallet size={19}/>{ar?'محفظتي والطلبات':'Wallet & orders'}</Link>
+     <Link href="/watchlist" onClick={close}><BellRing size={19}/>{ar?'الأسعار التي أتابعها':'Price watchlist'}</Link>
     </nav>
     <details className="header-menu-more">
      <summary><span>{ar?'خدمات فوموديل':'More from FomoDeal'}</span><ChevronDown size={17}/></summary>
      <nav className="header-menu-more-links" aria-label={ar?'خدمات أخرى':'More services'}>
       <Link href="/partners" onClick={close}><Users size={18}/>{ar?'مركز الشركاء':'Partner hub'}</Link>
-      <Link href="/exchange" onClick={close}><Repeat2 size={18}/>{ar?'مبادلة الأجهزة':'Device exchange'}</Link>
+      <Link href="/swap" onClick={close}><Repeat2 size={18}/>{ar?'استبدل جهازك':'Trade in a device'}</Link>
       <Link href="/sell" onClick={close}><Store size={18}/>{ar?'بيع جهازك':'Sell a device'}</Link>
       <Link href="/merchants" onClick={close}><Store size={18}/>{ar?'بوابة التجار':'Merchant portal'}</Link>
       <Link className="header-join-link" href="/join" onClick={close}><Store size={18}/>{ar?'انضم كتاجر أو شريك ⚡':'Join as a merchant or partner ⚡'}</Link>

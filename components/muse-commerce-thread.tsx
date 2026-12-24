@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Camera, Check, Mic, Pause, Play, Send } from 'lucide-react';
+import { BellRing, Camera, Check, Mic, Pause, Play, Send } from 'lucide-react';
 import { useLocale } from './site';
 import { MostaMascot } from './mosta-mascot';
 import { detectMostaRegion, speakMosta, welcomeBackMessage, type MostaPersona, type MostaRegion } from '@/lib/mosta-voice';
@@ -183,20 +183,24 @@ export function MuseCommerceThread({ mode, initialDraft, offers = [], searching 
     } catch { setNotice(ar ? 'تعذر بدء الإملاء الصوتي.' : 'Could not start voice input.'); }
   }
 
-  return <section className={`muse-thread muse-thread-${mode}`} dir="rtl" aria-label={ar ? 'محادثة التسوق' : 'Shopping conversation'}>
+  const greeting = ar ? (memory.name ? `أهلاً ${memory.name}، إيه اللي بتدور عليه النهارده؟` : 'أهلاً، إيه اللي بتدور عليه النهارده؟') : (memory.name ? `Hi ${memory.name}, what are you looking for today?` : 'Welcome back. What are you looking for today?');
+  const introduction = ar ? 'السلام عليكم، أنا موستا من فوموديل. اكتب أو قل لي الجهاز اللي تبيه وميزانيتك، وأقارن لك عروض المتاجر المتاحة.' : 'Hi, I’m Mosta from FomoDeal. Tell me the device and budget, and I’ll compare available store offers.';
+  return <section className={`muse-thread muse-thread-${mode}`} dir={ar ? 'rtl' : 'ltr'} aria-label={ar ? 'محادثة التسوق' : 'Shopping conversation'}>
     {mode === 'home' && !collapsed && !draft && <header style={{ position: 'fixed', zIndex: 1, top: '32%', left: '50%', transform: 'translate(-50%, -50%)', width: 'min(620px, calc(100% - 32px))', display: 'grid', justifyItems: 'center', textAlign: 'center', gap: 10, padding: '18px 16px 12px', color: 'var(--foreground, #161616)' }}>
-      <MostaMascot size="hero" isSpeaking={speaking} onClick={() => say('السلام عليكم، أنا موستا من فوموديل.. اكتب أو قل لي وش الجهاز اللي تبيه وميزانيتك، وأجيب لك أرخص سعر في السوق حالاً!')} />
+      <div className="home-market-strip"><Link href="/market"><span className="home-equalizer" aria-hidden="true"><i/><i/><i/></span>{ar?'السوق الحي ⚡':'Live market ⚡'}</Link><Link href="/drops"><BellRing size={15}/>{ar?'فومو كاش':'Fomo Cash'}</Link></div>
+      <div className="home-mosta-greeting">{greeting}</div>
+      <MostaMascot size="hero" isSpeaking={speaking} onClick={() => say(introduction)} />
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', justifyContent: 'center' }}>
-        <select aria-label="الدولة" value={memory.country || (region === 'sa' ? 'SA' : 'EG')} onChange={event => { const country = event.target.value as 'EG' | 'SA' | 'AE'; const nextRegion: MostaRegion = country === 'SA' ? 'sa' : country === 'EG' ? 'eg' : 'global'; setRegion(nextRegion); const updated = { ...memory, location: country, country }; setMemory(updated); saveUserMemory(updated); }}><option value="EG">🇪🇬 مصر</option><option value="SA">🇸🇦 السعودية</option><option value="AE">🇦🇪 الإمارات</option></select>
-        <select aria-label="الصوت" value={persona} onChange={event => { const next = event.target.value as MostaPersona; setPersona(next); const updated = { ...memory, gender: next === 'man' || next === 'woman' ? next : memory.gender, ageGroup: next === 'young' ? 'young' as const : memory.ageGroup }; setMemory(updated); saveUserMemory(updated); }}><option value="auto">تلقائي ✨</option><option value="man">رجل 👨</option><option value="woman">امرأة 👩</option><option value="young">شبابي / طفل 🧒</option></select>
-        <input aria-label="الاسم الذي تناديك به موستا" placeholder="اسمك (اختياري)" value={memory.name || ''} maxLength={60} onChange={event => { const updated = { ...memory, name: event.target.value }; setMemory(updated); saveUserMemory(updated); }} />
-        <select aria-label="الفئة العمرية" value={memory.ageGroup || 'adult'} onChange={event => { const updated = { ...memory, ageGroup: event.target.value as 'young' | 'adult' }; setMemory(updated); setPersona(current => updated.ageGroup === 'young' ? 'young' : current === 'young' ? 'auto' : current); saveUserMemory(updated); }}><option value="adult">بالغ</option><option value="young">شبابي</option></select>
-        <input aria-label="المدينة (اختياري)" placeholder="المدينة (اختياري)" value={memory.city || ''} maxLength={80} onChange={event => { const updated = { ...memory, city: event.target.value }; setMemory(updated); saveUserMemory(updated); }} />
+        <select aria-label={ar?'الدولة':'Country'} value={memory.country || (region === 'sa' ? 'SA' : 'EG')} onChange={event => { const country = event.target.value as 'EG' | 'SA' | 'AE'; const nextRegion: MostaRegion = country === 'SA' ? 'sa' : country === 'EG' ? 'eg' : 'global'; setRegion(nextRegion); const updated = { ...memory, location: country, country }; setMemory(updated); saveUserMemory(updated); }}><option value="EG">🇪🇬 {ar?'مصر':'Egypt'}</option><option value="SA">🇸🇦 {ar?'السعودية':'Saudi Arabia'}</option><option value="AE">🇦🇪 {ar?'الإمارات':'UAE'}</option></select>
+        <select aria-label={ar?'الصوت':'Voice'} value={persona} onChange={event => { const next = event.target.value as MostaPersona; setPersona(next); const updated = { ...memory, gender: next === 'man' || next === 'woman' ? next : memory.gender, ageGroup: next === 'young' ? 'young' as const : memory.ageGroup }; setMemory(updated); saveUserMemory(updated); }}><option value="auto">{ar?'تلقائي':'Auto'} ✨</option><option value="man">{ar?'رجل':'Man'} 👨</option><option value="woman">{ar?'امرأة':'Woman'} 👩</option><option value="young">{ar?'شبابي / طفل':'Youthful / child'} 🧒</option></select>
+        <input aria-label={ar?'الاسم الذي تناديك به موستا':'Name Mosta should use'} placeholder={ar?'اسمك (اختياري)':'Your name (optional)'} value={memory.name || ''} maxLength={60} onChange={event => { const updated = { ...memory, name: event.target.value }; setMemory(updated); saveUserMemory(updated); }} />
+        <select aria-label={ar?'الفئة العمرية':'Age group'} value={memory.ageGroup || 'adult'} onChange={event => { const updated = { ...memory, ageGroup: event.target.value as 'young' | 'adult' }; setMemory(updated); setPersona(current => updated.ageGroup === 'young' ? 'young' : current === 'young' ? 'auto' : current); saveUserMemory(updated); }}><option value="adult">{ar?'بالغ':'Adult'}</option><option value="young">{ar?'شبابي':'Youthful'}</option></select>
+        <input aria-label={ar?'المدينة (اختياري)':'City (optional)'} placeholder={ar?'المدينة (اختياري)':'City (optional)'} value={memory.city || ''} maxLength={80} onChange={event => { const updated = { ...memory, city: event.target.value }; setMemory(updated); saveUserMemory(updated); }} />
       </div>
-      <button type="button" onClick={() => say('السلام عليكم، أنا موستا من فوموديل.. اكتب أو قل لي وش الجهاز اللي تبيه وميزانيتك، وأجيب لك أرخص سعر في السوق حالاً!')}>تحدث مع موستا 🎙️</button>
+      <button type="button" onClick={() => say(introduction)}>{ar?'تحدث مع موستا 🎙️':'Talk to Mosta 🎙️'}</button>
       <strong>{ar ? 'موستا · مساعد فوموديل الذكي' : 'Mosta.me · FomoDeal smart assistant'}</strong>
-      <span>{ar ? 'اكتب الجهاز وميزانيتك، وسأفاوض المتاجر الموثقة لأجلب لك أرخص سعر في ثوانٍ ⚡' : 'Tell me the device and budget. I’ll find the best price from trusted stores in seconds ⚡'}</span>
-      <Link className="muse-market-switch" href="/market">{ar ? 'تصفح السوق الحي الآن ⚡' : 'Browse the live market ⚡'}</Link>
+      <span>{ar ? 'اكتب الجهاز وميزانيتك، وسأقارن لك عروض المتاجر المتاحة لتختار الأنسب ⚡' : 'Tell me the device and budget. I’ll compare current store offers so you can choose what fits ⚡'}</span>
+      <Link className="muse-market-switch" href="/market">{ar ? 'قارن عروض المتاجر الآن ⚡' : 'Compare store offers ⚡'}</Link>
     </header>}
     {mode === 'offers' && <>
       <header className="muse-thread-heading">
