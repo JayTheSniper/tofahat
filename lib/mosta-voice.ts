@@ -13,7 +13,9 @@ export function speakMosta(text: string, region: MostaRegion, persona: MostaPers
   utterance.pitch = persona === 'man' ? 0.86 : persona === 'young' ? 1.18 : persona === 'woman' ? 1.08 : 1;
   utterance.rate = persona === 'young' ? 1.02 : 0.94;
   const voices = window.speechSynthesis.getVoices();
-  utterance.voice = voices.find(v => v.lang.toLowerCase() === utterance.lang.toLowerCase()) || voices.find(v => v.lang.toLowerCase().startsWith('ar')) || null;
+  const regional = voices.filter(v => v.lang.toLowerCase() === utterance.lang.toLowerCase());
+  const hint = persona === 'woman' ? /female|woman|zira|salma|layla|amira/i : persona === 'man' ? /male|man|hoda|tariq|naayf/i : /child|young|kid/i;
+  utterance.voice = regional.find(v => hint.test(v.name)) || regional[0] || voices.find(v => v.lang.toLowerCase().startsWith('ar')) || null;
   utterance.onboundary = boundary ?? null;
   window.speechSynthesis.speak(utterance);
   return true;

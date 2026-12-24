@@ -8,6 +8,7 @@ import { useLocale } from './site';
 import { MostaMascot } from './mosta-mascot';
 import { detectMostaRegion, speakMosta, type MostaPersona, type MostaRegion } from '@/lib/mosta-voice';
 import { DopamineRewardCard } from './dopamine-reward-card';
+import { readUserMemory, rememberInterest, saveUserMemory, type UserMemory } from '@/lib/user-memory';
 
 export type MuseOfferCard = {
   id: string;
@@ -46,8 +47,9 @@ export function MuseCommerceThread({ mode, initialDraft, offers = [], searching 
   const [confirmed, setConfirmed] = useState<string | null>(null);
   const [playing, setPlaying] = useState<string | null>(null);
   const [notice, setNotice] = useState('');
-  const [region, setRegion] = useState<MostaRegion>(() => detectMostaRegion());
-  const [persona, setPersona] = useState<MostaPersona>('auto');
+  const [memory, setMemory] = useState<UserMemory>(() => typeof window === 'undefined' ? { browsingInterests: [], orderHistory: [] } : readUserMemory());
+  const [region, setRegion] = useState<MostaRegion>(() => { const saved = typeof window !== 'undefined' ? readUserMemory().location : undefined; return saved === 'SA' ? 'sa' : saved === 'EG' ? 'eg' : detectMostaRegion(); });
+  const [persona, setPersona] = useState<MostaPersona>(() => { const saved = typeof window !== 'undefined' ? readUserMemory() : null; return saved?.ageGroup === 'young' ? 'young' : saved?.gender || 'auto'; });
   const [speaking, setSpeaking] = useState(false);
   const [priceLock, setPriceLock] = useState(60);
   const lastOfferCount = useRef(0);
@@ -72,13 +74,14 @@ export function MuseCommerceThread({ mode, initialDraft, offers = [], searching 
     return () => window.clearInterval(timer);
   }, [mode, sortedOffers.length]);
   const say = useCallback((text: string) => {
-    const phrase = region === 'sa' && text.startsWith('السلام عليكم') ? 'يا هلا، سمّ وش تدور؟' : text;
+    const salutation = memory.name ? `${region === 'sa' ? 'يا هلا' : 'أهلاً'} يا ${memory.name}، ` : '';
+    const phrase = region === 'sa' && text.startsWith('السلام عليكم') ? `${salutation}سمّ وش تدور؟` : region === 'eg' && persona === 'woman' && text.startsWith('السلام عليكم') ? `${salutation}موستا جابت لك أرخص سعر في مصر، قولي لي وش تحتاجين.` : text;
     setSpeaking(true);
     const started = speakMosta(phrase, region, persona, () => setSpeaking(true));
     if (!started) { setSpeaking(false); return; }
     window.speechSynthesis.onvoiceschanged = () => {};
     const check = window.setInterval(() => { if (!window.speechSynthesis.speaking) { setSpeaking(false); window.clearInterval(check); } }, 250);
-  }, [persona, region]);
+  }, [memory.name, persona, region]);
   useEffect(() => {
     if (mode !== 'home') return;
     const collapse = () => { if (window.scrollY > 48) setCollapsed(true); };
@@ -182,8 +185,9 @@ export function MuseCommerceThread({ mode, initialDraft, offers = [], searching 
     {mode === 'home' && !collapsed && !draft && <header style={{ position: 'fixed', zIndex: 1, top: '32%', left: '50%', transform: 'translate(-50%, -50%)', width: 'min(620px, calc(100% - 32px))', display: 'grid', justifyItems: 'center', textAlign: 'center', gap: 10, padding: '18px 16px 12px', color: 'var(--foreground, #161616)' }}>
       <MostaMascot size="hero" isSpeaking={speaking} onClick={() => say('السلام عليكم، أنا موستا من فوموديل.. اكتب أو قل لي وش الجهاز اللي تبيه وميزانيتك، وأجيب لك أرخص سعر في السوق حالاً!')} />
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', justifyContent: 'center' }}>
-        <button type="button" onClick={() => setRegion(region === 'eg' ? 'sa' : region === 'sa' ? 'global' : 'eg')}>{region === 'eg' ? '🇪🇬 مصر' : region === 'sa' ? '🇸🇦 الخليج' : '🌍 عالمي'}</button>
-        <select aria-label="الصوت" value={persona} onChange={event => setPersona(event.target.value as MostaPersona)}><option value="auto">تلقائي ✨</option><option value="man">رجل 👨</option><option value="woman">امرأة 👩</option><option value="young">شبابي / طفل 🧒</option></select>
+        <button type="button" onClick={() => { const next = region === 'eg' ? 'sa' : region === 'sa' ? 'global' : 'eg'; setRegion(next); const updated = { ...memory, location: next === 'eg' ? 'EG' as const : next === 'sa' ? 'SA' as const : undefined }; setMemory(updated); saveUserMemory(updated); }}>{region === 'eg' ? '🇪🇬 مصر' : region === 'sa' ? '🇸🇦 الخليج' : '🌍 عالمي'}</button>
+        <select aria-label="الصوت" value={persona} onChange={event => { const next = event.target.value as MostaPersona; setPersona(next); const updated = { ...memory, gender: next === 'man' || next === 'woman' ? next : memory.gender, ageGroup: next === 'young' ? 'young' as const : memory.ageGroup }; setMemory(updated); saveUserMemory(updated); }}><option value="auto">تلقائي ✨</option><option value="man">رجل 👨</option><option value="woman">امرأة 👩</option><option value="young">شبابي / طفل 🧒</option></select>
+        <input aria-label="الاسم الذي تناديك به موستا" placeholder="اسمك (اختياري)" value={memory.name || ''} maxLength={60} onChange={event => { const updated = { ...memory, name: event.target.value }; setMemory(updated); saveUserMemory(updated); }} />
       </div>
       <button type="button" onClick={() => say('السلام عليكم، أنا موستا من فوموديل.. اكتب أو قل لي وش الجهاز اللي تبيه وميزانيتك، وأجيب لك أرخص سعر في السوق حالاً!')}>تحدث مع موستا 🎙️</button>
       <strong>{ar ? 'موستا · مساعد فوموديل الذكي' : 'Mosta.me · FomoDeal smart assistant'}</strong>
@@ -231,7 +235,7 @@ export function MuseCommerceThread({ mode, initialDraft, offers = [], searching 
       <input ref={fileInput} type="file" accept="image/*" capture="environment" hidden onChange={event => { if (event.currentTarget.files?.[0]) setNotice(ar ? 'تم اختيار صورة للمنتج. اكتب اسمه والمدينة والميزانية لإكمال الطلب.' : 'A product photo was selected. Add the item, city, and budget to continue.'); event.currentTarget.value = ''; }} />
       <button type="button" className="muse-tool-button" onClick={() => fileInput.current?.click()} aria-label={ar ? 'إرفاق صورة' : 'Attach a photo'}><Camera size={19}/></button>
       <button type="button" className="muse-tool-button" onClick={startVoiceInput} aria-label={ar ? 'الإدخال الصوتي' : 'Voice input'}><Mic size={19}/></button>
-      <input value={draft} onFocus={() => setCollapsed(true)} onChange={event => { setDraft(event.target.value); setCollapsed(Boolean(event.target.value)); }} maxLength={300} placeholder={ar ? 'اسأل موستا: آيفون 15 برو 256 جيجا بأقل سعر...' : 'Ask Mosta: iPhone 15 Pro 256GB at the best price…'} aria-label={ar ? 'اكتب طلبك' : 'Write your request'} />
+      <input value={draft} onFocus={() => setCollapsed(true)} onChange={event => { setDraft(event.target.value); setCollapsed(Boolean(event.target.value)); if (event.target.value.trim().length > 4) rememberInterest(event.target.value.slice(0, 60)); }} maxLength={300} placeholder={ar ? 'اسأل موستا: آيفون 15 برو 256 جيجا بأقل سعر...' : 'Ask Mosta: iPhone 15 Pro 256GB at the best price…'} aria-label={ar ? 'اكتب طلبك' : 'Write your request'} />
       <button className="muse-send-button" type="submit" disabled={!draft.trim() || sending} aria-label={ar ? 'إرسال' : 'Send'}><Send size={18}/></button>
     </form>
   </section>;
