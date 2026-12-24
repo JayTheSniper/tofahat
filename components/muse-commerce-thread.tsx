@@ -7,6 +7,7 @@ import { Camera, Check, Mic, Pause, Play, Send } from 'lucide-react';
 import { useLocale } from './site';
 import { MostaMascot } from './mosta-mascot';
 import { detectMostaRegion, speakMosta, type MostaPersona, type MostaRegion } from '@/lib/mosta-voice';
+import { DopamineRewardCard } from './dopamine-reward-card';
 
 export type MuseOfferCard = {
   id: string;
@@ -17,6 +18,9 @@ export type MuseOfferCard = {
   videoUrl: string;
   durationSeconds?: number | null;
   sellerKey?: string;
+  distanceMeters?: number;
+  rating?: number;
+  verified?: boolean;
 };
 
 type RequestDetails = { title: string; city: string; budget: number; currency: 'EGP' | 'SAR' };
@@ -45,6 +49,9 @@ export function MuseCommerceThread({ mode, initialDraft, offers = [], searching 
   const [region, setRegion] = useState<MostaRegion>(() => detectMostaRegion());
   const [persona, setPersona] = useState<MostaPersona>('auto');
   const [speaking, setSpeaking] = useState(false);
+  const [priceLock, setPriceLock] = useState(60);
+  const lastOfferCount = useRef(0);
+  const lockStartedAt = useRef(0);
   const [collapsed, setCollapsed] = useState(false);
   const greeted = useRef(false);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -56,6 +63,14 @@ export function MuseCommerceThread({ mode, initialDraft, offers = [], searching 
   const locale = ar ? 'ar-EG' : 'en-US';
 
   useEffect(() => () => { Object.values(stopTimers.current).forEach(window.clearTimeout); speechRef.current?.abort(); }, []);
+  useEffect(() => {
+    if (mode !== 'offers' || !sortedOffers.length) return;
+    if (sortedOffers.length > lastOfferCount.current) navigator.vibrate?.(12);
+    lastOfferCount.current = sortedOffers.length;
+    lockStartedAt.current = Date.now();
+    const timer = window.setInterval(() => setPriceLock(Math.max(0, 60 - Math.floor((Date.now() - lockStartedAt.current) / 1000))), 1000);
+    return () => window.clearInterval(timer);
+  }, [mode, sortedOffers.length]);
   const say = useCallback((text: string) => {
     const phrase = region === 'sa' && text.startsWith('السلام عليكم') ? 'يا هلا، سمّ وش تدور؟' : text;
     setSpeaking(true);
@@ -193,6 +208,7 @@ export function MuseCommerceThread({ mode, initialDraft, offers = [], searching 
           <small>{ar ? 'تظهر العروض المتاحة هنا فور وصولها' : 'Available offers appear here as they arrive'}</small></div>
         {!searching && sortedOffers.length > 0 && <span className="muse-search-check"><Check size={16}/></span>}
       </div>
+      {sortedOffers.length > 0 && <div className="muse-live-stream" aria-live="polite"><strong>العروض الواردة من المتاجر</strong><span>تجميد السعر {`00:${String(priceLock).padStart(2, '0')}`} ⚡</span></div>}
       {sortedOffers.length > 0 && <>
         <p className="muse-offers-intro">{ar ? 'لقيت لك خيارات ضمن ميزانيتك' : 'Here are options within your budget'}</p>
         <div className="muse-offer-list">
@@ -204,8 +220,9 @@ export function MuseCommerceThread({ mode, initialDraft, offers = [], searching 
               </button>
               {index === 0 && <span className="muse-lowest-badge">{ar ? 'أقل سعر' : 'Lowest price'}</span>}
             </div>
-            <div className="muse-offer-info"><h3>{offer.title}</h3><span>{offer.seller}</span><strong>{new Intl.NumberFormat(locale, { style: 'currency', currency: offer.currency, maximumFractionDigits: 2 }).format(offer.pricePiasters / 100)}</strong></div>
+            <div className="muse-offer-info"><h3>{offer.title}</h3><span>{offer.seller}{offer.verified?' · متجر موثق':''}{Number.isFinite(offer.distanceMeters)?` · على بُعد ${new Intl.NumberFormat('ar-EG').format(offer.distanceMeters)}م`:''}{offer.rating?` · ⭐ ${offer.rating.toFixed(1)}`:''}</span><strong>{new Intl.NumberFormat(locale, { style: 'currency', currency: offer.currency, maximumFractionDigits: 2 }).format(offer.pricePiasters / 100)}</strong></div>
             {confirmed === offer.id ? <div className="muse-confirmed"><Check size={16} />{ar ? 'تم تأكيد الطلب' : 'Order confirmed'}</div> : <div className="muse-confirm-actions"><button type="button" className="muse-cancel-button" onClick={() => setNotice(ar ? 'يمكنك اختيار عرض آخر متى شئت.' : 'You can choose another offer at any time.')}>{ar ? 'إلغاء' : 'Cancel'}</button><button type="button" className="muse-confirm-button" disabled={sending} onClick={async () => { setSending(true); const success = await onConfirmOffer?.(offer.id); if (success) setConfirmed(offer.id); setSending(false); }}>{ar ? 'تأكيد الطلب' : 'Confirm order'}</button></div>}
+            {confirmed === offer.id && <DopamineRewardCard/>}
           </article>)}
         </div>
       </>}
