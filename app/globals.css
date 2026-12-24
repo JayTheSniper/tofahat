@@ -1770,7 +1770,7 @@ html[data-theme=dark] .tax-estimate-note{background:#17241b;color:#d5e8d9}
 .booking-filter-row {display:flex;align-items:flex-start;gap:12px;min-width:0}
 .booking-filter-label {display:flex;align-items:center;gap:6px;flex:0 0 90px;padding-top:8px;color:var(--muted,#777);font-size:12px;font-weight:750}
 .booking-pills {display:flex;gap:7px;min-width:0;flex-wrap:wrap}
-.booking-pill {min-height:34px;padding:0 12px;border:1px solid color-mix(in srgb,var(--ink,#101411) 12%,transparent);border-radius:999px;background:transparent;color:var(--ink,#101411);font:inherit;font-size:12px;white-space:nowrap;cursor:pointer}
+.booking-pill {display:inline-flex;align-items:center;min-height:34px;padding:0 12px;border:1px solid color-mix(in srgb,var(--ink,#101411) 12%,transparent);border-radius:999px;background:transparent;color:var(--ink,#101411);font:inherit;font-size:12px;white-space:nowrap;text-decoration:none;cursor:pointer}
 .booking-pill.is-active {border-color:#ffd600;background:#fff3a8;color:#211c00;font-weight:800}
 .booking-results-heading {display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}
 .booking-results-heading h2 {margin:0;font-size:21px;font-weight:850}

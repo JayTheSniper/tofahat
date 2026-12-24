@@ -66,12 +66,12 @@ function toMarketItem(row:Record<string,unknown>,reputation:Reputation|null):Mar
   tier:boosted?'store':tierValue==='fomo_live'?'instant':'instant',boosted,demo:false,video_url:typeof row.video_url==='string'?row.video_url:null};
 }
 
-export function BookingStyleExplorer(){
+export function BookingStyleExplorer({initialSort='rating',categoryPage}:{initialSort?:SortMode;categoryPage?:string}={}){
  const locale=useLocale(),ar=locale==='ar';
  const params=useSearchParams();
  const requestedLocation=params.get('location')||'all';
  const [items,setItems]=useState<MarketItem[]>(seedItems),[query,setQuery]=useState(params.get('q')||''),[location,setLocation]=useState(locations.some(item=>item.id===requestedLocation)?requestedLocation:'all');
- const [category,setCategory]=useState<MarketCategory|'all'>('all'),[sort,setSort]=useState<SortMode>('rating');
+ const [category,setCategory]=useState<MarketCategory|'all'>(categoryPage&&marketCategories.includes(categoryPage as Exclude<MarketCategory,'appliances'>)?categoryPage as MarketCategory:'all'),[sort,setSort]=useState<SortMode>(initialSort);
  useEffect(()=>{
   const db=getSupabase();if(!db)return;
   let active=true;
@@ -113,7 +113,7 @@ export function BookingStyleExplorer(){
  const visible=useMemo(()=>{
   const term=normalize(query);
   const filtered=items.filter(item=>locationMatches(item,location)&&
-   (category==='all'||item.market_category===category)&&
+   (categoryPage==='watches'?/watch|ساعة|ساعات/i.test(item.title):categoryPage==='fragrances'?/perfume|fragrance|عطر|عطور/i.test(item.title):category==='all'||item.market_category===category)&&
    (sort!=='sale'||item.tier==='sale'||item.original_price_piasters!==null)&&
    (!term||normalize([item.title,item.model,item.store_name,item.city,item.district,item.location,categoryNames[item.market_category]?.[locale]||''].join(' ')).includes(term)));
   return filtered.sort((left,right)=>{
@@ -123,7 +123,7 @@ export function BookingStyleExplorer(){
    if(sort==='sale')return (right.original_price_piasters??0)-(left.original_price_piasters??0);
    return (right.store_rating??0)-(left.store_rating??0);
   });
- },[category,items,locale,location,query,sort]);
+ },[category,categoryPage,items,locale,location,query,sort]);
  function changeQuery(value:string){
   setQuery(value);const url=new URL(window.location.href);
   if(value.trim())url.searchParams.set('q',value.trim());else url.searchParams.delete('q');
@@ -141,7 +141,7 @@ export function BookingStyleExplorer(){
    </div>
    <div className="booking-filter-row"><span className="booking-filter-label"><Store size={15}/>{ar?'الفئة':'Category'}</span>
     <div className="booking-pills"><button type="button" className={'booking-pill '+(category==='all'?'is-active':'')} aria-pressed={category==='all'} onClick={()=>setCategory('all')}>{ar?'الكل':'All'}</button>
-     {marketCategories.map(item=><button type="button" key={item} className={'booking-pill '+(category===item?'is-active':'')} aria-pressed={category===item} onClick={()=>setCategory(item)}>{categoryNames[item][locale]}</button>)}</div>
+     {marketCategories.map(item=><Link href={'/category/'+item} key={item} className={'booking-pill '+(category===item?'is-active':'')}>{categoryNames[item][locale]}</Link>)}{(['watches','fragrances','sale'] as const).map(item=><Link key={item} href={'/category/'+item} className="booking-pill">{item==='watches'?(ar?'الساعات':'Watches'):item==='fragrances'?(ar?'العطور':'Fragrances'):'SALE'}</Link>)}</div>
    </div>
    <div className="booking-filter-row"><span className="booking-filter-label"><Star size={15}/>{ar?'ترتيب النتائج':'Sort'}</span>
     <div className="booking-pills">{sorts.map(item=><button type="button" key={item.id} className={'booking-pill '+(sort===item.id?'is-active':'')} aria-pressed={sort===item.id} onClick={()=>setSort(item.id)}>{item[locale]}</button>)}</div>

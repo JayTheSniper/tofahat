@@ -12,16 +12,17 @@ import { LegalConsentRecorder } from './legal-consent-recorder';
 import { PwaInstallPrompt } from './pwa-install-prompt';
 import { BellEntrySplash } from './fomo-bell';
 import { usePathname } from 'next/navigation';
-import { Sparkles, Zap, Wallet } from 'lucide-react';
+import { Sparkles, Zap, Wallet, Store } from 'lucide-react';
 
 const LocaleContext = createContext<Locale>('ar');
 export function useLocale() { return useContext(LocaleContext); }
 function BottomTabs({locale}:{locale:Locale}){
   const pathname=usePathname();
   return <nav className="app-tab-bar" aria-label={locale==='ar'?'التنقل الرئيسي':'Main navigation'}>
-    <Link href="/offers" aria-current={pathname==='/offers'?'page':undefined}><Sparkles size={19}/><span>{locale==='ar'?'المساعد الذكي':'Shopping assistant'}</span></Link>
-    <Link href="/" aria-current={pathname==='/'||pathname==='/auctions'?'page':undefined}><Zap size={19}/><span>{locale==='ar'?'الأسواق الحية':'Live market'}</span></Link>
-    <Link href="/wallet" aria-current={pathname==='/wallet'?'page':undefined}><Wallet size={19}/><span>{locale==='ar'?'محفظتي والطلبات':'Wallet & orders'}</span></Link>
+    <Link href="/" aria-current={pathname==='/'?'page':undefined}><Sparkles size={19}/><span>{locale==='ar'?'المساعد الذكي ✨':'Smart assistant ✨'}</span></Link>
+    <Link href="/market" aria-current={pathname==='/market'||pathname.startsWith('/category/')?'page':undefined}><Store size={19}/><span>{locale==='ar'?'السوق':'Market'}</span></Link>
+    <Link href="/drops" aria-current={pathname==='/drops'?'page':undefined}><Zap size={19}/><span>{locale==='ar'?'صفقات اللحظة ⚡':'Flash deals ⚡'}</span></Link>
+    <Link href="/wallet" aria-current={pathname==='/wallet'?'page':undefined}><Wallet size={19}/><span>{locale==='ar'?'طلباتي':'My orders'}</span></Link>
   </nav>;
 }
 export function Site({ children }: { children: React.ReactNode }) {
