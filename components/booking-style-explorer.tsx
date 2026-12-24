@@ -9,6 +9,7 @@ import { getSupabase } from '@/lib/supabase';
 import { seedMarketListings, type MarketCurrency, type MarketTier } from '@/lib/seed-market';
 import { useLocale } from './site';
 import { ShareButton } from './share-button';
+import { SaleTagIcon } from './sale-tag-icon';
 
 type MarketItem={
  id:string;owner_id:string;store_slug:string;store_name:string;store_rating:number|null;store_review_count:number;
@@ -50,7 +51,7 @@ function visualFor(category:MarketCategory){
 }
 function productPhoto(item:MarketItem){
  const title=item.title.toLowerCase();
- const photo=title.includes('airpods')?'photo-1606220945770-b5b6c2c2e83a':title.includes('anker')?'photo-1583863788434-e58a36330cf0':title.includes('watch')||title.includes('ساعة')?'photo-1523275335684-37898b6baf30':title.includes('fragrance')||title.includes('عطر')?'photo-1594035910387-fea47794261f':title.includes('macbook')?'photo-1517336714731-489689fd1ca8':item.market_category==='audio'?'photo-1505740420928-5e560c06d30e':item.market_category==='accessories'?'photo-1523275335684-37898b6baf30':'photo-1511707171634-5f897ff02aa9';
+ const photo=title.includes('airpods')?'photo-1572569511254-d8f925fe2cbb':title.includes('anker')?'photo-1583863788434-e58a36330cf0':title.includes('watch')||title.includes('ساعة')?'photo-1523275335684-37898b6baf30':title.includes('fragrance')||title.includes('عطر')?'photo-1594035910387-fea47794261f':title.includes('macbook')?'photo-1517336714731-489689fd1ca8':item.market_category==='audio'?'photo-1505740420928-5e560c06d30e':item.market_category==='accessories'?'photo-1523275335684-37898b6baf30':'photo-1511707171634-5f897ff02aa9';
  return `https://images.unsplash.com/${photo}?auto=format&fit=crop&w=900&q=82`;
 }
 function toMarketItem(row:Record<string,unknown>,reputation:Reputation|null):MarketItem|null{
@@ -164,16 +165,17 @@ export function BookingStyleExplorer({initialSort='rating',categoryPage}:{initia
     <Link href={itemHref} className="booking-product-media" aria-label={(ar?'عرض ':'View ')+item.title}>
      <Image src={item.image_url||productPhoto(item)} alt={item.title} fill sizes="(max-width: 640px) 50vw, (max-width: 1000px) 33vw, 25vw" unoptimized/>
      {item.boosted&&<span className="booking-boosted">{ar?'مُروَّج ⚡':'Boosted ⚡'}</span>}
-     {sale&&<span className="booking-sale">SALE</span>}
-     {item.demo&&<span className="booking-demo">{ar?'بيانات توضيحية':'Illustrative'}</span>}
+     {sale&&<SaleTagIcon className="booking-sale-tag" size={56}/>}
+     {item.demo&&<span className="booking-demo">{ar?'منتج تجريبي':'Sample product'}</span>}
     </Link>
     <div className="booking-product-copy">
-     <div className="booking-product-category"><span>{categoryNames[item.market_category]?.[locale]||item.market_category}</span><span>{item.demo?'⭐ '+item.store_rating+' · '+(ar?'مثال':'sample'):<>{item.store_rating!==null?'⭐ '+item.store_rating:'☆ —'}</>}</span></div>
-     <h3><Link href={itemHref}>{item.title}</Link></h3>
+     <div className="booking-product-category"><span>{categoryNames[item.market_category]?.[locale]||item.market_category}</span><span>{item.demo?(ar?'بيانات توضيحية':'Sample data'):item.store_rating!==null?`⭐ ${item.store_rating}${item.store_review_count?` (${item.store_review_count})`:''}`:(ar?'لا توجد تقييمات':'No ratings')}</span></div>
+     <h3><Link href={itemHref}><bdi dir="auto">{item.title}</bdi></Link></h3>
      {item.original_price_piasters&&item.original_price_piasters>item.price_piasters&&<span className="booking-old-price">{formatPrice(item.original_price_piasters,item.currency,locale)}</span>}
      <strong className="booking-price">{formatPrice(item.price_piasters,item.currency,locale)}</strong>
      <Link className="booking-store-link" href={storeHref}><span>{item.store_name}</span>{item.store_verified&&<BadgeCheck size={16} aria-label={ar?'متجر موثق':'Verified store'}/>}</Link>
      <span className="booking-location">{item.distance_km!==null?<>{ar?'على بُعد':'About'} {new Intl.NumberFormat(locale==='ar'?'ar-EG':'en-US',{maximumFractionDigits:1}).format(item.distance_km)} {ar?'كم':'km'} · </>:''}{item.location||item.city}</span>
+     {item.warranty&&<span className="booking-trust-pill">{item.demo?(ar?'ضمان توضيحي':'Illustrative warranty'):(ar?'ضمان المتجر':'Store warranty')} 🛡️</span>}
      {item.boosted&&<span className="booking-boost-note">{ar?'فوموديل بوست':'FomoDeal Boost'}</span>}
      <Link className="primary booking-buy" href={checkoutHref}>{ar?'اطلب الآن':'Buy now'}</Link>
     </div>

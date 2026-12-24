@@ -11,9 +11,10 @@ import { LegalConsentRecorder } from './legal-consent-recorder';
 import { PwaInstallPrompt } from './pwa-install-prompt';
 import { BellEntrySplash } from './fomo-bell';
 import { usePathname } from 'next/navigation';
-import { Sparkles, Zap, Wallet, Store } from 'lucide-react';
+import { Sparkles, Wallet, Store } from 'lucide-react';
 import { HomeCategoryLinks } from './market-top-switcher';
 import { RouteShareButton } from './route-share-button';
+import { SaleTagIcon } from './sale-tag-icon';
 
 const LocaleContext = createContext<Locale>('ar');
 export function useLocale() { return useContext(LocaleContext); }
@@ -22,7 +23,7 @@ function BottomTabs({locale}:{locale:Locale}){
   return <nav className="app-tab-bar" aria-label={locale==='ar'?'التنقل الرئيسي':'Main navigation'}>
     <Link href="/" aria-current={pathname==='/'?'page':undefined}><Sparkles size={19}/><span>{locale==='ar'?'المساعد الذكي ✨':'Smart assistant ✨'}</span></Link>
     <Link href="/market" aria-current={pathname==='/market'||pathname.startsWith('/category/')?'page':undefined}><Store size={19}/><span>{locale==='ar'?'السوق':'Market'}</span></Link>
-    <Link href="/drops" aria-current={pathname==='/drops'?'page':undefined}><Zap size={19}/><span>{locale==='ar'?'صفقات اللحظة ⚡':'Flash deals ⚡'}</span></Link>
+    <Link href="/category/sale" aria-current={pathname==='/category/sale'||pathname==='/drops'?'page':undefined}><SaleTagIcon size={23}/><span>{locale==='ar'?'عروض SALE':'SALE'}</span></Link>
     <Link href="/wallet" aria-current={pathname==='/wallet'?'page':undefined}><Wallet size={19}/><span>{locale==='ar'?'طلباتي':'My orders'}</span></Link>
   </nav>;
 }
@@ -53,11 +54,12 @@ export function Site({ children }: { children: React.ReactNode }) {
   return <LocaleContext.Provider value={locale}>
     <MascotProvider><RegionalProvider ar={locale==='ar'}><ActionSheetProvider ar={locale==='ar'}><Suspense fallback={null}><ReferralCapture/></Suspense><LegalConsentRecorder/><div className="shell">
       <header className="header"><HeaderMenu locale={locale} onToggle={toggle}/><Suspense fallback={null}><RouteShareButton locale={locale}/></Suspense></header>
+      <PwaInstallPrompt/>
       <Suspense fallback={null}><HomeCategoryLinks locale={locale}/></Suspense>
       {children}
       <Suspense fallback={null}><BottomTabs locale={locale}/></Suspense>
     </div>
-    <BellEntrySplash/><PwaInstallPrompt/>
+    <BellEntrySplash/>
     </ActionSheetProvider></RegionalProvider></MascotProvider>
   </LocaleContext.Provider>;
 }

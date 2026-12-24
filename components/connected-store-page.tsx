@@ -6,6 +6,7 @@ import { BadgeCheck,MapPin,PackageCheck,Star } from 'lucide-react';
 import { loadConnectedStore,type ConnectedStore,type ConnectedItem } from '@/lib/marketplace-graph';
 import { useLocale } from './site';
 import { ShareButton } from './share-button';
+import { SaleTagIcon } from './sale-tag-icon';
 type Tier='store'|'instant'|'sale';
 function format(value:number,currency:string,ar:boolean){return new Intl.NumberFormat(ar?'ar-EG':'en-US',{style:'currency',currency,maximumFractionDigits:0}).format(value/100);}
 const tabs:[Tier,string,string][]=[['store','المتجر','Store'],['instant','الماركت الفوري','Instant market'],['sale','SALE','SALE']];
@@ -14,9 +15,9 @@ function ProductCard({item,ar}:{item:ConnectedItem;ar:boolean}){
  return <article className="connected-store-product">
   <Link className="connected-store-product-image" href={itemHref} aria-label={ar?'عرض '+item.title:'View '+item.title}>
    {item.image_url?<Image src={item.image_url} alt={item.title} fill sizes="(max-width: 650px) 48vw, 280px" unoptimized/>:<PackageCheck size={52}/>}
-   {item.tier==='sale'&&<span className="connected-sale">SALE</span>}{item.boosted&&<span className="connected-boost">مُروَّج ⚡</span>}
+   {(item.tier==='sale'||(item.original_price_piasters!==null&&item.original_price_piasters>item.price_piasters))&&<SaleTagIcon className="connected-sale-tag" size={56}/>}{item.boosted&&<span className="connected-boost">مُروَّج ⚡</span>}
   </Link>
-  <div><h3><Link href={itemHref}>{item.title}</Link></h3><strong>{format(item.price_piasters,item.currency,ar)}</strong><p>{item.location||item.city}{item.demo&&<span className="connected-sample-tag"> · {ar?'مثال':'Sample'}</span>}</p>
+  <div><h3><Link href={itemHref}><bdi dir="auto">{item.title}</bdi></Link></h3><strong>{format(item.price_piasters,item.currency,ar)}</strong><p>{item.location||item.city}{item.demo&&<span className="connected-sample-tag"> · {ar?'بيانات توضيحية':'Sample data'}</span>}</p>
    <div className="connected-store-product-actions"><Link className="secondary" href={itemHref}>{ar?'تفاصيل المنتج':'Details'}</Link><Link className="primary" href={checkoutHref}>{ar?'اطلب الآن':'Order now'}</Link></div>
   </div>
  </article>;

@@ -15,6 +15,7 @@ export function HeaderMenu({locale,onToggle}:{locale:Locale;onToggle:()=>void}){
   <Link className="header-search" href="/market" aria-label={ar?'بحث في المنتجات والأسواق':'Search products and markets'}>
    <Search size={19}/><span>{ar?'بحث':'Search'}</span>
   </Link>
+  <button type="button" className="locale-toggle-pill" onClick={onToggle} aria-label={ar?'Switch to English':'التبديل إلى العربية'}>{ar?'EN':'AR'}</button>
   <dialog ref={dialog} className="header-menu-dialog" onClick={e=>{if(e.target===e.currentTarget)close();}}>
    <section className="header-menu-card" aria-label={ar?'القائمة':'Menu'}>
     <div className="header-menu-top"><strong>{ar?'فوموديل':'FomoDeal'}</strong>
