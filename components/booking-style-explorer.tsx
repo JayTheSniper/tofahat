@@ -1,13 +1,14 @@
 'use client';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { BadgeCheck, Headphones, MapPin, PackageCheck, Search, Smartphone, Star, Store } from 'lucide-react';
 import { categoryNames, marketCategories, type MarketCategory } from '@/lib/market-categories';
 import { getSupabase } from '@/lib/supabase';
 import { seedMarketListings, type MarketCurrency, type MarketTier } from '@/lib/seed-market';
 import { useLocale } from './site';
+import { ShareButton } from './share-button';
 
 type MarketItem={
  id:string;owner_id:string;store_slug:string;store_name:string;store_rating:number|null;store_review_count:number;
@@ -73,6 +74,7 @@ function toMarketItem(row:Record<string,unknown>,reputation:Reputation|null):Mar
 
 export function BookingStyleExplorer({initialSort='rating',categoryPage}:{initialSort?:SortMode;categoryPage?:string}={}){
  const locale=useLocale(),ar=locale==='ar';
+ const pathname=usePathname();
  const params=useSearchParams();
  const requestedLocation=params.get('location')||'all';
  const [items,setItems]=useState<MarketItem[]>(seedItems),[query,setQuery]=useState(params.get('q')||''),[location,setLocation]=useState(locations.some(item=>item.id===requestedLocation)?requestedLocation:'all');
@@ -118,7 +120,7 @@ export function BookingStyleExplorer({initialSort='rating',categoryPage}:{initia
  const visible=useMemo(()=>{
   const term=normalize(query);
   const filtered=items.filter(item=>locationMatches(item,location)&&
-   (categoryPage==='watches'?/watch|ساعة|ساعات/i.test(item.title):categoryPage==='fragrances'?/perfume|fragrance|عطر|عطور/i.test(item.title):category==='all'||item.market_category===category)&&
+   (categoryPage==='watches'?/watch|ساعة|ساعات/i.test(item.title):categoryPage==='fragrances'?/perfume|fragrance|عطر|عطور/i.test(item.title):categoryPage==='sale'?item.tier==='sale'||item.original_price_piasters!==null:category==='all'||item.market_category===category)&&
    (sort!=='sale'||item.tier==='sale'||item.original_price_piasters!==null)&&
    (!term||normalize([item.title,item.model,item.store_name,item.city,item.district,item.location,categoryNames[item.market_category]?.[locale]||''].join(' ')).includes(term)));
   return filtered.sort((left,right)=>{
@@ -152,7 +154,7 @@ export function BookingStyleExplorer({initialSort='rating',categoryPage}:{initia
     <div className="booking-pills">{sorts.map(item=><button type="button" key={item.id} className={'booking-pill '+(sort===item.id?'is-active':'')} aria-pressed={sort===item.id} onClick={()=>setSort(item.id)}>{item[locale]}</button>)}</div>
    </div>
   </section>
-  <div className="booking-results-heading"><h2>{ar?'منتجات السوق':'Market products'}</h2><span>{visible.length} {ar?'منتج':'products'}</span></div>
+  <div className="booking-results-heading"><h2>{ar?'منتجات السوق':'Market products'}</h2><span>{visible.length} {ar?'منتج':'products'}</span><ShareButton path={pathname||'/market'} shareText={ar?'اكتشف منتجات السوق على فوموديل':'Explore market products on FomoDeal'}/></div>
   {visible.length?<div className="booking-product-grid">{visible.map(item=>{
    const sale=item.tier==='sale'||(item.original_price_piasters!==null&&item.original_price_piasters>item.price_piasters);
    const storeHref='/store/'+encodeURIComponent(item.store_slug);

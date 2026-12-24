@@ -1812,6 +1812,8 @@ html[data-theme=dark] .tax-estimate-note{background:#17241b;color:#d5e8d9}
 .wallet-access-actions {display:flex;flex-wrap:wrap;gap:9px}
 .wallet-access-actions a {display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 15px;text-decoration:none}
 .shell:has(.booking-explorer) .header-search {display:none}
+.route-share-button {flex:0 0 auto}
+.route-share-button .viral-trigger {width:42px;min-width:42px;height:42px;padding:0;justify-content:center;font-size:0}
 html[dir="rtl"] .muse-thread-home {inset-inline:auto;left:50%;right:auto;transform:translateX(-50%)}
 .muse-thread-home {inset-inline:auto;left:50%;right:auto;transform:translateX(-50%);width:min(620px,calc(100% - 28px));bottom:calc(82px + env(safe-area-inset-bottom,0px))}
 @media(max-width:650px) {.smart-install-banner{inset-inline-start:9px;bottom:calc(80px + env(safe-area-inset-bottom,0px))}.muse-thread-home{left:50%;right:auto;transform:translateX(-50%);width:calc(100% - 24px)}.wallet-access-actions{display:grid}.wallet-access-actions a{width:100%}}

@@ -4,6 +4,7 @@ import { useEffect,useState } from 'react';
 import { BadgeCheck,MapPin,PackageCheck,ShieldCheck,Star } from 'lucide-react';
 import { loadConnectedItem,type ConnectedItem } from '@/lib/marketplace-graph';
 import { useLocale } from './site';
+import { ShareButton } from './share-button';
 import { ProductAngleViewer } from './product-angle-viewer';
 const categoryLabel:Record<string,{ar:string;en:string}>={phones:{ar:'هواتف',en:'Phones'},audio:{ar:'صوتيات',en:'Audio'},electronics:{ar:'إلكترونيات',en:'Electronics'},computers:{ar:'أجهزة كمبيوتر',en:'Computers'},gaming:{ar:'ألعاب',en:'Gaming'},accessories:{ar:'إكسسوارات',en:'Accessories'},appliances:{ar:'أجهزة منزلية',en:'Home appliances'}};
 function price(value:number,currency:string,ar:boolean){return new Intl.NumberFormat(ar?'ar-EG':'en-US',{style:'currency',currency,maximumFractionDigits:0}).format(value/100);}
@@ -20,7 +21,7 @@ export function ConnectedItemPage({id}:{id:string}){
    <div className="connected-item-main">
     <ProductAngleViewer title={item.title} category={item.market_category} images={item.image_urls.length?item.image_urls:item.image_url?[item.image_url]:[]}/>
     {item.demo&&<p className="connected-demo-note">{ar?'بيانات توضيحية للتصميم؛ السعر والمخزون والضمان والتقييمات ليست عروضاً فعلية.':'Design sample only; price, stock, warranty, and ratings are not live offers.'}</p>}
-    <section className="connected-section"><div className="connected-title-row"><div><p className="connected-eyebrow">{categoryLabel[item.market_category]?.[ar?'ar':'en']||item.market_category}</p><h1>{item.title}</h1><p className="connected-muted">{[item.brand,item.model,item.condition].filter(Boolean).join(' · ')}</p></div>{sale&&<span className="connected-sale">SALE</span>}</div>
+    <section className="connected-section"><div className="connected-title-row"><div><p className="connected-eyebrow">{categoryLabel[item.market_category]?.[ar?'ar':'en']||item.market_category}</p><h1>{item.title}</h1><p className="connected-muted">{[item.brand,item.model,item.condition].filter(Boolean).join(' · ')}</p></div>{sale&&<span className="connected-sale">SALE</span>}</div><ShareButton path={'/item/'+encodeURIComponent(item.id)} title={item.title} shareText={ar?'شارك تفاصيل المنتج':'Share product details'}/>
      <div className="connected-price-line"><strong>{price(item.price_piasters,item.currency,ar)}</strong>{sale&&item.original_price_piasters&&<del>{price(item.original_price_piasters,item.currency,ar)}</del>}{item.boosted&&<span className="connected-boost">مُروَّج ⚡</span>}</div>
      <p className="connected-description">{item.description|| (ar?'تفاصيل المنتج ومواصفاته متاحة من المتجر.':'Product details and specifications are available from the store.')}</p>
     </section>

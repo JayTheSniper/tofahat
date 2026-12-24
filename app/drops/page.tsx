@@ -1,3 +1,4 @@
 import { Suspense } from 'react';
 import { BookingStyleExplorer } from '@/components/booking-style-explorer';
+export const metadata={title:'صفقات اللحظة ⚡ | فوموديل',description:'استكشف العروض المتاحة في السوق على فوموديل.',openGraph:{title:'صفقات اللحظة ⚡ | فوموديل',description:'استكشف العروض المتاحة في السوق على فوموديل.',url:'https://fomodeal.com/drops',images:['https://fomodeal.com/brand/fomodeal-bell.png'],locale:'ar_EG',type:'website'},twitter:{card:'summary_large_image',title:'صفقات اللحظة ⚡ | فوموديل',description:'استكشف العروض المتاحة في السوق على فوموديل.',images:['https://fomodeal.com/brand/fomodeal-bell.png']}};
 export default function DropsPage(){return <Suspense fallback={<main className="booking-explorer"><p>جار تحميل صفقات اللحظة…</p></main>}><BookingStyleExplorer initialSort="sale"/></Suspense>;}
