@@ -68,6 +68,10 @@ export function MuseCommerceThread({ mode, initialDraft, offers = [], searching 
     setDraft('');
     if (mode === 'home') {
       try { sessionStorage.setItem('fomo-offer-draft', text); } catch {}
+      if (/خصم|تخفيض|sale|عرض/i.test(text)) { router.push('/category/sale'); return; }
+      if (/لحظ|فومو\s*كاش|flash|drop/i.test(text)) { router.push('/drops'); return; }
+      if (/تاجر|متجر|أبيع|بيع|merchant|sell/i.test(text)) { router.push('/merchants'); return; }
+      if (/سوق|ابحث|دور|منتج|جهاز|market/i.test(text)) { router.push('/market'); return; }
       router.push('/offers');
       return;
     }

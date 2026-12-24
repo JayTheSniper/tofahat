@@ -5,6 +5,7 @@ import { regions, validRegion, regionFromCoordinates, type Region, type RegionSe
 
 const Context=createContext<{selection:RegionSelection;open:()=>void}>({selection:null,open:()=>{}});
 export const useRegion=()=>useContext(Context).selection;
+export const useRegionControls=()=>useContext(Context);
 export function RegionalProvider({children,ar}:{children:React.ReactNode;ar:boolean}){
  const [selection,setSelection]=useState<RegionSelection>({region:'EG',city:''});
  const dialog=useRef<HTMLDialogElement>(null),manualSelection=useRef(false),locationSelection=useRef<RegionSelection>(null);
@@ -39,6 +40,7 @@ export function RegionalProvider({children,ar}:{children:React.ReactNode;ar:bool
   try{localStorage.setItem('fomodeal-region',JSON.stringify(next));}catch{}
  }
  const locale=ar?'ar':'en';
+ useEffect(()=>{const open=()=>dialog.current?.showModal();window.addEventListener('fomodeal-open-region',open);return()=>window.removeEventListener('fomodeal-open-region',open);},[]);
  return <Context.Provider value={{selection,open:()=>dialog.current?.showModal()}}>
   {children}
   <dialog className="action-sheet region-sheet" ref={dialog} onClick={e=>{if(e.target===e.currentTarget)dialog.current?.close();}}>
