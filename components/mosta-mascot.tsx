@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Image from 'next/image';
 
 type Props = { size?: 'sm' | 'lg' | 'hero'; isThinking?: boolean; isSpeaking?: boolean; onClick?: () => void };
 
@@ -8,7 +9,7 @@ export function MostaMascot({ size = 'sm', isThinking = false, isSpeaking = fals
   const [source, setSource] = useState('/brand/mosta-mascot.png');
   const active = isThinking || isSpeaking;
   return <span className={`mosta-mascot mosta-mascot-${size}${active ? ' is-active' : ''}`} aria-label="موستا" role={onClick ? 'button' : 'img'} tabIndex={onClick ? 0 : undefined} onClick={onClick} onKeyDown={event => { if (onClick && (event.key === 'Enter' || event.key === ' ')) onClick(); }}>
-    <img src={source} alt="" onError={() => { if (source !== '/brand/fomodeal-bell.png') setSource('/brand/fomodeal-bell.png'); }} />
+    <Image src={source} width={140} height={140} unoptimized alt="" onError={() => { if (source !== '/brand/fomodeal-bell.png') setSource('/brand/fomodeal-bell.png'); }} />
     <span className="mosta-equalizer" aria-hidden="true"><i/><i/><i/></span>
     <style jsx>{`
       .mosta-mascot{position:relative;display:inline-grid;place-items:center;flex:none;overflow:hidden;background:#0A0A0A;mix-blend-mode:lighten;border-radius:18px;vertical-align:middle}

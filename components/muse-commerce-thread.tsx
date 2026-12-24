@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Camera, Check, Mic, Pause, Play, Send } from 'lucide-react';
 import { useLocale } from './site';
@@ -44,6 +44,8 @@ export function MuseCommerceThread({ mode, initialDraft, offers = [], searching 
   const [region, setRegion] = useState<MostaRegion>(() => detectMostaRegion());
   const [persona, setPersona] = useState<MostaPersona>('auto');
   const [speaking, setSpeaking] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
+  const greeted = useRef(false);
   const fileInput = useRef<HTMLInputElement>(null);
   const videoRefs = useRef<Record<string, HTMLVideoElement | null>>({});
   const stopTimers = useRef<Record<string, number>>({});
@@ -53,14 +55,22 @@ export function MuseCommerceThread({ mode, initialDraft, offers = [], searching 
   const locale = ar ? 'ar-EG' : 'en-US';
 
   useEffect(() => () => { Object.values(stopTimers.current).forEach(window.clearTimeout); speechRef.current?.abort(); }, []);
-  function say(text: string) {
+  const say = useCallback((text: string) => {
     const phrase = region === 'sa' && text.startsWith('السلام عليكم') ? 'يا هلا، سمّ وش تدور؟' : text;
     setSpeaking(true);
     const started = speakMosta(phrase, region, persona, () => setSpeaking(true));
     if (!started) { setSpeaking(false); return; }
     window.speechSynthesis.onvoiceschanged = () => {};
     const check = window.setInterval(() => { if (!window.speechSynthesis.speaking) { setSpeaking(false); window.clearInterval(check); } }, 250);
-  }
+  }, [persona, region]);
+  useEffect(() => {
+    if (mode !== 'home') return;
+    const collapse = () => { if (window.scrollY > 48) setCollapsed(true); };
+    const greet = () => { if (!greeted.current) { greeted.current = true; say('السلام عليكم، أنا موستا من فوموديل.. اكتب أو قل لي وش الجهاز اللي تبيه وميزانيتك، وأجيب لك أرخص سعر في السوق حالاً!'); } };
+    window.addEventListener('scroll', collapse, { passive: true });
+    window.addEventListener('pointerdown', greet, { once: true });
+    return () => { window.removeEventListener('scroll', collapse); window.removeEventListener('pointerdown', greet); };
+  }, [mode, say]);
 
   async function sendMessage() {
     const text = draft.trim();
@@ -68,6 +78,11 @@ export function MuseCommerceThread({ mode, initialDraft, offers = [], searching 
     setDraft('');
     if (mode === 'home') {
       try { sessionStorage.setItem('fomo-offer-draft', text); } catch {}
+      try {
+        const response = await fetch('/api/agent', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }), signal: AbortSignal.timeout(3500) });
+        const action = await response.json() as { href?: string; summary?: string };
+        if (response.ok && action.href) { try { sessionStorage.setItem('mosta-agent-summary', action.summary || ''); } catch {} router.push(action.href); return; }
+      } catch { /* deterministic local fallback below */ }
       if (/خصم|تخفيض|sale|عرض/i.test(text)) { router.push('/category/sale'); return; }
       if (/لحظ|فومو\s*كاش|flash|drop/i.test(text)) { router.push('/drops'); return; }
       if (/تاجر|متجر|أبيع|بيع|merchant|sell/i.test(text)) { router.push('/merchants'); return; }
@@ -148,7 +163,7 @@ export function MuseCommerceThread({ mode, initialDraft, offers = [], searching 
   }
 
   return <section className={`muse-thread muse-thread-${mode}`} dir="rtl" aria-label={ar ? 'محادثة التسوق' : 'Shopping conversation'}>
-    {mode === 'home' && <header style={{ position: 'fixed', zIndex: 1, top: '32%', left: '50%', transform: 'translate(-50%, -50%)', width: 'min(620px, calc(100% - 32px))', display: 'grid', justifyItems: 'center', textAlign: 'center', gap: 10, padding: '18px 16px 12px', color: 'var(--foreground, #161616)' }}>
+    {mode === 'home' && !collapsed && !draft && <header style={{ position: 'fixed', zIndex: 1, top: '32%', left: '50%', transform: 'translate(-50%, -50%)', width: 'min(620px, calc(100% - 32px))', display: 'grid', justifyItems: 'center', textAlign: 'center', gap: 10, padding: '18px 16px 12px', color: 'var(--foreground, #161616)' }}>
       <MostaMascot size="hero" isSpeaking={speaking} onClick={() => say('السلام عليكم، أنا موستا من فوموديل.. اكتب أو قل لي وش الجهاز اللي تبيه وميزانيتك، وأجيب لك أرخص سعر في السوق حالاً!')} />
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', justifyContent: 'center' }}>
         <button type="button" onClick={() => setRegion(region === 'eg' ? 'sa' : region === 'sa' ? 'global' : 'eg')}>{region === 'eg' ? '🇪🇬 مصر' : region === 'sa' ? '🇸🇦 الخليج' : '🌍 عالمي'}</button>
@@ -197,7 +212,7 @@ export function MuseCommerceThread({ mode, initialDraft, offers = [], searching 
       <input ref={fileInput} type="file" accept="image/*" capture="environment" hidden onChange={event => { if (event.currentTarget.files?.[0]) setNotice(ar ? 'تم اختيار صورة للمنتج. اكتب اسمه والمدينة والميزانية لإكمال الطلب.' : 'A product photo was selected. Add the item, city, and budget to continue.'); event.currentTarget.value = ''; }} />
       <button type="button" className="muse-tool-button" onClick={() => fileInput.current?.click()} aria-label={ar ? 'إرفاق صورة' : 'Attach a photo'}><Camera size={19}/></button>
       <button type="button" className="muse-tool-button" onClick={startVoiceInput} aria-label={ar ? 'الإدخال الصوتي' : 'Voice input'}><Mic size={19}/></button>
-      <input value={draft} onChange={event => setDraft(event.target.value)} maxLength={300} placeholder={ar ? 'اسأل موستا: آيفون 15 برو 256 جيجا بأقل سعر...' : 'Ask Mosta: iPhone 15 Pro 256GB at the best price…'} aria-label={ar ? 'اكتب طلبك' : 'Write your request'} />
+      <input value={draft} onFocus={() => setCollapsed(true)} onChange={event => { setDraft(event.target.value); setCollapsed(Boolean(event.target.value)); }} maxLength={300} placeholder={ar ? 'اسأل موستا: آيفون 15 برو 256 جيجا بأقل سعر...' : 'Ask Mosta: iPhone 15 Pro 256GB at the best price…'} aria-label={ar ? 'اكتب طلبك' : 'Write your request'} />
       <button className="muse-send-button" type="submit" disabled={!draft.trim() || sending} aria-label={ar ? 'إرسال' : 'Send'}><Send size={18}/></button>
     </form>
   </section>;
