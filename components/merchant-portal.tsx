@@ -9,6 +9,7 @@ import { LegalConsent } from './legal-consent';
 import { MerchantPos } from './merchant-pos';
 import { MerchantSales } from './merchant-sales';
 import { MerchantDailyServices } from './merchant-daily-services';
+import { MerchantGrowthPitch } from './merchant-growth';
 
 type KeyRow={id:string;key_prefix:string;revoked_at:string|null;last_used_at:string|null;created_at:string};
 type Account={id:string;store_name:string;platform:string;status:string};
@@ -54,13 +55,13 @@ export function MerchantPortal(){
  async function copy(){
   try{await navigator.clipboard.writeText(secret);setMessage(ar?'تم نسخ المفتاح.':'API key copied.');}catch{setMessage(ar?'حدّد المفتاح وانسخه يدوياً.':'Select and copy the key manually.');}
  }
- if(!signedIn)return <main className="merchant-page"><header className="merchant-heading"><span className="merchant-icon"><Store size={22}/></span><div><p className="eyebrow">{ar?'بوابة التجار':'MERCHANT PORTAL'}</p><h1>{ar?'بوابة المتاجر وFomoOS':'Storefront and FomoOS'}</h1></div></header><section className="merchant-card"><h2>{ar?'أسعار ترويج واضحة':'Transparent promotion pricing'}</h2><p>{ar?'فوموديل بوست: ١٥٠ ج.م لكل ٢٤ ساعة. شارة متجر موثق: ٢٥٠ ج.م شهرياً. قد تتطلب عملية التفعيل إعداد بوابة دفع.':'FomoDeal Boost: EGP 150 per 24 hours. Verified Store: EGP 250 per month. Activation may require a configured payment provider.'}</p></section><section className="account-section"><LegalConsent checked={consent} onChange={setConsent}/><CompactSignIn consent={consent}/></section></main>;
+ if(!signedIn)return <main className="merchant-page"><MerchantGrowthPitch/><header className="merchant-heading"><span className="merchant-icon"><Store size={22}/></span><div><p className="eyebrow">{ar?'بوابة التجار':'MERCHANT PORTAL'}</p><h1>{ar?'بوابة المتاجر وFomoOS':'Storefront and FomoOS'}</h1></div></header><section className="account-section" id="merchant-account"><LegalConsent checked={consent} onChange={setConsent}/><CompactSignIn consent={consent}/></section></main>;
  return <main className="merchant-page">
+  <MerchantGrowthPitch/>
   <header className="merchant-heading"><span className="merchant-icon"><Store size={22}/></span><div><p className="eyebrow">{ar?'بوابة التجار':'MERCHANT PORTAL'}</p><h1>{ar?'صفِّ المخزون بسوق سريع':'Move clearance stock with a flash market'}</h1></div></header>
   <p className="merchant-capability-note" role="note">{ar?'FomoOS مجاني: مخزون ومبيعات مباشرة وإيصالات ضمان رقمية عبر واتساب.':'FomoOS is free: inventory, live sales, and digital WhatsApp warranty receipts.'}</p>
-  <section className="merchant-card"><h2>{ar?'أسعار ترويج واضحة':'Transparent promotion pricing'}</h2><p>{ar?'فوموديل بوست: ١٥٠ ج.م لكل ٢٤ ساعة. شارة متجر موثق: ٢٥٠ ج.م شهرياً. قد تتطلب عملية التفعيل إعداد بوابة دفع.':'FomoDeal Boost: EGP 150 per 24 hours. Verified Store: EGP 250 per month. Activation may require a configured payment provider.'}</p></section>
   <p className="muted">{ar?'اربط متجرك عبر مفتاح محدود الصلاحية، أو استورد ملف JSON/CSV عام. يُقبل حتى ٥٠ منتجاً في الطلب.':'Connect with a scoped key, or import a public JSON/CSV feed. Up to 50 products per request.'}</p>
-  <section className="merchant-card">
+  <section className="merchant-card" id="merchant-account">
    <h2>{ar?'إنشاء اتصال المتجر':'Create a store connection'}</h2>
    <label>{ar?'اسم المتجر':'Store name'}<input className="field" maxLength={100} value={name} onChange={e=>setName(e.target.value)} placeholder={ar?'مثال: متجر القاهرة':'Example: Cairo Outlet'}/></label>
    <label>{ar?'المنصة':'Platform'}<select className="field" value={platform} onChange={e=>setPlatform(e.target.value)}>{[['shopify','Shopify'],['woocommerce','WooCommerce'],['salla','Salla'],['zid','Zid'],['expandcart','ExpandCart'],['custom',ar?'نظام مخصص':'Custom POS / ERP']].map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>

@@ -3,7 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
-import { BadgeCheck, Headphones, MapPin, PackageCheck, Search, Smartphone, Star, Store } from 'lucide-react';
+import { Activity, BadgeCheck, Headphones, MapPin, PackageCheck, Search, Smartphone, Star, Store } from 'lucide-react';
 import { categoryNames, marketCategories, type MarketCategory } from '@/lib/market-categories';
 import { getSupabase } from '@/lib/supabase';
 import { seedMarketListings, type MarketCurrency, type MarketTier } from '@/lib/seed-market';
@@ -16,7 +16,7 @@ type MarketItem={
  store_completed_deliveries:number;store_verified:boolean;title:string;model:string;city:string;district:string;
  location:string;image_url:string;image_urls:string[];market_category:MarketCategory;price_piasters:number;
  original_price_piasters:number|null;currency:MarketCurrency;condition:string;description:string;warranty:string;
- distance_km:number|null;tier:MarketTier;boosted:boolean;demo:boolean;video_url:string|null;
+ distance_km:number|null;tier:MarketTier;boosted:boolean;demo:boolean;video_url:string|null;quantity:number|null;
 };
 type Reputation={handle?:string;name?:string;city?:string;rating?:number|null;reviewers?:number;completed_deals?:number;community_verified?:boolean};
 const locations=[
@@ -33,7 +33,7 @@ const sorts=[
  {id:'sale',ar:'عروض SALE 🔥',en:'SALE deals 🔥'},
 ] as const;
 type SortMode=typeof sorts[number]['id'];
-const seedItems=seedMarketListings as MarketItem[];
+const seedItems:MarketItem[]=seedMarketListings.map(item=>({...item,quantity:null}));
 function normalize(value:string){return value.toLocaleLowerCase().normalize('NFKC').replace(/[ً-ٰٟ]/g,'').replace(/أ|إ|آ/g,'ا').replace(/ى/g,'ي').trim();}
 function formatPrice(value:number,currency:MarketCurrency,locale:'ar'|'en'){
  return new Intl.NumberFormat(locale==='ar'?'ar-EG':'en-US',{style:'currency',currency,maximumFractionDigits:0}).format(value/100);
@@ -67,29 +67,31 @@ function toMarketItem(row:Record<string,unknown>,reputation:Reputation|null):Mar
   store_verified:!!row.certified_at||!!reputation?.community_verified,title:String(row.title||row.model||'منتج'),
   model:String(row.model||row.title||''),city:String(row.city||reputation?.city||''),district:'',location:String(row.city||reputation?.city||''),
   image_url:String(row.image_url||imageUrls[0]||''),image_urls:imageUrls,market_category:categoryValue as MarketCategory,
-  price_piasters:Number(row.price_piasters),original_price_piasters:null,
+  price_piasters:Number(row.price_piasters),original_price_piasters:Number.isFinite(Number(row.original_price_piasters))&&Number(row.original_price_piasters)>Number(row.price_piasters)?Number(row.original_price_piasters):null,
   currency:(currency==='SAR'?'SAR':currency==='AED'?'AED':'EGP') as MarketCurrency,
   condition:String(row.condition||''),description:String(row.description||''),warranty:'',distance_km:null,
-  tier:boosted?'store':tierValue==='fomo_live'?'instant':'instant',boosted,demo:false,video_url:typeof row.video_url==='string'?row.video_url:null};
+  tier:boosted?'store':tierValue==='fomo_live'?'instant':'instant',boosted,demo:false,video_url:typeof row.video_url==='string'?row.video_url:null,
+  quantity:Number.isFinite(Number(row.quantity))?Math.max(0,Number(row.quantity)):null};
 }
 
-export function BookingStyleExplorer({initialSort='rating',categoryPage}:{initialSort?:SortMode;categoryPage?:string}={}){
+export function BookingStyleExplorer({initialSort='rating',categoryPage,fomoCash=false}:{initialSort?:SortMode;categoryPage?:string;fomoCash?:boolean}={}){
  const locale=useLocale(),ar=locale==='ar';
  const pathname=usePathname();
  const params=useSearchParams();
  const requestedLocation=params.get('location')||'all';
  const [items,setItems]=useState<MarketItem[]>(seedItems),[query,setQuery]=useState(params.get('q')||''),[location,setLocation]=useState(locations.some(item=>item.id===requestedLocation)?requestedLocation:'all');
  const [category,setCategory]=useState<MarketCategory|'all'>(categoryPage&&marketCategories.includes(categoryPage as Exclude<MarketCategory,'appliances'>)?categoryPage as MarketCategory:'all'),[sort,setSort]=useState<SortMode>(initialSort);
+ const [liveCounts,setLiveCounts]=useState<Record<string,number>>({});
  useEffect(()=>{
   const db=getSupabase();if(!db)return;
   let active=true;
   async function load(){
-   const columns='id,owner_id,title,brand,model,condition,description,image_url,image_urls,city,price_piasters,market_category,currency,listing_tier,boost_expires_at,certified_at,seller_type,video_url';
+   const columns='id,owner_id,title,brand,model,condition,description,image_url,image_urls,city,price_piasters,original_price_piasters,quantity,market_category,currency,listing_tier,boost_expires_at,certified_at,seller_type,video_url';
    const result=await db!.from('listings').select(columns).eq('status','active').eq('is_sample',false)
     .order('created_at',{ascending:false}).limit(80);
    let records=(result.data||[]) as unknown as Array<Record<string,unknown>>;
    if(result.error){
-    const fallback=await db!.from('listings').select('id,owner_id,title,model,condition,image_url,city,price_piasters,market_category,certified_at,seller_type')
+    const fallback=await db!.from('listings').select('id,owner_id,title,model,condition,image_url,city,price_piasters,original_price_piasters,quantity,market_category,certified_at,seller_type')
      .eq('status','active').eq('is_sample',false).order('created_at',{ascending:false}).limit(80);
     records=(fallback.data||[]) as unknown as Array<Record<string,unknown>>;
    }
@@ -118,6 +120,24 @@ export function BookingStyleExplorer({initialSort='rating',categoryPage}:{initia
   }).catch(()=>{});
   return()=>{active=false;};
  },[]);
+ useEffect(()=>{
+  if(!fomoCash)return;
+  let active=true;
+  async function refreshLive(){
+   try{
+    const response=await fetch('/api/agent/live-auctions',{cache:'no-store'});
+    if(!response.ok)return;
+    const data=await response.json() as {auctions?:Array<{listing_id?:string;bidder_count?:number}>};
+    if(!active||!Array.isArray(data.auctions))return;
+    const counts:Record<string,number>={};
+    for(const event of data.auctions){if(event.listing_id&&Number.isFinite(Number(event.bidder_count)))counts[event.listing_id]=Math.max(0,Number(event.bidder_count));}
+    setLiveCounts(counts);
+   }catch{}
+  }
+  void refreshLive();
+  const timer=window.setInterval(()=>void refreshLive(),20000);
+  return()=>{active=false;window.clearInterval(timer);};
+ },[fomoCash]);
  const visible=useMemo(()=>{
   const term=normalize(query);
   const filtered=items.filter(item=>locationMatches(item,location)&&
@@ -137,10 +157,11 @@ export function BookingStyleExplorer({initialSort='rating',categoryPage}:{initia
   if(value.trim())url.searchParams.set('q',value.trim());else url.searchParams.delete('q');
   window.history.replaceState(null,'',url.pathname+url.search);
  }
- return <main className="booking-explorer">
-  <header className="booking-intro"><div><span className="booking-kicker"><Store size={15}/>{ar?'السوق':'Market'}</span>
-   <h1>{ar?'اكتشف منتجات المتاجر القريبة':'Find products from nearby stores'}</h1>
-   <p>{ar?'ابحث، قارن الأسعار، واختر المنتج والمتجر المناسبين.':'Search, compare prices, and choose the right product and store.'}</p>
+ const featuredCashItem=fomoCash?visible.find(item=>!item.demo):undefined;
+ return <main className={'booking-explorer'+(fomoCash?' booking-explorer-cash':'')}>
+  <header className={'booking-intro'+(fomoCash?' booking-cash-intro':'')}><div><span className="booking-kicker"><Store size={15}/>{fomoCash?(ar?'فومو كاش ⚡':'FOMO CASH ⚡'):(ar?'السوق':'Market')}</span>
+   <h1>{fomoCash?(ar?'سعر واضح. شراء أسرع.':'Clear prices. Faster checkout.'):(ar?'اكتشف منتجات المتاجر القريبة':'Find products from nearby stores')}</h1>
+   <p>{fomoCash?(ar?'عروض متاحة الآن، مع السعر والمخزون والتفاعل المباشر حين تتوفر بياناته.':'Available offers with clear pricing, real stock, and live activity when available.'):(ar?'ابحث، قارن الأسعار، واختر المنتج والمتجر المناسبين.':'Search, compare prices, and choose the right product and store.')}</p>
   </div></header>
   <section className="booking-search-panel" aria-label={ar?'البحث والتصفية':'Search and filters'}>
    <label className="booking-search"><Search size={20} aria-hidden="true"/><input value={query} onChange={event=>changeQuery(event.target.value)} type="search" placeholder={ar?'ابحث عن آيفون، إلكترونيات، أو متاجر قريبة...':'Search phones, electronics, or nearby stores...'} aria-label={ar?'ابحث عن منتج أو متجر':'Search products or stores'}/></label>
@@ -167,20 +188,24 @@ export function BookingStyleExplorer({initialSort='rating',categoryPage}:{initia
      {item.boosted&&<span className="booking-boosted">{ar?'مُروَّج ⚡':'Boosted ⚡'}</span>}
      {sale&&<SaleTagIcon className="booking-sale-tag" size={56}/>}
      {item.demo&&<span className="booking-demo">{ar?'منتج تجريبي':'Sample product'}</span>}
+     {fomoCash&&!item.demo&&liveCounts[item.id]!==undefined&&<span className="booking-live-now"><Activity size={13}/>{ar?'مباشر · '+liveCounts[item.id]+' مشارك':'Live · '+liveCounts[item.id]+' participants'}</span>}
     </Link>
     <div className="booking-product-copy">
      <div className="booking-product-category"><span>{categoryNames[item.market_category]?.[locale]||item.market_category}</span><span>{item.demo?(ar?'بيانات توضيحية':'Sample data'):item.store_rating!==null?`⭐ ${item.store_rating}${item.store_review_count?` (${item.store_review_count})`:''}`:(ar?'لا توجد تقييمات':'No ratings')}</span></div>
      <h3><Link href={itemHref}><bdi dir="auto">{item.title}</bdi></Link></h3>
      {item.original_price_piasters&&item.original_price_piasters>item.price_piasters&&<span className="booking-old-price">{formatPrice(item.original_price_piasters,item.currency,locale)}</span>}
      <strong className="booking-price">{formatPrice(item.price_piasters,item.currency,locale)}</strong>
+     {fomoCash&&item.original_price_piasters&&item.original_price_piasters>item.price_piasters&&<span className="booking-cash-drop">{ar?'السعر انخفض':'Price reduced'} · {formatPrice(item.original_price_piasters-item.price_piasters,item.currency,locale)} {ar?'أقل':'off'}</span>}
+     {fomoCash&&!item.demo&&item.quantity!==null&&<span className={'booking-stock'+(item.quantity<=3?' is-low':'')}>{item.quantity>0?(ar?'المتبقي '+item.quantity+' قطع':'Only '+item.quantity+' left'):(ar?'نفد المخزون':'Out of stock')}</span>}
      <Link className="booking-store-link" href={storeHref}><span>{item.store_name}</span>{item.store_verified&&<BadgeCheck size={16} aria-label={ar?'متجر موثق':'Verified store'}/>}</Link>
      <span className="booking-location">{item.distance_km!==null?<>{ar?'على بُعد':'About'} {new Intl.NumberFormat(locale==='ar'?'ar-EG':'en-US',{maximumFractionDigits:1}).format(item.distance_km)} {ar?'كم':'km'} · </>:''}{item.location||item.city}</span>
      {item.warranty&&<span className="booking-trust-pill">{item.demo?(ar?'ضمان توضيحي':'Illustrative warranty'):(ar?'ضمان المتجر':'Store warranty')} 🛡️</span>}
      {item.boosted&&<span className="booking-boost-note">{ar?'فوموديل بوست':'FomoDeal Boost'}</span>}
-     <Link className="primary booking-buy" href={checkoutHref}>{ar?'اطلب الآن':'Buy now'}</Link>
+     <Link className="primary booking-buy" href={checkoutHref}>{ar?'تابع الشراء':'Continue to checkout'}</Link>
     </div>
    </article>;
   })}</div>:<section className="booking-no-results"><Search size={24}/><p>{ar?'لا توجد منتجات مطابقة. غيّر البحث أو الفلاتر.':'No matching products. Adjust your search or filters.'}</p><button className="secondary" onClick={()=>{setQuery('');setLocation('all');setCategory('all');setSort('rating');}}> {ar?'عرض كل المنتجات':'Show all products'}</button></section>}
+  {featuredCashItem&&<aside className="fomo-cash-sticky" aria-label={ar?'الشراء السريع':'Quick checkout'}><div><small>{ar?'اختيار سريع':'Quick pick'}</small><strong><bdi dir="auto">{featuredCashItem.title}</bdi></strong><span>{formatPrice(featuredCashItem.price_piasters,featuredCashItem.currency,locale)}</span></div><Link href={'/checkout?item='+encodeURIComponent(featuredCashItem.id)}>{ar?'تابع الشراء بضغطة واحدة ⚡':'Continue in one tap ⚡'}</Link></aside>}
  </main>;
 }
 

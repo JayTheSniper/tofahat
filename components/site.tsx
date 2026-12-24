@@ -23,7 +23,7 @@ function BottomTabs({locale}:{locale:Locale}){
   return <nav className="app-tab-bar" aria-label={locale==='ar'?'التنقل الرئيسي':'Main navigation'}>
     <Link href="/" aria-current={pathname==='/'?'page':undefined}><Sparkles size={19}/><span>{locale==='ar'?'المساعد الذكي ✨':'Smart assistant ✨'}</span></Link>
     <Link href="/market" aria-current={pathname==='/market'||pathname.startsWith('/category/')?'page':undefined}><Store size={19}/><span>{locale==='ar'?'السوق':'Market'}</span></Link>
-    <Link href="/category/sale" aria-current={pathname==='/category/sale'||pathname==='/drops'?'page':undefined}><SaleTagIcon size={23}/><span>{locale==='ar'?'عروض SALE':'SALE'}</span></Link>
+    <Link href="/drops" aria-current={pathname==='/category/sale'||pathname==='/drops'?'page':undefined}><SaleTagIcon size={23}/><span>{locale==='ar'?'فومو كاش ⚡':'Fomo Cash ⚡'}</span></Link>
     <Link href="/wallet" aria-current={pathname==='/wallet'?'page':undefined}><Wallet size={19}/><span>{locale==='ar'?'طلباتي':'My orders'}</span></Link>
   </nav>;
 }

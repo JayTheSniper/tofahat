@@ -1,2 +1,3 @@
 import { AccountForm } from '@/components/account-form';
-export default function Page(){return <AccountForm mode="sell" />;}
+import { MerchantGrowthPitch } from '@/components/merchant-growth';
+export default function Page(){return <><MerchantGrowthPitch/><div id="sell-listing-form"><AccountForm mode="sell" /></div></>;}

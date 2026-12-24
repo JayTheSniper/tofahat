@@ -81,7 +81,7 @@ export async function publishMerchantItem(merchant:{id:string;owner_id:string;st
  const item=normalizeMerchantItem(row),id=crypto.randomUUID(),slug='deal-'+id.replaceAll('-','').slice(0,12);
  const db=serviceSupabase();if(!db)throw new Error('Merchant service is not configured.');
  const {data:listing,error}=await db.from('listings').insert({
-  id,owner_id:merchant.owner_id,title:item.title,brand:'',market_category:item.category,quantity:1,
+  id,owner_id:merchant.owner_id,merchant_id:merchant.id,title:item.title,brand:'',market_category:item.category,quantity:1,
   model:item.title,condition:item.condition,price_piasters:Math.round(item.retail*100),city:item.city,
   description:'Merchant clearance listing · SKU '+item.sku,image_url:item.images[0],image_urls:item.images,
   is_sample:false,seller_type:'merchant',status:'active',seo_slug:slug
