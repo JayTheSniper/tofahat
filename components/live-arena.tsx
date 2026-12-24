@@ -10,7 +10,6 @@ import { FomoBell } from './fomo-bell';
 import { SheetButton, useActionSheet } from './action-sheet';
 import { ShareButton } from './share-button';
 import { LotArt } from './lot-art';
-import { DemoArena } from './demo-arena';
 import { useRegion } from './regional-settings';
 import { matchesRegion } from '@/lib/regions';
 import { countdown, auctionMode, recommendMode, type ArenaAuction, type ArenaMode } from '@/lib/arena';
@@ -60,7 +59,6 @@ export function LiveArena(){
  },[now,offset]);
  const active=rows.filter(a=>Date.parse(a.ends_at)>now+offset);
  const live=active.filter(a=>matchesRegion(a.city,region));
- const showingDemo=state!=='loading'&&!active.length;
  const visibleCards=showAll?live:live.slice(0,8);
  const ending=live.filter(a=>Date.parse(a.ends_at)-(now+offset)<=240000).length;
  const mode=recommendMode(live.length,new Date(now||0).getHours());
@@ -93,13 +91,10 @@ export function LiveArena(){
     {state==='ready'&&live.length>0&&<span className="arena-mode"><Activity size={16}/> {ar?'اقتراح النشاط':'Activity suggestion'} · {labels[mode][locale]}</span>}
    </div>
    {state==='loading'&&<p className="arena-loading" role="status"><FomoBell mode="loading" size={42}/>{ar?'جار تحميل الأسواق…':'Loading markets…'}</p>}
-   {showingDemo&&<p className="arena-notice" role="status">{state==='error'
-    ?(ar?'تعذر تحديث الصفقات المباشرة. نعرض لك أمثلة توضيحية الآن.':'Live deals could not refresh. Sample listings are shown for now.')
-    :(ar?'نعرض لك أمثلة توضيحية إلى أن تتوفر صفقات مباشرة.':'Sample listings are shown until live deals become available.')}
-    <button onClick={()=>void refresh()}>{ar?'تحديث':'Refresh'}</button></p>}
-   {showingDemo&&<DemoArena/>}
+   {state==='error'&&!live.length&&<p className="arena-notice" role="status">{ar?'تعذر تحديث الصفقات المباشرة حالياً.':'Live deals could not be refreshed right now.'}<button onClick={()=>void refresh()}>{ar?'تحديث':'Refresh'}</button></p>}
+   {state!=='loading'&&state!=='error'&&!live.length&&<p className="arena-notice" role="status">{ar?'لا توجد مزادات مباشرة الآن.':'No live auctions right now.'}</p>}
    {active.length>0&&!live.length&&<p className="arena-notice" role="status">{ar?'لا توجد صفقات مطابقة للمنطقة المختارة. غيّر المنطقة من أعلى الصفحة.':'No matching deals in the selected region. Change the region in the header.'}</p>}
-   {!showingDemo&&<div className="arena-grid">
+   <div className="arena-grid">
     {state!=='loading'&&visibleCards.map(a=>{
      const mode=auctionMode(a.starts_at,a.ends_at);
      return <article className="arena-card" id={'market-'+a.id} key={a.id}>
@@ -119,7 +114,7 @@ export function LiveArena(){
       </div>
      </article>;
     })}
-   </div>}
+   </div>
    {live.length>8&&<button className="secondary" onClick={()=>setShowAll(!showAll)}>{showAll?(ar?'عرض أقل':'Show less'):(ar?'عرض المزيد':'Show more')} <ArrowUpRight size={15}/></button>}
   </section>
   {live.length>0&&<script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(jsonld).replace(/</g,'\\u003c')}}/>}

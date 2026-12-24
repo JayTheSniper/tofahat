@@ -45,7 +45,7 @@ export function Site({ children }: { children: React.ReactNode }) {
   }
   return <LocaleContext.Provider value={locale}>
     <MascotProvider><RegionalProvider ar={locale==='ar'}><ActionSheetProvider ar={locale==='ar'}><Suspense fallback={null}><ReferralCapture/></Suspense><LegalConsentRecorder/><div className="shell">
-      <SiteHeader locale={locale} onToggle={toggle}/>
+      <Suspense fallback={<header className="sboba-site-header" aria-hidden="true"/>}><SiteHeader locale={locale} onToggle={toggle}/></Suspense>
       {children}
       <Suspense fallback={null}><BottomNav locale={locale}/></Suspense>
     </div>

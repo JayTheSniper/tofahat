@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Activity, BadgeCheck, Headphones, MapPin, PackageCheck, Search, Smartphone, Star, Store } from 'lucide-react';
 import { categoryNames, marketCategories, type MarketCategory } from '@/lib/market-categories';
 import { getSupabase } from '@/lib/supabase';
-import { seedMarketListings, type MarketCurrency, type MarketTier } from '@/lib/seed-market';
+import type { MarketCurrency, MarketTier } from '@/lib/seed-market';
 import { useLocale } from './site';
 import { ShareButton } from './share-button';
 import { SaleTagIcon } from './sale-tag-icon';
@@ -34,7 +34,6 @@ const sorts=[
  {id:'sale',ar:'عروض SALE 🔥',en:'SALE deals 🔥'},
 ] as const;
 type SortMode=typeof sorts[number]['id'];
-const seedItems:MarketItem[]=seedMarketListings.map(item=>({...item,quantity:null}));
 function normalize(value:string){return value.toLocaleLowerCase().normalize('NFKC').replace(/[ً-ٰٟ]/g,'').replace(/أ|إ|آ/g,'ا').replace(/ى/g,'ي').trim();}
 function formatPrice(value:number,currency:MarketCurrency,locale:'ar'|'en'){
  return new Intl.NumberFormat(locale==='ar'?'ar-EG':'en-US',{style:'currency',currency,maximumFractionDigits:0}).format(value/100);
@@ -80,7 +79,7 @@ export function BookingStyleExplorer({initialSort='rating',categoryPage,fomoCash
  const pathname=usePathname();
  const params=useSearchParams();
  const requestedLocation=params.get('location')||'all';
- const [items,setItems]=useState<MarketItem[]>(seedItems),[query,setQuery]=useState(params.get('q')||''),[location,setLocation]=useState(locations.some(item=>item.id===requestedLocation)?requestedLocation:'all');
+ const [items,setItems]=useState<MarketItem[]>([]),[query,setQuery]=useState(params.get('q')||''),[location,setLocation]=useState(locations.some(item=>item.id===requestedLocation)?requestedLocation:'all');
  const [category,setCategory]=useState<MarketCategory|'all'>(categoryPage&&marketCategories.includes(categoryPage as Exclude<MarketCategory,'appliances'>)?categoryPage as MarketCategory:'all'),[sort,setSort]=useState<SortMode>(initialSort);
  const [liveCounts,setLiveCounts]=useState<Record<string,number>>({});
  useEffect(()=>{
@@ -97,7 +96,7 @@ export function BookingStyleExplorer({initialSort='rating',categoryPage,fomoCash
     records=(fallback.data||[]) as unknown as Array<Record<string,unknown>>;
    }
    if(!active)return;
-   if(!records.length){setItems(seedItems);return;}
+   if(!records.length){setItems([]);return;}
    const rows=records;
    const owners=[...new Set(rows.map(row=>String(row.owner_id||'')).filter(Boolean))].slice(0,24);
    const profiles=await Promise.all(owners.map(async owner=>{
@@ -107,9 +106,9 @@ export function BookingStyleExplorer({initialSort='rating',categoryPage,fomoCash
    if(!active)return;
    const profileMap=new Map(profiles);
    const mapped=rows.map(row=>toMarketItem(row,profileMap.get(String(row.owner_id||''))||null)).filter((item):item is MarketItem=>!!item);
-   setItems(mapped.length?mapped:seedItems);
+   setItems(mapped);
   }
-  void load().catch(()=>{if(active)setItems(seedItems);});
+  void load().catch(()=>{if(active)setItems([]);});
   return()=>{active=false;};
  },[]);
  useEffect(()=>{
@@ -188,11 +187,10 @@ export function BookingStyleExplorer({initialSort='rating',categoryPage,fomoCash
      <Image src={item.image_url||productPhoto(item)} alt={item.title} fill sizes="(max-width: 640px) 50vw, (max-width: 1000px) 33vw, 25vw" unoptimized/>
      {item.boosted&&<span className="booking-boosted">{ar?'مُروَّج ⚡':'Boosted ⚡'}</span>}
      {sale&&<SaleTagIcon className="booking-sale-tag" size={56}/>}
-     {item.demo&&<span className="booking-demo">{ar?'منتج تجريبي':'Sample product'}</span>}
      {fomoCash&&!item.demo&&liveCounts[item.id]!==undefined&&<span className="booking-live-now"><Activity size={13}/>{ar?'مباشر · '+liveCounts[item.id]+' مشارك':'Live · '+liveCounts[item.id]+' participants'}</span>}
     </Link>
     <div className="booking-product-copy">
-     <div className="booking-product-category"><span>{categoryNames[item.market_category]?.[locale]||item.market_category}</span><span>{item.demo?(ar?'بيانات توضيحية':'Sample data'):item.store_rating!==null?`⭐ ${item.store_rating}${item.store_review_count?` (${item.store_review_count})`:''}`:(ar?'لا توجد تقييمات':'No ratings')}</span></div>
+     <div className="booking-product-category"><span>{categoryNames[item.market_category]?.[locale]||item.market_category}</span><span>{item.store_rating!==null?`⭐ ${item.store_rating}${item.store_review_count?` (${item.store_review_count})`:''}`:(ar?'لا توجد تقييمات':'No ratings')}</span></div>
      <h3><Link href={itemHref}><bdi dir="auto">{item.title}</bdi></Link></h3>
      {item.original_price_piasters&&item.original_price_piasters>item.price_piasters&&<span className="booking-old-price">{formatPrice(item.original_price_piasters,item.currency,locale)}</span>}
      <strong className="booking-price">{formatPrice(item.price_piasters,item.currency,locale)}</strong>
@@ -201,7 +199,7 @@ export function BookingStyleExplorer({initialSort='rating',categoryPage,fomoCash
      <Link className="booking-store-link" href={storeHref}><span>{item.store_name}</span>{item.store_verified&&<BadgeCheck size={16} aria-label={ar?'متجر موثق':'Verified store'}/>}</Link>
      {!item.demo&&<WatchPriceButton item={item}/>}
      <span className="booking-location">{item.distance_km!==null?<>{ar?'على بُعد':'About'} {new Intl.NumberFormat(locale==='ar'?'ar-EG':'en-US',{maximumFractionDigits:1}).format(item.distance_km)} {ar?'كم':'km'} · </>:''}{item.location||item.city}</span>
-     {item.warranty&&<span className="booking-trust-pill">{item.demo?(ar?'ضمان توضيحي':'Illustrative warranty'):(ar?'ضمان المتجر':'Store warranty')} 🛡️</span>}
+     {item.warranty&&<span className="booking-trust-pill">{ar?'ضمان المتجر':'Store warranty'} 🛡️</span>}
      {item.boosted&&<span className="booking-boost-note">{ar?'سبوبة بوست':'SBOBA Boost'}</span>}
      <Link className="primary booking-buy" href={checkoutHref}>{ar?'تابع الشراء':'Continue to checkout'}</Link>
     </div>

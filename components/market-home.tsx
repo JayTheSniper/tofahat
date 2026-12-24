@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
-import { Clock3, Headphones, PackageCheck, Search, Smartphone, Store, Video } from 'lucide-react';
+import { Clock3, Search, Store, Video } from 'lucide-react';
 import { CharacterArt } from './brand-art';
 import { ShareButton } from './share-button';
 import { HomeBid } from './home-bid';
@@ -18,12 +18,6 @@ import { categoryNames, defaultPreferences, isMarketQuickFilter, matchesInterest
 
 type Auction={starts_at:string;quantity:number;seller_id:string;seller_name:string;increment_piasters:number;id:string;listing_id:string;title:string;category:MarketCategory;city:string;image_url:string;video_url?:string|null;ends_at:string;start_piasters:number;highest_piasters:number|null;bidder_count?:number};
 type Listing={id:string;owner_id?:string;title:string;city:string;image_url:string;market_category:MarketCategory;price_piasters:number;video_url?:string|null};
-type SampleProduct={id:string;title:string;city:string;store:string;distance:string;price_piasters:number;category:MarketCategory;tier:'instant'|'sale';icon:'phone'|'audio'|'accessory'};
-const sampleProducts:SampleProduct[]=[
- {id:'sample-iphone-15-pro',title:'iPhone 15 Pro · سعة 256 جيجابايت',city:'القاهرة · مول البستان',store:'TechMart',distance:'على بُعد 1.2 كم',price_piasters:4199000,category:'phones',tier:'instant',icon:'phone'},
- {id:'sample-airpods-pro',title:'AirPods Pro · الجيل الثاني',city:'القاهرة · مول البستان',store:'Apple Corner',distance:'على بُعد 1.8 كم',price_piasters:799000,category:'audio',tier:'instant',icon:'audio'},
- {id:'sample-anker-bundle',title:'باقة Anker للشحن السريع',city:'مدينتي',store:'Smart Choice',distance:'على بُعد 3.4 كم',price_piasters:109900,category:'electronics',tier:'sale',icon:'accessory'},
-];
 export function MarketHome(){
  const locale=useLocale(),ar=locale==='ar';
  const {pose}=useCharacterPose('market-home');
@@ -82,8 +76,6 @@ export function MarketHome(){
  const live=auctions.filter(a=>Date.parse(a.ends_at)>now&&matches(a.category,a.title,a.city)&&matchesSearch(a.title,a.city,a.category)).sort((a,b)=>Number(promotions.includes(b.listing_id))-Number(promotions.includes(a.listing_id))||Number(verified.includes(b.seller_id))-Number(verified.includes(a.seller_id)));
  const fixed=listings.filter(a=>matches(a.market_category,a.title,a.city)&&matchesSearch(a.title,a.city,a.market_category)).sort((a,b)=>Number(promotions.includes(b.id))-Number(promotions.includes(a.id))||Number(verified.includes(b.owner_id||''))-Number(verified.includes(a.owner_id||'')));
  const videos=fixed.filter(a=>!!a.video_url);
- const sampleMatches=sampleProducts.filter(a=>matchesMarketQuickFilter(filter,a.category,a.title)&&matchesSearch(a.title,a.city,a.category));
- const marketSamples=sampleMatches;
  return <main className="market-home">
   <div className="market-discovery-head">
    <label className="market-search"><Search size={19} aria-hidden="true"/>
@@ -110,22 +102,10 @@ export function MarketHome(){
    {marketQuickFilters.map(c=><button key={c} type="button" aria-pressed={filter===c} className={'pill '+(filter===c?'selected':'')} onClick={()=>setFilter(c)}>{marketQuickFilterNames[c][locale]}</button>)}
   </div>
   {error&&<p role="status" className="panel">{ar?'تعذر تحديث السوق حالياً.':'Market updates are unavailable right now.'}</p>}
-  {tab==='live'&&!live.length&&!marketSamples.length&&<p className="panel" role="status">{ar?'لا توجد نتائج مطابقة. جرّب كلمة بحث أخرى أو اعرض كل الفئات.':'No matching results. Try another search or view all categories.'}</p>}
+  {tab==='live'&&!live.length&&<p className="panel" role="status">{ar?'لا توجد نتائج مطابقة. جرّب كلمة بحث أخرى أو اعرض كل الفئات.':'No matching results. Try another search or view all categories.'}</p>}
   {tab==='fixed'&&!fixed.length&&<p className="panel">{ar?'لا توجد منتجات متاحة مطابقة الآن.':'No matching in-stock products.'}</p>}
   {tab==='videos'&&!videos.length&&<p className="panel">{ar?'لا توجد فيديوهات بائعين مطابقة بعد.':'No matching seller videos yet.'}</p>}
   <div className="market-cards">
-  {tab==='live'&&!live.length&&marketSamples.map(product=><article className="market-tile market-sample-tile" id={product.id} key={product.id}>
-    <div className={'market-sample-media market-sample-'+product.icon} aria-hidden="true">
-     {product.icon==='phone'?<Smartphone size={68}/>:product.icon==='audio'?<Headphones size={68}/>:<PackageCheck size={68}/>}
-     <span className="market-sample-note">{ar?'عينة توضيحية':'Sample listing'}</span>
-    </div>
-    <div className="market-sample-meta"><span className={'market-sample-tier '+(product.tier==='sale'?'is-sale':'')}>{product.tier==='sale'?'SALE':ar?'الماركت الفوري':'Instant market'}</span><span>⭐ 4.9</span></div>
-    <h2 dir="auto">{product.title}</h2>
-    <strong className="price">{money(product.price_piasters,locale)}</strong>
-    <p className="market-sample-store"><strong>{product.store} · {ar?'متجر موثق ✓':'Verified store ✓'}</strong><span>{product.distance}</span></p>
-    <p className="market-sample-location">{product.city} · {ar?'ضمان موثق':'Verified warranty'}</p>
-    <Link className="primary market-sample-buy" href="/offers">{ar?'اطلب الآن':'Buy now'}</Link>
-   </article>)}
   {tab==='live'&&live.map(a=><article className="market-tile market-live-tile" id={'market-'+a.id} key={a.id}>
     <div className="market-live-media">
      {a.video_url?<video src={a.video_url} poster={a.image_url||undefined} muted playsInline controls preload="none" aria-label={ar?'فيديو المنتج':'Product video'}/>:a.image_url?<Image src={a.image_url} alt="" fill sizes="(max-width: 600px) 48vw, (max-width: 1000px) 31vw, 24vw" unoptimized/>:<CharacterArt pose={pose}/>}
