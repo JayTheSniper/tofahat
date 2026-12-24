@@ -14,7 +14,7 @@ export function PwaInstallPrompt(){
  const [platform,setPlatform]=useState<'ios'|'android'|'other'>('other');
  const [installed,setInstalled]=useState(false);
  const [installEvent,setInstallEvent]=useState<InstallPromptEvent|null>(null);
- const [alertStatus,setAlertStatus]=useState('');
+ const [alertStatus,setAlertStatus]=useState(''),[pillHidden,setPillHidden]=useState(false);
  useEffect(()=>{
   if('serviceWorker' in navigator)void navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(()=>{});
   function onPrompt(event:Event){event.preventDefault();setInstallEvent(event as InstallPromptEvent);}
@@ -57,7 +57,7 @@ export function PwaInstallPrompt(){
   }catch{setAlertStatus(ar?'تعذر حفظ الاشتراك. حاول مجدداً.':'Could not save your subscription. Please try again.');}
  }
  const nativeUrl=platform==='ios'?iosStore:platform==='android'?androidStore:'';
- return <><button className="smart-install-pill" type="button" onClick={()=>window.dispatchEvent(new Event('fomodeal-install'))}>{ar?'تطبيق فوموديل 📲':'Get FomoDeal 📲'}</button><dialog ref={dialog} className="action-sheet install-sheet" onClick={e=>{if(e.target===e.currentTarget)dialog.current?.close();}}>
+ return <>{!pillHidden&&<div className="smart-install-banner"><button className="smart-install-pill" type="button" onClick={()=>window.dispatchEvent(new Event('fomodeal-install'))}><ArrowDownToLine size={16}/>{ar?'نزّل تطبيق فوموديل':'Get FomoDeal'}</button><button className="smart-install-dismiss" type="button" onClick={()=>setPillHidden(true)} aria-label={ar?'إخفاء':'Dismiss'}><X size={15}/></button></div>}<dialog ref={dialog} className="action-sheet install-sheet" onClick={e=>{if(e.target===e.currentTarget)dialog.current?.close();}}>
   <div className="sheet-inner">
    <div className="sheet-header"><strong>{ar?'تطبيق فوموديل':'Get FomoDeal'}</strong>
     <button type="button" className="pill" onClick={()=>dialog.current?.close()} aria-label={ar?'إغلاق':'Close'}><X size={18}/></button></div>

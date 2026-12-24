@@ -3,7 +3,6 @@ import Link from 'next/link';
 import { HeaderMenu } from './header-menu';
 import { createContext, useContext, useEffect, useState, Suspense } from 'react';
 import type { Locale } from '@/lib/market';
-import { FomoAgent } from './fomo-agent';
 import { MascotProvider } from './mascot-motion';
 import { RegionalProvider } from './regional-settings';
 import { ReferralCapture } from './referral-capture';
@@ -13,7 +12,7 @@ import { PwaInstallPrompt } from './pwa-install-prompt';
 import { BellEntrySplash } from './fomo-bell';
 import { usePathname } from 'next/navigation';
 import { Sparkles, Zap, Wallet, Store } from 'lucide-react';
-import { HomeCategoryLinks, MarketTopSwitcher } from './market-top-switcher';
+import { HomeCategoryLinks } from './market-top-switcher';
 
 const LocaleContext = createContext<Locale>('ar');
 export function useLocale() { return useContext(LocaleContext); }
@@ -30,9 +29,7 @@ export function Site({ children }: { children: React.ReactNode }) {
   const [locale, setLocale] = useState<Locale>('ar');
   useEffect(() => {
     const saved = localStorage.getItem('tofahat-locale');
-    if (saved === 'en' || saved === 'ar') { queueMicrotask(()=>setLocale(saved)); return; }
-    const preferred=[navigator.language,...navigator.languages].filter(Boolean).map(x=>x.toLowerCase());
-    queueMicrotask(()=>setLocale(preferred.some(x=>x.startsWith('ar'))?'ar':'en'));
+    if (saved === 'en' || saved === 'ar') queueMicrotask(()=>setLocale(saved));
   }, []);
   useEffect(() => {
     document.documentElement.lang = locale;
@@ -55,12 +52,11 @@ export function Site({ children }: { children: React.ReactNode }) {
   return <LocaleContext.Provider value={locale}>
     <MascotProvider><RegionalProvider ar={locale==='ar'}><ActionSheetProvider ar={locale==='ar'}><Suspense fallback={null}><ReferralCapture/></Suspense><LegalConsentRecorder/><div className="shell">
       <header className="header"><HeaderMenu locale={locale} onToggle={toggle}/></header>
-      <Suspense fallback={null}><MarketTopSwitcher locale={locale}/></Suspense>
       <Suspense fallback={null}><HomeCategoryLinks locale={locale}/></Suspense>
       {children}
       <Suspense fallback={null}><BottomTabs locale={locale}/></Suspense>
     </div>
     <BellEntrySplash/><PwaInstallPrompt/>
-    <Suspense fallback={null}><FomoAgent/></Suspense></ActionSheetProvider></RegionalProvider></MascotProvider>
+    </ActionSheetProvider></RegionalProvider></MascotProvider>
   </LocaleContext.Provider>;
 }

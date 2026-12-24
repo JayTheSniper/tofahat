@@ -47,6 +47,11 @@ function visualFor(category:MarketCategory){
  if(category==='computers'||category==='gaming')return <PackageCheck size={64} strokeWidth={1.4}/>;
  return <Smartphone size={64} strokeWidth={1.4}/>;
 }
+function productPhoto(item:MarketItem){
+ const title=item.title.toLowerCase();
+ const photo=title.includes('airpods')?'photo-1606220945770-b5b6c2c2e83a':title.includes('anker')?'photo-1583863788434-e58a36330cf0':title.includes('watch')||title.includes('ساعة')?'photo-1523275335684-37898b6baf30':title.includes('fragrance')||title.includes('عطر')?'photo-1594035910387-fea47794261f':title.includes('macbook')?'photo-1517336714731-489689fd1ca8':item.market_category==='audio'?'photo-1505740420928-5e560c06d30e':item.market_category==='accessories'?'photo-1523275335684-37898b6baf30':'photo-1511707171634-5f897ff02aa9';
+ return `https://images.unsplash.com/${photo}?auto=format&fit=crop&w=900&q=82`;
+}
 function toMarketItem(row:Record<string,unknown>,reputation:Reputation|null):MarketItem|null{
  const id=String(row.id||''),ownerId=String(row.owner_id||'');
  const categoryValue=String(row.market_category||'electronics');
@@ -155,10 +160,10 @@ export function BookingStyleExplorer({initialSort='rating',categoryPage}:{initia
    const checkoutHref='/checkout?item='+encodeURIComponent(item.id);
    return <article className="booking-product-card" key={item.id}>
     <Link href={itemHref} className="booking-product-media" aria-label={(ar?'عرض ':'View ')+item.title}>
-     {item.image_url?<Image src={item.image_url} alt={item.title} fill sizes="(max-width: 640px) 50vw, (max-width: 1000px) 33vw, 25vw" unoptimized/>:<span className="booking-product-icon">{visualFor(item.market_category)}</span>}
+     <Image src={item.image_url||productPhoto(item)} alt={item.title} fill sizes="(max-width: 640px) 50vw, (max-width: 1000px) 33vw, 25vw" unoptimized/>
      {item.boosted&&<span className="booking-boosted">{ar?'مُروَّج ⚡':'Boosted ⚡'}</span>}
      {sale&&<span className="booking-sale">SALE</span>}
-     {item.demo&&<span className="booking-demo">{ar?'عينة توضيحية':'Sample'}</span>}
+     {item.demo&&<span className="booking-demo">{ar?'بيانات توضيحية':'Illustrative'}</span>}
     </Link>
     <div className="booking-product-copy">
      <div className="booking-product-category"><span>{categoryNames[item.market_category]?.[locale]||item.market_category}</span><span>{item.demo?'⭐ '+item.store_rating+' · '+(ar?'مثال':'sample'):<>{item.store_rating!==null?'⭐ '+item.store_rating:'☆ —'}</>}</span></div>
