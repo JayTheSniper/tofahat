@@ -5,16 +5,15 @@ import { Search, Gavel, MessageCircle, Wallet, Languages, X, ArrowDownToLine, St
 import { BrandLogo } from './brand-art';
 import { MarketNotifications } from './market-notifications';
 import type { Locale } from '@/lib/market';
-import { usePathname } from 'next/navigation';
 import { useRegionControls } from './regional-settings';
 
 export function HeaderMenu({locale,onToggle}:{locale:Locale;onToggle:()=>void}){
  const ar=locale==='ar',dialog=useRef<HTMLDialogElement>(null);
- const pathname=usePathname(),{selection:region,open:openRegion}=useRegionControls();
+ const {selection:region,open:openRegion}=useRegionControls();
  const close=()=>dialog.current?.close();
  return <div className="header-brand-nav">
   <button type="button" className="brand brand-menu-trigger" aria-label={ar?'الملف والإعدادات':'Profile and settings'}
-   aria-haspopup="dialog" onClick={()=>dialog.current?.showModal()}>{pathname!=='/'&&<BrandLogo/>}<span className="header-brand-lockup">{ar?'فوموديل':'FomoDeal'}</span></button>
+   aria-haspopup="dialog" onClick={()=>dialog.current?.showModal()}><BrandLogo/><span className="header-brand-lockup">{ar?'فوموديل':'FomoDeal'}</span></button>
   <button type="button" className="region-toggle-pill" onClick={openRegion}>{region?.region==='SA'?'🇸🇦 السعودية · SAR':region?.region==='EG'?'🇪🇬 مصر · EGP':'🌍 المنطقة · العملة'}</button>
   <Link className="header-search" href="/market" aria-label={ar?'بحث في المنتجات والأسواق':'Search products and markets'}>
    <Search size={19}/><span>{ar?'بحث':'Search'}</span>

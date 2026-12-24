@@ -1992,4 +1992,5 @@ html[dir="rtl"] .muse-thread-home {inset-inline:auto;left:50%;right:auto;transfo
  .merchant-inventory-list {grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 .region-toggle-pill {min-height:36px;padding:0 10px;border:1px solid color-mix(in srgb,var(--ink,#101411) 14%,transparent);border-radius:999px;background:var(--surface,#fff);color:var(--ink,#101411);font-size:11px;font-weight:750;white-space:nowrap}
+.shell:has(.muse-thread-home) .header-brand-nav>.brand .brand-art {display:none}
 @media(max-width:600px){.region-toggle-pill{max-width:135px;overflow:hidden;text-overflow:ellipsis}.header-brand-lockup{font-size:18px}}
