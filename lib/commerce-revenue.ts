@@ -50,8 +50,8 @@ export async function reconcileBilling(id: string, userId?: string) {
   await recordRevenue(client,record,result.receipt,current.user_id);
   if (current.status !== 'paid') {
    if (record.kind === 'boost' && current.listing_id) {
-    await client.query("update public.listings set listing_tier='fomo_boost',boost_expires_at=now()+interval '24 hours' where id=$1 and owner_id=$2",
-     [current.listing_id,current.user_id]);
+    await client.query("update public.listings set listing_tier='fomo_boost',boost_expires_at=now()+interval '24 hours',boost_budget_minor=$3,boost_budget_currency=$4 where id=$1 and owner_id=$2",
+     [current.listing_id,current.user_id,record.amount_minor,record.currency]);
     await client.query('insert into private.fomo_boost_alerts(listing_id,city) select id,city from public.listings where id=$1', [current.listing_id]);
    } else if (record.kind === 'verified') {
     const until = new Date(result.paidUntil || Date.now()+30*86400000);

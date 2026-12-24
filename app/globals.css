@@ -2099,3 +2099,14 @@ html[dir="rtl"] .muse-thread-home {inset-inline:auto;left:50%;right:auto;transfo
 @media(max-width:650px){.trade-in-photos{grid-template-columns:repeat(3,minmax(0,1fr))}.trade-in-photo,.trade-in-add{min-height:100px}.trade-in-hero-icon{width:52px;height:52px;border-radius:17px}.trade-in-next{align-items:flex-start;flex-wrap:wrap}.trade-in-next .secondary{width:100%}.cash-live-room{width:calc(100% - 22px);padding:13px;border-radius:19px}.cash-live-heading{align-items:flex-start}.cash-protection-button{min-height:36px;padding:0 9px;font-size:10px}.cash-live-lower{grid-template-columns:1fr}.cash-live-event{grid-template-columns:minmax(0,1fr) 112px}.cash-live-metrics{gap:7px}.cash-live-metrics span{font-size:10px}.watchlist-page{width:calc(100% - 24px);padding-top:17px}}
 @media(max-width:390px){.cash-live-event{grid-template-columns:1fr}.cash-live-image{max-height:180px}.trade-in-results article{grid-template-columns:1fr}.trade-in-results article>div:nth-child(2){display:flex;justify-content:space-between;text-align:start}.home-market-strip a{font-size:11px}.watchlist-heading{align-items:flex-start}}
 @media(prefers-reduced-motion:reduce){.home-equalizer i,.cash-live-pulse>span,.trade-in-spinner{animation:none}}
+.trade-in-credit-listings{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.65rem}
+.merchant-trade-in-request{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,.5fr) auto;align-items:end;gap:.75rem;padding:.85rem 0;border-top:1px solid #e6e6e6}
+.merchant-trade-in-request small{display:block;color:#707070;margin-top:.25rem}
+.checkout-protection-option{display:flex;align-items:flex-start;gap:.65rem;padding:.85rem;border:1px solid #ddd;border-radius:12px}
+.checkout-protection-option input{margin-top:.25rem}
+.checkout-protection-option span{display:grid;gap:.25rem}
+.checkout-protection-option small{color:#666}
+.checkout-credit-note{padding:.7rem .85rem;border-radius:10px;background:#f4f6ed}
+.checkout-dialog-total{display:grid;gap:.35rem;margin:.8rem 0;padding:.8rem 0;border-top:1px solid #ddd;border-bottom:1px solid #ddd}
+.checkout-dialog-total p{display:flex;justify-content:space-between;gap:1rem;margin:0}
+@media(max-width:620px){.merchant-trade-in-request{grid-template-columns:1fr}.merchant-trade-in-request .secondary{justify-self:start}}

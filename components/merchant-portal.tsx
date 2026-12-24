@@ -2,7 +2,7 @@
 import { CompactSignIn } from './compact-sign-in';
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Copy, KeyRound, RefreshCw, Store, Upload } from 'lucide-react';
+import { Copy, Crown, KeyRound, RefreshCw, Store, Upload } from 'lucide-react';
 import { getSupabase } from '@/lib/supabase';
 import { useLocale } from './site';
 import { LegalConsent } from './legal-consent';
@@ -12,6 +12,8 @@ import { MerchantDailyServices } from './merchant-daily-services';
 import { MerchantGrowthPitch } from './merchant-growth';
 import { MerchantGiveawayManager } from './merchant-giveaway-manager';
 import { MerchantHubOverview } from './merchant-hub-overview';
+import { MerchantTradeInCredits } from './merchant-trade-in-credits';
+import { MerchantBoostBudget } from './merchant-boost-budget';
 
 type KeyRow={id:string;key_prefix:string;revoked_at:string|null;last_used_at:string|null;created_at:string};
 type Account={id:string;store_name:string;platform:string;status:string};
@@ -82,7 +84,8 @@ export function MerchantPortal(){
    {account&&<p className="muted">{ar?'حالة المتجر':'Store status'}: {account.status}</p>}
    <Link className="pill" href="/terms">{ar?'شروط استخدام التجار':'Merchant terms'}</Link>
   </section>
-  {account&&<><MerchantHubOverview merchantId={account.id} storeName={account.store_name}/><MerchantPos merchantId={account.id}/><MerchantSales merchantId={account.id}/><MerchantDailyServices merchantId={account.id} storeName={account.store_name}/><MerchantGiveawayManager/></>}
+  <section className="merchant-card fomoos-pro-card"><h2><Crown size={20}/> {ar?'باقة FomoOS Pro 👑':'FomoOS Pro 👑'}</h2><strong className="price">299 EGP / 99 SAR {ar?'شهرياً':'/ month'}</strong><p>{ar?'رادار أسعار المنافسين بالذكاء الاصطناعي واستعادة السلات تلقائياً عبر واتساب.':'AI Competitor Price Radar and automated WhatsApp cart recovery.'}</p><p className="muted">{ar?'التفعيل متوقف حتى ربط مصدر أسعار موثوق وواجهة WhatsApp Business الرسمية.':'Activation is pending a trusted price feed and the official WhatsApp Business API connection.'}</p><button type="button" className="secondary" disabled>{ar?'التكاملات غير متصلة':'Integrations not connected'}</button></section>
+  {account&&<><MerchantHubOverview merchantId={account.id} storeName={account.store_name}/><MerchantPos merchantId={account.id}/><MerchantSales merchantId={account.id}/><MerchantDailyServices merchantId={account.id} storeName={account.store_name}/><MerchantBoostBudget merchantId={account.id}/><MerchantTradeInCredits/><MerchantGiveawayManager/></>}
   {message&&<p role="status" className="panel">{message}</p>}
   <button type="button" className="pill" onClick={()=>void refresh()}><RefreshCw size={15}/>{ar?'تحديث الحالة':'Refresh status'}</button>
  </main>;

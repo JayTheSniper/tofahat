@@ -16,7 +16,10 @@ export function BillingPanel() {
  const ar=useLocale()==='ar',params=useSearchParams(),region=useRegion();
  const kind:BillingKind=params.get('kind')==='verified'?'verified':'boost';
  const listingId=params.get('listingId')||'',sessionId=params.get('session')||'';
- const [options,setOptions]=useState<Options|null>(null),[currency,setCurrency]=useState<Currency>('EGP');
+ const selectedCurrency=params.get('currency');
+ const hasSelectedCurrency=selectedCurrency==='SAR'||selectedCurrency==='EGP';
+ const [options,setOptions]=useState<Options|null>(null),[currency,setCurrency]=useState<Currency>(selectedCurrency==='SAR'||selectedCurrency==='EGP'?selectedCurrency:'EGP');
+ const [budget,setBudget]=useState(()=>{const value=Number(params.get('budget')),sar=params.get('currency')==='SAR';return Number.isSafeInteger(value)&&value>=(sar?15:50)&&value<=(sar?100:300)?value:sar?30:100;});
  const [method,setMethod]=useState('');
  const [provider,setProvider]=useState<'stripe'|'paymob'|'tap'>('stripe');
  const [signed,setSigned]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
@@ -27,8 +30,8 @@ export function BillingPanel() {
  useEffect(()=>{
   if(!region)return;
   const c=region.region;
-  queueMicrotask(()=>{setCurrency(currencyForCountry(c));setCustomer(v=>({...v,country:c,city:v.city||region.city}));});
- },[region]);
+  queueMicrotask(()=>{if(!hasSelectedCurrency){const next=kind==='boost'?(c==='SA'?'SAR':'EGP'):currencyForCountry(c);setCurrency(next);if(kind==='boost')setBudget(next==='SAR'?30:100);}setCustomer(v=>({...v,country:c,city:v.city||region.city}));});
+ },[region,kind,hasSelectedCurrency]);
  useEffect(()=>{
   const db=getSupabase();if(!db)return;
   void db.auth.getSession().then(({data})=>{
@@ -53,7 +56,7 @@ export function BillingPanel() {
   setBusy(true);setMessage('');
   try{
    const response=await fetch('/api/monetization/checkout',{method:'POST',headers:{Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},
-    body:JSON.stringify({kind,listingId,currency,provider,customer,method:provider==='paymob'?method:undefined})});
+    body:JSON.stringify({kind,listingId,currency,provider,customer,boostBudgetMinor:kind==='boost'?budget*100:undefined,method:provider==='paymob'?method:undefined})});
    const result=await response.json() as {url?:string;sandbox?:boolean;error?:string};
    if(result.url){window.location.assign(result.url);return;}
    setMessage(result.sandbox?(ar?'معاينة فقط. لم يُحصّل مبلغ ولم تُفعّل المزايا.':'Preview only. No payment was collected or benefits activated.'):
@@ -61,7 +64,8 @@ export function BillingPanel() {
   }catch{setMessage(ar?'تعذر الاتصال بالدفع.':'Could not connect to checkout.');}
   finally{setBusy(false);}
  }
- const amount=options?.prices?.[kind]?.[currency],ready=options?.providers.filter(p=>p.ready)||[];
+ const amount=kind==='boost'?budget*100:options?.prices?.[kind]?.[currency],ready=options?.providers.filter(p=>p.ready)||[];
+ const budgetMinimum=currency==='SAR'?15:50,budgetMaximum=currency==='SAR'?100:300,budgetStep=currency==='SAR'?5:10;
  const sandboxCheckout=!!options&&(options.sandbox||!ready.length||!amount);
  const change=(key:keyof typeof customer,value:string)=>setCustomer(c=>({...c,[key]:value}));
  return <main className="commerce-page">
@@ -72,8 +76,9 @@ export function BillingPanel() {
   <section className="panel commerce-checkout">
    <p>{kind==='boost'?(ar?'ترويج السوق في أعلى المنصة لمدة ٢٤ ساعة مع تنبيه محلي داخل الموقع.':'Feature your market for 24 hours with an on-site local alert.'):
     (ar?'اشتراك توثيق شهري بعد مراجعة الهوية. تظهر الشارة بعد الموافقة وتأكيد الدفع.':'Monthly verification requires identity review. The badge appears after approval and payment.')}</p>
-   <label>{ar?'العملة':'Currency'}<select className="field" value={currency} onChange={e=>{setCurrency(e.target.value as Currency);setMethod('');}}>
-    {currencies.map(c=><option key={c}>{c}</option>)}</select></label>
+   <label>{ar?'العملة':'Currency'}<select className="field" value={currency} onChange={e=>{const next=e.target.value as Currency;setCurrency(next);setMethod('');if(kind==='boost')setBudget(next==='SAR'?30:100);}}>
+    {(kind==='boost'?(['EGP','SAR'] as Currency[]):currencies).map(c=><option key={c}>{c}</option>)}</select></label>
+   {kind==='boost'&&<label>{ar?'ميزانية الحملة لمدة ٢٤ ساعة':'24-hour campaign budget'} · {budget} {currency}<input className="field" type="range" min={budgetMinimum} max={budgetMaximum} step={budgetStep} value={budget} onChange={event=>setBudget(Number(event.target.value))}/><span className="muted">{budgetMinimum} {currency} – {budgetMaximum} {currency}</span></label>}
    {amount?<strong className="price">{format(amount,currency,ar)} {kind==='verified'&&provider==='stripe'?(ar?'شهرياً':' / month'):''}</strong>:
     <p className="muted">{ar?'السعر غير مهيأ.':'Price is not configured.'}</p>}
    {ready.length>0&&<label>{ar?'بوابة الدفع':'Payment provider'}<select className="field" value={provider} onChange={e=>{setProvider(e.target.value as typeof provider);setMethod('');}}>

@@ -1,7 +1,7 @@
 export type Locale = 'ar' | 'en';
 export type Listing = {
   id: string; title: string; model: string; city: string; condition: string;
-  price_piasters: number; image_url: string; is_sample: boolean; seller_type: string;
+  price_piasters: number; image_url: string; is_sample: boolean; seller_type: string; currency?: 'EGP' | 'SAR' | 'AED' | 'USD';
 };
 export const words = {
   ar: {

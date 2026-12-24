@@ -10,7 +10,10 @@ export async function POST(request: Request) {
  if (!body || !['boost','verified'].includes(String(body.kind)) || !currencies.includes(body.currency as Currency) ||
   !providerNames.includes(body.provider as Provider)) return Response.json({ error: 'Invalid checkout.' }, { status: 400 });
  const kind=body.kind as BillingKind,currency=body.currency as Currency,provider=body.provider as Provider;
- const amount=checkoutPrice(kind,currency,process.env);
+ const requestedBudget=Number(body.boostBudgetMinor);
+ if(kind==='boost'&&(currency!=='EGP'&&currency!=='SAR'||!Number.isSafeInteger(requestedBudget)||requestedBudget<(currency==='SAR'?1500:5000)||requestedBudget>(currency==='SAR'?10000:30000)||requestedBudget%(currency==='SAR'?500:1000)!==0))
+  return Response.json({error:'Choose a daily Boost budget within the available range.'},{status:400});
+ const amount=kind==='boost'?requestedBudget:checkoutPrice(kind,currency,process.env);
  if (process.env.FOMO_GATEWAY_LIVE!=='true'||!providerReady(provider)||!amount) return Response.json({ sandbox: true, message: 'Preview only. No payment or benefits were activated.' });
  if(provider==='paymob'&&!Object.keys(paymobMethods(currency)).length&&!(currency==='EGP'&&process.env.PAYMOB_INTEGRATION_IDS))
   return Response.json({error:'Paymob is not configured for this currency.'},{status:400});
@@ -31,8 +34,9 @@ export async function POST(request: Request) {
    if(active.length)return Response.json({error:'A subscription is already active.'},{status:409});
   }
   if(kind==='boost') {
-   const owned=await rows<{id:string}>('select l.id from public.listings l where l.id=$1 and l.owner_id=$2 and l.status=\'active\' and exists(select 1 from public.live_bidding_auctions a where a.listing_id=l.id and a.ends_at>now())',[listingId,auth.user.id]);
+   const owned=await rows<{id:string;currency:string}>('select l.id,l.currency from public.listings l where l.id=$1 and l.owner_id=$2 and l.status=\'active\' and l.is_sample=false and exists(select 1 from public.live_bidding_auctions a where a.listing_id=l.id and a.ends_at>now())',[listingId,auth.user.id]);
    if(!owned.length)return Response.json({error:'Listing unavailable.'},{status:404});
+   if(owned[0].currency!==currency)return Response.json({error:'Budget currency must match the listing.'},{status:400});
   }
   const id=crypto.randomUUID();
   await rows('insert into private.fomo_billing_sessions(id,user_id,listing_id,kind,provider,currency,amount_minor) values($1,$2,$3,$4,$5,$6,$7)',

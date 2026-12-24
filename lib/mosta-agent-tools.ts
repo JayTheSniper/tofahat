@@ -3,8 +3,8 @@ import { seedMarketListings } from './seed-market';
 export type MostaAction = { type: 'market' | 'sale' | 'cash' | 'merchant' | 'checkout' | 'request'; href: string; summary: string; itemId?: string };
 
 export const externalPriceBenchmarkStatus = {
-  status: 'not_configured' as const,
-  sources: ['Noon', 'Amazon', 'Talabat', 'Shopify stores'],
+  status: process.env.FOMO_PRICE_BENCHMARK_URL && process.env.FOMO_PRICE_BENCHMARK_TOKEN ? 'configured' as const : 'not_configured' as const,
+  sources: ['Amazon', 'Noon', 'Local retail'],
   guaranteedSavingsPercent: null,
 };
 

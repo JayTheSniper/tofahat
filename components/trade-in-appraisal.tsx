@@ -7,8 +7,10 @@ import { Camera, Check, LoaderCircle, Repeat2, ShieldCheck, X } from 'lucide-rea
 import { useLocale } from './site';
 import { OffersPanel } from './offers-panel';
 import type { Appraisal } from '@/lib/appraisal';
+import { getSupabase } from '@/lib/supabase';
 
 type Photo = { file: File; preview: string; appraisal?: Appraisal; error?: string };
+type TradeCredit = { id: string; merchant_id: string; amount_piasters: number; currency: 'EGP' | 'SAR'; listings: Array<{ id: string; title: string; price_piasters: number }> };
 function money(value: number | null, currency: 'EGP' | 'SAR', ar: boolean) {
   return value === null ? (ar ? 'غير متاح' : 'Unavailable') : new Intl.NumberFormat(ar ? 'ar-EG' : 'en-US', { style: 'currency', currency, maximumFractionDigits: 0 }).format(value);
 }
@@ -21,12 +23,31 @@ export function TradeInAppraisal() {
   const [hint, setHint] = useState('');
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
+  const [credits, setCredits] = useState<TradeCredit[]>([]);
   const ready = photos.some(photo => photo.appraisal);
   const draft = useMemo(() => {
     const valuations = photos.flatMap(photo => photo.appraisal ? [`${photo.appraisal.title} · ${ar ? 'حالة' : 'grade'} ${photo.appraisal.grade} · ${money(photo.appraisal.priceEgp, 'EGP', ar)} / ${money(photo.appraisal.priceSar, 'SAR', ar)}${photo.appraisal.source === 'illustrative' ? (ar ? ' · مرجع توضيحي' : ' · illustrative reference') : ''}`] : []);
     return valuations.length ? `${ar ? 'أرغب في استبدال جهازي وشراء جهاز آخر. تقييم الصور:' : 'I want to trade in my device and buy another. Photo appraisal:'} ${valuations.join(' | ')}. ${ar ? 'يرجى إرسال عرض الاستبدال وشروط الفحص.' : 'Please send a trade-in offer and inspection terms.'}` : (ar ? 'أرغب في استبدال جهازي وشراء جهاز آخر. سأوضح نوع جهازي والبديل الذي أبحث عنه.' : 'I want to trade in my device and buy another. I will describe my device and the replacement I want.');
   }, [ar, photos]);
   useEffect(() => () => previews.current.forEach(url => URL.revokeObjectURL(url)), []);
+  useEffect(() => {
+    let active = true;
+    async function loadCredits() {
+      const db = getSupabase();
+      if (!db) return;
+      const { data: auth } = await db.auth.getSession();
+      if (!auth.session) return;
+      const { data } = await db.from('trade_in_credits').select('id,merchant_id,amount_piasters,currency').eq('status', 'available').order('created_at', { ascending: false }).limit(20);
+      const rows = (data || []) as unknown as Array<{ id: string; merchant_id: string; amount_piasters: number; currency: 'EGP' | 'SAR' }>;
+      const options = await Promise.all(rows.map(async credit => {
+        const result = await db.from('listings').select('id,title,price_piasters').eq('merchant_id', credit.merchant_id).eq('currency', credit.currency).eq('status', 'active').eq('is_sample', false).order('created_at', { ascending: false }).limit(8);
+        return { ...credit, listings: (result.data || []) as unknown as TradeCredit['listings'] };
+      }));
+      if (active) setCredits(options.filter(credit => credit.listings.length));
+    }
+    void loadCredits();
+    return () => { active = false; };
+  }, []);
   function addFiles(files: FileList | null) {
     if (!files) return;
     const candidates = Array.from(files);
@@ -65,6 +86,7 @@ export function TradeInAppraisal() {
       <p className="trade-in-accuracy"><ShieldCheck size={17}/>{ar ? 'التقييم يقدّر الموديل والحالة الظاهرة فقط. القيمة النهائية وشروط الاستبدال يحددها المتجر بعد فحص الجهاز.' : 'The appraisal estimates the model and visible condition only. The store confirms final value and trade-in terms after inspecting the device.'}</p>
     </section>
     {ready && <section className="trade-in-next"><Check size={19}/><div><strong>{ar ? 'استخدم التقييم عند طلب عروض الاستبدال' : 'Use the appraisal when requesting trade-in offers'}</strong><p>{ar ? 'ستظهر النتيجة ضمن وصف طلبك، ويمكن للمتاجر الرد بعرض وشروط فحصها.' : 'The appraisal is included in your request so stores can reply with an offer and inspection terms.'}</p></div><Link className="secondary" href="/offers">{ar ? 'افتح عروض المتاجر' : 'View store offers'}</Link></section>}
+    {credits.length > 0 && <section className="trade-in-panel"><div className="trade-in-panel-heading"><div><h2>{ar ? 'رصيد استبدال مؤكد' : 'Confirmed trade-in credit'}</h2><p>{ar ? 'اختر منتجاً من المتجر الذي أكد الرصيد؛ سيُخصم الرصيد عند إتمام الطلب.' : 'Choose an item from the issuing store. The credit is deducted at checkout.'}</p></div></div>{credits.map(credit => <article className="trade-in-next" key={credit.id}><ShieldCheck size={19}/><div><strong>{money(credit.amount_piasters / 100, credit.currency, ar)} · {ar ? 'متاح' : 'Available'}</strong><p>{ar ? 'الرصيد مؤكد من المتجر ويُستخدم مرة واحدة.' : 'Store-confirmed credit; available for one checkout.'}</p><div className="trade-in-credit-listings">{credit.listings.map(item => <Link key={item.id} className="secondary" href={`/checkout?item=${encodeURIComponent(item.id)}&tradeInCreditId=${encodeURIComponent(credit.id)}`} onClick={() => { try { sessionStorage.setItem('mosta-trade-in-credit', credit.id); } catch {} }}>{item.title} · {money(item.price_piasters / 100, credit.currency, ar)} · {ar ? 'استخدم الرصيد' : 'Apply credit'}</Link>)}</div></div></article>)}</section>}
     <section className="trade-in-requests"><h2>{ar ? 'اطلب عرضاً من المتاجر' : 'Request offers from stores'}</h2><p className="muted">{ar ? 'اكتب الجهاز البديل والمدينة والميزانية الإجمالية في محادثة موستا.' : 'Tell Mosta which replacement you want, your city, and your total budget.'}</p><OffersPanel key={draft} exchange initialDraft={draft}/></section>
   </main>;
 }
