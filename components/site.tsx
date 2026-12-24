@@ -13,7 +13,7 @@ import { PwaInstallPrompt } from './pwa-install-prompt';
 import { BellEntrySplash } from './fomo-bell';
 import { usePathname } from 'next/navigation';
 import { Sparkles, Zap, Wallet, Store } from 'lucide-react';
-import { MarketTopSwitcher } from './market-top-switcher';
+import { HomeCategoryLinks, MarketTopSwitcher } from './market-top-switcher';
 
 const LocaleContext = createContext<Locale>('ar');
 export function useLocale() { return useContext(LocaleContext); }
@@ -56,6 +56,7 @@ export function Site({ children }: { children: React.ReactNode }) {
     <MascotProvider><RegionalProvider ar={locale==='ar'}><ActionSheetProvider ar={locale==='ar'}><Suspense fallback={null}><ReferralCapture/></Suspense><LegalConsentRecorder/><div className="shell">
       <header className="header"><HeaderMenu locale={locale} onToggle={toggle}/></header>
       <Suspense fallback={null}><MarketTopSwitcher locale={locale}/></Suspense>
+      <Suspense fallback={null}><HomeCategoryLinks locale={locale}/></Suspense>
       {children}
       <Suspense fallback={null}><BottomTabs locale={locale}/></Suspense>
     </div>
