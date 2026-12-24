@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { Camera, Check, Mic, Pause, Play, Send } from 'lucide-react';
 import { useLocale } from './site';
 import { MostaMascot } from './mosta-mascot';
@@ -172,6 +173,7 @@ export function MuseCommerceThread({ mode, initialDraft, offers = [], searching 
       <button type="button" onClick={() => say('السلام عليكم، أنا موستا من فوموديل.. اكتب أو قل لي وش الجهاز اللي تبيه وميزانيتك، وأجيب لك أرخص سعر في السوق حالاً!')}>تحدث مع موستا 🎙️</button>
       <strong>{ar ? 'موستا · مساعد فوموديل الذكي' : 'Mosta.me · FomoDeal smart assistant'}</strong>
       <span>{ar ? 'اكتب الجهاز وميزانيتك، وسأفاوض المتاجر الموثقة لأجلب لك أرخص سعر في ثوانٍ ⚡' : 'Tell me the device and budget. I’ll find the best price from trusted stores in seconds ⚡'}</span>
+      <Link className="muse-market-switch" href="/market">{ar ? 'تصفح السوق الحي الآن ⚡' : 'Browse the live market ⚡'}</Link>
     </header>}
     {mode === 'offers' && <>
       <header className="muse-thread-heading">

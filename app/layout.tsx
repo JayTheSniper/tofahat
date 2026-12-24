@@ -10,9 +10,9 @@ export const metadata: Metadata = {
   metadataBase: new URL('https://fomodeal.com'),
   alternates: {canonical: '/'},
   applicationName: 'FOMODEAL',
-  icons: { apple: '/apple-icon.png', icon: '/icon.png', shortcut: '/favicon.ico' },
-  openGraph: { title: 'FOMODEAL | فوموديل', description: 'Live market, seller videos and verified marketplace deals from FomoDeal.', url: 'https://fomodeal.com', siteName: 'FomoDeal', images: ['https://fomodeal.com/brand/fomodeal-bell.png?v=2'], locale: 'ar_EG', type: 'website' },
-  twitter: { card: 'summary_large_image', title: 'FOMODEAL | فوموديل', description: 'Live market, seller videos and verified marketplace deals from FomoDeal.', images: ['https://fomodeal.com/brand/fomodeal-bell.png?v=2'] },
+  icons: { apple: '/apple-icon.png', icon: '/icon.png' },
+  openGraph: { title: 'FOMODEAL | فوموديل', description: 'Live market, seller videos and verified marketplace deals from FomoDeal.', url: 'https://fomodeal.com', siteName: 'FomoDeal', images: ['https://fomodeal.com/brand/mosta-mascot.png'], locale: 'ar_EG', type: 'website' },
+  twitter: { card: 'summary_large_image', title: 'FOMODEAL | فوموديل', description: 'Live market, seller videos and verified marketplace deals from FomoDeal.', images: ['https://fomodeal.com/brand/mosta-mascot.png'] },
   appleWebApp: { capable: true, title: 'FOMODEAL', statusBarStyle: 'default' },
 };
 

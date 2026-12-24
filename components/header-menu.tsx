@@ -1,7 +1,7 @@
 'use client';
 import { useRef } from 'react';
 import Link from 'next/link';
-import { Search, Gavel, MessageCircle, Wallet, Languages, X, ArrowDownToLine, Store, Users, ChevronDown, Repeat2 } from 'lucide-react';
+import { Search, Gavel, MessageCircle, Wallet, Languages, X, ArrowDownToLine, Store, Users, ChevronDown, Repeat2, CircleUserRound } from 'lucide-react';
 import { BrandLogo } from './brand-art';
 import { MarketNotifications } from './market-notifications';
 import type { Locale } from '@/lib/market';
@@ -19,6 +19,7 @@ export function HeaderMenu({locale,onToggle}:{locale:Locale;onToggle:()=>void}){
    <Search size={19}/><span>{ar?'بحث':'Search'}</span>
   </Link>
   <button type="button" className="locale-toggle-pill" onClick={onToggle} aria-label={ar?'Switch to English':'التبديل إلى العربية'}>{ar?'EN':'AR'}</button>
+  <Link className="header-profile-pill" href="/profile" aria-label={ar?'حسابي':'My profile'}><CircleUserRound size={19}/></Link>
   <dialog ref={dialog} className="header-menu-dialog" onClick={e=>{if(e.target===e.currentTarget)close();}}>
    <section className="header-menu-card" aria-label={ar?'القائمة':'Menu'}>
     <div className="header-menu-top"><strong>{ar?'فوموديل':'FomoDeal'}</strong>
