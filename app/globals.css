@@ -1969,3 +1969,25 @@ html[dir="rtl"] .muse-thread-home {inset-inline:auto;left:50%;right:auto;transfo
  .connected-sticky-buy {gap:7px;padding-inline:9px}
  .connected-sticky-buy .primary {font-size:11px}
 }
+/* Shared FomoOS and partner capabilities at phone and tablet widths. */
+@media(max-width:760px) {
+ .merchant-page,.partner-page {width:100%;min-width:0;padding-inline:clamp(12px,3vw,22px)}
+ .merchant-page .merchant-heading,.partner-page .page-heading {align-items:flex-start;gap:10px}
+ .merchant-page .merchant-card,.partner-page section {min-width:0;max-width:100%}
+ .merchant-inventory-list article {flex-wrap:wrap;align-items:flex-start}
+ .partner-balance-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .partner-page button,.merchant-page button,.partner-page a,.merchant-page a {min-height:42px}
+ .app-tab-bar {width:calc(100% - 20px);max-width:560px}
+ .app-tab-bar a {min-width:0;padding-inline:5px}
+ .app-tab-bar a span {font-size:clamp(9px,2.5vw,12px)}
+ .muse-thread-home .muse-composer {width:100%}
+}
+@media(max-width:390px) {
+ .partner-balance-grid {grid-template-columns:1fr}
+ .app-tab-bar a {gap:3px}
+ .merchant-heading h1,.page-heading h1 {font-size:clamp(22px,7vw,32px)}
+}
+@media(min-width:761px) and (max-width:1100px) {
+ .merchant-page,.partner-page {width:min(100%,920px);margin-inline:auto}
+ .merchant-inventory-list {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
