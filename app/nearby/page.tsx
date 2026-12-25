@@ -1,3 +1,3 @@
 import { ServicePortal } from '@/components/service-portal';
-export const metadata={title:'Nearby services | SBOBA',description:'Find nearby venues, repeat saved services, and share a bill.'};
+export const metadata={title:'خدمات قريبة منك | سبوبة',description:'اكتشف الأماكن القريبة، وكرّر خدماتك المحفوظة، وشارك الفاتورة.'};
 export default function Page(){return <ServicePortal kind="nearby"/>;}

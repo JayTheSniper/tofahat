@@ -15,9 +15,9 @@ async function getItem(slug:string):Promise<Item|null>{
  return data as Item|null;
 }
 export async function generateMetadata({params}:{params:Promise<{slug:string}>}):Promise<Metadata>{
- const {slug}=await params,item=await getItem(slug);if(!item)return {title:'Deal unavailable | SBOBA',robots:{index:false,follow:false}};
- const title=item.title+' · SBOBA';
- const description=(item.description||item.title+' in '+item.city+' · SBOBA').slice(0,155);
+ const {slug}=await params,item=await getItem(slug);if(!item)return {title:'العرض غير متاح | سبوبة',robots:{index:false,follow:false}};
+ const title=item.title+' · سبوبة';
+ const description=(item.description||item.title+' في '+item.city+' · سبوبة').slice(0,155);
  return {title,description,alternates:{canonical:'/deals/'+encodeURIComponent(slug)},openGraph:{title,description,images:item.image_url?[{url:item.image_url,alt:item.title}]:[],type:'website'},twitter:{card:'summary_large_image',title,description,images:item.image_url?[item.image_url]:[]}};
 }
 export default async function DealPage({params}:{params:Promise<{slug:string}>}){
@@ -26,12 +26,12 @@ export default async function DealPage({params}:{params:Promise<{slug:string}>})
  const jsonld={'@context':'https://schema.org','@type':'Product',name:item.title,brand:item.brand||undefined,category:item.market_category,description:item.description||item.title,image:item.image_url?[item.image_url]:undefined,offers:{'@type':'Offer',url,priceCurrency:'EGP',price,availability:'https://schema.org/InStock',itemCondition:item.condition==='new'?'https://schema.org/NewCondition':'https://schema.org/UsedCondition'}};
  return <main className="deal-seo-page">
   <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(jsonld).replace(/</g,'\\u003c')}}/>
-  <Link className="pill" href="/market">← Browse SBOBA</Link>
+  <Link className="pill" href="/market">← تصفّح سبوبة</Link>
   {item.image_url&&<Image className="deal-seo-image" src={item.image_url} alt={item.title} width={1000} height={700} unoptimized priority/>}
   <p className="eyebrow">{item.market_category} · {item.city}</p><h1>{item.title}</h1>
   <p className="deal-seo-price">{new Intl.NumberFormat('en-EG').format(price)} EGP</p>
   <p>{item.description||item.title}</p>
-  <p>{item.certified_at?'Certified listing':'Seller listing · inspection status shown by seller'}</p>
-  <div className="actions"><Link className="primary" href={'/listing/'+item.id}>View listing and auction</Link><ShareButton path={'/deals/'+item.seo_slug} title={item.title}/></div>
+  <p>{item.certified_at?'إعلان موثق':'إعلان بائع · حالة الفحص موضحة من البائع'}</p>
+  <div className="actions"><Link className="primary" href={'/listing/'+item.id}>عرض الإعلان والمزاد</Link><ShareButton path={'/deals/'+item.seo_slug} title={item.title}/></div>
  </main>;
 }

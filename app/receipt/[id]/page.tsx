@@ -5,7 +5,7 @@ import { CheckCircle2, ShieldCheck, Store } from 'lucide-react';
 import { serviceSupabase } from '@/lib/supabase-request';
 import { ShareButton } from '@/components/share-button';
 
-export const metadata={title:'Digital warranty receipt | SBOBA',robots:{index:false,follow:false}};
+export const metadata={title:'إيصال الضمان الرقمي | سبوبة',robots:{index:false,follow:false}};
 
 type Receipt={id:string;store_name_snapshot:string;sku_snapshot:string;title_snapshot:string;quantity:number;unit_price_piasters:number;total_piasters:number;currency:'EGP'|'SAR';created_at:string};
 
@@ -26,7 +26,7 @@ async function Receipt({params}:{params:Promise<{id:string}>}){
  const money=(amount:number)=>new Intl.NumberFormat('ar-EG',{style:'currency',currency:receipt.currency,maximumFractionDigits:2}).format(amount/100);
  return <main className="digital-receipt-page">
   <article className="digital-receipt">
-   <div className="digital-receipt-brand"><span className="merchant-icon"><Store size={20}/></span><div><p className="eyebrow">SBOBA · MERCHANT OS</p><h1>إيصال ضمان رقمي</h1></div></div>
+   <div className="digital-receipt-brand"><span className="merchant-icon"><Store size={20}/></span><div><p className="eyebrow">سبوبة · إدارة المتجر</p><h1>إيصال ضمان رقمي</h1></div></div>
    <div className="digital-receipt-confirm"><CheckCircle2 size={19}/><span>تم تسجيل عملية البيع لدى المتجر</span></div>
    <section className="digital-receipt-store"><p className="eyebrow">المتجر</p><h2>{receipt.store_name_snapshot}</h2></section>
    <section className="digital-receipt-item"><p className="eyebrow">المنتج</p><h2>{receipt.title_snapshot}</h2><p className="muted" dir="ltr">SKU: {receipt.sku_snapshot}</p>

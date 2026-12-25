@@ -1,3 +1,3 @@
 import { PartnerHub } from '@/components/partner-hub';
-export const metadata={title:'SBOBA partners',description:'Verified partner referrals, a shareable QR code, and 12-month store attribution.'};
+export const metadata={title:'شركاء سبوبة',description:'إحالات موثقة، ورمز QR قابل للمشاركة، واحتساب إحالات المتجر لمدة ١٢ شهراً.'};
 export default function Page(){return <PartnerHub/>;}
