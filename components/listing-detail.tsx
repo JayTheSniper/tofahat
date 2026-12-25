@@ -21,7 +21,7 @@ export function ListingDetail({id}:{id:string}) {
     if(!db || !/^[0-9a-f-]{36}$/i.test(id)) {queueMicrotask(()=>setDone(true));return;}
     let active=true;
     void (async()=>{
-      const {data}=await db.from('listings').select('id,title,model,city,condition,price_piasters,image_url,is_sample,seller_type,certified_at').eq('id',id).eq('status','active').or('is_sample.eq.true,certified_at.not.is.null,seller_type.eq.merchant').maybeSingle();
+      const {data}=await db.from('listings').select('id,title,model,city,condition,price_piasters,image_url,is_sample,seller_type,certified_at').eq('id',id).eq('status','active').eq('is_sample',false).or('certified_at.not.is.null,seller_type.eq.merchant').maybeSingle();
       if(!active)return;
       if(data?.title){
        const raw=String(data.model||'').toLowerCase();

@@ -1,4 +1,4 @@
-export type MarketCurrency='EGP'|'SAR'|'AED';
+export type MarketCurrency='EGP'|'SAR'|'AED'|'USD';
 export type MarketTier='store'|'instant'|'sale';
 export type MarketSpec={label:string;value:string};
 export type MarketReview={rating:number;title:string;body:string;verified:boolean};

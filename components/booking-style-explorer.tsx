@@ -8,6 +8,8 @@ import { categoryNames, marketCategories, type MarketCategory } from '@/lib/mark
 import { getSupabase } from '@/lib/supabase';
 import type { MarketCurrency, MarketTier } from '@/lib/seed-market';
 import { useLocale } from './site';
+import { useRegion } from './regional-settings';
+import { regions } from '@/lib/regions';
 import { ShareButton } from './share-button';
 import { SaleTagIcon } from './sale-tag-icon';
 import { WatchPriceButton } from './price-watchlist';
@@ -68,7 +70,7 @@ function toMarketItem(row:Record<string,unknown>,reputation:Reputation|null):Mar
   model:String(row.model||row.title||''),city:String(row.city||reputation?.city||''),district:'',location:String(row.city||reputation?.city||''),
   image_url:String(row.image_url||imageUrls[0]||''),image_urls:imageUrls,market_category:categoryValue as MarketCategory,
   price_piasters:Number(row.price_piasters),original_price_piasters:Number.isFinite(Number(row.original_price_piasters))&&Number(row.original_price_piasters)>Number(row.price_piasters)?Number(row.original_price_piasters):null,
-  currency:(currency==='SAR'?'SAR':currency==='AED'?'AED':'EGP') as MarketCurrency,
+  currency:(currency==='SAR'?'SAR':currency==='AED'?'AED':currency==='USD'?'USD':'EGP') as MarketCurrency,
   condition:String(row.condition||''),description:String(row.description||''),warranty:'',distance_km:null,
   tier:boosted?'store':tierValue==='fomo_live'?'instant':'instant',boosted,demo:false,video_url:typeof row.video_url==='string'?row.video_url:null,
   quantity:Number.isFinite(Number(row.quantity))?Math.max(0,Number(row.quantity)):null};
@@ -76,6 +78,8 @@ function toMarketItem(row:Record<string,unknown>,reputation:Reputation|null):Mar
 
 export function BookingStyleExplorer({initialSort='rating',categoryPage,fomoCash=false}:{initialSort?:SortMode;categoryPage?:string;fomoCash?:boolean}={}){
  const locale=useLocale(),ar=locale==='ar';
+ const regionSelection=useRegion();
+ const currency=regions[regionSelection?.region||'EG'].currency as MarketCurrency;
  const pathname=usePathname();
  const params=useSearchParams();
  const requestedLocation=params.get('location')||'all';
@@ -140,7 +144,7 @@ export function BookingStyleExplorer({initialSort='rating',categoryPage,fomoCash
  },[fomoCash]);
  const visible=useMemo(()=>{
   const term=normalize(query);
-  const filtered=items.filter(item=>locationMatches(item,location)&&
+  const filtered=items.filter(item=>item.currency===currency&&locationMatches(item,location)&&
    (categoryPage==='watches'?/watch|ساعة|ساعات/i.test(item.title):categoryPage==='fragrances'?/perfume|fragrance|عطر|عطور/i.test(item.title):categoryPage==='sale'?item.tier==='sale'||item.original_price_piasters!==null:category==='all'||item.market_category===category)&&
    (sort!=='sale'||item.tier==='sale'||item.original_price_piasters!==null)&&
    (!term||normalize([item.title,item.model,item.store_name,item.city,item.district,item.location,categoryNames[item.market_category]?.[locale]||''].join(' ')).includes(term)));
@@ -151,7 +155,7 @@ export function BookingStyleExplorer({initialSort='rating',categoryPage,fomoCash
    if(sort==='sale')return (right.original_price_piasters??0)-(left.original_price_piasters??0);
    return (right.store_rating??0)-(left.store_rating??0);
   });
- },[category,categoryPage,items,locale,location,query,sort]);
+ },[category,categoryPage,currency,items,locale,location,query,sort]);
  function changeQuery(value:string){
   setQuery(value);const url=new URL(window.location.href);
   if(value.trim())url.searchParams.set('q',value.trim());else url.searchParams.delete('q');

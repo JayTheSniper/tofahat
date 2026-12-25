@@ -11,14 +11,13 @@ import { ShareButton } from './share-button';
 import { ActionDialog } from './checkout-dialog';
 import { getSupabase } from '@/lib/supabase';
 import { money, words, type Listing } from '@/lib/market';
-import { samples } from '@/lib/samples';
 import { recordInterest } from '@/lib/interest-signals';
 import type { MarketCategory } from '@/lib/market-categories';
 
 const cities: Record<string,string> = {Cairo:'القاهرة',Giza:'الجيزة',Alexandria:'الإسكندرية',Mansoura:'المنصورة'};
 export function Marketplace() {
   const locale = useLocale(), w = words[locale];
-  const [items,setItems] = useState<Listing[]>(samples);
+  const [items,setItems] = useState<Listing[]>([]);
   const [query,setQuery] = useState('');
   useEffect(()=>{
     const readQuery=()=>setQuery(new URLSearchParams(window.location.search).get('q') || '');
@@ -35,7 +34,7 @@ export function Marketplace() {
     if (!db) return;
     let live = true;
     db.from('listings').select('id,title,model,city,condition,price_piasters,image_url,is_sample,seller_type')
-      .eq('status','active').or('is_sample.eq.true,certified_at.not.is.null').order('created_at',{ascending:false}).limit(60)
+      .eq('status','active').eq('is_sample',false).or('certified_at.not.is.null,seller_type.eq.merchant').order('created_at',{ascending:false}).limit(60)
       .then(({data,error}) => {
         if (!live) return;
         if (error) { setFailed(true); return; }
@@ -76,19 +75,19 @@ export function Marketplace() {
     <input className="field" value={query} onChange={e=>setQuery(e.target.value)} placeholder={w.search} aria-label={w.search} />
     <div className="filters">{['all',...Array.from(new Set(items.map(item=>item.model)))].map(c=>
       <button key={c} className={'pill '+(category===c?'selected':'')} aria-pressed={category===c} onClick={()=>setCategory(c)}>{c==='all'?w.all:c}</button>)}</div>
-    <h2 id="market-list" className="text-xl mb-4">{items.every(x=>x.is_sample)?w.catalog:w.latest}</h2>
+    <h2 id="market-list" className="text-xl mb-4">{w.latest}</h2>
     {failed && <p role="status" className="muted">{w.failed}</p>}
     {!visible.length && <p className="panel">{w.noResults}</p>}
     <div className="grid market-feed">{visible.map(item=><article key={item.id} className="card">
       <div className="product"><DeviceIllustration model={item.model}/></div>
       <div className="card-body">
-        <div className="header"><span className="muted">{item.is_sample?w.catalog:w.published}</span><span className="muted">{item.is_sample?'Apple':locale==='ar'?(cities[item.city]||item.city):item.city}</span></div>
-        <h3 dir="auto">{item.is_sample ? item.model : <Link href={'/listing/'+item.id}>{item.title}</Link>}</h3>
-        {!item.is_sample&&<p className="price">{money(item.price_piasters,locale)}</p>}
-        {item.is_sample?<div className="actions"><DeviceViewer model={item.model}/><Link className="primary" href="/sell">{w.sell}</Link></div>:<div className="actions"><button className="secondary" onClick={()=>setModal({item,action:'offer'})}>{w.offer}</button>
-        <button className="primary" onClick={()=>setModal({item,action:'buy'})}>{w.buy}</button></div>}
-        {!item.is_sample&&<DeviceViewer model={item.model}/>}
-        {!item.is_sample && <ShareButton path={'/listing/'+item.id} title={item.title} />}
+        <div className="header"><span className="muted">{w.published}</span><span className="muted">{locale==='ar'?(cities[item.city]||item.city):item.city}</span></div>
+        <h3 dir="auto"><Link href={'/listing/'+item.id}>{item.title}</Link></h3>
+        <p className="price">{money(item.price_piasters,locale)}</p>
+        <div className="actions"><button className="secondary" onClick={()=>setModal({item,action:'offer'})}>{w.offer}</button>
+        <button className="primary" onClick={()=>setModal({item,action:'buy'})}>{w.buy}</button></div>
+        <DeviceViewer model={item.model}/>
+        <ShareButton path={'/listing/'+item.id} title={item.title} />
       </div>
     </article>)}</div>
     <VerifiedReviews />

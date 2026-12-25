@@ -31,6 +31,7 @@ export function BottomNav({ locale }: { locale: Locale }) {
     <style jsx global>{`
       .sboba-bottom-nav{grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:8px;padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))}
       .sboba-bottom-nav>a[aria-current=page]{background:#ffd600;color:#111}
+      @media(min-width:901px){.sboba-bottom-nav{display:none}}
     `}</style>
   </nav>;
 }
